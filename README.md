@@ -97,6 +97,7 @@ verze v Godotu zůstává ve stavu z 20. 11. 2026 a nové funkce ani obsah se do
 - **Dopravní značení**: navigace i provoz respektují jednosměrky, zákazy vjezdu a odbočení.
   Auta dávají přednost a zastavují u stopek. Světla pro chodce, auta a MHD na křižovatce mají
   společný herní cyklus. U rychloměru se zobrazuje doložený limit pro směr jízdy.
+  Při odbočování vlevo auta dávají přednost i protijedoucí MHD. [Ověření na Americké](docs/oprava-kolony-americka.md)
 - **Denní rytmus ulic.** Na měřených tazích v centru i dalších částech Plzně se provoz mění
   podle hodinových profilů pro pracovní den a víkend. Počet aut a chodců v okolí hráče závisí také
   na zvolené grafické kvalitě. U zastávek přibývají lidé podle blížících se odjezdů. Auta při zaplněném výjezdu čekají před
