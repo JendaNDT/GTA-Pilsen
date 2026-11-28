@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WalkingNetwork } from '../src/world/walking-network.js';
+import { canJoin } from '../src/world/walking-map.js';
 
 function finish(search) {
   let result;
@@ -25,11 +26,7 @@ test('pěší síť překročí řeku po lávce a nespojí silnici pod ní', () 
   assert.equal(finish(n.route(west,road)), null);
 });
 
-test('cíl za neporušeným plotem se nepřipojí vzdušnou čarou', async () => {
-  globalThis.matchMedia = () => ({ matches: false });
-  globalThis.window = {};
-  globalThis.location = { search: '' };
-  const { canJoin } = await import('../src/world/walking-map.js');
+test('cíl za neporušeným plotem se nepřipojí vzdušnou čarou', () => {
   const rail = { id: 'plot', x: 12, y: 0, z: 10, height: 1.2,
     corners: [[11.9, 0, 8], [12.1, 0, 8], [12.1, 0, 12], [11.9, 0, 12]] };
   let state = 'intact';

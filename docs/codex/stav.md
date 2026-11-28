@@ -10,8 +10,17 @@ Prošlo čisté nainstalování závislostí, 461 zkoušek JavaScriptu, produkč
 sestavení a 34 zkoušek Pythonu s jednou přeskočenou. Minutový otisk simulace
 a čitelnost nabídek včetně O hře prošly ve WebGL 2 i WebGPU.
 
-Další je krok 2, načtení konfigurace v rychlých testech bez náhražek prohlížeče.
-Potom následují společné pomocné funkce, kontrola stylu, úprava zápisu a aktualizace Vite.
+Krok 2 umožňuje načíst nastavení přímo v Node. Nástroj metrik našel po úpravě
+0 rychlých zkoušek s přepisem `globalThis.matchMedia` oproti původním 25.
+Zkoušky závislé na konkrétní adrese použijí společnou přípravu parametru.
+Všech 461 rychlých zkoušek i produkční sestavení prošly.
+Prošlo i 16 zkoušek v Chromiu ve WebGL 2 a WebGPU, včetně minutového otisku,
+dotykového ovládání a uložení předvolby. Před úpravou a po ní vyšlo shodně šest
+kontrol konfigurace ve WebGL 2. Pokryly počítač, emulovaný telefon a tablet,
+starší uloženou hru, uloženou automatiku a přednost hodnot z adresy.
+
+Další je krok 3, založení společných funkcí pro omezení čísel a ošetření textu.
+Potom následuje náhrada místních kopií, kontrola stylu, úprava zápisu a aktualizace Vite.
 
 # Oprava kolony na Americké
 

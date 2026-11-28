@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { RC } = await import('../src/config.js');
-const { indexLampSurvey, streetLamps } = await import('../src/world/lamps.js');
+import { RC } from '../src/config.js';
+import { indexLampSurvey, streetLamps } from '../src/world/lamps.js';
 
 function street(rows = []) {
   const world = {

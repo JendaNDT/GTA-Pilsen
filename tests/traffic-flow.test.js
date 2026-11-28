@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.window = {};
-globalThis.location = { search: '' };
-globalThis.matchMedia = () => ({ matches: false });
-const { VehicleManager } = await import('../src/entities/vehicles.js');
+import { VehicleManager } from '../src/entities/vehicles.js';
 
 test('při volbě směru se řidič vyhne frontě ve svém pruhu, pokud má povolenou alternativu', () => {
   const moving = { mode: 'ai', edge: 2, lane: 2, s: 20, blocked: 0 };

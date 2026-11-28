@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { atTaxiStop, scoreTaxiMotion, taxiBonus, taxiRoute } = await import('../src/game/taxi.js');
+import { atTaxiStop, scoreTaxiMotion, taxiBonus, taxiRoute } from '../src/game/taxi.js';
 
 test('taxi očekává zastavení u správného obrubníku, ve směru jízdy a na stejné úrovni', () => {
   const stop = { x: -2, z: 10, y: 4, tx: 0, tz: 1 };

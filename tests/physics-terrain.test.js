@@ -5,12 +5,8 @@ import { parsePack } from '../src/data.js';
 import { loadJolt } from '../src/physics/jolt.js';
 import { PhysicsWorld } from '../src/physics/world.js';
 import { terrainTriangles } from '../src/physics/terrain.js';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { World } = await import('../src/world/world.js');
-const { staticMeshBody } = await import('../src/physics/colliders.js');
+import { World } from '../src/world/world.js';
+import { staticMeshBody } from '../src/physics/colliders.js';
 
 async function pack(name) {
   const bytes = await readFile(new URL('../public/data/' + name, import.meta.url));

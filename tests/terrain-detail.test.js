@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { LC } from '../src/config.js';
+import { terrainClassMask } from '../src/world/terrain-classes.js';
 
-globalThis.window={};
-globalThis.location={search:''};
-globalThis.matchMedia=()=>({matches:false});
-const {LC} = await import('../src/config.js');
-const {terrainClassMask} = await import('../src/world/terrain-classes.js');
 const box=(x,z,xx,zz)=>[[x,z],[xx,z],[xx,zz],[x,zz]];
 function mock(polygons){
   const l={cls:[],pRing:[0],ringStart:[0],vx:[],vz:[]};

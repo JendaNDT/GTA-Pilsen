@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { World, SURF } from '../src/world/world.js';
+import { TurnRules } from '../src/world/turns.js';
+import { RC, RF } from '../src/config.js';
+import { hourlyActivity, TrafficRhythm } from '../src/game/traffic-rhythm.js';
+import { Traffic } from '../src/game/traffic.js';
+import { matchCityProfile } from '../src/game/traffic-profile-map.js';
+import { GameClock, parseDay } from '../src/game/clock.js';
 
 test('herní moduly používají vykreslování bez původních úprav shaderů a hlavního sestavení three.js', async () => {
   const root = new URL('../src/', import.meta.url);
@@ -11,18 +18,6 @@ test('herní moduly používají vykreslování bez původních úprav shaderů 
     assert.doesNotMatch(source, /\b(?:onBeforeCompile|ShaderMaterial|RawShaderMaterial|customProgramCacheKey)\b/u, file);
   }
 });
-
-// World používá konfiguraci prohlížeče, tyto testy nepotřebují renderer ani DOM.
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { World, SURF } = await import('../src/world/world.js');
-const { TurnRules } = await import('../src/world/turns.js');
-const { RC, RF } = await import('../src/config.js');
-const { hourlyActivity, TrafficRhythm } = await import('../src/game/traffic-rhythm.js');
-const { Traffic } = await import('../src/game/traffic.js');
-const { matchCityProfile } = await import('../src/game/traffic-profile-map.js');
-const { GameClock, parseDay } = await import('../src/game/clock.js');
 
 function emptyWorld() {
   return Object.assign(Object.create(World.prototype), {

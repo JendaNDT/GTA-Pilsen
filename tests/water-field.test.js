@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.window = {};
-globalThis.location = { search: '' };
-globalThis.matchMedia = () => ({ matches: false });
-const { waterField } = await import('../src/world/water.js');
-const { LC } = await import('../src/config.js');
+import { waterField } from '../src/world/water.js';
+import { LC } from '../src/config.js';
 
 test('vodní pole zachová směr toku, klid vedlejšího rybníka, mělčinu a hranici dlaždice', () => {
   const land = {

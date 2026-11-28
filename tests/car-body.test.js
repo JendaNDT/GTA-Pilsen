@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Matrix4, Vector3 } from 'three/webgpu';
+import { withBrowserSearch } from './helpers/browser.js';
 
-// Podrobná auta se staví od střední předvolby. Plátno pro světelný kužel stačí jednoduché.
-globalThis.window = {};
-globalThis.location = { search: '?quality=medium' };
-globalThis.matchMedia = () => ({ matches: false });
+// Podrobná auta se staví od střední předvolby.
+await withBrowserSearch('?quality=medium', () => import('../src/config.js'));
+
+// Plátno pro světelný kužel stačí jednoduché.
 const context = new Proxy({}, { get: (_, key) => (key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {}) });
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
 

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DoubleSide, FrontSide, Matrix4, Raycaster, Texture, Vector3 } from 'three/webgpu';
+import { withBrowserSearch } from './helpers/browser.js';
 
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '?quality=low' };
+await withBrowserSearch('?quality=low', () => import('../src/config.js'));
 const { makeBuildingMaterial, makeDecalMaterial, makeMillraceMaterial, makeTerrainMaterial } = await import('../src/world/materials.js');
 const { SURFACE } = await import('../src/world/material-table.js');
 const { makeCarMesh } = await import('../src/entities/models.js');

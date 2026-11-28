@@ -2,12 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { berthOffset, canYieldAtPullout, pulloutGap, stopBerth } from '../src/game/bus-departure.js';
 import { followParkTrip, parkTrip } from '../src/entities/pedestrian-walks.js';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { Traffic } = await import('../src/game/traffic.js');
-const { passengerMatches, servicePlatform, stepPassenger } = await import('../src/entities/platform-passengers.js');
+import { Traffic } from '../src/game/traffic.js';
+import { passengerMatches, servicePlatform, stepPassenger } from '../src/entities/platform-passengers.js';
 
 test('řidič rozliší kolemjdoucího, čekajícího, pozdní příjezd a obsazenou zebru', () => {
   const traffic = Object.assign(Object.create(Traffic.prototype), { users: new Map(), waitingWalkers: new Map() });

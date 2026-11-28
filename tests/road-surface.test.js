@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.window = {};
-globalThis.location = {search:''};
-globalThis.matchMedia = () => ({matches:false});
-const {roadWear,roadStations} = await import('../src/world/road-surface.js');
-const {RC} = await import('../src/config.js');
+import { roadWear, roadStations } from '../src/world/road-surface.js';
+import { RC } from '../src/config.js';
 
 test('týdenní provoz ovlivní stopy pouze na příslušné silnici a podle délky měřených úseků',()=>{
   const world={r:{cls:[RC.RESIDENTIAL,RC.RESIDENTIAL,RC.RESIDENTIAL,RC.FOOTWAY,RC.PRIMARY]},eRoad:[0,0,1],eLen:[3,1,4]};

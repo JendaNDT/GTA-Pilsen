@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { installTransitStops } = await import('../src/world/transit-stops.js');
+import { installTransitStops } from '../src/world/transit-stops.js';
 
 test('Dva směry na shodných souřadnicích mají oddělené označníky i bez vrstvy OSM', () => {
   const world = {

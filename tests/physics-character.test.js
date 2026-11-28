@@ -3,10 +3,7 @@ import assert from 'node:assert/strict';
 import { loadJolt } from '../src/physics/jolt.js';
 import { layers, PhysicsWorld } from '../src/physics/world.js';
 import { WalkingCharacter } from '../src/physics/character.js';
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { staticMeshBody } = await import('../src/physics/colliders.js');
+import { staticMeshBody } from '../src/physics/colliders.js';
 
 async function walk(profile, initial, frames, controls = () => false) {
   const physics = new PhysicsWorld(await loadJolt());

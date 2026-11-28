@@ -6,10 +6,9 @@ import { loadJolt } from '../src/physics/jolt.js';
 import { layers, PhysicsWorld } from '../src/physics/world.js';
 import { DebrisBudget } from '../src/physics/debris.js';
 import { CarFragments } from '../src/physics/car-fragments.js';
+import { withBrowserSearch } from './helpers/browser.js';
 
-globalThis.window = {};
-globalThis.location = { search: '?quality=low' };
-globalThis.matchMedia = () => ({ matches: false });
+await withBrowserSearch('?quality=low', () => import('../src/config.js'));
 const { Car } = await import('../src/entities/vehicles.js');
 const { Garage } = await import('../src/game/garage.js');
 const car = () => new Car('hatch', 0x508080);

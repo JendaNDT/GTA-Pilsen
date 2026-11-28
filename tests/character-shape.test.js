@@ -1,12 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { Parts } = await import('../src/entities/models.js');
-const { ARM_INSET, CHARACTER_SHADING, HAIR_STYLES, ORIGINAL_CHARACTER, characterOcclusion, stylizedPart } = await import('../src/entities/character-shape.js');
-const { parts } = await import('../src/physics/ragdoll.js');
+import { Parts } from '../src/entities/models.js';
+import { ARM_INSET, CHARACTER_SHADING, HAIR_STYLES, ORIGINAL_CHARACTER, characterOcclusion, stylizedPart } from '../src/entities/character-shape.js';
+import { parts } from '../src/physics/ragdoll.js';
 
 const look = {
   skin: [0.8, 0.6, 0.5], hair: [0.1, 0.08, 0.06], shirt: [0.9, 0.6, 0.1], pants: [0.1, 0.12, 0.15],

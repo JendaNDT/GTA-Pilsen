@@ -5,12 +5,8 @@ import { WalkingCharacter } from '../src/physics/character.js';
 import { Breakables } from '../src/physics/breakables.js';
 import { PhysicsWorld, layers } from '../src/physics/world.js';
 import { loadJolt } from '../src/physics/jolt.js';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { RoadFurnitureBodies } = await import('../src/physics/road-furniture.js');
-const { staticMeshBody } = await import('../src/physics/colliders.js');
+import { RoadFurnitureBodies } from '../src/physics/road-furniture.js';
+import { staticMeshBody } from '../src/physics/colliders.js';
 const Jolt = await loadJolt();
 
 for (const [style, speed, broken] of [['stone', 50, false], ['open', 60, true], ['solid', 10, false], ['closure', 20, true],

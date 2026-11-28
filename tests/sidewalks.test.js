@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { RC, RF } = await import('../src/config.js');
-const {
+import { RC, RF } from '../src/config.js';
+import {
   CURB_HEIGHT, CURB_WIDTH, SIDEWALK_CLASSES, SIDEWALK_RAISED, SIDEWALK_SURF, sidewalkFacing, sidewalkHeight, sidewalkProfile, sidewalkQuads,
   sidewalkSections, sidewalkTramRange, sidewalkWidth, wallDistance,
-} = await import('../src/world/sidewalks.js');
-const { SURF } = await import('../src/world/world.js');
+} from '../src/world/sidewalks.js';
+import { SURF } from '../src/world/world.js';
 
 test('chodník mají městské ulice, ne rampy, mosty, obytné zóny ani volná krajina', () => {
   assert.equal(sidewalkWidth(RC.RESIDENTIAL, 0, 1), 2);

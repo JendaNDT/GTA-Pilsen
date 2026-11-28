@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { densePath } from '../src/world/road-profile.js';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { exteriorBridgeEdges } = await import('../src/physics/railings.js');
+import { exteriorBridgeEdges } from '../src/physics/railings.js';
 
 const world = { heightAt: () => -8, chunkIndex: () => 0 };
 function deck(start, end, z, width, y = 0, style = 'solid') {

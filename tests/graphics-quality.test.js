@@ -1,13 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { automaticQuality, graphicsPreferences, PROFILES, resolutionScale } from '../src/game/graphics-quality.js';
+import { withBrowserSearch } from './helpers/browser.js';
 
-test('staré a neplatné uložené nastavení použije automatiku', () => {
+test('staré a neplatné uložené nastavení použije automatiku', async () => {
   assert.deepEqual(graphicsPreferences(undefined), { choice: 'auto', automatic: null });
   assert.deepEqual(graphicsPreferences({ choice: '__proto__', automatic: 'unknown' }), { choice: 'auto', automatic: null });
   assert.deepEqual(graphicsPreferences({ choice: 'auto', automatic: 'medium' }), { choice: 'auto', automatic: 'medium' });
   assert.ok(PROFILES.low.view < PROFILES.medium.view);
   assert.ok(PROFILES.medium.view < PROFILES.high.view);
+
+  const config = await import('../src/config.js');
+  assert.deepEqual(config.SAVED_GRAPHICS, { choice: 'auto', automatic: null });
+  assert.equal(config.DEFAULT_QUALITY, 'high');
+  assert.equal(config.QUALITY.name, 'high');
+  assert.equal(config.IS_TOUCH, false);
+  assert.equal(config.IS_MOBILE, false);
+  assert.equal(config.DEBUG, false);
+
+  const fromUrl = await withBrowserSearch('?debug&quality=medium&view=440&shadows=0',
+    () => import('../src/config.js?test-adresy'));
+  assert.equal(fromUrl.DEBUG, true);
+  assert.equal(fromUrl.QUALITY_OVERRIDE, 'medium');
+  assert.equal(fromUrl.QUALITY.name, 'medium');
+  assert.equal(fromUrl.QUALITY.view, 440);
+  assert.equal(fromUrl.QUALITY.shadows, false);
+  assert.equal(globalThis.location, undefined);
 });
 
 test('automatika používá naměřenou práci snímku a zohlední telefon', () => {

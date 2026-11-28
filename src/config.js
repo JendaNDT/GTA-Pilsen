@@ -1,12 +1,13 @@
 // Společné konstanty a nastavení podle zařízení.
 import { graphicsPreferences, PROFILES } from './game/graphics-quality.js';
-
 import { readSave } from './game/save-data.js';
 
-export const IS_TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-export const IS_MOBILE = IS_TOUCH && Math.min(screen.width, screen.height) < 900;
+const screen = globalThis.screen;
+export const IS_TOUCH = globalThis.matchMedia?.('(pointer: coarse)')?.matches ||
+  'ontouchstart' in (globalThis.window ?? {});
+export const IS_MOBILE = IS_TOUCH && screen != null && Math.min(screen.width, screen.height) < 900;
 
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(globalThis.location?.search ?? '');
 export const DEBUG = params.has('debug');
 export const PARAMS = params;
 
@@ -27,7 +28,7 @@ export function applyQualityProfile(name) {
 }
 
 export function refreshSavedGraphics() {
-  SAVED_GRAPHICS = graphicsPreferences(readSave()?.graphics);
+  SAVED_GRAPHICS = graphicsPreferences(globalThis.window ? readSave()?.graphics : undefined);
   applyQualityProfile(QUALITY_OVERRIDE ?? (SAVED_GRAPHICS.choice === 'auto'
     ? SAVED_GRAPHICS.automatic ?? DEFAULT_QUALITY : SAVED_GRAPHICS.choice));
 }

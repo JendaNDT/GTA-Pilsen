@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-globalThis.window = {};
-globalThis.location = { search: '' };
-globalThis.matchMedia = () => ({ matches: false });
-const { puddleAt } = await import('../src/world/puddles.js');
-const { wheelTrail } = await import('../src/fx/wheel-trails.js');
-const { RC } = await import('../src/config.js');
+import { puddleAt } from '../src/world/puddles.js';
+import { wheelTrail } from '../src/fx/wheel-trails.js';
+import { RC } from '../src/config.js';
+
 test('prach vzniká na suché polní cestě a v trávě, odstřik na mokré rovině uvnitř kaluže', () => {
   const road = { road: 0, dist: 0 },
     world = {

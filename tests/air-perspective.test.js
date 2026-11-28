@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { waterFogMap } = await import('../src/world/air-perspective.js');
+import { waterFogMap } from '../src/world/air-perspective.js';
 
 test('mapa říční mlhy vychází z vody, zohledňuje výšku a směrem od břehu slábne', () => {
   const mask = new Uint8Array(16 ** 2);

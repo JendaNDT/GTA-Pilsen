@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parts } from '../src/physics/ragdoll.js';
+import { withBrowserSearch } from './helpers/browser.js';
 
-globalThis.window = {};
-globalThis.location = { search: '?quality=medium' };
-globalThis.matchMedia = () => ({ matches: false });
+await withBrowserSearch('?quality=medium', () => import('../src/config.js'));
 const { makePedMesh, makeFallenMesh, animatePed } = await import('../src/entities/models.js');
 
 test('chůze a pád používají stejné díly a oblečení, každý chodec má vlastní kosti', () => {

@@ -3,12 +3,8 @@ import { test } from 'node:test';
 import { loadJolt } from '../src/physics/jolt.js';
 import { PhysicsWorld, layers } from '../src/physics/world.js';
 import { PlayerVehicle, vehicleSpec } from '../src/physics/vehicle.js';
-
-globalThis.window = {};
-globalThis.location = { search: '' };
-globalThis.matchMedia = () => ({ matches: false });
-const { CAR_TYPES } = await import('../src/entities/models.js');
-const { VehicleManager } = await import('../src/entities/vehicles.js');
+import { CAR_TYPES } from '../src/entities/models.js';
+import { VehicleManager } from '../src/entities/vehicles.js';
 const Jolt = await loadJolt();
 const asphalt = () => 1;
 
@@ -189,7 +185,7 @@ test('malé auto drží na suchém padesátimetrovém kruhu boční zrychlení 0
   } finally { close(); }
 });
 
-const { driveRoute } = await import('../src/game/ai-driver.js');
+import { driveRoute } from '../src/game/ai-driver.js';
 
 test('dodávka na fiktivní rampě zastaví před čárou a po uvolnění pokračuje', async () => {
   const { staticMeshBody } = await import('../src/physics/colliders.js');

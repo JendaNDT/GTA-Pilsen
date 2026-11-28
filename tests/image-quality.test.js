@@ -1,18 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const {
+import {
   decalOrder, detailFadeRange, FADE_END, FADE_START, groundAnisotropy, profilePixelRatio, temporalSharpness,
-} = await import('../src/world/image-quality.js');
-const { STONE_FADE, COARSE_FADE, SLOT_FADE } = await import('../src/world/asphalt.js');
-const { GROUND_FINE_FADE, GROUND_MID_FADE, PAVING_FADE } = await import('../src/world/materials.js');
-const {
+} from '../src/world/image-quality.js';
+import { STONE_FADE, COARSE_FADE, SLOT_FADE } from '../src/world/asphalt.js';
+import { GROUND_FINE_FADE, GROUND_MID_FADE, PAVING_FADE } from '../src/world/materials.js';
+import {
   BRUSH_FADE, GRAIN_FADE, BLOCK_FADE, SEAM_FADE, PLANK_SEAM_FADE, SEAM_WIDTH, PLANK_SEAM_WIDTH,
-} = await import('../src/world/building-nodes.js');
-const { PROFILES } = await import('../src/game/graphics-quality.js');
+} from '../src/world/building-nodes.js';
+import { PROFILES } from '../src/game/graphics-quality.js';
 
 test('jemný vzor zmizí dřív, než jeho buňka zabere méně než dva pixely', () => {
   assert.ok(FADE_START < FADE_END && FADE_END <= 0.5);
