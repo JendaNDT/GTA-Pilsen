@@ -1,5 +1,5 @@
 // Střed je v metrech světa, měřítko v obrazových bodech na metr.
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+import { clamp } from '../util/math.js';
 
 export function insideMap(area, x, z) {
   return x >= area.minX && x <= area.maxX && z >= area.minZ && z <= area.maxZ;
@@ -17,7 +17,8 @@ export class MapView {
     this.height = Math.max(1, height);
     this.fit = .9 * Math.min(this.width / (this.area.maxX - this.area.minX),
       this.height / (this.area.maxZ - this.area.minZ));
-    if (this.scale) this.scale = clamp(this.scale, this.fit, 6);
+    // Měřítko přehledu malé oblasti může překročit běžný strop přiblížení.
+    if (this.scale) this.scale = clamp(this.scale, this.fit, Math.max(this.fit, 6));
   }
 
   home(x, z) {
@@ -49,7 +50,7 @@ export class MapView {
 
   zoom(factor, u = this.width / 2, v = this.height / 2) {
     const anchor = this.world(u, v);
-    this.scale = clamp(this.scale * factor, this.fit, 6);
+    this.scale = clamp(this.scale * factor, this.fit, Math.max(this.fit, 6));
     const [ax, ay] = this.screen(anchor.x, anchor.z);
     this.move(u - ax, v - ay);
   }

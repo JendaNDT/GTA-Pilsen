@@ -1,9 +1,9 @@
 import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from 'three/webgpu';
 import { BALL_RADIUS, BALL_STARTS, HALF_LENGTH, HALF_WIDTH, POCKET_RADIUS, PoolTable } from '../physics/pool-table.js';
 import { planTableShot } from './pool-opponent.js';
+import { clamp } from '../util/math.js';
 
 const field = name => document.getElementById('pool-' + name);
-const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
 export class PoolPractice {
   constructor(bowling) {

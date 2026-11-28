@@ -7,10 +7,10 @@
 // dozadu, u kolena a lokte je to ohnutí), y = natočení kolem svislé osy, z = do strany
 // (kladné z posune konec končetiny ke straně +x). Strana 1 leží na +x, strana −1 na −x.
 import { parts } from '../physics/ragdoll.js';
+import { clamp } from '../util/math.js';
 
 const TAU = Math.PI * 2;
 const RAD = Math.PI / 180;
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 

@@ -24,8 +24,14 @@ Krok 3 přidal společné funkce `clamp`, `clamp01` a `escapeHtml` do `src/util/
 pěti zvláštních znaků HTML. Prošlo všech 465 zkoušek JavaScriptu. Všech
 835 souborů produkčního sestavení se shoduje po bajtech s krokem 2.
 
-Další je krok 4, náhrada místních funkcí pro omezení čísel a ověření otisku simulace.
-Potom následuje sjednocení ošetření textu, kontrola stylu, úprava zápisu a aktualizace Vite.
+První skupina kroku 4 převedla mapu, počasí, vodu, cyklistickou síť, postavy,
+fasády a trénink kulečníku na společnou funkci. Malé oblasti na mapě mají
+ověřený stejný strop přiblížení při zvětšování i změně velikosti okna.
+Prošlo 466 zkoušek JavaScriptu, produkční sestavení a šest zkoušek v Chromiu.
+Otisk simulace odpovídal referenci ve WebGL 2 i WebGPU.
+
+V kroku 4 zbývá převést vozidla, pohyb hráče a řízení provozu. Potom následuje
+sjednocení ošetření textu, kontrola stylu, úprava zápisu a aktualizace Vite.
 
 # Oprava kolony na Americké
 

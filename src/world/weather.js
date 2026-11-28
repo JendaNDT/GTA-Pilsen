@@ -1,3 +1,5 @@
+import { clamp01 } from '../util/math.js';
+
 // Herní měsíční váhy pro západní Čechy. Nejde o aktuální předpověď.
 const months = [
   // průměrná teplota, podíl srážkových, mlhavých a zatažených úseků
@@ -11,7 +13,6 @@ export const conditions = {
   fog: [0.64, 0, 0, 1], snow: [0.94, 0, 0.9, 0.36]
 };
 const blockSeconds = 3 * 3600, stepSeconds = 300;
-const clamp = value => Math.min(1, Math.max(0, value));
 const mix = (a, b, t) => a + (b - a) * t;
 
 function random(id, salt) {
@@ -37,7 +38,7 @@ export function weatherBlock(id) {
 
 function atmosphere(time, get) {
   const id = Math.floor(time / blockSeconds), current = get(id), previous = get(id - 1);
-  const t = clamp((time - id * blockSeconds) / current.transition);
+  const t = clamp01((time - id * blockSeconds) / current.transition);
   const fraction = t * t * (3 - 2 * t);
   const a = conditions[previous.kind], b = conditions[current.kind];
   return { kind: fraction < .5 ? previous.kind : current.kind, cloud: mix(a[0], b[0], fraction),
@@ -71,8 +72,8 @@ export class Weather {
     let wet = 0, snow = 0;
     for (let back = 288; back > 0; back--) {
       const state = atmosphere((step - back + .5) * stepSeconds, this.getBlock);
-      wet = clamp(wet + state.rain * .18 - (1 - state.rain) * (.014 + Math.max(0, state.temperature) * .001));
-      snow = clamp(snow + state.flakes * .057 - (1 - state.flakes) * (.004 + Math.max(0, state.temperature) * .006));
+      wet = clamp01(wet + state.rain * .18 - (1 - state.rain) * (.014 + Math.max(0, state.temperature) * .001));
+      snow = clamp01(snow + state.flakes * .057 - (1 - state.flakes) * (.004 + Math.max(0, state.temperature) * .006));
     }
     const sample = { wet, snow };
     this.waterSamples.set(step, sample);

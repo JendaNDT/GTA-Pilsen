@@ -2,6 +2,7 @@
 // leží ve stejném kvádru jako díl fyzikální postavy (physics/ragdoll.js), takže pády a nárazy
 // pracují beze změny. Díl se staví kolem svého středu (0, 0, 0); předek postavy míří na +z.
 // Původní kvádrovou postavu vrátí adresa ?postava=puvodni.
+import { clamp01 } from '../util/math.js';
 
 const search = globalThis.location?.search ?? '';
 export const ORIGINAL_CHARACTER = new URLSearchParams(search).get('postava') === 'puvodni';
@@ -203,7 +204,6 @@ export function stylizedPart(p, part, look) {
   return p;
 }
 
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const bump = (v, a, peak, b) => (v < peak ? smooth(a, peak, v) : 1 - smooth(peak, b, v));
 

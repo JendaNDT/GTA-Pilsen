@@ -12,7 +12,7 @@ test('omezení čísla vrátí příslušnou mez a zachová hodnoty uvnitř rozs
 });
 
 test('omezení podílu použije rozsah od nuly do jedné', () => {
-  assert.deepEqual([-1, 0, 0.25, 1, 2].map(clamp01), [0, 0, 0.25, 1, 1]);
+  assert.deepEqual([-1, -0, 0, 0.25, 1, 2].map(clamp01), [0, 0, 0, 0.25, 1, 1]);
 });
 
 test('ošetření pro HTML nahradí ampersand, ostré závorky a oba druhy uvozovek', () => {

@@ -6,5 +6,6 @@ export function clamp(value, min, max) {
 }
 
 export function clamp01(value) {
-  return clamp(value, 0, 1);
+  // Podíl na dolní mezi používá kladnou nulu.
+  return clamp(value, 0, 1) + 0;
 }

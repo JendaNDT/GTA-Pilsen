@@ -9,7 +9,6 @@ import { wrapAngle } from '../entities/vehicles.js';
 
 const STOP_SPEED = 0.8;
 const STATION_RADIUS = 3.7;
-const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
 export class SharedBikes {
   constructor(game) {

@@ -34,3 +34,12 @@ test('Přehled na telefonu ukáže všechny hranice a nechá prostor pro výběr
   view.move(1e8,-1e8);
   assert.ok(insideMap(area,view.x,view.z));
 });
+
+test('Mapa malé oblasti zachová měřítko přehledu i nad běžným stropem přiblížení', () => {
+  const view = new MapView({ minX: 0, maxX: 10, minZ: 0, maxZ: 10 }, 120, 100, 5, 5);
+  view.overview();
+  view.zoom(2);
+  assert.equal(view.scale, 9);
+  view.resize(100, 80);
+  assert.equal(view.scale, 7.2);
+});

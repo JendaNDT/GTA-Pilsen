@@ -1,9 +1,9 @@
 import { TurnRules } from './turns.js';
+import { clamp } from '../util/math.js';
 
 const CELL = 80;
 const SNAP = 30;
 const START_COST = 4;
-const clamp = (value, max = 1) => Math.max(0, Math.min(value, max));
 const cellKey = (col, row) => col * 65536 + row;
 const costFactor = [2.8, 2.8, 2.3, 2.3, 2, 2, 1.65, 1.65, 1.4, 1.4, 1.23, 1.18, 1.12, 1.2, 1.12, 1.45, 1.12, 1.35, 1];
 
@@ -77,7 +77,7 @@ export class CycleNetwork {
           const a = this.pack.a[segment], b = this.pack.b[segment], way = this.pack.way[segment];
           const ax = this.nodeX[a], az = this.nodeZ[a];
           const dx = this.nodeX[b] - ax, dz = this.nodeZ[b] - az;
-          const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
+          const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
           const sx = ax + dx * t, sz = az + dz * t;
           const distance = Math.hypot(sx - x, sz - z);
           if (distance <= SNAP) found.push({ segment, t, x: sx, z: sz, distance, way });

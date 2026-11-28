@@ -1,4 +1,5 @@
 import { mapWaterCurrent } from './water-current.js';
+import { clamp01 } from '../util/math.js';
 
 // Pilotní úseky ve světových souřadnicích. Rychlost Radbuzy je herní odhad.
 export const RADBUZA = { minX: 145, maxX: 300, minZ: 338, maxZ: 534, speed: 0.55, elevation: 300.95 };
@@ -11,7 +12,6 @@ const CHANNEL_SLOPE = 0.025;
 const MAX_DEPTH = 2.4;
 export const BANK_RANGE = BANK_WIDTH + (MAX_DEPTH - BANK_WIDTH * BANK_SLOPE) / CHANNEL_SLOPE;
 
-const clamp01 = x => Math.max(0, Math.min(1, x));
 const smooth = x => x * x * (3 - 2 * x);
 
 export function waterPilotAt(x, z) {

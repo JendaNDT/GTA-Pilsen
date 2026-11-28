@@ -4,6 +4,7 @@ import { color, smoothstep, texture, uv } from 'three/tsl';
 import houses from './square-fronts/houses.json' with { type: 'json' };
 import { hasNorthSquare } from './north-square.js';
 import { cellWidth, cellHeight, columns, crownLine, facadeY } from './square-gables.js';
+import { clamp } from '../util/math.js';
 
 const checksums = {
   '-128--128': '5ae2fb5a', '128--128': '74998e04',
@@ -19,7 +20,6 @@ const tiles = new Map(Object.entries(checksums).map(([tile, hash]) => [
   tile+'.bin', { hash, houses: houses.filter(h => h.tile===tile), path: tile },
 ]));
 export const hasSquareFronts = file => tiles.has(file);
-const clamp = THREE.MathUtils.clamp;
 
 export function squareFrontGeometry(file, pack, shell, detailed, north = null) {
   const tile=tiles.get(file);
