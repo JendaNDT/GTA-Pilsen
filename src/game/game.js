@@ -1,3 +1,4 @@
+// Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
 import { effectsRandom, simulationRandom } from './random.js';
 import { CABIN_SERVICES, PILOT_TRIP, TramCabin } from './tram-cabin.js';
 import { arrestDestination } from './police-stations.js';
@@ -18,7 +19,6 @@ import { PlayerVehicle } from '../physics/vehicle.js';
 import { cameraRailFraction } from '../world/camera-railings.js';
 import { TileColliders } from '../physics/colliders.js';
 import { CollisionView } from '../physics/debug.js';
-// Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
 import * as THREE from 'three/webgpu';
 import {
   QUALITY,

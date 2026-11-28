@@ -1,9 +1,9 @@
+// Auta: jízdní fyzika hráče, běžný provoz, zaparkovaná auta a policie.
 import { effectsRandom, simulationRandom } from '../game/random.js';
 import { blocksDeparturePlatform } from './station-walk.js';
 import { canYieldAtPullout, pulloutGap } from '../game/bus-departure.js';
 import { updateCarWheels } from './car-wheels.js';
 import { EDGE_MARGIN } from '../world/travel-bounds.js';
-// Auta: jízdní fyzika hráče, běžný provoz, zaparkovaná auta a policie.
 import { enginePower, steeringPull, releasePanels } from './damage.js';
 import { trackCarDirt } from './car-appearance.js';
 import { driveRoute } from '../game/ai-driver.js';

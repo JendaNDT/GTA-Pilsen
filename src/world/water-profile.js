@@ -1,7 +1,7 @@
+// Pilotní úseky ve světových souřadnicích. Rychlost Radbuzy je herní odhad.
 import { mapWaterCurrent } from './water-current.js';
 import { clamp01 } from '../util/math.js';
 
-// Pilotní úseky ve světových souřadnicích. Rychlost Radbuzy je herní odhad.
 export const RADBUZA = { minX: 145, maxX: 300, minZ: 338, maxZ: 534, speed: 0.55, elevation: 300.95 };
 export const OSTENDE = { minX: 1040, maxX: 1710, minZ: -3440, maxZ: -2980, speed: 0, elevation: 311.4 };
 export const WATER_PILOT_FADE = 28;

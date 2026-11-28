@@ -89,8 +89,28 @@ i minutový otisk simulace podle reference E86. Samostatný formátovací commit
 [`50d43be`](https://github.com/JendaNDT/GTA-Pilsen/commit/50d43bec675c785b8844ed7ed94bed0c3d308ab5)
 je uvedený v `.git-blame-ignore-revs`.
 
-Další je krok 8, přesun úvodních komentářů nad importy a sjednocení zápisu výjimek.
-Potom následuje aktualizace Vite a závěrečný protokol.
+Krok 8 přesunul popisy 28 modulů před první import. Číslo 76 ze zadání se při
+kontrole zdrojů nepotvrdilo. Na revizi auditu `3d79342` mělo 42 souborů
+komentář mezi prvním importem a první deklarací vlastního kódu, na výchozí
+revizi tohoto kroku `de29d34` jich bylo 46. Historie Gitu doložila 20 dřívějších
+záhlaví. Dalších osm komentářů vysvětluje celý modul, například společnou
+geometrii kašen pro kolize a výškové dotazy. Zbylých 18 poznámek patří
+ke konkrétním deklaracím, například k hodnotě zesílení brzdy nebo kresbě
+kulečníkového sukna. Ty zůstaly u příslušného kódu.
+
+Osm míst, která vyhazují chybu při načtení nebo ověření dat, používá
+`throw new Error(…)`. Porovnání pomocí Acornu ověřilo zachování všech textů
+komentářů i pořadí částí programu kromě osmi přidaných `new`.
+Sestavení před a po úpravě měla všech 835 souborů shodných po bajtech.
+SHA-256 hlavního JavaScriptu v obou případech byl
+`5208aa902e8cebd57dc9feb2a4b416d62c4cb0bf127be8c624788f001ce56eb7`.
+
+Prošly kontroly ESLintu a Prettieru a všech 467 zkoušek JavaScriptu.
+V Chromiu prošlo všech 14 zkoušek ve WebGL 2 a WebGPU, včetně spuštění hry
+s poškozenými či nedostupnými podklady, návratu k pomalu načítané ulici
+a porovnání minutové simulace s referencí E86.
+
+Další je krok 9, aktualizace Vite na 8.4.0, závěrečné měření kódu a protokol E87.
 
 # Oprava kolony na Americké
 

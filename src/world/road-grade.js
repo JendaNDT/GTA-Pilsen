@@ -1,10 +1,9 @@
-import { roadContinuations } from './road-continuation.js';
-
 // Hladký podélný profil silnic. Dřív silnice kopírovala trojúhelníky terénu po 8 m,
 // takže auto i vykreslená vozovka dostávaly v každém zlomu terénu ráz a terén
 // místy prorůstal asfaltem. Profil vzniká z výšek terénu v ose silnice, vyhlazuje se
 // po trase a v křižovatkách a u mostů navazuje na společnou výšku.
 // Všechny výpočty jsou čisté funkce nad poli, testovatelné v Node.
+import { roadContinuations } from './road-continuation.js';
 
 export const GRADE_STEP = 2; // rozteč vzorků profilu po trase (m)
 export const GRADE_SMOOTH = 7; // šířka klouzavého průměru ve vzorcích (3 průchody ≈ σ 7 m)

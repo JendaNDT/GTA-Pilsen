@@ -1,7 +1,7 @@
-import { getRandomSeed } from './random.js';
-
 // Důvod čekání je platný jen krátce po příslušném rozhodnutí řidiče.
 // Slabé odkazy dovolí hře vyřadit vozy, které opustily načtené město.
+import { getRandomSeed } from './random.js';
+
 export function createTrafficWaits(game) {
   const traffic = game.world.traffic;
   const ids = new WeakMap();

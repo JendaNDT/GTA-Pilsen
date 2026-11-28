@@ -41,9 +41,9 @@ export class StreetDetails {
     const response = await fetch((import.meta.env?.BASE_URL || '/') + 'detail/streets/' + section.name, {
       signal: AbortSignal.timeout(12000),
     });
-    if (!response.ok) throw Error('Chybí úsek ' + section.id);
+    if (!response.ok) throw new Error('Chybí úsek ' + section.id);
     const bytes = await response.arrayBuffer();
-    if (assetFingerprint(bytes) !== section.hash) throw Error('Odlišný otisk úseku ' + section.id);
+    if (assetFingerprint(bytes) !== section.hash) throw new Error('Odlišný otisk úseku ' + section.id);
     const pack = parsePack(bytes);
     if (
       pack.header.version !== 1 ||
@@ -56,7 +56,7 @@ export class StreetDetails {
           !pack.entrance.every((v) => Number.isFinite(v) && v >= 0))) ||
       !pack.front.every(Number.isFinite)
     )
-      throw Error('Neplatná data úseku ' + section.id);
+      throw new Error('Neplatná data úseku ' + section.id);
     return pack;
   }
 

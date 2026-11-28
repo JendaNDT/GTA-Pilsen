@@ -1,5 +1,6 @@
-import { fetchGraphicResponse } from './graphic-asset.js';
 // Mapové bloky se slaďují se stejným počátkem a stejnými podklady jako terén.
+import { fetchGraphicResponse } from './graphic-asset.js';
+
 const CHUNKS_PER_BLOCK = 4;
 const METERS_PER_PIXEL = 2;
 const REQUEST_LIMIT = 2;

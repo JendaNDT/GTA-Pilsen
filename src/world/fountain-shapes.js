@@ -1,6 +1,6 @@
+// Polohy hladin z OSM, směry chrličů odečtené z ortofota. U roste ve směru výtoku.
 import { ShapeUtils, Vector2 } from 'three/webgpu';
 
-// Polohy hladin z OSM, směry chrličů odečtené z ortofota. U roste ve směru výtoku.
 export const fountains = [
   {
     id: 'andel',

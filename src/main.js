@@ -1,10 +1,10 @@
+// Start hry: načtení dat, menu a hlavní smyčka.
 import { CABIN_SERVICES } from './game/tram-cabin.js';
 import { BIKE_LICENSE } from './game/bike-stations.js';
 import packageInfo from '../package.json' with { type: 'json' };
 import { PhotoMode } from './game/photo-mode.js';
 import { loadJolt } from './physics/jolt.js';
 import { PhysicsWorld } from './physics/world.js';
-// Start hry: načtení dat, menu a hlavní smyčka.
 import * as THREE from 'three/webgpu';
 import { loadAll } from './data.js';
 import { acquireSaveLock } from './game/save-session.js';

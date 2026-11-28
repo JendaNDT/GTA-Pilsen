@@ -1,7 +1,7 @@
+// Každá skříň sleduje svoje nápravy. Spřáhlo ani měch mezi skříněmi netlačí na auto podruhé.
 import { Vector3 } from 'three/webgpu';
 import { layers } from './world.js';
 
-// Každá skříň sleduje svoje nápravy. Spřáhlo ani měch mezi skříněmi netlačí na auto podruhé.
 export class TransitBodies {
   constructor(physics) {
     this.physics = physics;

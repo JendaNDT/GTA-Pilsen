@@ -1,10 +1,10 @@
+// Hráč pěšky a chodci.
 import { effectsRandom, simulationRandom } from '../game/random.js';
 import { nearStationPlatform, stationEntrance, stationTicket, stepStationWalk } from './station-walk.js';
 import { followParkTrip, parkCrossing, parkTrip } from './pedestrian-walks.js';
 import { servicePlatform, stepPassenger, waitAtDeparturePlatform } from './platform-passengers.js';
 import { EDGE_MARGIN } from '../world/travel-bounds.js';
 import { sampleWater, waterWalking } from '../world/water-profile.js';
-// Hráč pěšky a chodci.
 import { WalkingCharacter } from '../physics/character.js';
 import { makePedMesh, poseCharacter } from './models.js';
 import { LANDING_TIME, landingStrength, phaseRate } from './character-pose.js';

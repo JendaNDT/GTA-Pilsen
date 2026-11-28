@@ -1,6 +1,6 @@
+// V terénním modelu je vidět hladina. Pro kolize odhadujeme dno podle vzdálenosti od břehu.
 import { BANK_RANGE, sampleWater, waterDepthFromShore } from '../world/water-profile.js';
 
-// V terénním modelu je vidět hladina. Pro kolize odhadujeme dno podle vzdálenosti od břehu.
 export function riverBed(world, x0, z0, size) {
   const land = world.l,
     profiles = [];

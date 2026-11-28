@@ -1,7 +1,7 @@
+// Každá vrstva má vlastní mipmapy a opakuje se bez prosakování sousední knihovní textury.
 import { graphicAsset } from './graphic-asset.js';
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three/webgpu';
 
-// Každá vrstva má vlastní mipmapy a opakuje se bez prosakování sousední knihovní textury.
 export function layerAtlas({ directory, columns, rows, layers, sourceSide, side = sourceSide }, channels) {
   const maps = {};
   for (const [name, neutral] of Object.entries(channels)) {
@@ -19,7 +19,7 @@ export function layerAtlas({ directory, columns, rows, layers, sourceSide, side 
     const bitmap = await createImageBitmap(await graphicAsset('textures/' + directory + '/' + name + '.webp'));
     try {
       if (bitmap.width !== columns * sourceSide || bitmap.height !== rows * sourceSide)
-        throw Error('Neplatný rozměr atlasu ' + directory);
+        throw new Error('Neplatný rozměr atlasu ' + directory);
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = side;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });

@@ -1,8 +1,8 @@
+// Načítání herních dat (binární balíčky vyrobené skriptem tools/build_data.py).
 import { assetFingerprint } from './fingerprint.js';
 import { matchesGraphicAsset } from './world/graphic-asset.js';
 export { assetFingerprint } from './fingerprint.js';
 import { validRailSections } from './world/rail-deck.js';
-// Načítání herních dat (binární balíčky vyrobené skriptem tools/build_data.py).
 
 const TYPES = {
   i1: Int8Array,
@@ -80,7 +80,7 @@ export async function loadCityTile(file, signal, fingerprint = false) {
   const response = await fetch(`${base}detail/city/${file}`, { signal, cache: 'no-cache' });
   if (!response.ok) throw new Error(`Dlaždice centra ${file} (${response.status})`);
   const buffer = await response.arrayBuffer();
-  if (!matchesGraphicAsset('detail/city/' + file, buffer)) throw Error('Nesouhlasí otisk městské dlaždice ' + file);
+  if (!matchesGraphicAsset('detail/city/' + file, buffer)) throw new Error('Nesouhlasí otisk městské dlaždice ' + file);
   const pack = parsePack(buffer);
   if (fingerprint) pack.fileHash = assetFingerprint(buffer);
   return pack;

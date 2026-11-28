@@ -1,9 +1,9 @@
+// Měřené městské dlaždice a vlastní model vodního hamru.
 import { gateSite } from './dominanty/gate-collision.js';
 import { sheets, dressSurvey } from './dominanty/survey.js';
 import { Exterior, exteriorMaterial } from './dominanty/mesh.js';
 import { measuredDetails } from './dominanty/measured-details.js';
 import { outerTiles, buildOuterSite } from './dominanty/outer-sites.js';
-// Měřené městské dlaždice a vlastní model vodního hamru.
 import { canopyTile, stationMaterials, stationSurfaces, stationTile } from './station-building.js';
 import { alignTheatreTerrace, theatreMaterial, theatreSurfaces, theatreTile } from './theatre.js';
 import {

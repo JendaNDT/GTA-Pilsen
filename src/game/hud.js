@@ -1,5 +1,5 @@
-import { formatDay, formatTime, WEEKDAYS, weekday } from './clock.js';
 // Ukazatele na obrazovce, minimapa a velká mapa.
+import { formatDay, formatTime, WEEKDAYS, weekday } from './clock.js';
 import { CHUNK, DRIVABLE_MAX, RC, LC, BF } from '../config.js';
 
 const $ = (id) => document.getElementById(id);

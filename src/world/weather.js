@@ -1,6 +1,6 @@
+// Herní měsíční váhy pro západní Čechy. Nejde o aktuální předpověď.
 import { clamp01 } from '../util/math.js';
 
-// Herní měsíční váhy pro západní Čechy. Nejde o aktuální předpověď.
 const months = [
   // průměrná teplota, podíl srážkových, mlhavých a zatažených úseků
   [-1, 0.26, 0.16, 0.32],

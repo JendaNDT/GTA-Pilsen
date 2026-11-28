@@ -1,9 +1,9 @@
+// Některé krátké podjezdy vedl původní model přes vršek náspu.
+// Spodní vozovka propojí odkryté konce. Terén nad průjezdným prostorem dál nese horní cestu.
 import { DRIVABLE_MAX, RF } from '../config.js';
 import { pathNormal } from './road-profile.js';
 import { Tunnel } from './tunnels.js';
 
-// Některé krátké podjezdy vedl původní model přes vršek náspu.
-// Spodní vozovka propojí odkryté konce. Terén nad průjezdným prostorem dál nese horní cestu.
 export function coveredRoads(world) {
   const result = new Map(),
     { r, rpx, rpz, rpy, rOff } = world;

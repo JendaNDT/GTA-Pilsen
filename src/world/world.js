@@ -1,3 +1,4 @@
+// Herní svět: dekódování dat, prostorové indexy, kolize, silniční graf.
 import { coveredRoads, coveredHeight } from './covered-roads.js';
 import { museumWaterPolygon } from './sady-layout.js';
 import { indexWaterCurrents } from './water-current.js';
@@ -11,7 +12,6 @@ import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from 
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
 import { indexLampSurvey, streetLamps } from './lamps.js';
 import { breakableId, Breakables } from '../physics/breakables.js';
-// Herní svět: dekódování dat, prostorové indexy, kolize, silniční graf.
 import { PARAMS, CHUNK, COLL_CELL, DRIVABLE_MAX, RF, RC, LC, BF, BK } from '../config.js';
 import { measuredRailDeck, segmentHalfWidth } from './rail-deck.js';
 import { Structures } from './structures.js';

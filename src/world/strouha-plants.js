@@ -1,7 +1,7 @@
+// Jedna síť na dlaždici: dlouhé listy kosatců a orobince, při kraji i plovoucí lekníny.
 import { SolidBuf } from './solid-buffer.js';
 import { inLawn } from './sady-layout.js';
 
-// Jedna síť na dlaždici: dlouhé listy kosatců a orobince, při kraji i plovoucí lekníny.
 export function bankPlants(world, patches, detail) {
   const buffer = new SolidBuf(),
     spacing = detail ? 1.02 : 1.68;

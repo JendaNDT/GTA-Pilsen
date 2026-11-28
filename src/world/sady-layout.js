@@ -1,6 +1,6 @@
+// Obrys Smetanových sadů, osy pěšin, pomník, pítko a lavičky z místního výřezu OSM.
 import { easternBeds, easternBenches, easternLawns, easternSites, easternWalks } from './strouha-layout.js';
 
-// Obrys Smetanových sadů, osy pěšin, pomník, pítko a lavičky z místního výřezu OSM.
 export const lawn = [
   [-247.3, 243.1],
   [-289.3, 261.2],

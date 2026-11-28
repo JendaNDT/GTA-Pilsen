@@ -1,9 +1,9 @@
+// Stejná síť pro pevná tělesa v Joltu, výšku povrchu, pěší kolizi a kameru.
 import { Ray, Triangle, Vector3 } from 'three/webgpu';
 import { Octree } from 'three/addons/math/Octree.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
 import { fountains, fountainBowl, fountainSculpture } from './fountain-shapes.js';
 
-// Stejná síť pro pevná tělesa v Joltu, výšku povrchu, pěší kolizi a kameru.
 export function createFountainSites(world) {
   const tiles = new Map();
   for (const spec of fountains) {

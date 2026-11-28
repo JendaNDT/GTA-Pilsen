@@ -1,3 +1,4 @@
+// Stavba 3D geometrie po dlaždicích: budovy, silnice, koleje, stromy.
 import { coveredFaces, coveredFloor, coveredHeight } from './covered-roads.js';
 import { START_RADIUS, inStartArea } from './start-area.js';
 import { paintStadium } from './dominanty/grounds.js';
@@ -15,7 +16,6 @@ import { attachRoadFurniture } from './road-furniture.js';
 import { prazdrojThickness } from './prazdroj-bridge.js';
 import { roadStations } from './road-surface.js';
 import { BRIDGE_THICKNESS, densePath, offsetDeck, pathNormal } from './road-profile.js';
-// Stavba 3D geometrie po dlaždicích: budovy, silnice, koleje, stromy.
 import * as THREE from 'three/webgpu';
 import { hash } from './hash.js';
 import { railingFaces } from '../physics/railings.js';

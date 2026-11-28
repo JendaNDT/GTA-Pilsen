@@ -1,6 +1,6 @@
+// Obloha, světla, stíny a denní doba. (Terén a povrch země kreslí chunks.js.)
 import { windowSchedule } from './night-lights.js';
 import { updateTreeSeason } from './vegetation.js';
-// Obloha, světla, stíny a denní doba. (Terén a povrch země kreslí chunks.js.)
 import { makeSunFlare } from './sun-flare.js';
 import { CloudLayer, cloudShadow } from './cloud-layer.js';
 import { cloudCover, weatherFog } from './weather-surfaces.js';

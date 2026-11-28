@@ -1,8 +1,8 @@
+// Rozsahy v ověřených městských listech označují pouze průčelí a střešní plochy do náměstí.
+// Souřadnice jsou v metrech, výšky vůči výškovému počátku hry.
 import * as THREE from 'three/webgpu';
 import { color, smoothstep, texture, uv } from 'three/tsl';
 
-// Rozsahy v ověřených městských listech označují pouze průčelí a střešní plochy do náměstí.
-// Souřadnice jsou v metrech, výšky vůči výškovému počátku hry.
 const west = [
   {
     address: 40,

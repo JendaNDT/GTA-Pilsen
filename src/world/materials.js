@@ -1,5 +1,5 @@
-import { stationPaving } from './station-forecourt.js';
 // Materiály světa. Fasády domů, povrch země i voda se dokreslují přímo v shaderu.
+import { stationPaving } from './station-forecourt.js';
 import * as THREE from 'three/webgpu';
 import {
   attribute,

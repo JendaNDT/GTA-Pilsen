@@ -1,7 +1,7 @@
+// Zakázky (rozvoz jídla), objevování památek, navigace k cíli.
 import { simulationRandom } from './random.js';
 import { makePizzaBox } from '../entities/bike-model.js';
 import { ACTIVITY_COLOR } from './activity-sites.js';
-// Zakázky (rozvoz jídla), objevování památek, navigace k cíli.
 import { WalkingGuide } from './walking-guide.js';
 import { PIZZERIAS, pizzaOrder } from './pizza-offers.js';
 import { atPizzaDoor, pizzaResult } from './pizza.js';

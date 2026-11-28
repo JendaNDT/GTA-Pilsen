@@ -15,7 +15,7 @@ export function roomAtlas() {
     .then((blob) => createImageBitmap(blob))
     .then((bitmap) => {
       try {
-        if (bitmap.width !== 1536 || bitmap.height !== 960) throw Error('Nesprávný rozměr atlasu interiérů.');
+        if (bitmap.width !== 1536 || bitmap.height !== 960) throw new Error('Nesprávný rozměr atlasu interiérů.');
         const canvas = document.createElement('canvas');
         canvas.width = bitmap.width;
         canvas.height = bitmap.height;

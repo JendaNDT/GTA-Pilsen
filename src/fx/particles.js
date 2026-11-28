@@ -1,5 +1,5 @@
-import { effectsRandom } from '../game/random.js';
 // Všechny efekty používají společné místo v jedné instancované geometrii.
+import { effectsRandom } from '../game/random.js';
 import {
   Color,
   DynamicDrawUsage,

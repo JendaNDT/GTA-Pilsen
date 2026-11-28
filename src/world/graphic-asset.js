@@ -10,9 +10,9 @@ export function matchesGraphicAsset(path, bytes) {
 
 export async function fetchGraphicResponse(path, url, options) {
   const response = await fetch(url, options);
-  if (!response.ok) throw Error('Nedostupný soubor ' + path);
+  if (!response.ok) throw new Error('Nedostupný soubor ' + path);
   const bytes = await response.arrayBuffer();
-  if (!matchesGraphicAsset(path, bytes)) throw Error('Obsah neodpovídá vydání hry: ' + path);
+  if (!matchesGraphicAsset(path, bytes)) throw new Error('Obsah neodpovídá vydání hry: ' + path);
   return new Response(bytes, {
     headers: { 'Content-Type': response.headers.get('content-type') || 'application/octet-stream' },
   });
