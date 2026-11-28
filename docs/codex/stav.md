@@ -61,8 +61,36 @@ Použitý ESLint 9.39.5 prošel i na nejnižší podporované verzi řady Node.j
 podporu. [Požadavky ESLintu 10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) ·
 [Přehled podpory verzí](https://eslint.org/version-support/)
 
-Další je krok 7, jednorázové přeformátování po výslovném souhlasu autora.
-Potom následuje přesun úvodních komentářů a aktualizace Vite.
+Krok 7 sjednotil zápis 444 souborů pomocí Prettieru 3.10.1. Příkaz
+`npm run format` upraví zdroje, testy a nástroje. Příkaz `npm run format:check`
+ověří zápis i při každém spuštění rychlých kontrol na GitHubu. Mapová data,
+referenční JSON a SVG jsou z formátování vyloučené.
+
+Při srovnání se stejnou konfigurací měl hlavní soubor JavaScriptu před úpravou
+SHA-256 `74b0d322885ed402209607b5c33e06400397d8f378021e706912b80ac7ccb6a1`
+a po úpravě `5208aa902e8cebd57dc9feb2a4b416d62c4cb0bf127be8c624788f001ce56eb7`.
+Liší se v něm jen jméno odkazovaného souboru fyziky. Ve stylu velké mapy přibyla
+po čárce v každém ze čtyř výrazů pro odsazení okrajů jedna mezera.
+Ve vstupním HTML, manifestu a třech souborech JavaScriptu se změnila jména
+sestavených souborů v odkazech. Po zohlednění těchto odkazů a čtyř mezer bylo
+všech 21 položek vytvořených sestavovacím nástrojem shodných po bajtech.
+
+Při druhém spuštění formátovače se všech 474 kontrolovaných souborů shodovalo.
+Doplňková kontrola Prettieru `--debug-check` prošla u 473 původních souborů.
+U zkoušky měření snímku narazil její výpis na hodnotu `BigInt`. Předchozí
+i upravený zápis této zkoušky dal při nezávislém porovnání pomocí Acornu
+stejný syntaktický strom. Prošla instalace z uzamčených verzí, ESLint,
+kontrola formátu, všech 467 zkoušek JavaScriptu i sestavení. V Pythonu prošlo
+34 zkoušek a jedna se přeskočila.
+
+V Chromiu prošlo 14 zkoušek na závěrečném sestavení. Ve WebGL 2 i WebGPU
+prošel rozpočet nízké předvolby, chůze a jízda, dotykové ovládání, nabídky
+i minutový otisk simulace podle reference E86. Samostatný formátovací commit
+[`50d43be`](https://github.com/JendaNDT/GTA-Pilsen/commit/50d43bec675c785b8844ed7ed94bed0c3d308ab5)
+je uvedený v `.git-blame-ignore-revs`.
+
+Další je krok 8, přesun úvodních komentářů nad importy a sjednocení zápisu výjimek.
+Potom následuje aktualizace Vite a závěrečný protokol.
 
 # Oprava kolony na Americké
 
