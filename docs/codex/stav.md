@@ -46,8 +46,23 @@ jednu funkci pro ošetření textu v HTML. Prošlo všech 467 zkoušek JavaScrip
 a produkční sestavení. Ve WebGL 2 a WebGPU prošlo celkem 20 zkoušek, včetně
 minutového otisku, celého rozvozu s přestupem a celé směny tramvaje.
 
-Další je krok 6, automatická kontrola kódu pomocí ESLintu. Pak následuje
-úprava zápisu a aktualizace Vite.
+Krok 6 přidal `npm run lint` do pracovního postupu i do kontroly `rychle` na
+GitHubu. ESLint rozlišuje prohlížeč a Node a kontroluje herní kód, testy
+i nástroje. Odstraněno bylo devět nepoužitých proměnných, včetně dvou ve
+vývozním nástroji Godotu. Zkouška záměrně chybného vstupu ověřila hlášení
+nepoužité i neznámé proměnné. Prošlo čisté nainstalování závislostí, kontrola
+kódu, všech 467 zkoušek JavaScriptu a produkční sestavení. V Pythonu prošlo
+34 zkoušek a jedna se přeskočila. Prošlo také 16 zkoušek v Chromiu ve WebGL 2
+a WebGPU, včetně minutového otisku a čitelnosti nabídky O hře. Měřicí nástroj
+ve WebGPU rozbil všech deset zkušebních lamp.
+
+Použitý ESLint 9.39.5 prošel i na nejnižší podporované verzi řady Node.js 22
+(22.12.0). ESLint 10 v této řadě vyžaduje nejméně 22.13.0 a řada 9 už je mimo
+podporu. [Požadavky ESLintu 10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) ·
+[Přehled podpory verzí](https://eslint.org/version-support/)
+
+Další je krok 7, jednorázové přeformátování po výslovném souhlasu autora.
+Potom následuje přesun úvodních komentářů a aktualizace Vite.
 
 # Oprava kolony na Americké
 

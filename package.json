@@ -10,6 +10,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "preview": "vite preview --host",
+    "lint": "eslint . --max-warnings 0",
     "test": "node --test tests/*.test.js",
     "test:python": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "test:e2e": "playwright test"
@@ -19,9 +20,12 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@eslint/js": "9.39.5",
     "@playwright/test": "^1.65.1",
     "acorn": "8.19.0",
     "acorn-walk": "8.3.5",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
     "picomatch": "file:vendor/picomatch",
     "vite": "^8.3.8"
   },

@@ -236,6 +236,7 @@ Výsledek je ve složce `dist/` – obyčejné statické soubory, které jde nah
 
 [Plán oprav po auditu](docs/plan-oprav-po-auditu.md) · [Stav jednotlivých etap](docs/codex/stav.md)
 
+Příkaz `npm run lint` spustí stejnou kontrolu JavaScriptu jako GitHub Actions.
 Nástroj `node tools/code_metrics.mjs` vypíše velikost a složitost herního kódu ve formátu JSON.
 [Výchozí hodnoty a způsob měření](docs/E87/mereni-kodu.md)
 
@@ -482,6 +483,8 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
   vychází z verze 4.0.7 a odstraňuje zaseknutí při opakovaných vzorech hledání souborů.
 - Nástroj pro měření kódu používá Acorn a acorn-walk pod licencí MIT.
   [Projekt Acorn](https://github.com/acornjs/acorn)
+- Kontrolu kódu zajišťuje ESLint s balíčky `@eslint/js` a `globals` pod licencí MIT.
+  [ESLint](https://github.com/eslint/eslint) · [globals](https://github.com/sindresorhus/globals)
 
 - Mapová data © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL. Ze stejného výřezu vzniká také síť cest pro cyklistickou navigaci.
 - Terén vychází z digitálního modelu reliéfu DMR 5G a výšky budov z rozdílu digitálního modelu

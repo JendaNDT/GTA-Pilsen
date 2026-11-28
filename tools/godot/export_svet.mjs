@@ -71,7 +71,7 @@ const forgeIndex = world.buildingAt(FORGE.x, FORGE.z);
 const heritageCells = new Map();
 const buildingLists = new Map();
 const replaced = new Set();
-for (const [x, z, name, bounds, replacements] of heritageManifest.tiles) {
+for (const [x, z, name, , replacements] of heritageManifest.tiles) {
   const ci = world.chunkIndex(x, z);
   if (ci >= 0) heritageCells.set(ci, { name, replacements });
   for (const i of replacements) replaced.add(i);
@@ -106,7 +106,6 @@ const landIndex = ch.buildLandIndex(world, districts);
 
 // ------------------------------------------------------------------ pomocníci
 const f32 = (a) => Float32Array.from(a);
-const rgb8 = (col, k = 1) => col.map((v) => Math.max(0, Math.min(255, Math.round(v * k * 255))));
 
 function tileOrigin(ci) {
   const cx = ci % world.cols, cz = Math.floor(ci / world.cols);

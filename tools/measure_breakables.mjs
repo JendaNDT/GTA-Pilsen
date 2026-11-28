@@ -18,8 +18,8 @@ try {
   await page.waitForFunction(() => window.__ready, null, {timeout: 120_000});
   await page.getByRole('button', {name: 'Hrát', exact: true}).click();
   const result = await page.evaluate(async () => {
-    __freeze(true);
-    const g = __game, {physics, lampBodies} = g, {Jolt, bodies} = physics;
+    window.__freeze(true);
+    const g = window.__game, {physics, lampBodies} = g, {Jolt, bodies} = physics;
     const device = g.renderer.backend.device;
     if (!device?.queue) throw new Error('Pro úplné měření snímku je potřeba WebGPU.');
     const {x, y, z} = g.focus;

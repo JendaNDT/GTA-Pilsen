@@ -704,7 +704,8 @@ test('E75 – na zelenou chodec počká na zadní nárazník a po uvolnění zeb
   const result = await page.evaluate(async () => {
     const g = __game, w = g.world, t = w.traffic;
     const c = t.controls.find(head => head.id === 3073913683 && head.kind === 'signal').group.crossings[0];
-    for (t.time = 0; t.time < 200 && t.phase(c.group) !== 'walk'; t.time += 0.25) {}
+    t.time = 0;
+    while (t.time < 200 && t.phase(c.group) !== 'walk') t.time += 0.25;
     const green = t.phase(c.group) === 'walk';
     const walker = g.peds.spawnAt(...c.a, Math.atan2(c.dx, c.dz));
     g.player.place(c.a[0] - 18 * c.dx, c.a[1] - 18 * c.dz);
@@ -741,7 +742,8 @@ async function crossingApproach(page, info, weather, speed, gap) {
   const result = await page.evaluate(async ({ speed, gap }) => {
     const g = __game, t = g.world.traffic;
     const c = t.crossings.find(crossing => crossing.id === 10975);
-    for (t.time = 0; t.time < 200 && t.phase(c.group) !== 'walk'; t.time += 0.25) {}
+    t.time = 0;
+    while (t.time < 200 && t.phase(c.group) !== 'walk') t.time += 0.25;
     const dx = -c.dz, dz = c.dx;
     g.player.place(c.a[0] - 18 * c.dx, c.a[1] - 18 * c.dz);
     for (let i = 0; i < 60; i++) {
@@ -796,7 +798,8 @@ async function transitApproach(page, info, scenario, shouldWait = true) {
     const c = t.crossings.find(crossing => crossing.id === crossingId);
     const vehicle = transit.vehicles.find(v => trip ? v.event.trip.id === trip :
       v.isTram && v.route.ref === '4' && v.route.from === 'Univerzita');
-    for (t.time = 0; t.time < 200 && t.phase(c.group) !== 'walk'; t.time += 0.25) {}
+    t.time = 0;
+    while (t.time < 200 && t.phase(c.group) !== 'walk') t.time += 0.25;
     const walker = g.peds.spawnAt(...c.a, Math.atan2(c.dx, c.dz));
     g.player.place(c.a[0] - 18 * c.dx, c.a[1] - 18 * c.dz);
     for (let i = 0; i < 60; i++) {
@@ -854,7 +857,8 @@ test('E79 – na Klatovské běžná stopa autobusu 39 zavede záď nad zebru', 
     const bus = transit.vehicles.find(v => v.event.trip.id === '689189');
     transit.vehicles = [bus];
     const observer = bus.route.posAt(7392, 0, {});
-    for (t.time = 0; t.time < 200 && t.phase(c.group) !== 'walk'; t.time += 0.25) {}
+    t.time = 0;
+    while (t.time < 200 && t.phase(c.group) !== 'walk') t.time += 0.25;
     Object.assign(bus, { wait: 0, doorsOpen: false, stopTarget: null });
     let warned = false, firstHit = false, tailAfterWarning = false, cleared = false;
     // Polohu posouvá zkouška, jízdní pruh a natočení vozu vybere běžné řízení linky.

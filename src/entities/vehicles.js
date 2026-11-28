@@ -10,7 +10,7 @@ import { driveRoute } from '../game/ai-driver.js';
 import { opposingLeftTurns, laneTurn, oncomingDistance, pathClearance, turnDistance, turnPoint } from '../game/ai-turn.js';
 import * as THREE from 'three/webgpu';
 import { CAR_TYPES, CAR_COLORS, makeCarMesh } from './models.js';
-import { QUALITY, RC, RF, DRIVABLE_MAX, CHUNK } from '../config.js';
+import { QUALITY, RC, RF } from '../config.js';
 import { clamp } from '../util/math.js';
 
 const _pt = { x: 0, z: 0, tx: 0, tz: 1 };
@@ -1212,7 +1212,6 @@ export class VehicleManager {
 
   // ------------------------------------------------------------- update ----
   update(dt, player, cam, heavy) {
-    const w = this.world;
     const px = player.x, pz = player.z;
     // doplňování provozu a zaparkovaných aut
     this.spawnTimer -= dt;

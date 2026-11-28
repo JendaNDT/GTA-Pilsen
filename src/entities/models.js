@@ -434,7 +434,6 @@ function simpleCarGeometry(type) {
   const panels = {};
   shellPanels(body, type, ride, bodyH, panels);
   const cabL = len - hood - trunk - 0.25;
-  const cabZ = (trunk - hood) / 2 * -1 + 0;      // posun kabiny: kapota vpředu (+z)
   const cabY = ride + bodyH;
   const cabH = h - cabY;
   const zc = -(hood - trunk) / 2;

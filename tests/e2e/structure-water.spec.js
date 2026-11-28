@@ -15,12 +15,12 @@ test('E22 – čtyři měřené díly jezů se vykreslí u hladiny @webgpu', asy
       const x = coarse[first],
         z = coarse[first + 2];
       let item;
-      do {
+      while (true) {
         chunks.update(x, z, 300, 20, world.heightAt(x, z) + 6);
         item = chunks.chunks.get(ci)?.structure;
         if (item && item.mesh.geometry !== item.core) break;
         await new Promise((resolve) => setTimeout(resolve, 20));
-      } while (true);
+      }
       const vertices = item.mesh.geometry.getAttribute('position');
       for (const part of parts) {
         let max = -Infinity,

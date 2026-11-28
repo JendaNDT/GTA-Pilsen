@@ -29,7 +29,7 @@ test('E06 – půlnoc, odjezdy, pauza a uložené nastavení hodin', async ({ pa
 
   await page.evaluate(() => {
     const g = window.__game;
-    const [name, x, z] = g.transit.timetable.stops.find(([name]) => name === 'Sady Pětatřicátníků');
+    const [, x, z] = g.transit.timetable.stops.find(([name]) => name === 'Sady Pětatřicátníků');
     g.player.place(x, z);
     window.__setClock('2026-11-15', 22.5);
   });

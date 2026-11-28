@@ -83,7 +83,7 @@ function dressFace(buf, w, pack, pos, normals, roofs, kind, start, end) {
   }
   const width = right - left,
     height = top - bottom;
-  const [wall, roof, bay, floor, base] = styles[kind];
+  const [wall, roof, bay, floor] = styles[kind];
   const onRoof = roofs.has(first),
     highest = top + w.baseElevation;
   const maxFloors = kind === 'church' || kind === 'friary' ? 1 : 6;

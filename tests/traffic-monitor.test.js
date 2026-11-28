@@ -10,7 +10,7 @@ function monitorScenario() {
   const traffic = { controls: [head], light: () => 'green', enterJunction() {}, time: 0 };
   const transit = { route: { type: 'tram', ref: '1' }, footprints: [{}] };
   const game = { vehicles: { cars: [] }, transit: { vehicles: [transit] }, world: { traffic }, player: { x: 0, z: 0 }, onCrash() {} };
-  return { game, head, traffic, transit, waits: createTrafficWaits(game), monitor: window.observeTraffic(game) };
+  return { game, head, traffic, transit, waits: createTrafficWaits(game), monitor: globalThis.window.observeTraffic(game) };
 }
 
 test('pozorovatel sleduje řadu přes články MHD, pozná cyklus i nástup cestujících', () => {

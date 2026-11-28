@@ -2056,7 +2056,7 @@ export class ChunkManager {
     this.update(x, z, view, 0, y, true);
     const total = Math.max(1, this.pendingStart);
     let detailDeadline;
-    do {
+    while (true) {
       this.update(x, z, view, 6, y, true);
       progress?.(Math.min(1, 1 - this.pendingStart / total));
       if (!this.pendingStart) {
@@ -2066,7 +2066,7 @@ export class ChunkManager {
           || performance.now() >= detailDeadline) break;
       }
       await new Promise(resolve => setTimeout(resolve, this.pendingStart ? 0 : 16));
-    } while (true);
+    }
   }
 
   /** Udržuje načtené dlaždice kolem bodu; za jedno volání provede nejvýš `budget` kroků stavby. */

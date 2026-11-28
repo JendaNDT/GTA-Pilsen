@@ -4,7 +4,7 @@ import { SolidBuf } from './solid-buffer.js';
 import { attachRoadFurniture } from './road-furniture.js';
 
 const pixel=(x,y)=>[x/1024,1-y/512];
-const plaster=pixel(40,435), pale=pixel(120,435), metal=pixel(200,435), lead=pixel(280,435);
+const plaster=pixel(40,435), pale=pixel(120,435), metal=pixel(200,435);
 const coping=pixel(360,435), render=pixel(440,435);
 export function pavilionGeometry(site) {
   const pos=[], uv=[];
