@@ -37,8 +37,17 @@ Prošlo všech 466 zkoušek JavaScriptu, produkční sestavení a všech 18 záv
 zkoušek v Chromiu. Minutový otisk odpovídal původní referenci ve WebGL 2 i WebGPU.
 V obou režimech prošla i zkouška přednosti linky 20 při odbočení z Americké.
 
-Další je krok 5, sjednocení ošetření textu v herním rozhraní. Pak následuje
-kontrola stylu, úprava zápisu a aktualizace Vite.
+Krok 5 sjednotil ošetření textu v pokynech k zakázkám, směnám MHD a aktivitám
+i v nápovědě u tlačítka F. Nová zkouška v původní verzi ukázala, že prohlížeč
+vyložil část názvu zastávky v lomených závorkách jako značku HTML. Po úpravě
+je při nástupu i výstupu vidět celý název. Samostatná zkouška pokrývá také
+číslo linky, název zastávky a stanoviště ve směně. Měření kódu teď eviduje
+jednu funkci pro ošetření textu v HTML. Prošlo všech 467 zkoušek JavaScriptu
+a produkční sestavení. Ve WebGL 2 a WebGPU prošlo celkem 20 zkoušek, včetně
+minutového otisku, celého rozvozu s přestupem a celé směny tramvaje.
+
+Další je krok 6, automatická kontrola kódu pomocí ESLintu. Pak následuje
+úprava zápisu a aktualizace Vite.
 
 # Oprava kolony na Americké
 

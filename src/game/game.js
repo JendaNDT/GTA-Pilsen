@@ -55,11 +55,11 @@ import { readSave, SAVE_KEY } from './save-data.js';
 import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
 import { profilePixelRatio } from '../world/image-quality.js';
 import { clamp } from '../util/math.js';
+import { escapeHtml } from '../util/html.js';
 
 const _road = {};
 const _v = new THREE.Vector3();
 const START = { x: -42, z: 52 };
-const plain = (text) => String(text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 export class Game {
   constructor(renderer, data, physics) {
@@ -1295,25 +1295,25 @@ export class Game {
       let html = '', actionLabel;
       if (this.mode === 'foot') {
         actionLabel = this._footAction()?.label;
-        if (actionLabel) html = `<kbd>${key}</kbd>${plain(actionLabel)}`;
+        if (actionLabel) html = `<kbd>${key}</kbd>${escapeHtml(actionLabel)}`;
         else if (this.player.swimming) html = 'Plaveš…';
       } else if (this.mode === 'bike') {
         actionLabel = this.bikes.rideLabel();
-        html = `<kbd>${key}</kbd>${plain(actionLabel)}`;
+        html = `<kbd>${key}</kbd>${escapeHtml(actionLabel)}`;
       } else if (this.shifts.active) {
         html = IS_TOUCH ? '▲ Plyn · ▼ Brzda · F Dveře' : 'W Plyn · S Brzda · F Dveře';
       } else if (this.cabin) {
         actionLabel = this.cabin.action;
         const closed = actionLabel === 'Vystoupit' && (!this.ride.canAlight || this.ride.doorFraction < 0.85);
-        html = closed ? 'Dveře jsou zavřené' : actionLabel ? `<kbd>${key}</kbd>${actionLabel}` : 'Přejdi k sedadlu nebo ke dveřím';
+        html = closed ? 'Dveře jsou zavřené' : actionLabel ? `<kbd>${key}</kbd>${escapeHtml(actionLabel)}` : 'Přejdi k sedadlu nebo ke dveřím';
         const stop = this.ride.stops[this.ride.stopIndex];
-        if (stop) html += ` · ${plain(stop[1])}`;
+        if (stop) html += ` · ${escapeHtml(stop[1])}`;
         if (this.ride.event.trip.exit && this.ride.stopIndex === this.ride.stops.length - 1) html += ' · poslední zastávka na mapě';
       } else if (this.mode === 'transit') {
         const ride = this.ride, st = ride.stops[ride.stopIndex];
         const boundary = ride.event.trip.exit && ride.stopIndex === ride.stops.length - 1;
-        if (ride.canAlight) html = `<kbd>${key}</kbd>Vystoupit · ${plain(st[1])}`;
-        else if (st) html = `Příští zastávka · ${plain(st[1])}`;
+        if (ride.canAlight) html = `<kbd>${key}</kbd>Vystoupit · ${escapeHtml(st[1])}`;
+        else if (st) html = `Příští zastávka · ${escapeHtml(st[1])}`;
         if (boundary) html += ' · poslední zastávka na mapě';
       } else if (this.mode === 'heli' && this.heli.landed && this.heli.speed < 2) html = `<kbd>${key}</kbd>Vystoupit`;
       hud.prompt(html, actionLabel);

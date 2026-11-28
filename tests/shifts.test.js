@@ -8,6 +8,20 @@ import { Shifts } from '../src/game/shift.js';
 
 const timetable = new Timetable(JSON.parse(readFileSync(new URL('../public/data/timetable.json', import.meta.url))));
 
+test('pokyny směny vloží linku, zastávku i stanoviště do HTML jako text', () => {
+  let html;
+  const shifts = new Shifts({ clock: { now: 100 }, hud: { mission: value => { html = value; } } });
+  shifts.active = {
+    offer: { type: 'tram', ref: '1 & <sever>' },
+    index: 0,
+    stops: [{ name: 'Zahrada & <východ>', platform: 'A "sever"', s: 40, arrive: 120, depart: 150 }],
+    vehicle: { s: 0, v: 2 },
+  };
+  shifts.show();
+  assert.ok(html.includes('1 &amp; &lt;sever&gt; · směna</b>'));
+  assert.ok(html.includes('<b>Zahrada &amp; &lt;východ&gt;</b> · st. A &quot;sever&quot;'));
+});
+
 test('E11 nabízí úseky všech tří druhů MHD v obou směrech ve všední den i o víkendu', () => {
   const clock = new GameClock(timetable.monday);
   for (const [day, hour] of [['2026-11-09', 9], ['2026-11-14', 15], ['2026-11-17', 23.99]]) {

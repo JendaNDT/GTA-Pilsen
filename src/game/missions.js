@@ -11,12 +11,12 @@ import { makeBeacon, makePedMesh } from '../entities/models.js';
 import { LANDMARK_INFO } from './landmarks.js';
 import { curbStop, DEMO_ADDRESS, DEMO_DRIVE, DEMO_DROP, DEMO_FOOT, DEMO_NAME, DEMO_STOPS } from './work-sites.js';
 import { atTaxiStop, scoreTaxiMotion, TAXI_RIDES, taxiBonus, taxiOffers, taxiRoadPosition, taxiRoute } from './taxi.js';
+import { escapeHtml } from '../util/html.js';
 
 const _road = {};
 const FOOD_KIND = ['restaurace', 'rychlé občerstvení', 'kavárna', 'hospoda'];
 export const JOB_NAMES = { pizza: 'Rozvoz pizzy na kole', food: 'Rozvoz jídla', taxi: 'Taxi', car: DEMO_NAME, transit: DEMO_NAME };
 const RESULT = { paid: 'Dokončeno', cancelled: 'Zrušeno', interrupted: 'Přerušeno', expired: 'Vypršel čas' };
-const plain = (value) => String(value).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const clock = (seconds) => {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -425,7 +425,7 @@ export class Jobs {
 
   _updateJob(dt, speed) {
     const g = this.game, p = g.focus, j = this.job;
-    const title = jobTitle(j);
+    const title = escapeHtml(jobTitle(j));
     if (j.pending) {
       g.hud.mission(`<b>${title}</b><br>Cíl splněn. V nabídce Zakázky můžeš zkusit výplatu uložit znovu.`);
       return;
@@ -459,11 +459,11 @@ export class Jobs {
     switch (j.phase) {
       case 'pickup':
         if (j.type === 'pizza') {
-          instruction = `Přijď pěšky k výdeji · <b>${plain(j.name)}</b><br>Čas na bonus od převzetí · ${clock(j.limit)}`;
+          instruction = `Přijď pěšky k výdeji · <b>${escapeHtml(j.name)}</b><br>Čas na bonus od převzetí · ${clock(j.limit)}`;
           break;
         }
-        instruction = j.type === 'taxi' ? `Zastav u zákazníka u pravého kraje · <b>${plain(j.name)}</b>`
-          : `Vyzvedni jídlo · <b>${plain(j.name)}</b>${j.kind ? ` (${j.kind})` : ''}`;
+        instruction = j.type === 'taxi' ? `Zastav u zákazníka u pravého kraje · <b>${escapeHtml(j.name)}</b>`
+          : `Vyzvedni jídlo · <b>${escapeHtml(j.name)}</b>${j.kind ? ` (${escapeHtml(j.kind)})` : ''}`;
         if (j.type === 'taxi' ? taxiAt() : j.type === 'food' ? foodAt() : (foot || driver) && at(10) && speed < 4) {
           j.time = j.type === 'taxi' && j.id !== 'train' ? null : j.limit;
           advance(j.type === 'car' ? 'drive' : j.type === 'transit' ? 'board' : 'drop');
@@ -477,20 +477,21 @@ export class Jobs {
           if (j.id === 'quiet') scoreTaxiMotion(j, dt, speed);
           const bonus = j.id === 'quiet' ? ` · za plynulost ${taxiBonus(j)} Kč`
             : j.id === 'train' ? ` · za čas ${taxiBonus(j)} Kč` : '';
-          instruction = `Zastav u cíle u pravého kraje · <b>${plain(j.label)}</b>${bonus}`;
-        } else instruction = `Doruč na adresu <b>${plain(j.label)}</b>`;
+          instruction = `Zastav u cíle u pravého kraje · <b>${escapeHtml(j.label)}</b>${bonus}`;
+        } else instruction = `Doruč na adresu <b>${escapeHtml(j.label)}</b>`;
         if (j.type === 'taxi' ? taxiAt() : foodAt()) this._complete();
         break;
       case 'cycle':
-        instruction = g.mode === 'bike' ? `Dojeď k domu · <b>${plain(j.label)}</b>` : 'Nasedni na kolo u značky';
+        instruction = g.mode === 'bike' ? `Dojeď k domu · <b>${escapeHtml(j.label)}</b>` : 'Nasedni na kolo u značky';
         if (g.mode === 'bike' && at(8)) instruction = 'Zastav u značky a sesedni na chodník';
         break;
       case 'door':
-        instruction = g.mode === 'bike' ? 'Zastav a sesedni u domu' : `Předej pizzu pěšky u vchodu · <b>${plain(j.label)}</b>`;
+        instruction = g.mode === 'bike' ? 'Zastav a sesedni u domu' : `Předej pizzu pěšky u vchodu · <b>${escapeHtml(j.label)}</b>`;
         break;
       case 'drive': {
         const park = j.index === j.steps.length - 1;
-        instruction = park ? t.label : `Projeď autem · <b>${t.label}</b>`;
+        const label = escapeHtml(t.label);
+        instruction = park ? label : `Projeď autem · <b>${label}</b>`;
         if (driver && at(park ? 9 : 43) && (!park || speed < 1.6)) {
           if (park) advance('walk');
           else { j.index++; this.routeTimer = 0; }
@@ -499,15 +500,15 @@ export class Jobs {
       }
       case 'board': {
         const leg = j.legs[j.index];
-        instruction = `Nastup na zastávce <b>${leg.from.label}</b> · stanoviště ${leg.from.platform}<br>`
-          + `${leg.type === 'tram' ? 'Tramvaj' : 'Autobus'} ${leg.line} ${leg.direction}`;
+        instruction = `Nastup na zastávce <b>${escapeHtml(leg.from.label)}</b> · stanoviště ${escapeHtml(leg.from.platform)}<br>`
+          + `${leg.type === 'tram' ? 'Tramvaj' : 'Autobus'} ${escapeHtml(leg.line)} ${escapeHtml(leg.direction)}`;
         break;
       }
       case 'ride':
-        instruction = `Vystup na zastávce <b>${t.label}</b>`;
+        instruction = `Vystup na zastávce <b>${escapeHtml(t.label)}</b>`;
         break;
       case 'walk':
-        instruction = `${g.mode === 'car' ? 'Vystup a předej' : 'Pěšky předej'} jídlo · <b>${DEMO_ADDRESS}</b>`;
+        instruction = `${g.mode === 'car' ? 'Vystup a předej' : 'Pěšky předej'} jídlo · <b>${escapeHtml(DEMO_ADDRESS)}</b>`;
         if (walk()) this._complete();
         break;
     }

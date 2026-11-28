@@ -23,6 +23,39 @@ async function panel(page, name) {
   if (await button.getAttribute('aria-expanded') === 'false') await button.click();
 }
 
+test('E87 – rozvoz MHD zobrazí název zastávky i se znaky ampersand a menší než', async ({ page }) => {
+  await boot(page);
+  await panel(page, 'Zakázky');
+  await page.getByRole('button', { name: 'Rozvézt MHD', exact: true }).click();
+  await freeze(page);
+  const name = `Zastávka A & B <sever> "východ" 'jih'`;
+  const encoded = `Zastávka A &amp; B &lt;sever&gt; "východ" 'jih'`;
+  const phase = await page.evaluate(stopName => {
+    const g = window.__game, job = g.jobs.job;
+    g.player.place(job.pick.x, job.pick.z);
+    g.jobs.update(0.05);
+    job.legs[job.index].from.label = stopName;
+    g.jobs.update(0.05);
+    return job.phase;
+  }, name);
+  expect(phase).toBe('board');
+
+  const stop = page.locator('#mission b').nth(1);
+  expect(await stop.innerHTML()).toBe(encoded);
+  await expect(stop).toHaveText(name);
+  await expect(page.locator('#mission')).toContainText('Nastup na zastávce');
+
+  await page.evaluate(stopName => {
+    const g = window.__game, job = g.jobs.job;
+    job.phase = 'ride';
+    job.legs[job.index].to.label = stopName;
+    g.jobs.update(0.05);
+  }, name);
+  expect(await stop.innerHTML()).toBe(encoded);
+  await expect(stop).toHaveText(name);
+  await expect(page.locator('#mission')).toContainText('Vystup na zastávce');
+});
+
 test('E10 – taxi, příjem ze zakázek a vlastní auto po obnovení hry', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

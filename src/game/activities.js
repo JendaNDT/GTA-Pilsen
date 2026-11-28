@@ -3,6 +3,7 @@ import { ACTIVITY_COLOR, ACTIVITY_SITES, atActivityPoint } from './activity-site
 import { Minigolf } from './minigolf.js';
 import { TargetPractice } from './target-practice.js';
 import { Bowling } from './bowling.js';
+import { escapeHtml } from '../util/html.js';
 
 const GOLF_SAVE_ID = 'skodaland-minigolf-kolo';
 
@@ -133,7 +134,7 @@ export class Activities {
     if (this.beacon) this.beacon.visible = Boolean(point);
     if (active && !golf) {
       active.elapsed += dt;
-      game.hud.mission(`<b>${active.site.title}</b><br>Dojdi k fialové značce a potvrď cíl.`);
+      game.hud.mission(`<b>${escapeHtml(active.site.title)}</b><br>Dojdi k fialové značce a potvrď cíl.`);
     }
   }
 }

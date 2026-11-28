@@ -2,10 +2,10 @@ import { GameClock, formatTime } from './clock.js';
 import { shiftName, shiftOffers, shiftResult, shiftStops, SHIFT_LEAD, SHIFT_TYPES } from './shift-plans.js';
 import { STOP_DWELL } from './timetable.js';
 import { clamp } from '../util/math.js';
+import { escapeHtml } from '../util/html.js';
 
 const STOP_RANGE = 4.5;
 const STOP_SPEED = 0.28;
-const text = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 // Zrychlení vozu ve směru kolejí nebo jízdního pruhu. Přilnavost omezuje sílu na obvodu kol.
 export function shiftMotion(speed, previousAccel, demand, emergency, tram, dt) {
@@ -217,8 +217,9 @@ export class Shifts {
     const next = !v.doorsOpen && run.signal?.distance > 0
       ? `<br>${signal[run.signal.color]} · ${Math.ceil(run.signal.distance)} m` : '';
     const gap = !v.doorsOpen && run.gap != null ? `<br>Provoz vpředu · ${run.gap} m` : '';
-    g.hud.mission(`<b>${SHIFT_TYPES[run.offer.type]} ${run.offer.ref} · směna</b><br>`
-      + `${run.index + 1}/${run.stops.length} · <b>${text(stop.name)}</b>${stop.platform ? ` · st. ${text(stop.platform)}` : ''}<br>${action}${next}${gap}`);
+    const platform = stop.platform ? ` · st. ${escapeHtml(stop.platform)}` : '';
+    g.hud.mission(`<b>${SHIFT_TYPES[run.offer.type]} ${escapeHtml(run.offer.ref)} · směna</b><br>`
+      + `${run.index + 1}/${run.stops.length} · <b>${escapeHtml(stop.name)}</b>${platform}<br>${action}${next}${gap}`);
   }
 
   markers() {
