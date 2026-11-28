@@ -26,7 +26,7 @@ export function corridor(kind, x, z, y, bx, bz, by, width, height, road = -1) {
     width,
     height,
     road,
-    localBox: new Box3(new Vector3(0, 0.12, -width), new Vector3(length, height, width))
+    localBox: new Box3(new Vector3(0, 0.12, -width), new Vector3(length, height, width)),
   };
 }
 
@@ -70,7 +70,7 @@ export async function loadStructureMap(dir, bridges, railDecks) {
   for (const [key, fingerprint] of Object.entries(data.gradeSeparations.sources)) {
     if (sources[key] !== fingerprint) throw Error('Výškové profily neodpovídají vrstvě ' + key);
   }
-  if (bridges) data.structures = {index:{tiles:[], bridges, railDecks}, positions:new Float32Array()};
+  if (bridges) data.structures = { index: { tiles: [], bridges, railDecks }, positions: new Float32Array() };
   return { world: new GeometryWorld(data), sources, stops: (await json('timetable.json')).stops };
 }
 
@@ -92,7 +92,7 @@ export function indexRoutes(world, stops, area, RC, RF, drivable) {
       (key) => {
         if (!cells.has(key)) cells.set(key, []);
         cells.get(key).push(c);
-      }
+      },
     );
   }
   for (let road = 0; road < world.rCount; road++) {
@@ -130,7 +130,7 @@ export function indexRoutes(world, stops, area, RC, RF, drivable) {
           by,
           width,
           cls <= drivable ? 4.2 : 2.1,
-          road
+          road,
         );
         if (!c) continue;
         add(c);
@@ -150,8 +150,8 @@ export function indexRoutes(world, stops, area, RC, RF, drivable) {
                 bz + oz,
                 world.heightAt(bx + ox, bz + oz),
                 flags & RF.AISLE ? 2.65 : 1.05,
-                2.25
-              )
+                2.25,
+              ),
             );
           }
       }
@@ -181,8 +181,8 @@ export function indexRoutes(world, stops, area, RC, RF, drivable) {
             z1,
             ay === undefined ? world.heightAt(x1, z1) : ay + (by - ay) * b,
             1.7,
-            4.5
-          )
+            4.5,
+          ),
         );
       }
     }
@@ -201,7 +201,7 @@ export function indexRoutes(world, stops, area, RC, RF, drivable) {
     [106, -1596],
     [984, -396],
     [-266, 1314],
-    [48, 52]
+    [48, 52],
   ])
     point('heliport', x, z, 6, 4);
   point('začátek hry', -42, 52, 2, 2.1);
@@ -224,13 +224,18 @@ function bridgeLevel(p, segments) {
 
 // U konvexního kolizního obalu může celý krátký průchozí objem ležet uvnitř.
 export function hullContainsCorridorCenter(triangles, inside, c) {
-  const mid = c.length/2;
-  const point = new Vector3(c.x+c.dx*mid, c.y+c.grade*mid+(c.localBox.min.y+c.localBox.max.y)/2, c.z+c.dz*mid);
-  const normal = new Vector3(), delta = new Vector3();
+  const mid = c.length / 2;
+  const point = new Vector3(
+    c.x + c.dx * mid,
+    c.y + c.grade * mid + (c.localBox.min.y + c.localBox.max.y) / 2,
+    c.z + c.dz * mid,
+  );
+  const normal = new Vector3(),
+    delta = new Vector3();
   for (const face of triangles) {
     face.getNormal(normal);
-    const sign = Math.sign(normal.dot(delta.subVectors(inside,face.a)));
-    if (sign && sign * normal.dot(delta.subVectors(point,face.a)) < -1e-6) return false;
+    const sign = Math.sign(normal.dot(delta.subVectors(inside, face.a)));
+    if (sign && sign * normal.dot(delta.subVectors(point, face.a)) < -1e-6) return false;
   }
   return true;
 }
@@ -257,8 +262,7 @@ export async function audit(parts, mapDir, calibrations, railDecks) {
         gridCells(box.min.x, box.min.z, box.max.x, box.max.z, (key) => {
           for (const c of cells.get(key) ?? []) routes.add(c);
         });
-        for (const c of routes)
-          if (!categories.has(c.kind) && intersectsCorridor(tri, c)) categories.add(c.kind);
+        for (const c of routes) if (!categories.has(c.kind) && intersectsCorridor(tri, c)) categories.add(c.kind);
       }
       if (['Most', 'Pilir_Sloup'].includes(f.face[0]) && !f.box.isEmpty()) {
         const p = f.box.getCenter(v),
@@ -271,25 +275,26 @@ export async function audit(parts, mapDir, calibrations, railDecks) {
           terrain,
           deck: deck?.level ?? null,
           road: deck?.road ?? null,
-          top:
-            f.face[0] === 'Most' && f.triangles.some((t) => Math.abs(t.tri.getNormal(new Vector3()).y) > 0.8)
+          top: f.face[0] === 'Most' && f.triangles.some((t) => Math.abs(t.tri.getNormal(new Vector3()).y) > 0.8),
         });
       }
     }
     if (part.convex) {
-      const triangles = vertices.get(part.id).flatMap(f => f.triangles.map(t => t.tri));
-      const box = new Box3(), inside = new Vector3();
-      for (const tri of triangles) for (const p of [tri.a,tri.b,tri.c]) {
-        box.expandByPoint(p);
-        inside.add(p);
-      }
-      inside.divideScalar(3*triangles.length);
+      const triangles = vertices.get(part.id).flatMap((f) => f.triangles.map((t) => t.tri));
+      const box = new Box3(),
+        inside = new Vector3();
+      for (const tri of triangles)
+        for (const p of [tri.a, tri.b, tri.c]) {
+          box.expandByPoint(p);
+          inside.add(p);
+        }
+      inside.divideScalar(3 * triangles.length);
       const checked = new Set();
-      gridCells(box.min.x,box.min.z,box.max.x,box.max.z,key => {
+      gridCells(box.min.x, box.min.z, box.max.x, box.max.z, (key) => {
         for (const c of cells.get(key) ?? []) {
           if (categories.has(c.kind) || checked.has(c)) continue;
           checked.add(c);
-          if (hullContainsCorridorCenter(triangles,inside,c)) categories.add(c.kind);
+          if (hullContainsCorridorCenter(triangles, inside, c)) categories.add(c.kind);
         }
       });
     }
@@ -319,22 +324,19 @@ async function main() {
         kind,
         base.toFixed(2),
         diff?.toFixed(2) ?? 'bez herní mostovky',
-        check ? 'ověřit' : 'souhlasí'
+        check ? 'ověřit' : 'souhlasí',
       ]);
     }
   }
   for (const [name, rows] of [
     ['strety', clashes],
-    ['vysky', heights]
+    ['vysky', heights],
   ]) {
     await writeFile(path.join(dir, name + '.tsv'), rows.map((row) => row.join('\t')).join('\n') + '\n');
   }
   await writeFile(path.join(dir, 'kontroly.json'), JSON.stringify({ sources, reports }) + '\n');
   console.log(
-    reports.length +
-      ' kontrolovaných dílů, ' +
-      reports.filter((r) => r.categories.length).length +
-      ' s průnikem.'
+    reports.length + ' kontrolovaných dílů, ' + reports.filter((r) => r.categories.length).length + ' s průnikem.',
   );
 }
 

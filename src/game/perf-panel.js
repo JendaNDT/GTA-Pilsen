@@ -33,8 +33,8 @@ export function initPerfPanel(perf, rendering, game, canOpen) {
   let timer;
 
   function showResults() {
-    const { frames, durationMs, workMs, updateMs, renderMs, gpuMs, gpuSamples,
-      pixelRatio, shadows, renderStats } = perf.summary();
+    const { frames, durationMs, workMs, updateMs, renderMs, gpuMs, gpuSamples, pixelRatio, shadows, renderStats } =
+      perf.summary();
     const seconds = Math.floor(durationMs / 1000);
     progress.textContent = seconds < 60 ? `Změřeno ${seconds} z 60 sekund` : 'Výsledek za posledních 60 sekund';
     // Během označování výsledku uživateli neměň vybraný text.
@@ -44,16 +44,22 @@ export function initPerfPanel(perf, rendering, game, canOpen) {
       `Vykreslování ${rendering}`,
       `Semínko ${getRandomSeed()}`,
       `Krok fyziky ${number.format(game.physics.lastStepMs ?? 0)} ms · tělesa ${game.physics.system.GetNumBodies()}`,
-      ...(game.driver ? [`Motor ${Math.round(game.car.rpm ?? 0)} ot/min · stupeň ${game.car.gear ?? 0} · podélný prokluz kol ${game.driver.wheels.map((wheel) => number.format(wheel.HasContact() ? wheel.mLongitudinalSlip : 0)).join(' / ')}`] : []),
+      ...(game.driver
+        ? [
+            `Motor ${Math.round(game.car.rpm ?? 0)} ot/min · stupeň ${game.car.gear ?? 0} · podélný prokluz kol ${game.driver.wheels.map((wheel) => number.format(wheel.HasContact() ? wheel.mLongitudinalSlip : 0)).join(' / ')}`,
+          ]
+        : []),
       formatTimes('Práce snímku', workMs),
       formatTimes('Výpočet hry', updateMs),
       formatTimes('Příprava vykreslení', renderMs),
       formatTimes(gpuSamples ? `GPU (${gpuSamples} vzorků)` : 'GPU', gpuMs),
       `Měřítko obrazu ${number.format(pixelRatio)} · stíny ${shadows ? 'zapnuté' : 'vypnuté'}`,
-      ...(renderStats ? [
-        `Volání ${renderStats.calls} · trojúhelníky ${renderStats.triangles}`,
-        `Geometrie ${renderStats.geometries} · textury ${renderStats.textures}`,
-      ] : []),
+      ...(renderStats
+        ? [
+            `Volání ${renderStats.calls} · trojúhelníky ${renderStats.triangles}`,
+            `Geometrie ${renderStats.geometries} · textury ${renderStats.textures}`,
+          ]
+        : []),
     ].join('\n');
   }
 

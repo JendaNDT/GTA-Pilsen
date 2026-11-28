@@ -5,8 +5,7 @@ test('E23 – centrum ve 22 hodin osvítí 128 lamp a po zhasnutí jedna zmizí 
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text()))
-      errors.push(m.text());
+    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text())) errors.push(m.text());
   });
   await page.goto(gameUrl('/?debug&quality=high&adapt=0&view=460&hour=12'));
   await page.waitForFunction(() => window.__ready);
@@ -21,11 +20,10 @@ test('E23 – centrum ve 22 hodin osvítí 128 lamp a po zhasnutí jedna zmizí 
       lamp = rig.selected[0];
     const index = rig.selected.indexOf(lamp);
     const before = rig.lamps.filter((l) => l.visible).length;
-    const aligned = rig.selected.every((item, i) =>
-      rig.lamps[i].position.x === item.lightX && rig.lamps[i].position.z === item.lightZ);
-    const visual = [...g.chunks.chunks.values()]
-      .flatMap((ch) => ch.lamps?.visuals ?? [])
-      .find((v) => v.id === lamp.id);
+    const aligned = rig.selected.every(
+      (item, i) => rig.lamps[i].position.x === item.lightX && rig.lamps[i].position.z === item.lightZ,
+    );
+    const visual = [...g.chunks.chunks.values()].flatMap((ch) => ch.lamps?.visuals ?? []).find((v) => v.id === lamp.id);
     visual.show(false);
     rig.last = performance.now();
     g.render();

@@ -18,7 +18,11 @@ test('Vite i jeho vyhledávání souborů načítají místně opravený picomat
 
 test('opravené hledání souborů zvládne rizikové opakované skupiny bez zaseknutí', () => {
   // Samostatný proces omezí dobu běhu i v případě návratu zranitelné závislosti.
-  execFileSync(process.execPath, ['-e', `
+  execFileSync(
+    process.execPath,
+    [
+      '-e',
+      `
     const assert = require('node:assert/strict');
     const pm = require(process.argv[1]);
     for (const group of ['+(*)', '*(*)', '+(*a)', '*(*a)', '+(a*b)', '+([ab]*)']) {
@@ -27,7 +31,11 @@ test('opravené hledání souborů zvládne rizikové opakované skupiny bez zas
         assert.equal(match('prefix' + 'a'.repeat(128) + '!'), false);
       }
     }
-  `, local], { timeout: 5000, stdio: 'pipe' });
+  `,
+      local,
+    ],
+    { timeout: 5000, stdio: 'pipe' },
+  );
 });
 
 test('běžné cesty, přípony, escapování a bezpečné skupiny zachovávají význam', () => {

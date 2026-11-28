@@ -8,14 +8,16 @@ test('Kamera při rozjezdu sleduje vykreslené auto i mezi kroky fyziky', { tag:
   const result = await page.evaluate(() => {
     window.__freeze(true);
     const game = window.__game;
-    const car = game.player.lastCar ?? game.vehicles.cars.find(c => c.mode === 'parked');
+    const car = game.player.lastCar ?? game.vehicles.cars.find((c) => c.mode === 'parked');
     game._enterCar(car);
     window.__setInput(0, 1);
     const toTarget = game.camera.position.clone();
     const direction = toTarget.clone();
-    let maxError = 0, betweenSteps = 0;
+    let maxError = 0,
+      betweenSteps = 0;
     for (let i = 0; i < 360; i++) {
-      const oldX = car.x, oldZ = car.z;
+      const oldX = car.x,
+        oldZ = car.z;
       game.update(1 / 120);
       if (car.speed < 1 || oldX !== car.x || oldZ !== car.z) continue;
       betweenSteps++;

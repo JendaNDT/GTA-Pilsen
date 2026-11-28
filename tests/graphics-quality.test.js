@@ -5,8 +5,14 @@ import { withBrowserSearch } from './helpers/browser.js';
 
 test('staré a neplatné uložené nastavení použije automatiku', async () => {
   assert.deepEqual(graphicsPreferences(undefined), { choice: 'auto', automatic: null });
-  assert.deepEqual(graphicsPreferences({ choice: '__proto__', automatic: 'unknown' }), { choice: 'auto', automatic: null });
-  assert.deepEqual(graphicsPreferences({ choice: 'auto', automatic: 'medium' }), { choice: 'auto', automatic: 'medium' });
+  assert.deepEqual(graphicsPreferences({ choice: '__proto__', automatic: 'unknown' }), {
+    choice: 'auto',
+    automatic: null,
+  });
+  assert.deepEqual(graphicsPreferences({ choice: 'auto', automatic: 'medium' }), {
+    choice: 'auto',
+    automatic: 'medium',
+  });
   assert.ok(PROFILES.low.view < PROFILES.medium.view);
   assert.ok(PROFILES.medium.view < PROFILES.high.view);
 
@@ -18,8 +24,10 @@ test('staré a neplatné uložené nastavení použije automatiku', async () => 
   assert.equal(config.IS_MOBILE, false);
   assert.equal(config.DEBUG, false);
 
-  const fromUrl = await withBrowserSearch('?debug&quality=medium&view=440&shadows=0',
-    () => import('../src/config.js?test-adresy'));
+  const fromUrl = await withBrowserSearch(
+    '?debug&quality=medium&view=440&shadows=0',
+    () => import('../src/config.js?test-adresy'),
+  );
   assert.equal(fromUrl.DEBUG, true);
   assert.equal(fromUrl.QUALITY_OVERRIDE, 'medium');
   assert.equal(fromUrl.QUALITY.name, 'medium');
@@ -45,5 +53,8 @@ test('dynamické rozlišení po krocích sníží náročnost a nepřekročí me
 });
 
 test('předvolby omezují počet současně padajících postav', () => {
-  assert.deepEqual(['ultra', 'high', 'medium', 'low'].map(name => PROFILES[name].ragdolls), [4, 4, 2, 1]);
+  assert.deepEqual(
+    ['ultra', 'high', 'medium', 'low'].map((name) => PROFILES[name].ragdolls),
+    [4, 4, 2, 1],
+  );
 });

@@ -4,9 +4,15 @@ import { parseSave } from '../src/game/save-data.js';
 
 test('v1 i v2 uchovají platný postup a izolují poškozená pole', () => {
   for (const v of [1, 2]) {
-    const record = { v, money: 950, found: {}, garage: { model: 'hatch' },
-      stats: { deliveries: 4, shifts: 'chyba' }, car: { model: {} },
-      job: { active: {}, last: { type: 'taxi', state: 'paid', note: {} } } };
+    const record = {
+      v,
+      money: 950,
+      found: {},
+      garage: { model: 'hatch' },
+      stats: { deliveries: 4, shifts: 'chyba' },
+      car: { model: {} },
+      job: { active: {}, last: { type: 'taxi', state: 'paid', note: {} } },
+    };
     const saved = parseSave(JSON.stringify(record));
     assert.deepEqual(saved.found, []);
     assert.equal(saved.money, 950);

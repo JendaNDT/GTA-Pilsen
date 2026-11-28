@@ -11,7 +11,9 @@ const tiles = [];
 for (const [cx, cz, name] of manifest.tiles) {
   const bytes = await readFile(join(source, name));
   const pack = parsePack(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-  const vertices = [], indices = [], seen = new Map();
+  const vertices = [],
+    indices = [],
+    seen = new Map();
   for (const id of pack.roof) {
     const point = pack.p.subarray(id * 3, id * 3 + 3);
     const key = point.join(',');

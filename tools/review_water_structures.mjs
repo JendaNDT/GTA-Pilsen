@@ -27,7 +27,7 @@ export function sampleWaterPart(part, world, water, weirs) {
     buildings,
     min: Math.min(...offsets),
     max: Math.max(...offsets),
-    nearest
+    nearest,
   };
 }
 
@@ -71,7 +71,7 @@ export async function reviewWaterParts(parts, reports, choices, mapDir, world) {
       s.max.toFixed(2),
       Number.isFinite(s.nearest) ? Math.round(s.nearest) : '',
       routes.join(', '),
-      choice.reason
+      choice.reason,
     ]);
   }
   if (decisions.size !== Object.keys(choices).length) throw Error('Seznam posouzených dílů se liší od zdroje.');

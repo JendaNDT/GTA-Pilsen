@@ -34,7 +34,7 @@ export function layerAtlas({ directory, columns, rows, layers, sourceSide, side 
           0,
           0,
           side,
-          side
+          side,
         );
         data.set(ctx.getImageData(0, 0, side, side).data, i * side * side * 4);
       }

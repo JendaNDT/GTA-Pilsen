@@ -31,7 +31,7 @@ function bake(geo, type, season, ix, iy) {
     points.push({
       x: tile * (0.5 + right.dot(bounds) / TREE_FRAME),
       y: tile * (0.5 + top.dot(bounds) / TREE_FRAME),
-      d: dir.dot(bounds)
+      d: dir.dot(bounds),
     });
   }
   for (let i = 0; i < points.length; i += 3) {
@@ -47,7 +47,7 @@ function bake(geo, type, season, ix, iy) {
     c.setRGB(
       color.getX(i) * shade * tint[0],
       color.getY(i) * shade * tint[1],
-      color.getZ(i) * shade * tint[2]
+      color.getZ(i) * shade * tint[2],
     ).convertLinearToSRGB();
     const rgba = [Math.round(255 * c.r), Math.round(255 * c.g), Math.round(255 * c.b), 255];
     for (
@@ -101,6 +101,6 @@ await writeFile(
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk('IHDR', hdr),
     chunk('IDAT', deflateSync(pixels, { level: 9 })),
-    chunk('IEND', Buffer.alloc(0))
-  ])
+    chunk('IEND', Buffer.alloc(0)),
+  ]),
 );

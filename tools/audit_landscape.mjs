@@ -31,7 +31,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 960, height: 600 }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   await page.goto(url.href);
   await page.waitForFunction(() => window.__ready, null, { timeout: 60_000 });
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
@@ -41,33 +43,50 @@ try {
     const { world } = window.__game;
     let maxChange = 0;
     for (let i = 0; i < world.rpx.length; i++) {
-      const x = world.rpx[i], z = world.rpz[i];
-      maxChange = Math.max(maxChange, Math.abs(world.heightAt(x, z) - (world.baseHeightAt?.(x, z) ?? world.heightAt(x, z))));
+      const x = world.rpx[i],
+        z = world.rpz[i];
+      maxChange = Math.max(
+        maxChange,
+        Math.abs(world.heightAt(x, z) - (world.baseHeightAt?.(x, z) ?? world.heightAt(x, z))),
+      );
     }
     return { vertices: world.rpx.length, maxChange };
   });
   const report = {};
   for (const [name, x, z, dx, dy, dz] of views) {
-    report[name] = await page.evaluate(async ({ x, z, dx, dy, dz }) => {
-      const game = window.__game, world = game.world;
-      game.setClock('2026-11-09', 13.5);
-      game.player.place(x, z);
-      const y = world.heightAt(x, z);
-      const base = world.baseHeightAt?.(x, z) ?? y;
-      for (let i = 0; i < 8; i++) {
-        game.chunks.update(x, z, 960, 100, base + dy);
-        await new Promise(requestAnimationFrame);
-      }
-      window.__view(x + dx, base + dy, z + dz, x, base + 0.8, z);
-      const chunk = game.chunks.chunks.get(world.chunkIndex(x, z));
-      return { x, z, elevation: +(y + world.baseElevation).toFixed(2), stage: chunk?.stage,
-        triangles: game.renderer.info.render.triangles,
-        detailTiles: [...game.chunks.chunks.keys()].filter((id) => world.terrainDetail?.has(id)).length };
-    }, { x, z, dx, dy, dz });
+    report[name] = await page.evaluate(
+      async ({ x, z, dx, dy, dz }) => {
+        const game = window.__game,
+          world = game.world;
+        game.setClock('2026-11-09', 13.5);
+        game.player.place(x, z);
+        const y = world.heightAt(x, z);
+        const base = world.baseHeightAt?.(x, z) ?? y;
+        for (let i = 0; i < 8; i++) {
+          game.chunks.update(x, z, 960, 100, base + dy);
+          await new Promise(requestAnimationFrame);
+        }
+        window.__view(x + dx, base + dy, z + dz, x, base + 0.8, z);
+        const chunk = game.chunks.chunks.get(world.chunkIndex(x, z));
+        return {
+          x,
+          z,
+          elevation: +(y + world.baseElevation).toFixed(2),
+          stage: chunk?.stage,
+          triangles: game.renderer.info.render.triangles,
+          detailTiles: [...game.chunks.chunks.keys()].filter((id) => world.terrainDetail?.has(id)).length,
+        };
+      },
+      { x, z, dx, dy, dz },
+    );
     await page.screenshot({ path: join(output, `${name}.png`) });
   }
-  await writeFile(join(output, 'mereni.json'), JSON.stringify({ browser: browser.version(), roads, report, errors }, null, 2) + '\n');
-  if (errors.length || roads.maxChange > 0.05 || Object.values(report).some((view) => view.stage !== 4)) process.exitCode = 1;
+  await writeFile(
+    join(output, 'mereni.json'),
+    JSON.stringify({ browser: browser.version(), roads, report, errors }, null, 2) + '\n',
+  );
+  if (errors.length || roads.maxChange > 0.05 || Object.values(report).some((view) => view.stage !== 4))
+    process.exitCode = 1;
 } finally {
   await browser.close();
 }

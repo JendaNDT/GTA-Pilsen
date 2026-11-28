@@ -18,9 +18,9 @@ async function freeze(page) {
 }
 
 async function panel(page, name) {
-  if (!await page.locator('#menu').isVisible()) await page.locator('#btn-menu').click();
+  if (!(await page.locator('#menu').isVisible())) await page.locator('#btn-menu').click();
   const button = page.getByRole('button', { name, exact: true });
-  if (await button.getAttribute('aria-expanded') === 'false') await button.click();
+  if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
 
 test('E87 – rozvoz MHD zobrazí název zastávky i se znaky ampersand a menší než', async ({ page }) => {
@@ -30,8 +30,9 @@ test('E87 – rozvoz MHD zobrazí název zastávky i se znaky ampersand a menš�
   await freeze(page);
   const name = `Zastávka A & B <sever> "východ" 'jih'`;
   const encoded = `Zastávka A &amp; B &lt;sever&gt; "východ" 'jih'`;
-  const phase = await page.evaluate(stopName => {
-    const g = window.__game, job = g.jobs.job;
+  const phase = await page.evaluate((stopName) => {
+    const g = window.__game,
+      job = g.jobs.job;
     g.player.place(job.pick.x, job.pick.z);
     g.jobs.update(0.05);
     job.legs[job.index].from.label = stopName;
@@ -45,8 +46,9 @@ test('E87 – rozvoz MHD zobrazí název zastávky i se znaky ampersand a menš�
   await expect(stop).toHaveText(name);
   await expect(page.locator('#mission')).toContainText('Nastup na zastávce');
 
-  await page.evaluate(stopName => {
-    const g = window.__game, job = g.jobs.job;
+  await page.evaluate((stopName) => {
+    const g = window.__game,
+      job = g.jobs.job;
     job.phase = 'ride';
     job.legs[job.index].to.label = stopName;
     g.jobs.update(0.05);
@@ -72,7 +74,8 @@ test('E10 – taxi, příjem ze zakázek a vlastní auto po obnovení hry', asyn
   await page.getByRole('button', { name: 'Navigovat sem' }).click();
   await freeze(page);
   const start = await page.evaluate(() => {
-    const g = window.__game, car = g.player.lastCar;
+    const g = window.__game,
+      car = g.player.lastCar;
     for (const other of [...g.vehicles.cars]) if (other !== car) g.vehicles.remove(other);
     g.player.place(car.x + 2, car.z);
     g.doAction();
@@ -89,7 +92,10 @@ test('E10 – taxi, příjem ze zakázek a vlastní auto po obnovení hry', asyn
     await page.getByRole('button', { name: i < 2 ? 'Přijmout · Klidná jízda' : 'Vzít rozvoz jídla' }).click();
     await freeze(page);
     const outcome = await page.evaluate((i) => {
-      const g = window.__game, j = g.jobs.job, car = g.car, oldMoney = g.money;
+      const g = window.__game,
+        j = g.jobs.job,
+        car = g.car,
+        oldMoney = g.money;
       // Přesun k testovacím bodům může objevit památku. Zde měříme jen výplatu zakázky.
       g.jobs.checkTimer = 10;
       const canWait = j.type !== 'taxi' || (j.pick.waiting && !g.world.isWater(j.pick.waiting.x, j.pick.waiting.z));
@@ -120,15 +126,26 @@ test('E10 – taxi, příjem ze zakázek a vlastní auto po obnovení hry', asyn
   }, start.garage);
   await panel(page, 'Garáž');
   const beforePurchase = await page.evaluate(() => window.__game.money);
-  expect(await page.evaluate(() => {
-    const g = window.__game, money = g.money, setItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = () => { throw new Error('test'); };
-    try { return g.garage.perform('buy') === g.saveError && g.money === money && !g.garage.owned; }
-    finally { Storage.prototype.setItem = setItem; }
-  })).toBe(true);
+  expect(
+    await page.evaluate(() => {
+      const g = window.__game,
+        money = g.money,
+        setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = () => {
+        throw new Error('test');
+      };
+      try {
+        return g.garage.perform('buy') === g.saveError && g.money === money && !g.garage.owned;
+      } finally {
+        Storage.prototype.setItem = setItem;
+      }
+    }),
+  ).toBe(true);
   await page.getByRole('button', { name: /Koupit malé auto/ }).click();
   await expect(page.locator('#garage-car')).toContainText('100 %');
-  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).money, SAVE_KEY)).toBe(beforePurchase - 1350);
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).money, SAVE_KEY)).toBe(
+    beforePurchase - 1350,
+  );
   await page.getByRole('button', { name: 'Vyjet s autem' }).click();
   await page.evaluate(() => {
     const g = window.__game;
@@ -148,13 +165,16 @@ test('E10 – taxi, příjem ze zakázek a vlastní auto po obnovení hry', asyn
   await expect(page.locator('#garage-car')).toContainText('Lepší brzdy');
   await page.getByRole('button', { name: 'Vyjet s autem' }).click();
   const after = await page.evaluate(() => {
-    const g = window.__game, car = g.garage.active;
+    const g = window.__game,
+      car = g.garage.active;
     // Mez pro brzdění z 15 m/s je změřená na suchu. Počasí ve hře se řídí datem.
     g.setWeatherMode('clear');
     g.player.place(car.x + 2, car.z);
     g.doAction();
-    const vx = 15 * Math.sin(car.yaw), vz = 15 * Math.cos(car.yaw);
-    car.vx = vx; car.vz = vz;
+    const vx = 15 * Math.sin(car.yaw),
+      vz = 15 * Math.cos(car.yaw);
+    car.vx = vx;
+    car.vz = vz;
     g.vehicles.stepDynamic(car, 0.1, -1, 0, false);
     return { money: g.money, brakes: car.upgrades.brakes, own: g.car === car, speed: car.speed };
   });
@@ -178,7 +198,8 @@ test('E10 – přerušení, pokuta a opakování výplaty po chybě zápisu', as
   await accept.click();
   await freeze(page);
   const beforeFine = await page.evaluate(() => {
-    const g = window.__game, money = g.money;
+    const g = window.__game,
+      money = g.money;
     g._busted();
     return money;
   });
@@ -188,12 +209,18 @@ test('E10 – přerušení, pokuta a opakování výplaty po chybě zápisu', as
   await accept.click();
   await freeze(page);
   const failed = await page.evaluate(() => {
-    const g = window.__game, j = g.jobs.job, money = g.money, setItem = Storage.prototype.setItem;
+    const g = window.__game,
+      j = g.jobs.job,
+      money = g.money,
+      setItem = Storage.prototype.setItem;
     const checkTimer = g.jobs.checkTimer;
     let writes = 0;
     // Dva kroky testují výplatu zakázky bez souběžné odměny za objevenou památku.
     g.jobs.checkTimer = 0.5;
-    Storage.prototype.setItem = () => { writes++; throw new Error('test'); };
+    Storage.prototype.setItem = () => {
+      writes++;
+      throw new Error('test');
+    };
     try {
       for (const target of [j.pick, j.drop]) {
         g.player.place(target.x, target.z);
@@ -210,7 +237,11 @@ test('E10 – přerušení, pokuta a opakování výplaty po chybě zápisu', as
   await page.getByRole('button', { name: 'Znovu uložit odměnu' }).click();
   await expect(page.locator('#job-result')).toContainText('Dokončeno');
   await boot(page);
-  const saved = await page.evaluate(() => ({ money: window.__game.money, stats: window.__game.stats, last: window.__game.jobs.last }));
+  const saved = await page.evaluate(() => ({
+    money: window.__game.money,
+    stats: window.__game.stats,
+    last: window.__game.jobs.last,
+  }));
   expect(saved.money).toBe(failed.money + failed.pending);
   expect(saved.stats).toEqual({ busted: 1, deliveries: 1 });
   expect(saved.last.state).toBe('paid');
@@ -223,7 +254,10 @@ test('E10 – rozvoz autem vyžaduje průjezd Lochotínem a Bolevcem a pěší p
   await page.getByRole('button', { name: 'Rozvézt autem' }).click();
   await freeze(page);
   const road = await page.evaluate(() => {
-    const g = window.__game, j = g.jobs.job, w = g.world, car = g.player.lastCar;
+    const g = window.__game,
+      j = g.jobs.job,
+      w = g.world,
+      car = g.player.lastCar;
     const drop = { x: 1465.5, z: -2584.6 };
     g.player.place(j.pick.x, j.pick.z);
     g.jobs.update(0.05);
@@ -232,12 +266,18 @@ test('E10 – rozvoz autem vyžaduje průjezd Lochotínem a Bolevcem a pěší p
     const guarded = g.jobs.job === j && j.index === 0;
     g.player.place(car.x + 2, car.z);
     g.doAction();
-    const distance = [], route = [j.pick.edge];
+    const distance = [],
+      route = [j.pick.edge];
     let context = 0;
     for (const next of j.steps) {
       const last = route.at(-1);
-      const path = w.findPath(w.eTo[last], next.edge === undefined ? w.nearestNode(next.x, next.z, 150) : w.eFrom[next.edge],
-        18_000, last, context);
+      const path = w.findPath(
+        w.eTo[last],
+        next.edge === undefined ? w.nearestNode(next.x, next.z, 150) : w.eFrom[next.edge],
+        18_000,
+        last,
+        context,
+      );
       if (!path) throw new Error(`Nedostupný úsek ${next.label}`);
       distance.push(path.reduce((sum, edge) => sum + w.eLen[edge], 0));
       if (next.edge !== undefined) path.push(next.edge);
@@ -248,9 +288,13 @@ test('E10 – rozvoz autem vyžaduje průjezd Lochotínem a Bolevcem a pěší p
       }
     }
     for (const other of [...g.vehicles.cars]) if (other !== car) g.vehicles.remove(other);
-    const { pick } = j, park = j.steps.at(-1), vehicles = g.vehicles;
-    let routeIndex = 0, braking = false;
-    const pickNext = vehicles._pickNext, planJunction = vehicles._planJunctionExit;
+    const { pick } = j,
+      park = j.steps.at(-1),
+      vehicles = g.vehicles;
+    let routeIndex = 0,
+      braking = false;
+    const pickNext = vehicles._pickNext,
+      planJunction = vehicles._planJunctionExit;
     const drivingLimit = w.traffic.drivingLimit;
     // Průjezd zakázky měříme na volné silnici. Čekání u značek testuje traffic.spec.js.
     w.traffic.drivingLimit = (vehicle, dt, limit) => limit;
@@ -285,12 +329,25 @@ test('E10 – rozvoz autem vyžaduje průjezd Lochotínem a Bolevcem a pěší p
     const arrivalDistance = Math.hypot(park.x - car.x, park.z - car.z);
     g.doAction();
     for (let i = 0; i < 400 && g.jobs.job; i++) {
-      const dx = drop.x - g.player.x, dz = drop.z - g.player.z, d = Math.hypot(dx, dz) || 1;
+      const dx = drop.x - g.player.x,
+        dz = drop.z - g.player.z,
+        d = Math.hypot(dx, dz) || 1;
       g.player.update(0.05, dx / d, dz / d, false, false);
       g.jobs.update(0.05);
     }
-    return { guarded, endedInCar, paid: g.jobs.last, distance, remaining: j.time, arrivalDistance,
-      routeIndex, edgeCount: route.length, index: j.index, braking, car: [car.x, car.z, car.speed] };
+    return {
+      guarded,
+      endedInCar,
+      paid: g.jobs.last,
+      distance,
+      remaining: j.time,
+      arrivalDistance,
+      routeIndex,
+      edgeCount: route.length,
+      index: j.index,
+      braking,
+      car: [car.x, car.z, car.speed],
+    };
   });
   expect(road.guarded).toBe(true);
   expect(road.endedInCar, JSON.stringify(road)).toBe('walk');
@@ -307,13 +364,16 @@ test('E10 – jízda tramvají 1, přestup na autobus 30 a doručení od rybník
   await page.getByRole('button', { name: 'Rozvézt MHD' }).click();
   await freeze(page);
   const trip = await page.evaluate(() => {
-    const g = window.__game, { player, jobs, transit, world } = g, j = jobs.job;
+    const g = window.__game,
+      { player, jobs, transit, world } = g,
+      j = jobs.job;
     for (const car of [...g.vehicles.cars]) g.vehicles.remove(car);
     g.player.place(j.pick.x, j.pick.z);
     // Pondělní tramvaj v 18:00 navazuje v Bolevci na autobus v 18:13.
     window.__setClock('2026-11-09', 17 + 57.5 / 60);
     jobs.update(0.05);
-    const dt = 0.1, rideChecks = [];
+    const dt = 0.1,
+      rideChecks = [];
     const tick = () => {
       g.clock.tick(dt);
       const onFoot = g.mode === 'foot';
@@ -331,20 +391,30 @@ test('E10 – jízda tramvají 1, přestup na autobus 30 a doručení od rybník
     for (const leg of j.legs) {
       const toPlatform = jobs.walkRoute;
       for (let i = 0; i < toPlatform.length; i += 2) {
-        const x = toPlatform[i], z = toPlatform[i + 1];
+        const x = toPlatform[i],
+          z = toPlatform[i + 1];
         const walkedTo = until(() => {
-          const dx = x - player.x, dz = z - player.z, d = Math.hypot(dx, dz);
+          const dx = x - player.x,
+            dz = z - player.z,
+            d = Math.hypot(dx, dz);
           if (d < 1.4) return true;
           player.update(dt, dx / d, dz / d, false, false);
           return false;
         }, 60);
-        if (!walkedTo) return { failure: 'nedostupné stanoviště pěšky', line: leg.line, position: [player.x, player.z], rideChecks };
+        if (!walkedTo)
+          return { failure: 'nedostupné stanoviště pěšky', line: leg.line, position: [player.x, player.z], rideChecks };
       }
       let chosen;
       const found = until(() => {
-        chosen = [...transit.active.values()].find((v) => v.canBoard && v.visible && v.doorFraction >= 0.85 && v.route.ref === leg.line
-          && v.event.trip.stops[v.stopIndex].stop === leg.from.i
-          && v.event.trip.stops.slice(v.stopIndex + 1).some((s) => s.stop === leg.to.i));
+        chosen = [...transit.active.values()].find(
+          (v) =>
+            v.canBoard &&
+            v.visible &&
+            v.doorFraction >= 0.85 &&
+            v.route.ref === leg.line &&
+            v.event.trip.stops[v.stopIndex].stop === leg.from.i &&
+            v.event.trip.stops.slice(v.stopIndex + 1).some((s) => s.stop === leg.to.i),
+        );
         return chosen;
       }, 250);
       if (!found) return { failure: 'nenalezen nástup', line: leg.line, rideChecks };
@@ -357,8 +427,10 @@ test('E10 – jízda tramvají 1, přestup na autobus 30 a doručení od rybník
       const { trip, start: dispatch } = chosen.event;
       const target = trip.stops.findIndex(({ stop }, i) => i > chosen.stopIndex && stop === leg.to.i);
       const scheduledArrival = dispatch - trip.start + trip.times[target * 2];
-      const arrived = until(() => chosen.canAlight && chosen.doorFraction >= 0.85 && trip.stops[chosen.stopIndex]?.stop === leg.to.i,
-        Math.max(0, scheduledArrival - g.clock.now) + 120);
+      const arrived = until(
+        () => chosen.canAlight && chosen.doorFraction >= 0.85 && trip.stops[chosen.stopIndex]?.stop === leg.to.i,
+        Math.max(0, scheduledArrival - g.clock.now) + 120,
+      );
       if (!arrived) return { failure: 'nedojelo do cíle', line: leg.line, travelled: chosen.s - start, rideChecks };
       g.doAction();
       rideChecks.push({ line: leg.line, distance: chosen.s - start, phase: j.phase });
@@ -366,9 +438,12 @@ test('E10 – jízda tramvají 1, přestup na autobus 30 a doručení od rybník
     const walk = jobs.walkRoute;
     const start = [player.x, player.z];
     for (let i = 2; i < walk.length && jobs.job; i += 2) {
-      const x = walk[i], z = walk[i + 1];
+      const x = walk[i],
+        z = walk[i + 1];
       for (let ticks = 0; ticks < 550 && Math.hypot(x - player.x, z - player.z) > 2; ticks++) {
-        const dx = x - player.x, dz = z - player.z, d = Math.hypot(dx, dz);
+        const dx = x - player.x,
+          dz = z - player.z,
+          d = Math.hypot(dx, dz);
         player.update(dt, dx / d, dz / d, false, false);
         tick();
         if (!jobs.job) break;
@@ -378,7 +453,10 @@ test('E10 – jízda tramvají 1, přestup na autobus 30 a doručení od rybník
   });
   await info.attach('průjezd skutečných spojů', { body: JSON.stringify(trip), contentType: 'application/json' });
   expect(trip.failure).toBeUndefined();
-  expect(trip.rideChecks).toMatchObject([{ line: '1', phase: 'board' }, { line: '30', phase: 'walk' }]);
+  expect(trip.rideChecks).toMatchObject([
+    { line: '1', phase: 'board' },
+    { line: '30', phase: 'walk' },
+  ]);
   expect(trip.rideChecks[0].distance).toBeGreaterThan(3000);
   expect(trip.rideChecks[1].distance).toBeGreaterThan(1200);
   expect(trip.paid).toMatchObject({ type: 'transit', state: 'paid' });

@@ -8,7 +8,7 @@ import { testTimeout } from './test-timeout.js';
 test('E59 – první vůz Tatry přes Hlavní poštu do zastávky Pod Záhorskem', async ({ page }, info) => {
   test.setTimeout(testTimeout(240_000));
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   const seed = Number(process.env.E59_SEED ?? 1729);
   await boot(page, `quality=low&adapt=0&date=2026-11-09&hour=10.1&kolony=1&seed=${seed}`, true);
   expect(await approach(page, '685462', 'Náměstí Republiky')).toEqual({ ref: '1', doorOpen: true, boardable: true });
@@ -17,14 +17,20 @@ test('E59 – první vůz Tatry přes Hlavní poštu do zastávky Pod Záhorskem
 
   // Čas běží po malých krocích. Po nástupu nepřesouváme vůz ani cestujícího.
   async function travel(until) {
-    const result = await page.evaluate(async until => {
-      const g = __game, v = g.ride, mesh = v.meshes[0], start = v.s, yaw = mesh.rotation.y;
-      let turn = 0, braking = false, reached = false;
+    const result = await page.evaluate(async (until) => {
+      const g = __game,
+        v = g.ride,
+        mesh = v.meshes[0],
+        start = v.s,
+        yaw = mesh.rotation.y;
+      let turn = 0,
+        braking = false,
+        reached = false;
       const waits = [];
       for (let i = 0; i < 8500; i++) {
         const speed = v.v;
         g.update(1 / 30);
-        if (i % 90 === 89) await new Promise(resolve => setTimeout(resolve, 0));
+        if (i % 90 === 89) await new Promise((resolve) => setTimeout(resolve, 0));
         braking ||= speed > 1 && v.v < speed;
         turn = Math.max(turn, Math.abs(Math.atan2(Math.sin(mesh.rotation.y - yaw), Math.cos(mesh.rotation.y - yaw))));
         reached = until === 'rozjezd' ? v.v > 1 : v.stopTarget?.[1] === until && v.canAlight && v.doorFraction >= 0.85;
@@ -47,7 +53,7 @@ test('E59 – první vůz Tatry přes Hlavní poštu do zastávky Pod Záhorskem
   }
   async function walk(key, steps) {
     await page.keyboard.down(key);
-    await page.evaluate(n => window.__step(1 / 60, n), steps);
+    await page.evaluate((n) => window.__step(1 / 60, n), steps);
     await page.keyboard.up(key);
   }
   async function view(name) {
@@ -60,7 +66,9 @@ test('E59 – první vůz Tatry přes Hlavní poštu do zastávky Pod Záhorskem
     await page.screenshot({ path, style: '#toast { visibility: hidden }' });
     await info.attach(name, { path, contentType: 'image/jpeg' });
     return page.evaluate(() => {
-      const g = __game, mesh = g.ride.meshes[0], eye = g.camera.position.clone();
+      const g = __game,
+        mesh = g.ride.meshes[0],
+        eye = g.camera.position.clone();
       return { eye: eye.toArray(), local: mesh.worldToLocal(eye).toArray(), seat: g.cabin.seat };
     });
   }
@@ -92,13 +100,14 @@ test('E59 – první vůz Tatry přes Hlavní poštu do zastávky Pod Záhorskem
   expect(end.stop).toBe('Pod Záhorskem');
   expect(end.braking).toBe(true);
   expect(Math.max(post.turn, end.turn)).toBeGreaterThan(0.45);
-  const target = await page.evaluate(z => __game.transit.exitPoint(__game.ride, {}, z), door);
+  const target = await page.evaluate((z) => __game.transit.exitPoint(__game.ride, {}, z), door);
   await action(page);
   const landed = await page.evaluate(() => {
-    const g = __game, p = g.player;
+    const g = __game,
+      p = g.player;
     return { mode: g.mode, x: p.x, z: p.z, clear: g._platformClear(p), visible: p.mesh.visible };
   });
-  expect(landed).toMatchObject({mode:'foot', clear:true, visible:true});
+  expect(landed).toMatchObject({ mode: 'foot', clear: true, visible: true });
   expect(Math.hypot(landed.x - target.x, landed.z - target.z)).toBeLessThan(0.5);
   const path = info.outputPath('jizda.json');
   await writeFile(path, JSON.stringify({ first, second, post, end, landed }, null, 2));
@@ -113,7 +122,8 @@ test('E59 – přerušení jízdy vrací cestujícího na poslední nástupišt�
     expect((await approach(page, '685462', 'Náměstí Republiky')).boardable).toBe(true);
     await action(page);
     const platform = await page.evaluate(() => {
-      const g = __game, v = g.ride;
+      const g = __game,
+        v = g.ride;
       g.update(0.05, 3);
       if (g.ride !== v) throw new Error('Pomalý snímek ukončil jízdu.');
       for (let i = 0; i < 2000 && v.s < v.stops[g.cabin.stop][0] + 50; i++) window.__advanceTransit();
@@ -121,7 +131,10 @@ test('E59 – přerušení jízdy vrací cestujícího na poslední nástupišt�
       return g.cabin.platform;
     });
     if (interruption === 'čas') await action(page, 'KeyN');
-    else { await page.reload(); await waitForGame(page); }
+    else {
+      await page.reload();
+      await waitForGame(page);
+    }
     const pos = await page.evaluate(() => ({ mode: __game.mode, x: __game.player.x, z: __game.player.z }));
     expect(pos.mode).toBe('foot');
     expect(Math.hypot(pos.x - platform.x, pos.z - platform.z)).toBeLessThan(0.6);
@@ -140,10 +153,18 @@ test.describe('dotyk v průchozí tramvaji', () => {
     };
     await tap();
     const choice = await page.evaluate(() => {
-      const stick = document.getElementById('stick'), r = stick.getBoundingClientRect();
-      for (const [dx, dy, n] of [[1, 0, 28], [0, -1, 46]]) {
-        const finger = new Touch({ identifier: 1, target: stick, clientX: r.left + (1 + dx) * r.width / 2,
-          clientY: r.top + (1 + dy) * r.height / 2 });
+      const stick = document.getElementById('stick'),
+        r = stick.getBoundingClientRect();
+      for (const [dx, dy, n] of [
+        [1, 0, 28],
+        [0, -1, 46],
+      ]) {
+        const finger = new Touch({
+          identifier: 1,
+          target: stick,
+          clientX: r.left + ((1 + dx) * r.width) / 2,
+          clientY: r.top + ((1 + dy) * r.height) / 2,
+        });
         for (const type of ['touchstart', 'touchend']) {
           stick.dispatchEvent(new TouchEvent(type, { changedTouches: [finger], cancelable: true }));
           if (type === 'touchstart') window.__step(1 / 60, n);
@@ -159,13 +180,18 @@ test.describe('dotyk v průchozí tramvaji', () => {
     await tap();
     expect(await page.evaluate(() => __game.cabin.action)).toBe('Vstát');
     const result = await page.evaluate(() => {
-      const g = __game, v = g.ride;
+      const g = __game,
+        v = g.ride;
       let at;
       for (let i = 0; i < 4300 && g.ride; i++) {
         window.__advanceTransit();
         if (v.stopTarget?.[1] === 'Bolevec') at = g.cabin?.platform ?? at;
       }
-      return { mode: g.mode, near: at && Math.hypot(at.x - g.player.x, at.z - g.player.z), clear: g._platformClear(g.player) };
+      return {
+        mode: g.mode,
+        near: at && Math.hypot(at.x - g.player.x, at.z - g.player.z),
+        clear: g._platformClear(g.player),
+      };
     });
     expect(result).toMatchObject({ mode: 'foot', clear: true });
     expect(result.near).toBeLessThan(0.5);
@@ -177,15 +203,17 @@ test('E59 – hledání spoje a výstup v přestupním uzlu Náměstí Republiky
   await boot(page, 'quality=low');
   await action(page, 'KeyM');
   await page.getByRole('searchbox').fill('685462');
-  await page.getByRole('button', {name:'Průchozí tramvaj · linka 1'}).click();
+  await page.getByRole('button', { name: 'Průchozí tramvaj · linka 1' }).click();
   await expect(page.locator('#map-access')).toContainText('10:06');
   await page.locator('#bigmap-close').click();
   expect((await approach(page, '685462', 'Anglické nábřeží')).boardable).toBe(true);
   const gates = await page.evaluate(() => {
-    const g = __game, p = g.player, v = g.transit.boardable(p.x, p.z, p.y);
+    const g = __game,
+      p = g.player,
+      v = g.transit.boardable(p.x, p.z, p.y);
     const opposite = v.meshes[0].localToWorld(v.meshes[0].position.clone().set(2.6, 0, 6.02));
     const trailer = v.meshes[1].localToWorld(v.meshes[1].position.clone().set(-2.6, 0, 6.02));
-    return [opposite, trailer].map(q => g.transit.boardable(q.x, q.z, q.y) === v);
+    return [opposite, trailer].map((q) => g.transit.boardable(q.x, q.z, q.y) === v);
   });
   expect(gates).toEqual([false, true]);
   await action(page);

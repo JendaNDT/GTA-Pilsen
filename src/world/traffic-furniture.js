@@ -1,5 +1,5 @@
 const directions = Array.from({ length: 16 }, (_, i) => {
-  const angle = i * Math.PI / 8;
+  const angle = (i * Math.PI) / 8;
   return [Math.cos(angle), Math.sin(angle)];
 });
 const layouts = new WeakMap();
@@ -24,7 +24,8 @@ function fixtureBase(world, x, z) {
     }
   }
   // Mezi vozovkou a budovou někdy zbude jen úzký proužek chodníku.
-  let best = null, distance2 = reach * reach;
+  let best = null,
+    distance2 = reach * reach;
   const extent = Math.floor(reach * 4);
   for (let dx = -extent; dx <= extent; dx++) {
     for (let dz = -extent; dz <= extent; dz++) {
@@ -47,9 +48,21 @@ export function trafficFurniture(world, entry, type) {
   const { tx, tz, kind, breakableId: id } = entry;
   const base = fixtureBase(world, entry.x, entry.z);
   if (type === 'bollard') {
-    const fixture = { id, type, entry, ...base, pole: {
-      x: 0, y: 0.43, z: 0, yaw: 0, width: 0.16, height: 0.86, depth: 0.16,
-    } };
+    const fixture = {
+      id,
+      type,
+      entry,
+      ...base,
+      pole: {
+        x: 0,
+        y: 0.43,
+        z: 0,
+        yaw: 0,
+        width: 0.16,
+        height: 0.86,
+        depth: 0.16,
+      },
+    };
     layouts.set(entry, { world, fixture });
     return fixture;
   }

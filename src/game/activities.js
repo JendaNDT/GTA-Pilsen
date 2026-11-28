@@ -17,13 +17,21 @@ export class Activities {
     this.bowling = new Bowling(game);
   }
 
-  get playingGolf() { return this.active?.kind === 'minigolf'; }
+  get playingGolf() {
+    return this.active?.kind === 'minigolf';
+  }
 
-  get playingBowling() { return this.active?.kind === 'bowling'; }
+  get playingBowling() {
+    return this.active?.kind === 'bowling';
+  }
 
-  get playingTargets() { return this.active?.kind === 'targets'; }
+  get playingTargets() {
+    return this.active?.kind === 'targets';
+  }
 
-  get title() { return this.playingGolf ? 'Škodaland · minigolf' : this.active?.site.title; }
+  get title() {
+    return this.playingGolf ? 'Škodaland · minigolf' : this.active?.site.title;
+  }
 
   get blockingMessage() {
     if (this.playingTargets) return 'Nejdřív ukonči trénink v Lobzích.';
@@ -31,7 +39,9 @@ export class Activities {
     return this.playingGolf ? 'Nejdřív odejdi z minigolfu.' : 'Nejdřív ukonči zkušební trasu.';
   }
 
-  get path() { return this.playingGolf ? undefined : this.active?.site.trial?.path; }
+  get path() {
+    return this.playingGolf ? undefined : this.active?.site.trial?.path;
+  }
 
   snapshot() {
     if (this.playingGolf) return this.golf.saved ? null : GOLF_SAVE_ID;
@@ -41,7 +51,7 @@ export class Activities {
 
   load(id) {
     this.interruptedGolf = id === GOLF_SAVE_ID || id === 'skodaland-minigolf-prvni-jamka';
-    this.interrupted = ACTIVITY_SITES.find(site => site.id === id || (this.interruptedGolf && site.golf)) ?? null;
+    this.interrupted = ACTIVITY_SITES.find((site) => site.id === id || (this.interruptedGolf && site.golf)) ?? null;
     return this.interrupted?.returnPoint;
   }
 
@@ -50,18 +60,20 @@ export class Activities {
     if (mode !== 'foot' || this.playingBowling || this.playingTargets) return null;
     if (this.playingGolf) {
       const entry = this.golf.nextEntry;
-      if (!entry || !atActivityPoint(player, entry, 1.55) || world.onCarriageway(player.x, player.z, player.y)) return null;
+      if (!entry || !atActivityPoint(player, entry, 1.55) || world.onCarriageway(player.x, player.z, player.y))
+        return null;
       const next = this.golf.round.scores.length + 1;
       return { nextHole: true, label: `Hrát jamku ${next}` };
     }
     if (this.active) {
       const reached = atActivityPoint(player, this.active.site.trial.target);
-      return reached ? { result: 'completed', label: 'Dokončit zkušební trasu' }
+      return reached
+        ? { result: 'completed', label: 'Dokončit zkušební trasu' }
         : { result: 'cancelled', label: 'Ukončit zkušební trasu' };
     }
     if (jobs.job || shifts.active) return null;
-    const golf = ACTIVITY_SITES.find(site => site.golf && atActivityPoint(player, site.golf, 2.35));
-    const site = golf ?? ACTIVITY_SITES.find(site => atActivityPoint(player, site));
+    const golf = ACTIVITY_SITES.find((site) => site.golf && atActivityPoint(player, site.golf, 2.35));
+    const site = golf ?? ACTIVITY_SITES.find((site) => atActivityPoint(player, site));
     if (!site || world.onCarriageway(player.x, player.z, player.y)) return null;
     if (golf) return { site, kind: 'minigolf', label: 'Zahrát minigolf' };
     return { site, kind: site.bowling ? 'bowling' : site.targets ? 'targets' : undefined, label: site.startLabel };
@@ -73,7 +85,8 @@ export class Activities {
       this.end(choice.result);
       return;
     }
-    const { site } = choice, g = this.game;
+    const { site } = choice,
+      g = this.game;
     this.active = { site, kind: choice.kind, elapsed: 0 };
     if (!g.save()) {
       this.active = null;
@@ -90,8 +103,10 @@ export class Activities {
 
   end(result, save = true) {
     if (!this.active) return;
-    const { elapsed } = this.active, g = this.game;
-    const minigolf = this.playingGolf, bowling = this.playingBowling;
+    const { elapsed } = this.active,
+      g = this.game;
+    const minigolf = this.playingGolf,
+      bowling = this.playingBowling;
     const targets = this.playingTargets;
     if (targets) this.targets.end();
     if (minigolf) this.golf.end();
@@ -101,8 +116,10 @@ export class Activities {
     g.hud.mission(null);
     if (!save) return;
     if (!minigolf && !bowling && !targets) {
-      const message = result === 'completed' ? `Zkušební trasa dokončena za ${Math.max(1, Math.ceil(elapsed))} s.`
-        : 'Zkušební trasa ukončena.';
+      const message =
+        result === 'completed'
+          ? `Zkušební trasa dokončena za ${Math.max(1, Math.ceil(elapsed))} s.`
+          : 'Zkušební trasa ukončena.';
       g.hud.toast(message, 'big');
     }
     if (!g.save()) g.hud.toast(g.saveError, 'bad');
@@ -110,13 +127,19 @@ export class Activities {
 
   update(dt) {
     if (this.playingBowling || this.playingTargets) return;
-    const { active, game } = this, { focus, jobs, shifts } = game;
+    const { active, game } = this,
+      { focus, jobs, shifts } = game;
     this.golf.nearby(focus);
     const golf = this.playingGolf;
     if (golf) this.golf.refresh();
-    const point = golf ? this.golf.nextEntry : active?.site.trial.target ??
-      (jobs.job || shifts.active ? null : ACTIVITY_SITES.find(site =>
-        Math.abs(site.y - focus.y) < 8 && Math.hypot(site.x - focus.x, site.z - focus.z) < 45));
+    const point = golf
+      ? this.golf.nextEntry
+      : (active?.site.trial.target ??
+        (jobs.job || shifts.active
+          ? null
+          : ACTIVITY_SITES.find(
+              (site) => Math.abs(site.y - focus.y) < 8 && Math.hypot(site.x - focus.x, site.z - focus.z) < 45,
+            )));
     if (point) {
       if (!this.beacon) {
         this.beacon = makeBeacon(ACTIVITY_COLOR);

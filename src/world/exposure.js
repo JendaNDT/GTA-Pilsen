@@ -17,9 +17,10 @@ export class EyeAdaptation {
     this.material = new NodeMaterial({ depthTest: false, depthWrite: false, toneMapped: false });
     this.material.fragmentNode = Fn(() => {
       const sum = float(0).toVar();
-      for (const y of [0.2, 0.35, 0.5, 0.65, 0.8]) for (const x of [0.2, 0.35, 0.5, 0.65, 0.8]) {
-        sum.addAssign(luminance(color.sample(vec2(x, y)).rgb).clamp(0, 2));
-      }
+      for (const y of [0.2, 0.35, 0.5, 0.65, 0.8])
+        for (const x of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+          sum.addAssign(luminance(color.sample(vec2(x, y)).rgb).clamp(0, 2));
+        }
       const mean = sum.div(25);
       return vec4(mean.div(mean.add(1)), 0, 0, 1);
     })();
@@ -44,7 +45,9 @@ export class EyeAdaptation {
     if (this.elapsed < 0.19 || this.pending || this.disposed) return;
     this.elapsed = 0;
     const renderer = this.renderer;
-    const original = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
+    const original = renderer.getRenderTarget(),
+      face = renderer.getActiveCubeFace(),
+      mip = renderer.getActiveMipmapLevel();
     try {
       renderer.setRenderTarget(this.target);
       this.quad.render(renderer);
@@ -52,15 +55,21 @@ export class EyeAdaptation {
       renderer.setRenderTarget(original, face, mip);
     }
     this.pending = true;
-    void renderer.readRenderTargetPixelsAsync(this.target, 0, 0, 1, 1).then((pixel) => {
-      if (this.disposed) return;
-      const encoded = pixel[0] / 255;
-      this.brightness = encoded / Math.max(0.01, 1 - encoded);
-      this.desired = exposureTarget(this.brightness);
-    }).catch((error) => {
-      if (!this.disposed) console.warn('Jas obrazu se nepodařilo odečíst.', error);
-      this.dispose();
-    }).finally(() => { this.pending = false; });
+    void renderer
+      .readRenderTargetPixelsAsync(this.target, 0, 0, 1, 1)
+      .then((pixel) => {
+        if (this.disposed) return;
+        const encoded = pixel[0] / 255;
+        this.brightness = encoded / Math.max(0.01, 1 - encoded);
+        this.desired = exposureTarget(this.brightness);
+      })
+      .catch((error) => {
+        if (!this.disposed) console.warn('Jas obrazu se nepodařilo odečíst.', error);
+        this.dispose();
+      })
+      .finally(() => {
+        this.pending = false;
+      });
   }
 
   dispose() {

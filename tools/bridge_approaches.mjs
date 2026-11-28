@@ -11,14 +11,8 @@ export function approachSection(end, inside, faces) {
   // Řez těsně uvnitř mostu má nenulovou plochu i na svislé hraně modelu.
   const t = Math.min(0.25 / length, 0.5);
   return (
-    deckSection(
-      faces,
-      end[0] + t * dx,
-      end[1] + t * (inside[1] - end[1]),
-      end[2] + t * dz,
-      dx / length,
-      dz / length
-    ) ?? null
+    deckSection(faces, end[0] + t * dx, end[1] + t * (inside[1] - end[1]), end[2] + t * dz, dx / length, dz / length) ??
+    null
   );
 }
 
@@ -61,8 +55,8 @@ export function bridgeApproaches(byId, choices, w) {
       'konec',
       'městský řez nad herním profilem (m)',
       'navazující trasy do 0,2 m',
-      'nejbližší návazná výška vůči profilu (m)'
-    ]
+      'nejbližší návazná výška vůči profilu (m)',
+    ],
   ];
   for (const choice of choices) {
     const train = choice.rail !== undefined,
@@ -73,13 +67,13 @@ export function bridgeApproaches(byId, choices, w) {
       .flatMap((face) =>
         structureSurface(face)
           .triangles.map((item) => item.tri)
-          .filter((tri) => Math.abs(tri.getNormal(new Vector3()).y) > 0.75)
+          .filter((tri) => Math.abs(tri.getNormal(new Vector3()).y) > 0.75),
       );
     const coord = train ? (i) => railVertex(w, w.rails[id], i) : (i) => roadVertex(w, w.rOff[id] + i);
     const last = train ? w.rails[id].pts.length / 2 - 1 : w.rOff[id + 1] - w.rOff[id] - 1;
     for (const [side, index, neighbor] of [
       ['začátek', 0, 1],
-      ['konec', last, last - 1]
+      ['konec', last, last - 1],
     ]) {
       const end = coord(index),
         cut = approachSection(end, coord(neighbor), faces);
@@ -91,7 +85,7 @@ export function bridgeApproaches(byId, choices, w) {
         side,
         cut?.lift.toFixed(3) ?? '',
         [...new Set(routes.map((r) => r.id))].join(', '),
-        routes[0]?.delta.toFixed(3) ?? ''
+        routes[0]?.delta.toFixed(3) ?? '',
       ]);
     }
   }

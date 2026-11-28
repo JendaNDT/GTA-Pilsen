@@ -7,7 +7,10 @@ import { withBrowserSearch } from './helpers/browser.js';
 await withBrowserSearch('?quality=medium', () => import('../src/config.js'));
 
 // Plátno pro světelný kužel stačí jednoduché.
-const context = new Proxy({}, { get: (_, key) => (key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {}) });
+const context = new Proxy(
+  {},
+  { get: (_, key) => (key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {}) },
+);
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
 
 const { carProfile, smoothNormals, tumblehome } = await import('../src/entities/car-body.js');
@@ -19,7 +22,8 @@ const types = Object.keys(CAR_TYPES);
 
 test('bokorys: kola mají volný podběh a karoserie nepřesahuje rozměry typu', () => {
   for (const id of types) {
-    const type = CAR_TYPES[id], p = carProfile(type);
+    const type = CAR_TYPES[id],
+      p = carProfile(type);
     for (const [z, y] of p.lower) {
       assert.ok(Math.abs(z) <= type.len / 2 + 1e-9, `${id}: délka`);
       assert.ok(y >= p.ride - 1e-9 && y <= type.h, `${id}: výška`);
@@ -43,7 +47,8 @@ test('kabina se ke střeše zužuje a pod pasem má plnou šířku', () => {
 test('podrobná auta: díly pro poškození, pořadí světel a rozumný počet trojúhelníků', () => {
   for (const id of types) {
     const g = buildCarGeometry(id, true);
-    const bodyCount = g.body.attributes.position.count, detailCount = g.detail.attributes.position.count;
+    const bodyCount = g.body.attributes.position.count,
+      detailCount = g.detail.attributes.position.count;
     for (const name of ['hood', 'leftDoor', 'rightDoor']) {
       const part = g.panels[name];
       assert.equal(part.batch, 'body', `${id}: ${name}`);
@@ -53,7 +58,8 @@ test('podrobná auta: díly pro poškození, pořadí světel a rozumný počet 
       assert.equal(g.panels[name].batch, 'detail', `${id}: ${name}`);
     }
     // světla: 72 vrcholů pro každou skupinu (přední, zadní, couvací) těsně před nárazníky
-    const lens = g.detail.attributes.aLens.array, color = g.detail.attributes.color;
+    const lens = g.detail.attributes.aLens.array,
+      color = g.detail.attributes.color;
     for (let group = 1; group <= 3; group++) {
       const ids = [...lens.keys()].filter((i) => lens[i] === group);
       assert.equal(ids.length, 72, `${id}: skupina světel ${group}`);
@@ -61,7 +67,10 @@ test('podrobná auta: díly pro poškození, pořadí světel a rozumný počet 
     }
     assert.ok(Math.max(...[...lens.keys()].filter((i) => lens[i])) < g.panels.frontBumper.start);
     // směrovky: dvě poloviny po 72 vrcholech
-    assert.deepEqual(g.indicators.map((x) => x.drawRange.count), [72, 72]);
+    assert.deepEqual(
+      g.indicators.map((x) => x.drawRange.count),
+      [72, 72],
+    );
     const triangles = (bodyCount + detailCount + 4 * g.wheel.attributes.position.count) / 3;
     assert.ok(triangles < 2200, `${id}: ${triangles} trojúhelníků`);
     for (const geometry of [g.body, g.detail]) {
@@ -95,15 +104,20 @@ test('vyhlazení normál zachová ostrou hranu a vyhladí mírný ohyb', async (
   const { BufferGeometry, Float32BufferAttribute } = await import('three/webgpu');
   // dva trojúhelníky se společnou hranou od (0,0,0) do (1,0,0), druhý sklopený o `angle`
   const make = (angle) => {
-    const s = Math.sin(angle), c = Math.cos(angle);
+    const s = Math.sin(angle),
+      c = Math.cos(angle);
     const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute([0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0.5, s, -c], 3));
+    g.setAttribute(
+      'position',
+      new Float32BufferAttribute([0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0.5, s, -c], 3),
+    );
     g.setAttribute('normal', new Float32BufferAttribute(new Array(18).fill(0), 3));
     return smoothNormals(g, 30);
   };
   const normal = (g, i) => [g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i)];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const smooth = make(20 * Math.PI / 180), sharp = make(Math.PI / 2);
+  const smooth = make((20 * Math.PI) / 180),
+    sharp = make(Math.PI / 2);
   assert.ok(dot(normal(smooth, 0), normal(smooth, 3)) > 0.9999, 'mírný ohyb sdílí normálu na společné hraně');
   assert.ok(dot(normal(sharp, 0), normal(sharp, 3)) < 0.5, 'ostrá hrana má dvě různé normály');
   assert.ok(Math.abs(normal(sharp, 0)[1] - 1) < 1e-6, 'plocha u ostré hrany drží svou normálu');
@@ -125,17 +139,21 @@ test('kola v provozu odvalují vpřed i vzad a rejd má jen přední náprava', 
   const { updateCarWheels } = await import('../src/entities/car-wheels.js');
   const car = new Car('sedan', 0x335566);
   const wheels = car.mesh.userData.wheels;
-  const axes = () => Array.from({ length: 4 }, (_, i) => {
-    const m = new Matrix4();
-    wheels.getMatrixAt(i, m);
-    return new Vector3(1, 0, 0).transformDirection(m).multiplyScalar(i % 2 ? -1 : 1);
-  });
-  car.mode = 'ai'; car.speed = 4; car.steer = 0.3;
+  const axes = () =>
+    Array.from({ length: 4 }, (_, i) => {
+      const m = new Matrix4();
+      wheels.getMatrixAt(i, m);
+      return new Vector3(1, 0, 0).transformDirection(m).multiplyScalar(i % 2 ? -1 : 1);
+    });
+  car.mode = 'ai';
+  car.speed = 4;
+  car.steer = 0.3;
   updateCarWheels(car, 0.05);
   const axle = axes();
   for (let i = 0; i < 4; i++) assert.ok(Math.abs(axle[i].z - (i < 2 ? Math.sin(0.3) : 0)) < 1e-6);
   assert.ok(wheels.userData.roll > 0);
-  car.speed = -4; updateCarWheels(car, 0.05);
+  car.speed = -4;
+  updateCarWheels(car, 0.05);
   assert.ok(Math.abs(wheels.userData.roll) < 1e-7);
 });
 
@@ -144,7 +162,8 @@ test('Fabia má svítící jádra ve tvarovaném čele a prolis předních dveř
     const g = buildCarGeometry('hatch', detail);
     const { position, aLens } = g.detail.attributes;
     for (const side of [-1, 1]) {
-      const depths = [], widths = [];
+      const depths = [],
+        widths = [];
       for (let i = 0; i < position.count; i++) {
         if (aLens.getX(i) !== 1 || Math.sign(position.getX(i)) !== side) continue;
         depths.push(position.getZ(i));
@@ -157,38 +176,44 @@ test('Fabia má svítící jádra ve tvarovaném čele a prolis předních dveř
       const points = g.body.attributes.position;
       const doorWidths = [];
       for (let i = door.start; i < door.start + door.count; i++) {
-        if (points.getY(i) < 0.80) doorWidths.push(Math.abs(points.getX(i)));
+        if (points.getY(i) < 0.8) doorWidths.push(Math.abs(points.getX(i)));
       }
-      assert.ok(Math.max(...doorWidths) - Math.min(...doorWidths) > 0.02, 'plech mezi prahem a klikou má zaoblený profil');
+      assert.ok(
+        Math.max(...doorWidths) - Math.min(...doorWidths) > 0.02,
+        'plech mezi prahem a klikou má zaoblený profil',
+      );
     }
   }
 });
 
 test('vozový park má na nízké kvalitě stejné obrysy, oddělenou optiku a korbu s podlahou pod bočnicí', async () => {
   const { Mesh, Raycaster } = await import('three/webgpu');
-  for (const id of types.filter(id => id !== 'hatch')) {
-    const low = buildCarGeometry(id, false), high = buildCarGeometry(id, true);
+  for (const id of types.filter((id) => id !== 'hatch')) {
+    const low = buildCarGeometry(id, false),
+      high = buildCarGeometry(id, true);
     for (const mesh of [low.body, high.body]) mesh.computeBoundingBox();
     assert.ok(low.body.boundingBox.max.distanceTo(high.body.boundingBox.max) < 0.02, id);
     assert.ok(low.body.attributes.position.count < high.body.attributes.position.count, id);
     for (const { detail, indicators, hazards } of [low, high]) {
-      assert.deepEqual(new Set(detail.attributes.aLens.array), new Set([0,1,2,3]), id);
+      assert.deepEqual(new Set(detail.attributes.aLens.array), new Set([0, 1, 2, 3]), id);
       assert.equal(hazards.attributes.position.count, 144, id);
       for (const [i, group] of indicators.entries()) {
-        const { start, count } = group.drawRange, pos = group.attributes.position;
+        const { start, count } = group.drawRange,
+          pos = group.attributes.position;
         const side = i === 0 ? -1 : 1;
         const zs = [];
-        for (let k=start; k<start+count; k++) {
-          assert.ok(side*pos.getX(k)>0, id);
+        for (let k = start; k < start + count; k++) {
+          assert.ok(side * pos.getX(k) > 0, id);
           zs.push(pos.getZ(k));
         }
-        assert.ok(Math.min(...zs)<-1 && Math.max(...zs)>1, id);
+        assert.ok(Math.min(...zs) < -1 && Math.max(...zs) > 1, id);
       }
     }
     if (id === 'pickup') {
-      const skins = [high.body,high.detail].map(geometry => new Mesh(geometry));
-      const height = x => new Raycaster(new Vector3(x,3,-1.5), new Vector3(0,-1,0)).intersectObjects(skins)[0].point.y;
-      assert.ok(height(0.94)-height(0)>0.2, 'nákladový prostor má prohlubeň přes dvacet centimetrů');
+      const skins = [high.body, high.detail].map((geometry) => new Mesh(geometry));
+      const height = (x) =>
+        new Raycaster(new Vector3(x, 3, -1.5), new Vector3(0, -1, 0)).intersectObjects(skins)[0].point.y;
+      assert.ok(height(0.94) - height(0) > 0.2, 'nákladový prostor má prohlubeň přes dvacet centimetrů');
     }
   }
 });

@@ -9,5 +9,5 @@ export function pedalSpeed(speed, pedal, brake, grade, dt) {
 }
 
 export function bikeTurn(speed, steer) {
-  return steer * speed * 0.82 / (1 + speed * speed * 0.115);
+  return (steer * speed * 0.82) / (1 + speed * speed * 0.115);
 }

@@ -10,7 +10,10 @@ const stopDistance = (distance, dt) => {
   const remaining = Math.max(0, distance);
   return Math.min(Math.sqrt(2 * STOP_DECELERATION * remaining), dt > 0 ? remaining / dt : Infinity);
 };
-const exitStart = {}, exitEnd = {}, crossingStart = {}, crossingEnd = {};
+const exitStart = {},
+  exitEnd = {},
+  crossingStart = {},
+  crossingEnd = {};
 
 function addTo(map, key, entry) {
   if (!map.has(key)) map.set(key, []);
@@ -29,8 +32,11 @@ function nearby(map, x, z, radius) {
 }
 
 function intersects(ax, az, bx, bz, crossing) {
-  const dx = bx - ax, dz = bz - az;
-  const [cx, cz] = crossing.a, ex = crossing.b[0] - cx, ez = crossing.b[1] - cz;
+  const dx = bx - ax,
+    dz = bz - az;
+  const [cx, cz] = crossing.a,
+    ex = crossing.b[0] - cx,
+    ez = crossing.b[1] - cz;
   const determinant = dx * ez - dz * ex;
   if (Math.abs(determinant) < 0.01) return Infinity;
   const t = ((cx - ax) * ez - (cz - az) * ex) / determinant;
@@ -40,41 +46,48 @@ function intersects(ax, az, bx, bz, crossing) {
 
 function blocksGreenCrossing(car, crossing, person, deceleration) {
   if (Math.abs(car.y - person?.y) > 3) return false;
-  const vx = car.vx || 0, vz = car.vz || 0;
+  const vx = car.vx || 0,
+    vz = car.vz || 0;
   // Při rovnoměrném brzdění je průměrná rychlost poloviční.
   const factor = car.mode !== 'parked' ? Math.hypot(vx, vz) / (2 * deceleration) : 0;
   return sweepsCrossing(car, crossing, vx * factor, vz * factor);
 }
 
-const transitFront = {}, transitRear = {}, transitPose = {};
+const transitFront = {},
+  transitRear = {},
+  transitPose = {};
 
 function transitBlocksCrossing(section, crossing, person, gapTime) {
   if (Math.abs(section.y - person?.y) > 3) return false;
   if (sweepsCrossing(section, crossing, 0, 0)) return true;
   const berth = section.pulloutBerth;
   const speed = berth ? Math.hypot(section.vx, section.vz) : 0;
-  const distance = gapTime === undefined ? section.brakingDistance
-    : Math.min(speed * gapTime, section.routeEnd - section.frontS);
+  const distance =
+    gapTime === undefined ? section.brakingDistance : Math.min(speed * gapTime, section.routeEnd - section.frontS);
   if (!section.route || !(distance > 0)) return false;
   // Odsazení pruhu se v lomu trasy mění s jeho normálou (až dvojnásobek na každém konci).
-  const maxSide = berth ? Math.max(Math.abs(section.side), Math.abs(section.lane) + berth.extra) : Math.abs(section.side);
-  const reach = distance + 4 * maxSide + section.halfLen + section.radius
-    + crossing.length / 2 + CROSSING_HALF_WIDTH;
+  const maxSide = berth
+    ? Math.max(Math.abs(section.side), Math.abs(section.lane) + berth.extra)
+    : Math.abs(section.side);
+  const reach = distance + 4 * maxSide + section.halfLen + section.radius + crossing.length / 2 + CROSSING_HALF_WIDTH;
   if (Math.abs(section.x - crossing.x) > reach || Math.abs(section.z - crossing.z) > reach) return false;
   // V odsazeném pruhu může záď v ostré zatáčce minout konec zebry jen těsně.
   const stepLength = section.route.type === 'tram' ? 1 : 0.25;
   let steps = Math.ceil(distance / stepLength);
-  let duration = 0, deceleration = 0;
+  let duration = 0,
+    deceleration = 0;
   if (berth && speed > 0) {
     // Na zelenou počítáme s brzděním, při hledání mezery s pokračující jízdou.
     deceleration = gapTime === undefined ? TRANSIT_STOP_DECELERATION : 0;
     const endSpeed = Math.sqrt(Math.max(0, speed ** 2 - 2 * deceleration * distance));
-    duration = 2 * distance / (speed + endSpeed);
-    steps = Math.ceil(Math.max(duration * 60, speed * duration / stepLength));
+    duration = (2 * distance) / (speed + endSpeed);
+    steps = Math.ceil(Math.max(duration * 60, (speed * duration) / stepLength));
   }
   const dt = duration / steps;
-  let side = section.side, advance = 0;
-  let x = section.x, z = section.z;
+  let side = section.side,
+    advance = 0;
+  let x = section.x,
+    z = section.z;
   transitPose.halfLen = section.halfLen;
   transitPose.radius = section.radius;
   for (let i = 1; i <= steps; i++) {
@@ -82,9 +95,8 @@ function transitBlocksCrossing(section, crossing, person, gapTime) {
       side = nextLaneOffset(side, section.lane, berth, section.frontS + advance, dt);
       const time = i * dt;
       advance = time * (speed - 0.5 * deceleration * time);
-    } else advance = distance * i / steps;
-    sectionPose(section.route, section.center + advance, side, section.axle,
-      transitFront, transitRear, transitPose);
+    } else advance = (distance * i) / steps;
+    sectionPose(section.route, section.center + advance, side, section.axle, transitFront, transitRear, transitPose);
     if (sweepsCrossing(transitPose, crossing, x - transitPose.x, z - transitPose.z)) return true;
     x = transitPose.x;
     z = transitPose.z;
@@ -98,30 +110,38 @@ function sweepsCrossing(car, crossing, travelX, travelZ) {
 
 // Podíl pohybu do prvního dotyku obou obrysů, případně nekonečno při minutí.
 function crossingEntry(car, crossing, travelX, travelZ) {
-  const dx = car.x - crossing.x, dz = car.z - crossing.z;
-  const half = car.halfLen ?? 2, width = car.radius ?? 1;
+  const dx = car.x - crossing.x,
+    dz = car.z - crossing.z;
+  const half = car.halfLen ?? 2,
+    width = car.radius ?? 1;
   const halfCrossing = crossing.length / 2;
   const range = halfCrossing + CROSSING_HALF_WIDTH + half + width;
   if (Math.abs(dx) > range + Math.abs(travelX) || Math.abs(dz) > range + Math.abs(travelZ)) return Infinity;
 
-  const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
-  const cx = crossing.dx, cz = crossing.dz;
-  const along = Math.abs(fx * cx + fz * cz), across = Math.abs(fx * cz - fz * cx);
+  const fx = Math.sin(car.yaw),
+    fz = Math.cos(car.yaw);
+  const cx = crossing.dx,
+    cz = crossing.dz;
+  const along = Math.abs(fx * cx + fz * cz),
+    across = Math.abs(fx * cz - fz * cx);
   // Na všech čtyřech osách se musí obrysy překrývat ve stejné části brzdné dráhy.
-  let enter = 0, leave = 1;
+  let enter = 0,
+    leave = 1;
   function overlap(axisX, axisZ, extent) {
     const position = dx * axisX + dz * axisZ;
     const travel = travelX * axisX + travelZ * axisZ;
     if (Math.abs(travel) < 1e-9) return Math.abs(position) < extent;
-    const a = (-extent - position) / travel, b = (extent - position) / travel;
+    const a = (-extent - position) / travel,
+      b = (extent - position) / travel;
     enter = Math.max(enter, Math.min(a, b));
     leave = Math.min(leave, Math.max(a, b));
     return enter < leave;
   }
-  const intersectsZebra = overlap(cz, -cx, CROSSING_HALF_WIDTH + half * across + width * along)
-    && overlap(cx, cz, halfCrossing + half * along + width * across)
-    && overlap(fx, fz, half + halfCrossing * along + CROSSING_HALF_WIDTH * across)
-    && overlap(fz, -fx, width + halfCrossing * across + CROSSING_HALF_WIDTH * along);
+  const intersectsZebra =
+    overlap(cz, -cx, CROSSING_HALF_WIDTH + half * across + width * along) &&
+    overlap(cx, cz, halfCrossing + half * along + width * across) &&
+    overlap(fx, fz, half + halfCrossing * along + CROSSING_HALF_WIDTH * across) &&
+    overlap(fz, -fx, width + halfCrossing * across + CROSSING_HALF_WIDTH * along);
   return intersectsZebra ? enter : Infinity;
 }
 
@@ -168,8 +188,14 @@ export class Traffic {
         const mapped = this.locate(entry.road, entry.x, entry.z, direction, transitSignal);
         if (!mapped) continue;
         if (entry.kind === 'signal' && mapped.s < 0.18 && !entry.direction) continue;
-        if (entry.kind === 'signal' && !entry.directedHead && explicitSignals.get(entry.road)?.some((head) =>
-          head.direction === direction && Math.hypot(head.x - entry.x, head.z - entry.z) < 11)) continue;
+        if (
+          entry.kind === 'signal' &&
+          !entry.directedHead &&
+          explicitSignals
+            .get(entry.road)
+            ?.some((head) => head.direction === direction && Math.hypot(head.x - entry.x, head.z - entry.z) < 11)
+        )
+          continue;
         const control = { ...entry, ...mapped, direction };
         if (entry.kind === 'signal') {
           if (entry.directedHead) control.head = [control.x, control.z];
@@ -184,7 +210,10 @@ export class Traffic {
             control.s = Math.max(0.1, control.s - 5);
             this.moveToEdge(control);
           }
-          if (control.transitOnly) { transitSignals.push(control); continue; }
+          if (control.transitOnly) {
+            transitSignals.push(control);
+            continue;
+          }
           this.addToGroup(control);
         }
         if (this.addControl(control)) visualControls.push(control);
@@ -200,14 +229,17 @@ export class Traffic {
     this.joinSplitCrossings();
     for (const [edge, controls] of this.byEdge) {
       const signals = controls.filter((c) => c.kind === 'signal');
-      const active = controls.filter((c) => c.kind === 'signal' || !signals.some((light) =>
-        (light.mark && light.mark === c.mark) || Math.abs(light.s - c.s) < 2.5));
+      const active = controls.filter(
+        (c) =>
+          c.kind === 'signal' ||
+          !signals.some((light) => (light.mark && light.mark === c.mark) || Math.abs(light.s - c.s) < 2.5),
+      );
       active.sort((a, b) => a.s - b.s);
       // Značka před výstupním přechodem platí pro neřízený příjezd. Řidič,
       // který už do téže křižovatky vjel přes směrový semafor, má výjezd uvolnit.
       for (const sign of active) {
         if (sign.kind === 'signal') continue;
-        const next = active.find(c => c.kind === 'signal' && c.s >= sign.s);
+        const next = active.find((c) => c.kind === 'signal' && c.s >= sign.s);
         if (next && !next.directedHead && next.s - sign.s <= 27) sign.exitSignal = next;
       }
       this.byEdge.set(edge, active);
@@ -221,40 +253,61 @@ export class Traffic {
       if (kind === 'signal') {
         const [hx, hz] = control.head ?? [x, z];
         this.addVisual(hx, hz, 'heads', { x: hx - tz * hw, z: hz + tx * hw, tx, tz, axis, group, kind });
-      } else if (!signsByRoad.get(control.road)?.some((sign) => sign.kind === kind
-        && sign.direction === control.direction && Math.hypot(sign.x - x, sign.z - z) < 15)) {
+      } else if (
+        !signsByRoad
+          .get(control.road)
+          ?.some(
+            (sign) =>
+              sign.kind === kind && sign.direction === control.direction && Math.hypot(sign.x - x, sign.z - z) < 15,
+          )
+      ) {
         this.addVisual(x, z, 'signs', { x: x - tz * hw, z: z + tx * hw, tx, tz, kind });
       }
       if (!control.mark && kind !== 'yield') {
         const fullWidth = world.r.flags[control.road] & RF.ONEWAY && !world.busContraflow?.has(control.road);
         const offset = fullWidth ? -hw + 1 : 0.15;
-        this.addVisual(x, z, 'lines', { a: [x - tz * offset, z + tx * offset],
-          b: [x - tz * (hw - 1), z + tx * (hw - 1)] });
+        this.addVisual(x, z, 'lines', {
+          a: [x - tz * offset, z + tx * offset],
+          b: [x - tz * (hw - 1), z + tx * (hw - 1)],
+        });
       }
     }
     for (const mark of data.lines ?? []) this.addVisual(...mark.a, 'lines', mark);
     for (const c of this.crossings) {
       this.addVisual(c.x, c.z, 'crossings', c);
       if (!c.group) continue;
-      for (const [end, sign] of [[c.a, 1], [c.b, -1]]) {
-        this.addVisual(...end, 'heads', { x: end[0] + c.dz * 1.45, z: end[1] - c.dx * 1.45,
-          tx: c.dx * sign, tz: c.dz * sign, kind: 'pedestrian', group: c.group });
+      for (const [end, sign] of [
+        [c.a, 1],
+        [c.b, -1],
+      ]) {
+        this.addVisual(...end, 'heads', {
+          x: end[0] + c.dz * 1.45,
+          z: end[1] - c.dx * 1.45,
+          tx: c.dx * sign,
+          tz: c.dz * sign,
+          kind: 'pedestrian',
+          group: c.group,
+        });
       }
     }
   }
 
   locate(road, x, z, direction, allowTransit = false) {
     const w = this.world;
-    let result = null, best = 100;
+    let result = null,
+      best = 100;
     for (let p = w.rOff[road]; p < w.rOff[road + 1] - 1; p++) {
       let edge = w.edgeOfPt[p];
       if (edge < 0) continue;
-      const ax = w.rpx[p], az = w.rpz[p];
-      const dx = w.rpx[p + 1] - ax, dz = w.rpz[p + 1] - az;
+      const ax = w.rpx[p],
+        az = w.rpz[p];
+      const dx = w.rpx[p + 1] - ax,
+        dz = w.rpz[p + 1] - az;
       const length = Math.hypot(dx, dz);
       if (length < 0.05) continue;
       const t = clamp(((x - ax) * dx + (z - az) * dz) / (length * length), 0, 1);
-      const cx = ax + dx * t, cz = az + dz * t;
+      const cx = ax + dx * t,
+        cz = az + dz * t;
       let s = this.progress[p] + length * t;
       let transitOnly = false;
       if (direction < 0) {
@@ -266,7 +319,15 @@ export class Traffic {
       }
       const score = Math.hypot(x - cx, z - cz) + (s < 0.15 ? 0.025 : 0);
       if (score < best) {
-        result = { edge, s: clamp(s, 0, w.eLen[edge]), x: cx, z: cz, tx: direction * dx / length, tz: direction * dz / length, transitOnly };
+        result = {
+          edge,
+          s: clamp(s, 0, w.eLen[edge]),
+          x: cx,
+          z: cz,
+          tx: (direction * dx) / length,
+          tz: (direction * dz) / length,
+          transitOnly,
+        };
         best = score;
       }
     }
@@ -277,15 +338,21 @@ export class Traffic {
     const pos = {};
     const s = control.transitOnly ? this.world.eLen[control.edge] - control.s : control.s;
     this.world.edgePoint(control.edge, s, 0, pos);
-    if (control.transitOnly) { pos.tx *= -1; pos.tz *= -1; }
+    if (control.transitOnly) {
+      pos.tx *= -1;
+      pos.tz *= -1;
+    }
     Object.assign(control, pos);
   }
 
   surveyedLine(control, lines = []) {
-    let best = 11, result = null;
+    let best = 11,
+      result = null;
     for (const line of lines) {
-      const x = (line.a[0] + line.b[0]) / 2, z = (line.a[1] + line.b[1]) / 2;
-      const dx = x - control.x, dz = z - control.z;
+      const x = (line.a[0] + line.b[0]) / 2,
+        z = (line.a[1] + line.b[1]) / 2;
+      const dx = x - control.x,
+        dz = z - control.z;
       const distance = Math.hypot(dx, dz);
       if (distance >= best || dz * control.tx - dx * control.tz < -0.5) continue;
       const at = this.locate(control.road, x, z, control.direction, control.transitOnly);
@@ -329,15 +396,27 @@ export class Traffic {
   }
 
   addToGroup(control) {
-    const w = this.world, n = control.transitOnly ? w.eFrom[control.edge] : w.eTo[control.edge];
-    const x = w.nodeX[n], z = w.nodeZ[n];
+    const w = this.world,
+      n = control.transitOnly ? w.eFrom[control.edge] : w.eTo[control.edge];
+    const x = w.nodeX[n],
+      z = w.nodeZ[n];
     const nearJunction = this.controlsJunction(control) && w.outStart[n + 1] - w.outStart[n] >= 2;
-    const gx = nearJunction ? x : control.x, gz = nearJunction ? z : control.z;
+    const gx = nearJunction ? x : control.x,
+      gz = nearJunction ? z : control.z;
     let group = this.groups.find((g) => Math.hypot(g.x - gx, g.z - gz) <= 38);
     if (!group) {
-      group = { id: this.groups.length, x: gx, z: gz, tx: control.tx, tz: control.tz,
-        timeOffset: (Math.abs(gx * 0.37 + gz * 0.61)) % 90, greenTime: 14 + (Math.abs(Math.floor(gx + gz)) % 4),
-        hasSecond: false, crossings: [], clearance: 0 };
+      group = {
+        id: this.groups.length,
+        x: gx,
+        z: gz,
+        tx: control.tx,
+        tz: control.tz,
+        timeOffset: Math.abs(gx * 0.37 + gz * 0.61) % 90,
+        greenTime: 14 + (Math.abs(Math.floor(gx + gz)) % 4),
+        hasSecond: false,
+        crossings: [],
+        clearance: 0,
+      };
       this.groups.push(group);
     }
     control.group = group;
@@ -347,14 +426,19 @@ export class Traffic {
   }
 
   addCrossing(entry) {
-    const [ax, az] = entry.a, [bx, bz] = entry.b;
+    const [ax, az] = entry.a,
+      [bx, bz] = entry.b;
     const length = Math.hypot(bx - ax, bz - az);
     if (length < 1.4) return;
-    const x = (ax + bx) / 2, z = (az + bz) / 2;
+    const x = (ax + bx) / 2,
+      z = (az + bz) / 2;
     const crossing = { ...entry, x, z, length, dx: (bx - ax) / length, dz: (bz - az) / length, group: null };
-    const candidates = nearby(this.controlGrid, x, z, 34).filter((c) => c.group
-      && Math.hypot(c.x - x, c.z - z) < (entry.signal ? 35 : 16)
-      && Math.abs(c.tx * crossing.dx + c.tz * crossing.dz) < 0.65);
+    const candidates = nearby(this.controlGrid, x, z, 34).filter(
+      (c) =>
+        c.group &&
+        Math.hypot(c.x - x, c.z - z) < (entry.signal ? 35 : 16) &&
+        Math.abs(c.tx * crossing.dx + c.tz * crossing.dz) < 0.65,
+    );
     if (entry.signal || (entry.source === 'plzen' && candidates.some((c) => c.road === entry.road))) {
       const nearbyControl = candidates.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
       if (nearbyControl) {
@@ -374,26 +458,41 @@ export class Traffic {
   joinSplitCrossings() {
     // Na dělené třídě tvoří dvě navazující části téhož přechodu jednu pěší trasu.
     // Osamocené světlo za ostrůvkem proto patří k návěstidlům stejné křižovatky.
-    const junctions = new Set(this.controls.filter(c => c.directedHead).map(c => c.group));
+    const junctions = new Set(this.controls.filter((c) => c.directedHead).map((c) => c.group));
     const joined = new Map();
     for (const c of this.crossings) {
-      if (!c.signal || !c.group || c.group.crossings.length !== 1 || junctions.has(c.group) || c.group.hasSecond) continue;
-      let closest = 7, selected = null;
+      if (!c.signal || !c.group || c.group.crossings.length !== 1 || junctions.has(c.group) || c.group.hasSecond)
+        continue;
+      let closest = 7,
+        selected = null;
       for (const other of nearby(this.crossingGrid, c.x, c.z, 30)) {
-        if (!other.signal || !junctions.has(other.group) || other.road === c.road ||
-            Math.abs(c.dx * other.dx + c.dz * other.dz) < 0.98) continue;
-        const dx = other.x - c.x, dz = other.z - c.z;
-        if (Math.abs(dx * c.dz - dz * c.dx) > 1 ||
-            Math.abs(dx * c.dx + dz * c.dz) < (c.length + other.length) / 2 - 1) continue;
-        for (const a of [c.a, c.b]) for (const b of [other.a, other.b]) {
-          const gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
-          if (gap < closest) { closest = gap; selected = other.group; }
-        }
+        if (
+          !other.signal ||
+          !junctions.has(other.group) ||
+          other.road === c.road ||
+          Math.abs(c.dx * other.dx + c.dz * other.dz) < 0.98
+        )
+          continue;
+        const dx = other.x - c.x,
+          dz = other.z - c.z;
+        if (Math.abs(dx * c.dz - dz * c.dx) > 1 || Math.abs(dx * c.dx + dz * c.dz) < (c.length + other.length) / 2 - 1)
+          continue;
+        for (const a of [c.a, c.b])
+          for (const b of [other.a, other.b]) {
+            const gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
+            if (gap < closest) {
+              closest = gap;
+              selected = other.group;
+            }
+          }
       }
       if (selected) joined.set(c.group, selected);
     }
     for (const [old, group] of joined) {
-      for (const crossing of old.crossings) { crossing.group = group; group.crossings.push(crossing); }
+      for (const crossing of old.crossings) {
+        crossing.group = group;
+        group.crossings.push(crossing);
+      }
       group.clearance = Math.max(group.clearance, old.clearance);
     }
     for (const c of this.controls) {
@@ -404,11 +503,12 @@ export class Traffic {
       if (c.axis === 1) group.hasSecond = true;
       group.radius = Math.max(group.radius, Math.hypot(c.x - group.x, c.z - group.z));
     }
-    this.groups = this.groups.filter(g => !joined.has(g));
+    this.groups = this.groups.filter((g) => !joined.has(g));
   }
 
   phase(group, time = this.time) {
-    const green = group.greenTime, road = green + 5;
+    const green = group.greenTime,
+      road = green + 5;
     const vehicleTime = road * (group.hasSecond ? 2 : 1);
     const walkTime = group.crossings.length ? 9 : 0;
     const walkStart = vehicleTime + (walkTime ? 2 : 0);
@@ -435,7 +535,7 @@ export class Traffic {
 
   signalsOff(group) {
     const registry = this.world?.breakables;
-    return !!registry?.damaged.size && !!group?.fixtures?.some(id => registry.state(id) === 'broken');
+    return !!registry?.damaged.size && !!group?.fixtures?.some((id) => registry.state(id) === 'broken');
   }
 
   tick(dt, player = null) {
@@ -444,10 +544,15 @@ export class Traffic {
     this.player = player;
     if (!player) return;
     const cross = nearby(this.crossingGrid, player.x, player.z, 7).find((c) => {
-      const dx = player.x - c.a[0], dz = player.z - c.a[1];
+      const dx = player.x - c.a[0],
+        dz = player.z - c.a[1];
       const s = dx * c.dx + dz * c.dz;
-      return s > 0.65 && s < c.length - 0.65 && Math.abs(dx * c.dz - dz * c.dx) <= 1.65
-        && Math.abs(player.y - this.world.groundY(player.x, player.z, player.y)) < 1.2;
+      return (
+        s > 0.65 &&
+        s < c.length - 0.65 &&
+        Math.abs(dx * c.dz - dz * c.dx) <= 1.65 &&
+        Math.abs(player.y - this.world.groundY(player.x, player.z, player.y)) < 1.2
+      );
     });
     if (cross) this.users.set(player, cross);
     else this.users.delete(player);
@@ -471,7 +576,7 @@ export class Traffic {
       if (edge == null || edge < 0) continue;
       const offset = edge === car.edge ? -car.s : w.eLen[car.edge] - car.s;
       if (offset > reach) continue;
-      const stop = this.crossingsByEdge.get(edge)?.find(entry => entry.crossing === crossing);
+      const stop = this.crossingsByEdge.get(edge)?.find((entry) => entry.crossing === crossing);
       if (!stop || stop.s + offset < -2 || stop.s + offset > reach + 2) continue;
       // Střed zebry může být i na opačné půlce dělené silnice. Ověříme vlastní pruh.
       const lane = edge === car.edge ? car.lane : car.nextLane;
@@ -489,35 +594,52 @@ export class Traffic {
     if (controlled) {
       if (this.phase(crossing.group) !== 'walk') return false;
       const deceleration = STOP_DECELERATION * (weather?.surfaceGrip(crossing.x, crossing.z) ?? 1);
-      return !cars.some(car => blocksGreenCrossing(car, crossing, person, deceleration))
-        && !transit.some(section => transitBlocksCrossing(section, crossing, person));
+      return (
+        !cars.some((car) => blocksGreenCrossing(car, crossing, person, deceleration)) &&
+        !transit.some((section) => transitBlocksCrossing(section, crossing, person))
+      );
     }
     const gapTime = Math.min(6, crossing.length / (person?.speed ?? 1.4));
-    const occupied = car => {
+    const occupied = (car) => {
       if (car.mode === 'parked' || Math.abs(car.y - person?.y) > 3) return false;
-      const dx = car.x - crossing.x, dz = car.z - crossing.z;
-      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
-      const half = car.halfLen ?? 2, width = car.radius ?? 1;
+      const dx = car.x - crossing.x,
+        dz = car.z - crossing.z;
+      const fx = Math.sin(car.yaw),
+        fz = Math.cos(car.yaw);
+      const half = car.halfLen ?? 2,
+        width = car.radius ?? 1;
       const normal = Math.abs(fx * crossing.dz - fz * crossing.dx);
       const tangent = Math.abs(fx * crossing.dx + fz * crossing.dz);
-      if (Math.abs(dx * crossing.dz - dz * crossing.dx) < half * normal + width * tangent + 0.45 &&
-          Math.abs(dx * crossing.dx + dz * crossing.dz) < crossing.length / 2 + half * tangent + width * normal) return true;
-      const vx = car.vx || 0, vz = car.vz || 0;
+      if (
+        Math.abs(dx * crossing.dz - dz * crossing.dx) < half * normal + width * tangent + 0.45 &&
+        Math.abs(dx * crossing.dx + dz * crossing.dz) < crossing.length / 2 + half * tangent + width * normal
+      )
+        return true;
+      const vx = car.vx || 0,
+        vz = car.vz || 0;
       const speed = Math.hypot(vx, vz);
       if (speed < 0.35) return false;
       const reach = gapTime + half / speed;
-      return Number.isFinite(this.routeCrossingDistance(car, crossing, speed * reach)) ||
-        Number.isFinite(intersects(car.x, car.z, car.x + vx * reach, car.z + vz * reach, crossing));
+      return (
+        Number.isFinite(this.routeCrossingDistance(car, crossing, speed * reach)) ||
+        Number.isFinite(intersects(car.x, car.z, car.x + vx * reach, car.z + vz * reach, crossing))
+      );
     };
-    return !cars.some(occupied) && !transit.some(section => section.pulloutBerth
-      ? transitBlocksCrossing(section, crossing, person, gapTime) : occupied(section));
+    return (
+      !cars.some(occupied) &&
+      !transit.some((section) =>
+        section.pulloutBerth ? transitBlocksCrossing(section, crossing, person, gapTime) : occupied(section),
+      )
+    );
   }
 
   drivingRule(car, control, distance, dt, limit, others, extra = [], stopping, checkExit = false) {
     const signal = control.kind === 'signal';
     const speed = car.speed ?? car.v;
-    const state = car.trafficStop?.rule === control ? car.trafficStop
-      : (car.trafficStop = { rule: control, held: 0, ready: Infinity });
+    const state =
+      car.trafficStop?.rule === control
+        ? car.trafficStop
+        : (car.trafficStop = { rule: control, held: 0, ready: Infinity });
     let stop;
     const color = signal && this.light(control);
     if (signal) {
@@ -529,8 +651,12 @@ export class Traffic {
         state.rightBlocker = null;
         stop = color === 'red' || (color === 'amber' && speed ** 2 < 11 * Math.max(0, distance));
       }
-      if (checkExit && control.directedHead && state.movement === undefined &&
-          (control.edge === car.edge || car.exitPlan[0]?.from === control.edge)) {
+      if (
+        checkExit &&
+        control.directedHead &&
+        state.movement === undefined &&
+        (control.edge === car.edge || car.exitPlan[0]?.from === control.edge)
+      ) {
         state.movement = this.junctionMovement(car, control);
       }
     } else {
@@ -550,7 +676,7 @@ export class Traffic {
       }
     }
     // Při souběhu dvou pruhů si řidič ještě před čárou ponechá místo k zařazení.
-    state.entering = !stop && !!state.movement && limit > 0 && distance < 3 + speed * speed / 8;
+    state.entering = !stop && !!state.movement && limit > 0 && distance < 3 + (speed * speed) / 8;
     state.crossing = !stop && checkExit && control.directedHead && speed > 0 && distance < 2;
     if (stop) {
       stopping?.(distance + 0.45);
@@ -562,23 +688,27 @@ export class Traffic {
   }
 
   yieldAtBlackout(car, control, others, extra) {
-    const { x, z } = control.group, { tx, tz } = control;
+    const { x, z } = control.group,
+      { tx, tz } = control;
     const state = car.trafficStop;
     state.rightBlocker = null;
-    const near = other => other !== car && other.mode !== 'parked' &&
-      Math.abs((other.y ?? car.y) - car.y) <= 3;
-    const inside = other => {
+    const near = (other) => other !== car && other.mode !== 'parked' && Math.abs((other.y ?? car.y) - car.y) <= 3;
+    const inside = (other) => {
       if (!near(other)) return false;
       const movement = other.junctionMovement;
-      if (movement?.control.group === control.group && Math.abs(other.s - movement.control.s) > other.halfLen + 1) return true;
-      const dx = other.x - x, dz = other.z - z;
+      if (movement?.control.group === control.group && Math.abs(other.s - movement.control.s) > other.halfLen + 1)
+        return true;
+      const dx = other.x - x,
+        dz = other.z - z;
       const across = dx * tz - dz * tx;
       return Math.abs(across) < (other.halfLen ?? 1) + 2 && Math.abs(dx * tx + dz * tz) < 3.5;
     };
     if (others.some(inside) || extra.some(inside)) return true;
-    const fromRight = other => {
+    const fromRight = (other) => {
       if (!near(other)) return false;
-      const dx = other.x - x, dz = other.z - z, distance = Math.hypot(dx, dz);
+      const dx = other.x - x,
+        dz = other.z - z,
+        distance = Math.hypot(dx, dz);
       if (distance < 1 || distance > 36 || dz * tx - dx * tz < 0.55 * distance) return false;
       const waiting = other.trafficStop;
       if (waiting?.rule.group === control.group && waiting.ready < Infinity) return true;
@@ -590,13 +720,20 @@ export class Traffic {
     state.rightBlocker = blocker;
 
     // Při úplném patu projede dříve příchozí. Mimo řetězec mají auta zprava přednost.
-    let next = blocker, earliest = state;
+    let next = blocker,
+      earliest = state;
     for (let remaining = others.length; next && next !== car && remaining > 0; remaining--) {
       const wait = next.trafficStop;
-      if (!wait || wait.rule.group !== control.group || wait.ready === Infinity || Math.abs(next.speed ?? next.v) > 0.3) {
+      if (
+        !wait ||
+        wait.rule.group !== control.group ||
+        wait.ready === Infinity ||
+        Math.abs(next.speed ?? next.v) > 0.3
+      ) {
         return true;
       }
-      if (wait.ready < earliest.ready || wait.ready === earliest.ready && wait.rule.edge < earliest.rule.edge) earliest = wait;
+      if (wait.ready < earliest.ready || (wait.ready === earliest.ready && wait.rule.edge < earliest.rule.edge))
+        earliest = wait;
       next = wait.rightBlocker;
     }
     return next !== car || earliest !== state;
@@ -609,7 +746,8 @@ export class Traffic {
     let edge = ahead ? first?.to : car.next;
     if (edge == null || edge < 0 || !this.controlsJunction(control)) return null;
     const lane = ahead ? car.nextLane : car.lane;
-    let exitLane = ahead ? first.lane : car.nextLane, turn = ahead ? first.turn : car.plannedTurn;
+    let exitLane = ahead ? first.lane : car.nextLane,
+      turn = ahead ? first.turn : car.plannedTurn;
     let width = w.r.w[w.eRoad[control.edge]];
     for (let index = ahead ? 1 : 0; index < car.exitPlan.length; index++) {
       const move = car.exitPlan[index];
@@ -621,8 +759,17 @@ export class Traffic {
     }
     const exit = w.edgePoint(edge, turn?.exit ?? 0, 0, {});
     const left = control.tx * exit.tz - control.tz * exit.tx < -0.35;
-    return { control, lane, edge, exitLane, left, exitX: exit.x, exitZ: exit.z, reached: false,
-      clearAt: Math.min(w.eLen[edge], Math.max(width / 2, turn?.exit ?? 0) + car.halfLen + 1) };
+    return {
+      control,
+      lane,
+      edge,
+      exitLane,
+      left,
+      exitX: exit.x,
+      exitZ: exit.z,
+      reached: false,
+      clearAt: Math.min(w.eLen[edge], Math.max(width / 2, turn?.exit ?? 0) + car.halfLen + 1),
+    };
   }
 
   crossesTransit(movement, head) {
@@ -636,10 +783,21 @@ export class Traffic {
       const active = other.junctionMovement;
       const state = other.trafficStop;
       const approach = state?.movement?.control;
-      const entering = active ?? (state?.entering && approach && (other.next === approach.edge ||
-        other.edge === approach.edge && other.s + other.halfLen < approach.s + 1) ? state.movement : null);
-      if (entering?.control === light && entering.lane !== mine.lane && entering.edge === mine.edge &&
-          entering.exitLane === mine.exitLane && Number.isFinite(mine.exitLane)) return entering;
+      const entering =
+        active ??
+        (state?.entering &&
+        approach &&
+        (other.next === approach.edge || (other.edge === approach.edge && other.s + other.halfLen < approach.s + 1))
+          ? state.movement
+          : null);
+      if (
+        entering?.control === light &&
+        entering.lane !== mine.lane &&
+        entering.edge === mine.edge &&
+        entering.exitLane === mine.exitLane &&
+        Number.isFinite(mine.exitLane)
+      )
+        return entering;
       if (!entering || entering.control.group !== light.group) continue;
       // Zelená příčné osy může začít dřív, než pomalý vůz vyklidí křižovatku.
       if (entering.control.axis !== light.axis) {
@@ -655,18 +813,23 @@ export class Traffic {
         // Před obloukem odbočující čeká. Pokud už do oblouku najel, musí
         // protijedoucí řidič před čárou ponechat místo k jeho dokončení.
         const turn = other.finishingTurn ?? other.plannedTurn;
-        if (active?.left && turn?.sign < 0 && (other.edge === turn.to ||
-            other.edge === turn.from && other.s >= turn.entry)) return active;
+        if (
+          active?.left &&
+          turn?.sign < 0 &&
+          (other.edge === turn.to || (other.edge === turn.from && other.s >= turn.entry))
+        )
+          return active;
       } else if (active?.left && active.control === light && Math.abs(active.lane - mine.lane) < car.type.wid) {
         return active;
       }
     }
     // Linkový vůz se nesmí ocitnout čelem proti autu uprostřed kolejí.
-    return sections.find(section => {
+    return sections.find((section) => {
       if (!this.crossesTransit(mine, section.control)) return false;
       // Jakmile i zadní článek minul dráhu auta, smí auto vyjet. Dlouhá
       // tramvaj už může stát u dalšího semaforu, zatímco pořád patří do téže skupiny.
-      const tx = Math.sin(section.yaw), tz = Math.cos(section.yaw);
+      const tx = Math.sin(section.yaw),
+        tz = Math.cos(section.yaw);
       const beyond = (x, z) => (section.x - x) * tx + (section.z - z) * tz;
       const rear = section.halfLen + car.radius + light.width / 2;
       return Math.min(beyond(light.x, light.z), beyond(mine.exitX, mine.exitZ)) <= rear;
@@ -676,7 +839,8 @@ export class Traffic {
   conflict(car, control, others, extra) {
     const w = this.world;
     const junction = w.eTo[control.edge];
-    const x = w.nodeX[junction], z = w.nodeZ[junction];
+    const x = w.nodeX[junction],
+      z = w.nodeZ[junction];
     if (Math.hypot(x - control.x, z - control.z) > 36) return false;
     // Při odbočení vlevo z vedlejší musí i záď vozu opustit první pruh.
     // Čára v ulici Kardinála Berana je přitom deset metrů před středem křižovatky.
@@ -688,15 +852,21 @@ export class Traffic {
     }
     const priority = (other) => {
       if (other === car || other.mode === 'parked' || Math.abs(other.y - car.y) > 3) return false;
-      const dx = x - other.x, dz = z - other.z, distance = Math.hypot(dx, dz);
+      const dx = x - other.x,
+        dz = z - other.z,
+        distance = Math.hypot(dx, dz);
       if (distance < 3.6) return true;
       if (distance > Math.max(34, 18 * gapTime)) return false;
       if (other.edge === car.edge) return false;
       const speed = Math.hypot(other.vx || 0, other.vz || 0);
       // Auto z jiné vedlejší cesty, které už čeká, účastní se pořadí příjezdu.
       const wait = other.trafficStop;
-      if (speed < 0.25 && wait && wait.rule.kind !== 'signal'
-          && Math.hypot(wait.rule.x - other.x, wait.rule.z - other.z) < 5) {
+      if (
+        speed < 0.25 &&
+        wait &&
+        wait.rule.kind !== 'signal' &&
+        Math.hypot(wait.rule.x - other.x, wait.rule.z - other.z) < 5
+      ) {
         const mine = car.trafficStop;
         return wait.ready < mine.ready || (wait.ready === mine.ready && wait.rule.edge < control.edge);
       }
@@ -729,11 +899,20 @@ export class Traffic {
       return clearance + carLength;
     };
     if (!junction) {
-      return this.laneOccupied(car, approach, approachLane, control.s, requiredEnd(approach, control.s, 7), others, extra);
+      return this.laneOccupied(
+        car,
+        approach,
+        approachLane,
+        control.s,
+        requiredEnd(approach, control.s, 7),
+        others,
+        extra,
+      );
     }
     if (this.laneOccupied(car, approach, approachLane, control.s, w.eLen[approach], others, extra)) return true;
 
-    let lane = ahead ? first.lane : car.nextLane, end = requiredEnd(edge, 0, 5);
+    let lane = ahead ? first.lane : car.nextLane,
+      end = requiredEnd(edge, 0, 5);
     // Silniční graf někdy dělí výjezd na několik krátkých spojek.
     for (let links = 0; links < 4; links++) {
       const move = car.exitPlan[links + (ahead ? 1 : 0)];
@@ -741,7 +920,7 @@ export class Traffic {
       const length = w.eLen[edge];
       const connector = continues && length < 12;
       if (this.laneOccupied(car, edge, lane, 0, connector ? length : end, others, extra)) return true;
-      if (!continues || !connector && end <= length) break;
+      if (!continues || (!connector && end <= length)) break;
       end = Math.max(end - length, requiredEnd(move.to, 0, connector ? 5 : 0));
       edge = move.to;
       lane = move.lane;
@@ -750,15 +929,18 @@ export class Traffic {
   }
 
   exitSegments(edge, lane, start, end) {
-    const cache = this.exitGeometry ??= new Map();
+    const cache = (this.exitGeometry ??= new Map());
     const key = [edge, lane, start, end].join(',');
     if (cache.has(key)) return cache.get(key);
     const path = { segments: [], minX: Infinity, minZ: Infinity, maxX: -Infinity, maxZ: -Infinity };
     this.world.edgePoint(edge, start, lane, exitStart);
     for (let s = start; s < end; s += 4) {
       this.world.edgePoint(edge, Math.min(s + 4, end), lane, exitEnd);
-      const x = exitStart.x, z = exitStart.z;
-      const dx = exitEnd.x - x, dz = exitEnd.z - z, length = Math.hypot(dx, dz);
+      const x = exitStart.x,
+        z = exitStart.z;
+      const dx = exitEnd.x - x,
+        dz = exitEnd.z - z,
+        length = Math.hypot(dx, dz);
       if (length > 0.01) {
         path.segments.push({ x, z, length, tx: dx / length, tz: dz / length });
         path.minX = Math.min(path.minX, x - length);
@@ -766,7 +948,8 @@ export class Traffic {
         path.minZ = Math.min(path.minZ, z - length);
         path.maxZ = Math.max(path.maxZ, z + length);
       }
-      exitStart.x = exitEnd.x; exitStart.z = exitEnd.z;
+      exitStart.x = exitEnd.x;
+      exitStart.z = exitEnd.z;
     }
     // Geometrie silnice je stálá. Polohu a pohyb vozidel posuzujeme při každém dotazu.
     if (cache.size >= 1024) cache.clear();
@@ -776,26 +959,45 @@ export class Traffic {
 
   laneOccupied(car, edge, lane, start, end, others, extra) {
     const path = this.exitSegments(edge, lane, start, Math.min(this.world.eLen[edge], end));
-    const inLane = other => {
+    const inLane = (other) => {
       if (other === car || Math.abs((other.y ?? car.y) - car.y) > 3) return false;
-      const width = other.radius ?? 1, half = other.halfLen ?? width;
+      const width = other.radius ?? 1,
+        half = other.halfLen ?? width;
       const margin = Math.max(width, half) + car.radius + 0.15;
-      if (other.x < path.minX - margin || other.x > path.maxX + margin ||
-          other.z < path.minZ - margin || other.z > path.maxZ + margin) return false;
-      const vx = other.vx || 0, vz = other.vz || 0;
+      if (
+        other.x < path.minX - margin ||
+        other.x > path.maxX + margin ||
+        other.z < path.minZ - margin ||
+        other.z > path.maxZ + margin
+      )
+        return false;
+      const vx = other.vx || 0,
+        vz = other.vz || 0;
       const directed = Number.isFinite(other.yaw);
-      const fx = directed ? Math.sin(other.yaw) : 0, fz = directed ? Math.cos(other.yaw) : 0;
+      const fx = directed ? Math.sin(other.yaw) : 0,
+        fz = directed ? Math.cos(other.yaw) : 0;
       for (const { x, z, length, tx, tz } of path.segments) {
-        const ox = other.x - x, oz = other.z - z;
+        const ox = other.x - x,
+          oz = other.z - z;
         if (Math.abs(ox) > length + margin || Math.abs(oz) > length + margin) continue;
         // Plynule odjíždějící vůz ve stejném pruhu řidič sleduje s odstupem.
-        if (!other.upcomingLeft && vx * tx + vz * tz > 2 && Math.abs(vx * tz - vz * tx) < 0.5 &&
-            (other.physical?.input?.targetSpeed ?? Infinity) > 2) continue;
+        if (
+          !other.upcomingLeft &&
+          vx * tx + vz * tz > 2 &&
+          Math.abs(vx * tz - vz * tx) < 0.5 &&
+          (other.physical?.input?.targetSpeed ?? Infinity) > 2
+        )
+          continue;
         const alignment = directed ? Math.abs(fx * tx + fz * tz) : 1;
         const across = Math.sqrt(Math.max(0, 1 - alignment ** 2));
-        const along = ox * tx + oz * tz, reach = Math.max(half * alignment, width * across);
-        if (along + reach > 0 && along - reach < length &&
-            Math.abs(ox * tz - oz * tx) < car.radius + Math.max(width * alignment, half * across) + 0.15) return true;
+        const along = ox * tx + oz * tz,
+          reach = Math.max(half * alignment, width * across);
+        if (
+          along + reach > 0 &&
+          along - reach < length &&
+          Math.abs(ox * tz - oz * tx) < car.radius + Math.max(width * alignment, half * across) + 0.15
+        )
+          return true;
       }
       return false;
     };
@@ -814,15 +1016,24 @@ export class Traffic {
     this.updateJunction(car, car.x, car.z);
     const lead = car.s + car.halfLen + 0.45;
     const first = this.byEdge.get(car.edge)?.find((c) => c.s >= lead - 0.42 && !this.passedEntry(car, c));
-    const second = !first && car.next >= 0 ? this.byEdge.get(car.next)?.find(c => !this.passedEntry(car, c)) : null;
+    const second = !first && car.next >= 0 ? this.byEdge.get(car.next)?.find((c) => !this.passedEntry(car, c)) : null;
     const control = first ?? second;
     if (control) {
       const distance = (second ? w.eLen[car.edge] : 0) + control.s - lead;
       if (distance <= 50) {
         // Čára může ležet hned za hranicí dvou úseků. Brzdění před obsazenou
         // křižovatkou musí začít stejně brzy jako brzdění na červenou.
-        limit = this.drivingRule(car, control, distance, dt, limit, others, extra, stopping,
-          !!first || !!control.directedHead);
+        limit = this.drivingRule(
+          car,
+          control,
+          distance,
+          dt,
+          limit,
+          others,
+          extra,
+          stopping,
+          !!first || !!control.directedHead,
+        );
       }
     }
     if (!this.users.size && !this.waitingWalkers.size) return limit;
@@ -843,9 +1054,11 @@ export class Traffic {
 
   pedestrianDistance(x, z, ahead, turn, car, frontOffset = car?.halfLen ?? 0) {
     if (!this.users.size && (!car || !this.waitingWalkers.size)) return Infinity;
-    return this.nearestPedestrianCrossing(car, frontOffset + 1.2, crossing => {
-      const first = Math.min(car ? this.routeCrossingDistance(car, crossing, 65) : Infinity,
-        intersects(x, z, ahead.x, ahead.z, crossing));
+    return this.nearestPedestrianCrossing(car, frontOffset + 1.2, (crossing) => {
+      const first = Math.min(
+        car ? this.routeCrossingDistance(car, crossing, 65) : Infinity,
+        intersects(x, z, ahead.x, ahead.z, crossing),
+      );
       if (!turn || first < Infinity) return first;
       return Math.hypot(x - ahead.x, z - ahead.z) + intersects(ahead.x, ahead.z, turn.x, turn.z, crossing);
     });
@@ -854,21 +1067,25 @@ export class Traffic {
   nearestPedestrianCrossing(car, stopOffset, distanceTo) {
     let best = Infinity;
     for (const crossing of this.users.values()) best = Math.min(best, distanceTo(crossing));
-    if (car) for (const [person, crossing] of this.waitingWalkers) {
-      if (Math.abs(person.y - car.y) > 3 || crossing.group && !this.signalsOff(crossing.group)) continue;
-      const d = distanceTo(crossing);
-      const room = d - stopOffset;
-      if (room >= -0.5 && (car.speed ?? car.v) ** 2 <= 7 * Math.max(0.25, room)) best = Math.min(best, d);
-    }
+    if (car)
+      for (const [person, crossing] of this.waitingWalkers) {
+        if (Math.abs(person.y - car.y) > 3 || (crossing.group && !this.signalsOff(crossing.group))) continue;
+        const d = distanceTo(crossing);
+        const room = d - stopOffset;
+        if (room >= -0.5 && (car.speed ?? car.v) ** 2 <= 7 * Math.max(0.25, room)) best = Math.min(best, d);
+      }
     return best;
   }
 
   controlAhead(x, z, tx, tz, reach, tram = false, vehicle = null) {
-    let best = reach, result = null;
+    let best = reach,
+      result = null;
     for (const c of nearby(this.controlGrid, x, z, reach + 5)) {
       if (c.transitOnly ? !vehicle || tram : !this.byEdge.get(c.edge)?.includes(c)) continue;
       if (vehicle && this.passedEntry(vehicle, c)) continue;
-      const dx = c.x - x, dz = c.z - z, distance = dx * tx + dz * tz;
+      const dx = c.x - x,
+        dz = c.z - z,
+        distance = dx * tx + dz * tz;
       if (distance < -0.35 || distance >= best || c.tx * tx + c.tz * tz < 0.77) continue;
       // Z prostředního pásu je dál ke směrovému návěstidlu. Sousední pěší přechod
       // může končit na ostrůvku ještě před kolejí a řídit jen souběžnou vozovku.
@@ -889,10 +1106,17 @@ export class Traffic {
     if (!this.users.size && !this.waitingWalkers.size) return Infinity;
     // U šikmé zebry dojede roh nárazníku k pruhům dřív než střed čela.
     const margin = 0.6;
-    const face = { x: section.x + section.halfLen * Math.sin(section.yaw),
-      z: section.z + section.halfLen * Math.cos(section.yaw), yaw: section.yaw, halfLen: 0, radius: section.radius };
-    const dx = ahead.x - point.x, dz = ahead.z - point.z, reach = Math.hypot(dx, dz);
-    const distance = this.nearestPedestrianCrossing(vehicle, margin, crossing => {
+    const face = {
+      x: section.x + section.halfLen * Math.sin(section.yaw),
+      z: section.z + section.halfLen * Math.cos(section.yaw),
+      yaw: section.yaw,
+      halfLen: 0,
+      radius: section.radius,
+    };
+    const dx = ahead.x - point.x,
+      dz = ahead.z - point.z,
+      reach = Math.hypot(dx, dz);
+    const distance = this.nearestPedestrianCrossing(vehicle, margin, (crossing) => {
       const entry = crossingEntry(face, crossing, dx, dz);
       return entry < Infinity ? reach * entry : Infinity;
     });
@@ -905,7 +1129,9 @@ export class Traffic {
       // V trase MHD je s poloha čela vozu, nikoli jeho středu.
       limit = this.drivingRule(vehicle, next.control, next.distance - 0.55, dt, limit, others);
       if (next.control.directedHead && vehicle.enteredSignal?.group !== next.control.group) {
-        const crossing = others.find(car => car.mode === 'ai' && this.crossesTransit(car.junctionMovement, next.control));
+        const crossing = others.find(
+          (car) => car.mode === 'ai' && this.crossesTransit(car.junctionMovement, next.control),
+        );
         if (crossing) {
           if (next.distance < 2) this.onTransitYield?.(vehicle, crossing);
           limit = Math.min(limit, stopDistance(next.distance - 0.55, dt));
@@ -926,7 +1152,8 @@ export class Traffic {
 
   updateJunction(vehicle, x, z) {
     const group = vehicle.enteredSignal?.group;
-    if (group && Math.hypot(x - group.x, z - group.z) > group.radius + vehicle.halfLen + 2) vehicle.enteredSignal = null;
+    if (group && Math.hypot(x - group.x, z - group.z) > group.radius + vehicle.halfLen + 2)
+      vehicle.enteredSignal = null;
     const movement = vehicle.junctionMovement;
     if (movement) {
       const atExit = vehicle.edge === movement.edge;

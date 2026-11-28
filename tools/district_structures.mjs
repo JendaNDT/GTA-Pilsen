@@ -8,7 +8,7 @@ import { districtMeshes } from './static_structures.mjs';
 const roles = new Map([
   ['Zed_OpernaZed', 'wall'],
   ['ProtihlukovaStena', 'screen'],
-  ['Pilir_Sloup', 'pillar']
+  ['Pilir_Sloup', 'pillar'],
 ]);
 
 async function blockedMeshes(candidates, mapDir, bridges, railDecks) {
@@ -33,7 +33,18 @@ async function blockedMeshes(candidates, mapDir, bridges, railDecks) {
   return blocked;
 }
 
-export async function selectDistricts(parts, reports, grid, districts, enabled, excluded, mapDir, bridges, railDecks, reviewed = new Map()) {
+export async function selectDistricts(
+  parts,
+  reports,
+  grid,
+  districts,
+  enabled,
+  excluded,
+  mapDir,
+  bridges,
+  railDecks,
+  reviewed = new Map(),
+) {
   const boundaries = new Districts(districts);
   const candidates = [],
     reasons = new Map();

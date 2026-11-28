@@ -6,9 +6,9 @@ const url = '/?debug&quality=low&view=620&shadows=0&date=2026-11-09&hour=10';
 const saveKey = 'plzen-naplno-v1';
 
 async function jobsPanel(page) {
-  if (!await page.locator('#menu').isVisible()) await page.locator('#btn-menu').click();
+  if (!(await page.locator('#menu').isVisible())) await page.locator('#btn-menu').click();
   const button = page.getByRole('button', { name: 'Zakázky', exact: true });
-  if (await button.getAttribute('aria-expanded') === 'false') await button.click();
+  if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
 
 async function enterTaxi(page) {
@@ -41,8 +41,11 @@ test('E53 – tři taxi jízdy, správný obrubník, bonusy a bezpečné opakov�
     await card.getByRole('button').click();
     const result = await page.evaluate((ride) => {
       __freeze(true);
-      const g = __game, { car, jobs, world } = g;
-      const j = jobs.job, money = g.money, stats = g.stats.taxiRides ?? 0;
+      const g = __game,
+        { car, jobs, world } = g;
+      const j = jobs.job,
+        money = g.money,
+        stats = g.stats.taxiRides ?? 0;
       const at = (t, dx = 0, dz = 0, yaw = Math.atan2(t.tx, t.tz)) => {
         car.place(t.x + dx, t.z + dz, yaw);
         jobs.update(0.05);
@@ -65,7 +68,9 @@ test('E53 – tři taxi jízdy, správný obrubník, bonusy a bezpečné opakov�
         const player = g.player;
         player.place(waiting.x, waiting.z);
         for (let i = 0; i < 240 && Math.hypot(player.x - end.x, player.z - end.z) > 1; i++) {
-          const dx = end.x - player.x, dz = end.z - player.z, d = Math.hypot(dx, dz);
+          const dx = end.x - player.x,
+            dz = end.z - player.z,
+            d = Math.hypot(dx, dz);
           player.update(0.05, dx / d, dz / d, false, false);
         }
         walking = Math.hypot(player.x - end.x, player.z - end.z) <= 1 && !world.isWater(end.x, end.z);
@@ -81,14 +86,29 @@ test('E53 – tři taxi jízdy, správný obrubník, bonusy a bezpečné opakov�
       const setItem = Storage.prototype.setItem;
       const failWrite = ride === 'Klidná jízda';
       let writes = 0;
-      if (failWrite) Storage.prototype.setItem = () => { writes++; throw new Error('test zápisu'); };
+      if (failWrite)
+        Storage.prototype.setItem = () => {
+          writes++;
+          throw new Error('test zápisu');
+        };
       let stationMetres = 0;
       try {
         if (ride !== 'Spěch na nádraží') at(j.drop);
         else {
-          const path = world.findPath(world.eTo[j.pick.edge], world.eFrom[j.drop.edge], 9000, j.pick.edge, 0, j.drop.edge);
-          const approach = path.at(-1), points = [];
-          for (const [edge, from, to] of [[approach, 15, world.eLen[approach]], [j.drop.edge, 0, j.drop.along]]) {
+          const path = world.findPath(
+            world.eTo[j.pick.edge],
+            world.eFrom[j.drop.edge],
+            9000,
+            j.pick.edge,
+            0,
+            j.drop.edge,
+          );
+          const approach = path.at(-1),
+            points = [];
+          for (const [edge, from, to] of [
+            [approach, 15, world.eLen[approach]],
+            [j.drop.edge, 0, j.drop.along],
+          ]) {
             for (let s = from; s < to; s += 0.5) {
               const side = edge === j.drop.edge ? Math.min(1.2, 0.25 + s * 0.095) : 0.25;
               points.push(world.edgePoint(edge, s, side, {}));
@@ -101,7 +121,9 @@ test('E53 – tři taxi jízdy, správný obrubník, bonusy a bezpečné opakov�
           for (const other of [...g.vehicles.cars]) if (other !== car) g.vehicles.remove(other);
           for (let i = 0; i < 40; i++) g.colliders.update(first.x, first.z);
           // Od začátku příjezdového úseku až k vysazení pohání vůz skutečná fyzika.
-          let cursor = 0, lastX = car.x, lastZ = car.z;
+          let cursor = 0,
+            lastX = car.x,
+            lastZ = car.z;
           const distance = (p) => Math.hypot(car.x - p.x, car.z - p.z);
           for (let i = 0; i < 1500 && jobs.job; i++) {
             while (cursor + 1 < points.length && distance(points[cursor + 1]) < distance(points[cursor])) cursor++;
@@ -110,7 +132,8 @@ test('E53 – tři taxi jízdy, správný obrubník, bonusy a bezpečné opakov�
             const steer = Math.atan2(Math.sin(angle), Math.cos(angle));
             const remaining = (points.length - 1 - cursor) * 0.5;
             const targetSpeed = remaining > 13 ? 4.5 : Math.max(0.6, Math.min(3, remaining * 0.42));
-            const throttle = car.speed > targetSpeed + 0.25 ? -0.25 : Math.min(0.5, Math.max(0, (targetSpeed - car.speed) * 0.28));
+            const throttle =
+              car.speed > targetSpeed + 0.25 ? -0.25 : Math.min(0.5, Math.max(0, (targetSpeed - car.speed) * 0.28));
             __setInput(Math.max(-1, Math.min(1, -steer * 1.75)), throttle);
             g.update(1 / 60);
             stationMetres += Math.hypot(car.x - lastX, car.z - lastZ);
@@ -119,11 +142,24 @@ test('E53 – tři taxi jízdy, správný obrubník, bonusy a bezpečné opakov�
           }
           __setInput(0, 0);
         }
+      } finally {
+        Storage.prototype.setItem = setItem;
       }
-      finally { Storage.prototype.setItem = setItem; }
       return {
-        boarded, wrongSide, wrongDirection, walking, rerouted, stationMetres, money, stats, writes, amount: j.pending?.amount,
-        reward: j.reward, pending: !!jobs.job?.pending, changed: g.money - money, result: j.pending,
+        boarded,
+        wrongSide,
+        wrongDirection,
+        walking,
+        rerouted,
+        stationMetres,
+        money,
+        stats,
+        writes,
+        amount: j.pending?.amount,
+        reward: j.reward,
+        pending: !!jobs.job?.pending,
+        changed: g.money - money,
+        result: j.pending,
       };
     }, ride);
     expect(result).toMatchObject({ wrongSide: 'pickup', wrongDirection: 'pickup', boarded: 'drop', walking: true });
@@ -192,7 +228,8 @@ test('E53 – nabídka na dotyku, zmeškaný nástup, vystoupení a nepojízdné
     });
     expect(exited).toMatchObject({ state: 'interrupted', note: 'Vystoupil jsi z auta', amount: 0 });
     await page.evaluate(() => {
-      const g = __game, car = g.player.lastCar;
+      const g = __game,
+        car = g.player.lastCar;
       g._enterCar(car);
       car.place(0, -8000, 0);
     });

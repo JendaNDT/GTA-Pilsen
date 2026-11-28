@@ -16,27 +16,34 @@ test('E18 – chyba při stažení fyziky vysvětlí, jak obnovit hru', async ({
   await expect(page.getByRole('button', { name: 'Hrát', exact: true })).toBeHidden();
 });
 
-test('E18 – hra rozděluje čas jízdy na pevné kroky a v pauze fyziku neposouvá', { tag: '@webgpu' }, async ({ page }) => {
-  await page.goto(gameUrl('/?debug&adapt=0&quality=low'));
-  await page.waitForFunction(() => window.__ready);
-  const steps = await page.evaluate(() => {
-    const game = window.__game;
-    const clock = game.physics.clock;
-    const original = game.physics.step;
-    const values = [];
-    game.physics.step = (dt) => { values.push(dt); original(dt); };
-    game.paused = true;
-    game.update(1 / 60);
-    const paused = values.length;
-    game.paused = false;
-    clock.remainder = 0;
-    game.update(1 / 30);
-    game.physics.step = original;
-    return { paused, values };
-  });
-  expect(steps.paused).toBe(0);
-  expect(steps.values).toEqual([1 / 60, 1 / 60]);
-});
+test(
+  'E18 – hra rozděluje čas jízdy na pevné kroky a v pauze fyziku neposouvá',
+  { tag: '@webgpu' },
+  async ({ page }) => {
+    await page.goto(gameUrl('/?debug&adapt=0&quality=low'));
+    await page.waitForFunction(() => window.__ready);
+    const steps = await page.evaluate(() => {
+      const game = window.__game;
+      const clock = game.physics.clock;
+      const original = game.physics.step;
+      const values = [];
+      game.physics.step = (dt) => {
+        values.push(dt);
+        original(dt);
+      };
+      game.paused = true;
+      game.update(1 / 60);
+      const paused = values.length;
+      game.paused = false;
+      clock.remainder = 0;
+      game.update(1 / 30);
+      game.physics.step = original;
+      return { paused, values };
+    });
+    expect(steps.paused).toBe(0);
+    expect(steps.values).toEqual([1 / 60, 1 / 60]);
+  },
+);
 
 test('E18 – dlaždice pod hráčem má přednost a F8 ukáže její skutečné kolize', { tag: '@webgpu' }, async ({ page }) => {
   await page.goto(gameUrl('/?debug&adapt=0&quality=low'));
@@ -113,13 +120,28 @@ test('E18 – vlastní auto po návratu na silnici a načtení zachová místo, 
     const atLoad = { x: g.car.x, z: g.car.z, yaw: g.car.yaw };
     g.update(1 / 60);
     const car = g.car;
-    const result = { atLoad, x: car.x, z: car.z, yaw: car.yaw, health: car.health, owned: car === g.garage.active,
-      upgrades: car.upgrades, speed: car.speed, driving: g.driver?.car === car };
+    const result = {
+      atLoad,
+      x: car.x,
+      z: car.z,
+      yaw: car.yaw,
+      health: car.health,
+      owned: car === g.garage.active,
+      upgrades: car.upgrades,
+      speed: car.speed,
+      driving: g.driver?.car === car,
+    };
     g._exitCar();
     g.update(1 / 60);
     return { ...result, exited: g.mode === 'foot' && !g.driver };
   });
-  expect(loaded).toMatchObject({ health: 73, owned: true, upgrades: { brakes: true, tires: true }, driving: true, exited: true });
+  expect(loaded).toMatchObject({
+    health: 73,
+    owned: true,
+    upgrades: { brakes: true, tires: true },
+    driving: true,
+    exited: true,
+  });
   expect(loaded.atLoad).toEqual({ x: saved.x, z: saved.z, yaw: saved.yaw });
   expect(Math.hypot(loaded.x - saved.x, loaded.z - saved.z), JSON.stringify({ loaded, saved })).toBeLessThan(0.1);
   expect(loaded.yaw).toBeCloseTo(saved.yaw, 2);
@@ -131,7 +153,8 @@ test('E18 – panel měření ukazuje čas kroku, počet těles a při jízdě o
   await page.waitForFunction(() => window.__ready);
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   const driving = await page.evaluate(() => {
-    const game = window.__game, car = game.player.lastCar;
+    const game = window.__game,
+      car = game.player.lastCar;
     game._enterCar(car);
     game.update(1 / 60);
     return game.driver?.car === car;

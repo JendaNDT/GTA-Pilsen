@@ -5,8 +5,7 @@ test('E24 – obsah místnosti za stejným oknem reaguje na změnu úhlu pohledu
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text()))
-      errors.push(m.text());
+    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text())) errors.push(m.text());
   });
   await page.setViewportSize({ width: 400, height: 280 });
   let release;
@@ -15,7 +14,7 @@ test('E24 – obsah místnosti za stejným oknem reaguje na změnu úhlu pohledu
   });
   await page.route('**/textures/facades/interiery.webp', async (route) => {
     // Pomalá odpověď atlasu má do hry dorazit i po dvanáctisekundovém limitu startu.
-    await Promise.all([gate, new Promise(resolve => setTimeout(resolve, 13000))]);
+    await Promise.all([gate, new Promise((resolve) => setTimeout(resolve, 13000))]);
     await route.continue();
   });
   try {
@@ -48,7 +47,7 @@ test('E24 – obsah místnosti za stejným oknem reaguje na změnu úhlu pohledu
           Math.floor(target.width / 2) - 8,
           Math.floor(target.height / 2) - 8,
           16,
-          16
+          16,
         );
         const values = new Float16Array(bytes.buffer, bytes.byteOffset, bytes.length);
         return Array.from(values).filter((v, i) => i % 4 !== 3);
@@ -57,7 +56,7 @@ test('E24 – obsah místnosti za stejným oknem reaguje na změnu úhlu pohledu
     const neutral = await page.evaluate(() => __sampleRoom(0));
     release();
     await page.waitForFunction(() =>
-      performance.getEntriesByType('resource').some((r) => r.name.endsWith('/interiery.webp') && r.responseEnd)
+      performance.getEntriesByType('resource').some((r) => r.name.endsWith('/interiery.webp') && r.responseEnd),
     );
     const difference = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length;
     let front;
@@ -67,7 +66,7 @@ test('E24 – obsah místnosti za stejným oknem reaguje na změnu úhlu pohledu
           front = await page.evaluate(() => __sampleRoom(0));
           return difference(neutral, front);
         },
-        { timeout: 90000 }
+        { timeout: 90000 },
       )
       .toBeGreaterThan(0.002);
     const side = await page.evaluate(() => __sampleRoom(2.8));

@@ -5,8 +5,11 @@ export function writePack(file, fields, arrays) {
   const payload = [];
   let offset = 0;
   for (const [name, [dtype, array]] of Object.entries(arrays)) {
-    const pad = (4 - offset % 4) % 4;
-    if (pad) { payload.push(Buffer.alloc(pad)); offset += pad; }
+    const pad = (4 - (offset % 4)) % 4;
+    if (pad) {
+      payload.push(Buffer.alloc(pad));
+      offset += pad;
+    }
     arrayInfo[name] = { dtype, offset, length: array.length };
     payload.push(Buffer.from(array.buffer, array.byteOffset, array.byteLength));
     offset += array.byteLength;

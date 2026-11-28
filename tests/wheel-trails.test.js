@@ -11,7 +11,7 @@ test('prach vzniká na suché polní cestě a v trávě, odstřik na mokré rovi
       heightAt: () => 2,
       isSoft: () => true,
       isWater: () => false,
-      nearestRoad: () => road
+      nearestRoad: () => road,
     };
   assert.equal(wheelTrail(world, 6, 0, 2, 0), 'dust');
   assert.equal(wheelTrail(world, 6, 0, 2, 1), null);

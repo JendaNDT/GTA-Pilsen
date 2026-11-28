@@ -60,7 +60,7 @@ export function validRailSections(sections) {
         s.every(Number.isFinite) &&
         (!i || s[0] > sections[i - 1][0]) &&
         s[1] > 0 &&
-        Math.abs(s[2]) < s[1] / 2
+        Math.abs(s[2]) < s[1] / 2,
     )
   );
 }

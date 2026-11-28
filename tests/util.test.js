@@ -4,7 +4,10 @@ import { escapeHtml } from '../src/util/html.js';
 import { clamp, clamp01 } from '../src/util/math.js';
 
 test('omezení čísla vrátí příslušnou mez a zachová hodnoty uvnitř rozsahu', () => {
-  assert.deepEqual([-8, -3, -1.5, 4, 6].map(value => clamp(value, -3, 4)), [-3, -3, -1.5, 4, 4]);
+  assert.deepEqual(
+    [-8, -3, -1.5, 4, 6].map((value) => clamp(value, -3, 4)),
+    [-3, -3, -1.5, 4, 4],
+  );
   assert.equal(clamp(10, 2, 2), 2);
   assert.equal(clamp(-Infinity, -3, 4), -3);
   assert.equal(clamp(Infinity, -3, 4), 4);
@@ -16,8 +19,10 @@ test('omezení podílu použije rozsah od nuly do jedné', () => {
 });
 
 test('ošetření pro HTML nahradí ampersand, ostré závorky a oba druhy uvozovek', () => {
-  assert.equal(escapeHtml(`Nádraží & <hala> "Sever" 'Jih'`),
-    'Nádraží &amp; &lt;hala&gt; &quot;Sever&quot; &#39;Jih&#39;');
+  assert.equal(
+    escapeHtml(`Nádraží & <hala> "Sever" 'Jih'`),
+    'Nádraží &amp; &lt;hala&gt; &quot;Sever&quot; &#39;Jih&#39;',
+  );
 });
 
 test('ošetření pro HTML zachová běžné znaky a převede hodnotu na text', () => {

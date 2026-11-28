@@ -128,7 +128,7 @@ test('Chodské náměstí má dvě zlacené špice, tři rozety a vstupy nad sku
     const points = [];
     for (let i = 0; i < buf.cells.length; i += 2) {
       if (buf.cells[i] === column && buf.cells[i + 1] === row) {
-        const start = i / 2 * 3;
+        const start = (i / 2) * 3;
         points.push(buf.points.slice(start, start + 3));
       }
     }

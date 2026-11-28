@@ -10,10 +10,12 @@ function deck(start, end, z, width, y = 0, style = 'solid') {
 
 function crossSection(paths, x) {
   const edges = exteriorBridgeEdges(world, paths).get(0) ?? [];
-  return edges.flatMap(edge => {
-    const [a, b] = edge.corners;
-    return Math.min(a[0], b[0]) <= x && x < Math.max(a[0], b[0]) ? [a[2]] : [];
-  }).sort((a, b) => a - b);
+  return edges
+    .flatMap((edge) => {
+      const [a, b] = edge.corners;
+      return Math.min(a[0], b[0]) <= x && x < Math.max(a[0], b[0]) ? [a[2]] : [];
+    })
+    .sort((a, b) => a - b);
 }
 
 test('společný vnější obvod se mění přesně v místě začátku a konce chodníku', () => {
@@ -29,9 +31,11 @@ test('dotýkající se mostovky mají společný okraj, oddělená patra vlastn�
   assert.deepEqual(crossSection([deck(0, 20, 0, 4), deck(0, 20, 5, 2, 0.7)], 10), [-4, 7]);
   const thinDeck = { ...deck(0, 20, 5, 2, 0.7), thickness: 0.65 };
   assert.deepEqual(crossSection([deck(0, 20, 0, 4), thinDeck], 10), [-4, 3, 4, 7]);
-  for (const paths of [[deck(0, 20, 0, 4), deck(0, 20, 0, 4, 0, 'stone')],
-    [deck(0, 20, 0, 4, 0, 'stone'), deck(0, 20, 0, 4)]]) {
+  for (const paths of [
+    [deck(0, 20, 0, 4), deck(0, 20, 0, 4, 0, 'stone')],
+    [deck(0, 20, 0, 4, 0, 'stone'), deck(0, 20, 0, 4)],
+  ]) {
     const edges = exteriorBridgeEdges(world, paths).get(0);
-    assert.ok(edges.every(edge => edge.style === 'stone'));
+    assert.ok(edges.every((edge) => edge.style === 'stone'));
   }
 });

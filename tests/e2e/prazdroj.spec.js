@@ -6,7 +6,9 @@ test('E18 – auto projede ulicí U Prazdroje pod měřenou lávkou v obou směr
   await page.goto(gameUrl('/?debug&quality=low&adapt=0&date=2026-11-09&hour=10'));
   await page.waitForFunction(() => window.__ready);
   const runs = await page.evaluate(() => {
-    const g = window.__game, w = g.world, car = g.player.lastCar;
+    const g = window.__game,
+      w = g.world,
+      car = g.player.lastCar;
     const road = w.nearestRoad(657, 162, 5, 13, 0, {});
     const { x, z, dx, dz } = road;
     g._enterCar(car);
@@ -14,9 +16,11 @@ test('E18 – auto projede ulicí U Prazdroje pod měřenou lávkou v obou směr
     g.paused = false;
     window.__setInput(0, 1);
     return [1, -1].map((sign) => {
-      const tx = dx * sign, tz = dz * sign;
+      const tx = dx * sign,
+        tz = dz * sign;
       car.place(x - 14 * tx - tz * 1.3, z - 14 * tz + tx * 1.3, Math.atan2(tx, tz));
-      let along = -14, maxVerticalError = 0;
+      let along = -14,
+        maxVerticalError = 0;
       for (let i = 0; i < 360 && along < 14; i++) {
         g.update(1 / 60);
         along = (car.x - x) * tx + (car.z - z) * tz;

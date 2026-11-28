@@ -6,13 +6,23 @@ test.use({ viewport: { width: 640, height: 420 }, deviceScaleFactor: 1 });
 
 test('E51 – pěnové stopy na nízkou kvalitu tečou po Radbuze a na Boleváku nemají směr proudu', async ({ page }) => {
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.message));
   await openReferenceGame(page, gameUrl('/?quality=low&exposure=0', { seed: null }));
-  const river = await measure({ name: 'Radbuza shora', focus: [201, 490],
-    camera: [201, 12.75, 490.10], target: [201, -12.25, 490], hour: 10 });
-  const pond = await measure({ name: 'Bolevák shora', focus: [1395, -3190],
-    camera: [1395, 23.2, -3189.9], target: [1395, -1.8, -3190], hour: 10 });
-  expect(river.downstream, JSON.stringify(river)).toBeGreaterThan(0.50);
+  const river = await measure({
+    name: 'Radbuza shora',
+    focus: [201, 490],
+    camera: [201, 12.75, 490.1],
+    target: [201, -12.25, 490],
+    hour: 10,
+  });
+  const pond = await measure({
+    name: 'Bolevák shora',
+    focus: [1395, -3190],
+    camera: [1395, 23.2, -3189.9],
+    target: [1395, -1.8, -3190],
+    hour: 10,
+  });
+  expect(river.downstream, JSON.stringify(river)).toBeGreaterThan(0.5);
   expect(river.downstream - Math.max(river.still, river.upstream), JSON.stringify(river)).toBeGreaterThan(0.12);
   expect(pond.downstream - pond.still, JSON.stringify(pond)).toBeLessThan(0.07);
   expect(river.contrast, JSON.stringify({ river, pond })).toBeGreaterThan(2 * pond.contrast);
@@ -23,7 +33,8 @@ test('E51 – pěnové stopy na nízkou kvalitu tečou po Radbuze a na Boleváku
     return page.evaluate(async ({ camera, target }) => {
       const g = window.__game;
       const { renderer } = g;
-      const width = 352, height = 304;
+      const width = 352,
+        height = 304;
       const Target = g.postfx.scenePass.renderTarget.constructor;
       const output = new Target(renderer.domElement.width, renderer.domElement.height);
       const previous = renderer.getRenderTarget();
@@ -53,19 +64,28 @@ test('E51 – pěnové stopy na nízkou kvalitu tečou po Radbuze a na Boleváku
         const second = await capture(2);
         // Při pohledu shora odpovídá mírnému posunu vpravo a nahoru směr Radbuzy v tomto úseku.
         const similarity = (dx, dy) => {
-          let product = 0, squareA = 0, squareB = 0;
-          for (let y = 27; y < 277; y += 3) for (let x = 26; x < 326; x += 3) {
-            const i = y * width + x, j = (y + dy) * width + x + dx;
-            const a = first[i + 5] - first[i - 5], b = second[j + 5] - second[j - 5];
-            product += a * b;
-            squareA += a * a;
-            squareB += b * b;
-          }
+          let product = 0,
+            squareA = 0,
+            squareB = 0;
+          for (let y = 27; y < 277; y += 3)
+            for (let x = 26; x < 326; x += 3) {
+              const i = y * width + x,
+                j = (y + dy) * width + x + dx;
+              const a = first[i + 5] - first[i - 5],
+                b = second[j + 5] - second[j - 5];
+              product += a * b;
+              squareA += a * a;
+              squareB += b * b;
+            }
           return { score: product / Math.sqrt(squareA * squareB), contrast: Math.sqrt(squareA) };
         };
         const downstream = similarity(4, -15);
-        return { downstream: downstream.score, contrast: downstream.contrast,
-          still: similarity(0, 0).score, upstream: similarity(-4, 15).score };
+        return {
+          downstream: downstream.score,
+          contrast: downstream.contrast,
+          still: similarity(0, 0).score,
+          upstream: similarity(-4, 15).score,
+        };
       } finally {
         renderer.setRenderTarget(previous);
         output.dispose();

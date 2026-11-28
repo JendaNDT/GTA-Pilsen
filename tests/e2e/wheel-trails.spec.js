@@ -31,7 +31,7 @@ test('E23 – kola zvednou prach a vodu ve společném rozpočtu částic @webgp
       driftError: Math.abs(values[i * 4] - finalX),
       count: p.mesh.geometry.instanceCount,
       limit: p.limit(),
-      gpu: !!p.compute
+      gpu: !!p.compute,
     };
   });
   expect(result.emitted).toBeGreaterThanOrEqual(2);

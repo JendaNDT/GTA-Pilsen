@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 
-test('E21 – střepy se pohnou a zaniknou na aktivním vykreslovači @webgpu', async ({page}, info) => {
+test('E21 – střepy se pohnou a zaniknou na aktivním vykreslovači @webgpu', async ({ page }, info) => {
   await page.goto(gameUrl('/?debug&quality=low&adapt=0'));
   await page.waitForFunction(() => window.__ready);
   const result = await page.evaluate(async () => {
     __freeze(true);
-    const g = __game, p = g.particles;
-    const {x, y, z} = g.focus;
+    const g = __game,
+      p = g.particles;
+    const { x, y, z } = g.focus;
     const i = p.cursor % p.limit();
     p.emit('glass', x, y + 3, z, 3);
     const sample = async () => {

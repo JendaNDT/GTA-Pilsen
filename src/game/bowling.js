@@ -5,7 +5,7 @@ import { BowlingRound } from './bowling-rules.js';
 
 const limit = (number, min, max) => Math.max(min, Math.min(number, max));
 const formatAngle = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
-const get = id => document.getElementById('bowl-' + id);
+const get = (id) => document.getElementById('bowl-' + id);
 function text(element, value) {
   if (element.textContent !== value) element.textContent = value;
 }
@@ -19,8 +19,10 @@ export class Bowling {
     this.hit = get('hit');
     this.restart = get('restart');
     this.retry = get('retry');
-    this.frames = Array.from(get('frames').children, cell => ({
-      cell, marks: cell.querySelector('b'), score: cell.querySelector('span'),
+    this.frames = Array.from(get('frames').children, (cell) => ({
+      cell,
+      marks: cell.querySelector('b'),
+      score: cell.querySelector('span'),
     }));
     this.pool = new PoolPractice(this);
     this.modes = get('modes');
@@ -30,7 +32,11 @@ export class Bowling {
         get('training').focus({ preventScroll: true });
       }
     };
-    for (const [id, mode] of [['training', false], ['computer', 'computer'], ['eight', true]]) {
+    for (const [id, mode] of [
+      ['training', false],
+      ['computer', 'computer'],
+      ['eight', true],
+    ]) {
       get(id).onclick = () => {
         if (!this.canUse || this.modes.hidden) return;
         this.showModes(false);
@@ -42,7 +48,7 @@ export class Bowling {
       this.showModes(false);
       get('pool').focus({ preventScroll: true });
     };
-    this.modes.onkeydown = event => {
+    this.modes.onkeydown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -57,7 +63,9 @@ export class Bowling {
       this.refresh();
       (this.saved ? this.restart : this.retry).focus({ preventScroll: true });
     };
-    get('leave').onclick = () => { if (this.canUse) game.activities.end('cancelled'); };
+    get('leave').onclick = () => {
+      if (this.canUse) game.activities.end('cancelled');
+    };
     this.aimField.oninput = () => {
       this.aim = this.aimField.valueAsNumber;
       this.showControls();
@@ -68,7 +76,9 @@ export class Bowling {
     };
   }
 
-  get canUse() { return this.round && !this.game.paused && !this.game.mapOpen; }
+  get canUse() {
+    return this.round && !this.game.paused && !this.game.mapOpen;
+  }
 
   showModes(open) {
     this.modes.hidden = !open;
@@ -154,14 +164,21 @@ export class Bowling {
   }
 
   settle({ knocked, gutter }) {
-    const { round } = this, fresh = round.freshRack, available = round.available;
+    const { round } = this,
+      fresh = round.freshRack,
+      available = round.available;
     round.roll(knocked);
-    this.message = fresh && knocked === 10 ? 'Strike! Všech deset kuželek.' :
-      !fresh && knocked > 0 && knocked === available ? 'Spare! Sestava dohrána.' :
-      gutter && !knocked ? 'Koule skončila ve žlábku.' : `Sražené kuželky · ${knocked}`;
+    this.message =
+      fresh && knocked === 10
+        ? 'Strike! Všech deset kuželek.'
+        : !fresh && knocked > 0 && knocked === available
+          ? 'Spare! Sestava dohrána.'
+          : gutter && !knocked
+            ? 'Koule skončila ve žlábku.'
+            : `Sražené kuželky · ${knocked}`;
     this.phase = round.complete ? 'done' : 'settling';
     if (round.complete) this.saveResult();
-    else this.wait = .55;
+    else this.wait = 0.55;
     this.refresh();
     if (round.complete && document.activeElement === this.hit) {
       (this.saved ? this.restart : this.retry).focus({ preventScroll: true });
@@ -170,14 +187,16 @@ export class Bowling {
 
   saveResult() {
     if (!this.round.complete || this.saved) return;
-    const { stats } = this.game, score = this.round.total;
+    const { stats } = this.game,
+      score = this.round.total;
     const better = stats.bowlingBest === undefined || score > stats.bowlingBest;
     this.saved = this.game.commitAccount({ stats: better ? { ...stats, bowlingBest: score } : stats, activity: null });
     this.newRecord = this.saved && better;
   }
 
   showControls() {
-    const aim = Math.round(this.aim), power = Math.round(this.power);
+    const aim = Math.round(this.aim),
+      power = Math.round(this.power);
     if (aim !== this.shownAim) {
       this.shownAim = aim;
       this.aimField.value = String(aim);
@@ -193,14 +212,21 @@ export class Bowling {
   }
 
   refresh() {
-    const { phase, round } = this, done = phase === 'done', ready = phase === 'aim';
+    const { phase, round } = this,
+      done = phase === 'done',
+      ready = phase === 'aim';
     const sheet = round.sheet;
     for (const [i, { cell, marks, score }] of this.frames.entries()) {
-      const row = sheet[i], markText = row?.marks.join(' ') || '·', points = row?.score ?? '';
+      const row = sheet[i],
+        markText = row?.marks.join(' ') || '·',
+        points = row?.score ?? '';
       cell.toggleAttribute('data-current', i === round.index && !done);
       text(marks, markText);
       text(score, String(points));
-      cell.setAttribute('aria-label', `${i + 1}. kolo${row?.marks.length ? `, hody ${markText}, body celkem ${points === '' ? 'čekají' : points}` : ''}`);
+      cell.setAttribute(
+        'aria-label',
+        `${i + 1}. kolo${row?.marks.length ? `, hody ${markText}, body celkem ${points === '' ? 'čekají' : points}` : ''}`,
+      );
     }
     const total = round.total;
     text(get('total'), `${total} ${total === 1 ? 'bod' : total >= 2 && total <= 4 ? 'body' : 'bodů'}`);
@@ -212,38 +238,46 @@ export class Bowling {
     this.aimField.disabled = this.powerField.disabled = !ready;
     this.restart.hidden = !done || !this.saved;
     this.retry.hidden = !done || this.saved;
-    text(get('status'), done ?
-      `${this.message} ${this.saved ? this.newRecord ? 'Nový osobní rekord.' : 'Partie dokončena.' : 'Výsledek se nepodařilo uložit.'}` :
-      phase === 'rolling' ? 'Koule se kutálí…' : this.message);
+    text(
+      get('status'),
+      done
+        ? `${this.message} ${this.saved ? (this.newRecord ? 'Nový osobní rekord.' : 'Partie dokončena.') : 'Výsledek se nepodařilo uložit.'}`
+        : phase === 'rolling'
+          ? 'Koule se kutálí…'
+          : this.message,
+    );
     this.showControls();
   }
 
   render(renderer, aspect) {
     if (this.pool.table) return this.pool.render(renderer, aspect);
-    const { lane, room } = this, { camera } = room;
+    const { lane, room } = this,
+      { camera } = room;
     const copyPose = (mesh, body) => {
-      const p = body.GetPosition(), q = body.GetRotation();
+      const p = body.GetPosition(),
+        q = body.GetRotation();
       mesh.position.set(p.GetX(), p.GetY(), p.GetZ());
       mesh.quaternion.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW());
     };
     copyPose(room.ball, lane.ball);
-    room.ball.visible = room.ball.position.y > -.03 && room.ball.position.z < 20.75;
+    room.ball.visible = room.ball.position.y > -0.03 && room.ball.position.z < 20.75;
     for (const [i, pin] of lane.pins.entries()) {
       const mesh = room.pins[i];
       mesh.visible = lane.world.bodies.IsAdded(pin.body.GetID());
       if (mesh.visible) copyPose(mesh, pin.body);
     }
-    const ready = this.phase === 'aim', narrow = aspect < 1;
+    const ready = this.phase === 'aim',
+      narrow = aspect < 1;
     room.guide.visible = ready;
-    room.guide.rotation.y = -this.aim * Math.PI / 1800;
+    room.guide.rotation.y = (-this.aim * Math.PI) / 1800;
     if (camera.aspect !== aspect) {
       camera.aspect = aspect;
       camera.fov = narrow ? 56 : 47;
       camera.updateProjectionMatrix();
     }
     const z = this.followZ;
-    camera.position.set(ready ? .48 : .54, narrow ? 2.55 : 1.82, z - (narrow ? 4.65 : 4.05));
-    camera.lookAt(0, narrow ? .35 : .54, Math.min(z + (narrow ? 2.5 : 5.7), PIN_LINE + .8));
+    camera.position.set(ready ? 0.48 : 0.54, narrow ? 2.55 : 1.82, z - (narrow ? 4.65 : 4.05));
+    camera.lookAt(0, narrow ? 0.35 : 0.54, Math.min(z + (narrow ? 2.5 : 5.7), PIN_LINE + 0.8));
     renderer.render(room.scene, camera);
   }
 }

@@ -95,7 +95,7 @@ function nearSurface(core, triangles) {
         .clone(),
       a.clone().lerp(b, 0.5),
       b.clone().lerp(c, 0.5),
-      c.clone().lerp(a, 0.5)
+      c.clone().lerp(a, 0.5),
     ]) {
       if (!triangles.some((t) => t.closestPointToPoint(sample, near).distanceToSquared(sample) <= 0.35 ** 2))
         return false;
@@ -153,6 +153,6 @@ export function indexTriangles(coordinates) {
   const Index = points.length / 3 <= 65536 ? Uint16Array : Uint32Array;
   return {
     p: ['f4', Float32Array.from(points)],
-    i: [Index === Uint16Array ? 'u2' : 'u4', Index.from(indices)]
+    i: [Index === Uint16Array ? 'u2' : 'u4', Index.from(indices)],
   };
 }

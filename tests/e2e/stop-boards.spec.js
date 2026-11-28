@@ -10,7 +10,7 @@ test('Označníky všech stanovišť a odjezdy u fyzického označníku', async 
       stops = g.world.transitStops,
       table = g.transit.timetable;
     const missed = table.stops.filter(
-      (row, i) => !stops.signs.some((s) => s.index === i && s.code === row[3] && s.name === row[0])
+      (row, i) => !stops.signs.some((s) => s.index === i && s.code === row[3] && s.name === row[0]),
     );
     const bad = stops.signs.filter((s) => !s.lines.length || stops.nearest(s.x, s.z) !== s.index);
     const sign = stops.signs.find((s) => s.code === '53408/4');
@@ -31,7 +31,7 @@ test('Označníky všech stanovišť a odjezdy u fyzického označníku', async 
       shelter: all.some((f) => f.kind === 'shelter'),
       bench: all.some((f) => f.kind === 'bench'),
       boards: g.chunks.chunks.get(tile)?.stopBoards?.length,
-      assigned: table.stops[stops.nearest(sign.x, sign.z)][3]
+      assigned: table.stops[stops.nearest(sign.x, sign.z)][3],
     };
   });
   expect(report.missed).toBe(0);
@@ -55,6 +55,6 @@ test('Bez doplňkových údajů OSM mají zastávky dál názvy a linky', async 
         world.transitStops.signs.every((s) => s.name && s.lines.length) &&
         [...world.transitStops.tiles.values()].flat().every((s) => s.kind === 'stopBoard')
       );
-    })
+    }),
   ).toBe(true);
 });

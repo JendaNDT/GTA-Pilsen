@@ -1,12 +1,17 @@
 import { assetFingerprint } from './fingerprint.js';
 import { matchesGraphicAsset } from './world/graphic-asset.js';
 export { assetFingerprint } from './fingerprint.js';
-import {validRailSections} from './world/rail-deck.js';
+import { validRailSections } from './world/rail-deck.js';
 // Načítání herních dat (binární balíčky vyrobené skriptem tools/build_data.py).
 
 const TYPES = {
-  i1: Int8Array, u1: Uint8Array, i2: Int16Array, u2: Uint16Array,
-  i4: Int32Array, u4: Uint32Array, f4: Float32Array,
+  i1: Int8Array,
+  u1: Uint8Array,
+  i2: Int16Array,
+  u2: Uint16Array,
+  i4: Int32Array,
+  u4: Uint32Array,
+  f4: Float32Array,
 };
 
 async function fetchBuffer(url, onBytes, signal) {
@@ -25,7 +30,10 @@ async function fetchBuffer(url, onBytes, signal) {
   }
   const out = new Uint8Array(total);
   let off = 0;
-  for (const c of chunks) { out.set(c, off); off += c.length; }
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
   return out.buffer;
 }
 
@@ -72,7 +80,7 @@ export async function loadCityTile(file, signal, fingerprint = false) {
   const response = await fetch(`${base}detail/city/${file}`, { signal, cache: 'no-cache' });
   if (!response.ok) throw new Error(`Dlaždice centra ${file} (${response.status})`);
   const buffer = await response.arrayBuffer();
-  if (!matchesGraphicAsset('detail/city/' + file, buffer)) throw Error('Nesouhlasí otisk městské dlaždice '+file);
+  if (!matchesGraphicAsset('detail/city/' + file, buffer)) throw Error('Nesouhlasí otisk městské dlaždice ' + file);
   const pack = parsePack(buffer);
   if (fingerprint) pack.fileHash = assetFingerprint(buffer);
   return pack;
@@ -82,167 +90,292 @@ const structuresPath = (import.meta.env?.BASE_URL || '/') + 'detail/structures/'
 
 function checkedPositions(buffer, hash, version = 1) {
   if (assetFingerprint(buffer) !== hash) return null;
-  const {header, p, i:indices} = parsePack(buffer);
-  if (header.version !== version || !(p instanceof Float32Array) || p.length % 3 || !p.every(Number.isFinite)) return null;
+  const { header, p, i: indices } = parsePack(buffer);
+  if (header.version !== version || !(p instanceof Float32Array) || p.length % 3 || !p.every(Number.isFinite))
+    return null;
   if (version === 1) return p.length % 9 === 0 ? p : null;
-  if (!(indices instanceof Uint16Array || indices instanceof Uint32Array) || indices.length % 3 ||
-      !indices.every(i => i < p.length/3)) return null;
-  const positions = new Float32Array(indices.length*3);
+  if (
+    !(indices instanceof Uint16Array || indices instanceof Uint32Array) ||
+    indices.length % 3 ||
+    !indices.every((i) => i < p.length / 3)
+  )
+    return null;
+  const positions = new Float32Array(indices.length * 3);
   for (let i = 0; i < indices.length; i++) {
-    const j = indices[i]*3;
-    positions[3*i] = p[j];
-    positions[3*i+1] = p[j+1];
-    positions[3*i+2] = p[j+2];
+    const j = indices[i] * 3;
+    positions[3 * i] = p[j];
+    positions[3 * i + 1] = p[j + 1];
+    positions[3 * i + 2] = p[j + 2];
   }
   return positions;
 }
 
 export async function loadStructureDetail(tile, signal) {
   try {
-    const response = await fetch(structuresPath + tile.file, {signal});
+    const response = await fetch(structuresPath + tile.file, { signal });
     if (!response.ok) return null;
     const positions = checkedPositions(await response.arrayBuffer(), tile.hash);
     const last = tile.objects.at(-1);
     return positions?.length === 3 * (last.dStart + last.dCount) ? positions : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export async function loadStructureCore(search = globalThis.location?.search, verifyIndex = matchesGraphicAsset) {
   if (new URLSearchParams(search).get('structures') === '0') return null;
   try {
     const signal = AbortSignal.timeout(12000);
-    const [manifest, core] = await Promise.all(['index.json', 'core.bin'].map(file =>
-      fetch(structuresPath + file, { signal })));
+    const [manifest, core] = await Promise.all(
+      ['index.json', 'core.bin'].map((file) => fetch(structuresPath + file, { signal })),
+    );
     if (!manifest.ok || !core.ok) return null;
-    const manifestBytes = await manifest.arrayBuffer(), buffer = await core.arrayBuffer();
+    const manifestBytes = await manifest.arrayBuffer(),
+      buffer = await core.arrayBuffer();
     if (!verifyIndex('detail/structures/index.json', manifestBytes)) return null;
     const index = JSON.parse(new TextDecoder().decode(manifestBytes));
-    if (![1,2].includes(index.version) || buffer.byteLength > 2 * 1024 * 1024 || !Array.isArray(index.tiles)) return null;
+    if (![1, 2].includes(index.version) || buffer.byteLength > 2 * 1024 * 1024 || !Array.isArray(index.tiles))
+      return null;
     const rails = new Set();
     for (const model of index.railDecks ?? []) {
-      if (!Number.isSafeInteger(model.rail) || model.rail < 0 || rails.has(model.rail) ||
-          !validRailSections(model.sections)) return null;
+      if (
+        !Number.isSafeInteger(model.rail) ||
+        model.rail < 0 ||
+        rails.has(model.rail) ||
+        !validRailSections(model.sections)
+      )
+        return null;
       rails.add(model.rail);
     }
     const roads = new Set();
     for (const bridge of index.bridges ?? []) {
-      if (!Number.isSafeInteger(bridge.road) || bridge.road < 0 || roads.has(bridge.road) ||
-          !Number.isFinite(bridge.halfWidth) || bridge.halfWidth <= 0 ||
-          ![bridge.shiftX, bridge.shiftZ, bridge.lift].every(Number.isFinite)) return null;
+      if (
+        !Number.isSafeInteger(bridge.road) ||
+        bridge.road < 0 ||
+        roads.has(bridge.road) ||
+        !Number.isFinite(bridge.halfWidth) ||
+        bridge.halfWidth <= 0 ||
+        ![bridge.shiftX, bridge.shiftZ, bridge.lift].every(Number.isFinite)
+      )
+        return null;
       roads.add(bridge.road);
       if (bridge.kind === 'plan') {
         if (bridge.lift !== 0 || bridge.strips !== undefined || bridge.archStops !== undefined) return null;
         continue;
       }
-      if (bridge.kind !== undefined || !Number.isFinite(bridge.railHeight) || bridge.railHeight <= 0 ||
-          !Array.isArray(bridge.archStops) || bridge.archStops.length !== 3 ||
-          !bridge.archStops.every((v,i,a) => Number.isFinite(v) && v >= 0 && v <= 1 && (!i || v > a[i-1])) ||
-          !Array.isArray(bridge.strips) || !bridge.strips.length ||
-          !bridge.strips.every(s => Array.isArray(s) && s.length === 6 && s.every(Number.isFinite) &&
-            s[3] > s[0] && s[2] >= s[1] && s[5] >= s[4])) return null;
+      if (
+        bridge.kind !== undefined ||
+        !Number.isFinite(bridge.railHeight) ||
+        bridge.railHeight <= 0 ||
+        !Array.isArray(bridge.archStops) ||
+        bridge.archStops.length !== 3 ||
+        !bridge.archStops.every((v, i, a) => Number.isFinite(v) && v >= 0 && v <= 1 && (!i || v > a[i - 1])) ||
+        !Array.isArray(bridge.strips) ||
+        !bridge.strips.length ||
+        !bridge.strips.every(
+          (s) =>
+            Array.isArray(s) &&
+            s.length === 6 &&
+            s.every(Number.isFinite) &&
+            s[3] > s[0] &&
+            s[2] >= s[1] &&
+            s[5] >= s[4],
+        )
+      )
+        return null;
     }
     const positions = checkedPositions(buffer, index.hash, index.version);
     if (!positions) return null;
     const visited = new Set();
     let end = 0;
     for (const tile of index.tiles) {
-      if (![tile.cx, tile.cz].every(v => Number.isSafeInteger(v) && v >= 0) ||
-          tile.file !== tile.cx + '_' + tile.cz + '.bin' || visited.has(tile.file) ||
-          !Array.isArray(tile.objects) || !tile.objects.length) return null;
+      if (
+        ![tile.cx, tile.cz].every((v) => Number.isSafeInteger(v) && v >= 0) ||
+        tile.file !== tile.cx + '_' + tile.cz + '.bin' ||
+        visited.has(tile.file) ||
+        !Array.isArray(tile.objects) ||
+        !tile.objects.length
+      )
+        return null;
       visited.add(tile.file);
       let detailEnd = 0;
       for (const part of tile.objects) {
-        if (part.start !== end || part.dStart !== detailEnd ||
-          ![part.count, part.dCount].every(v => Number.isSafeInteger(v) && v > 0 && v % 3 === 0)) return null;
+        if (
+          part.start !== end ||
+          part.dStart !== detailEnd ||
+          ![part.count, part.dCount].every((v) => Number.isSafeInteger(v) && v > 0 && v % 3 === 0)
+        )
+          return null;
         end += part.count;
         detailEnd += part.dCount;
       }
     }
-    return end * 3 === positions.length ? {index, positions, manifestHash: assetFingerprint(manifestBytes)} : null;
-  } catch { return null; }
+    return end * 3 === positions.length ? { index, positions, manifestHash: assetFingerprint(manifestBytes) } : null;
+  } catch {
+    return null;
+  }
 }
 
 const signedLayers = new Set(['heritage', 'streetDetails', 'collisionRoofs']);
-const rowsOf = (rows, length) => Array.isArray(rows) && rows.every(row =>
-  Array.isArray(row) && row.length === length && row.every(Number.isFinite));
-const gradeProfiles = rows => Array.isArray(rows) && rows.every(row => Array.isArray(row) &&
-  Number.isSafeInteger(row[0]) && row[0] >= 0 && rowsOf([row[1]], 4) &&
-  Array.isArray(row[2]) && row[2].length >= 2 && row[2].every(Number.isFinite));
+const rowsOf = (rows, length) =>
+  Array.isArray(rows) && rows.every((row) => Array.isArray(row) && row.length === length && row.every(Number.isFinite));
+const gradeProfiles = (rows) =>
+  Array.isArray(rows) &&
+  rows.every(
+    (row) =>
+      Array.isArray(row) &&
+      Number.isSafeInteger(row[0]) &&
+      row[0] >= 0 &&
+      rowsOf([row[1]], 4) &&
+      Array.isArray(row[2]) &&
+      row[2].length >= 2 &&
+      row[2].every(Number.isFinite),
+  );
 
 const optionalLayers = {
-  lampSurvey: data => rowsOf(data?.lamps, 3) && data.lamps.every(([id]) => Number.isSafeInteger(id) && id > 0) &&
-    new Set(data.lamps.map(row => row[0])).size === data.lamps.length,
-  stopSurvey: data => data?.platforms && typeof data.platforms === 'object' &&
-    rowsOf(Object.values(data.platforms),4),
-  soundPlaces: data => rowsOf(data?.weirs, 2),
-  treeTypes: data => rowsOf(data?.trees, 2) && rowsOf(data?.land, 2),
-  buildingMaterials: data => rowsOf(data?.surfaces, 3),
-  underpasses: data => data?.version === 1 && rowsOf(data.terrain, 3) &&
-    data.terrain.every(row => row.every(Number.isSafeInteger)) && gradeProfiles(data.decks) &&
-    Array.isArray(data.approaches) && data.approaches.every(row => Array.isArray(row) && row.length === 4 &&
-      row.slice(0, 3).every(Number.isSafeInteger) && row[0] >= 0 && row[1] >= 0 && row[2] > row[1] &&
-      Array.isArray(row[3]) && row[3].length >= 2 && row[3].every(Number.isSafeInteger)),
-  gradeSeparations: data => data?.version === 1 && data.grid === 2 &&
-    rowsOf(data.terrain, 3) && rowsOf(data.clear ?? [], 3) && gradeProfiles(data.roads) &&
-    gradeProfiles(data.rails) && rowsOf(data.trackUnderpasses ?? [], 6) &&
-    Array.isArray(data.railAbutments ?? []) && (data.railAbutments ?? []).every(Number.isSafeInteger),
-  collisionRoofs: data => Array.isArray(data?.tiles),
-  streetDetails: data => Array.isArray(data?.sections),
-  heritage: data => Array.isArray(data?.tiles) && Array.isArray(data?.districts),
-  landscape: data => ArrayBuffer.isView(data?.tiles) && ArrayBuffer.isView(data?.offsets),
+  lampSurvey: (data) =>
+    rowsOf(data?.lamps, 3) &&
+    data.lamps.every(([id]) => Number.isSafeInteger(id) && id > 0) &&
+    new Set(data.lamps.map((row) => row[0])).size === data.lamps.length,
+  stopSurvey: (data) =>
+    data?.platforms && typeof data.platforms === 'object' && rowsOf(Object.values(data.platforms), 4),
+  soundPlaces: (data) => rowsOf(data?.weirs, 2),
+  treeTypes: (data) => rowsOf(data?.trees, 2) && rowsOf(data?.land, 2),
+  buildingMaterials: (data) => rowsOf(data?.surfaces, 3),
+  underpasses: (data) =>
+    data?.version === 1 &&
+    rowsOf(data.terrain, 3) &&
+    data.terrain.every((row) => row.every(Number.isSafeInteger)) &&
+    gradeProfiles(data.decks) &&
+    Array.isArray(data.approaches) &&
+    data.approaches.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === 4 &&
+        row.slice(0, 3).every(Number.isSafeInteger) &&
+        row[0] >= 0 &&
+        row[1] >= 0 &&
+        row[2] > row[1] &&
+        Array.isArray(row[3]) &&
+        row[3].length >= 2 &&
+        row[3].every(Number.isSafeInteger),
+    ),
+  gradeSeparations: (data) =>
+    data?.version === 1 &&
+    data.grid === 2 &&
+    rowsOf(data.terrain, 3) &&
+    rowsOf(data.clear ?? [], 3) &&
+    gradeProfiles(data.roads) &&
+    gradeProfiles(data.rails) &&
+    rowsOf(data.trackUnderpasses ?? [], 6) &&
+    Array.isArray(data.railAbutments ?? []) &&
+    (data.railAbutments ?? []).every(Number.isSafeInteger),
+  collisionRoofs: (data) => Array.isArray(data?.tiles),
+  streetDetails: (data) => Array.isArray(data?.sections),
+  heritage: (data) => Array.isArray(data?.tiles) && Array.isArray(data?.districts),
+  landscape: (data) => ArrayBuffer.isView(data?.tiles) && ArrayBuffer.isView(data?.offsets),
 };
 
 export async function loadAll(onProgress) {
   const totalSize = FILES.reduce((s, f) => s + f[2], 0);
   let loaded = 0;
-  const bump = (n) => { loaded += n; onProgress(Math.min(1, loaded / totalSize)); };
+  const bump = (n) => {
+    loaded += n;
+    onProgress(Math.min(1, loaded / totalSize));
+  };
   const base = import.meta.env?.BASE_URL || '/';
   const structureRequest = loadStructureCore();
   const out = {};
-  const results = await Promise.all(FILES.map(async ([name, url]) => {
-    const validate = optionalLayers[name];
-    try {
-      const buffer = await fetchBuffer(base + url, bump, validate ? AbortSignal.timeout(12000) : undefined);
-      if (signedLayers.has(name) && !matchesGraphicAsset(url, buffer)) throw new Error('nesouhlasí otisk');
-      const value = url.endsWith('.json') ? JSON.parse(new TextDecoder().decode(buffer)) : parsePack(buffer);
-      if (validate && !validate(value)) throw new Error('neplatná struktura vrstvy');
-      out[name] = value;
-      return buffer;
-    } catch (error) {
-      if (!validate) throw new Error('Chyba povinných dat ' + url + ' · ' + error.message, { cause: error });
-      console.warn('Vynechávám volitelnou vrstvu ' + url + ' · ' + error.message);
-      return null;
-    }
-  }));
+  const results = await Promise.all(
+    FILES.map(async ([name, url]) => {
+      const validate = optionalLayers[name];
+      try {
+        const buffer = await fetchBuffer(base + url, bump, validate ? AbortSignal.timeout(12000) : undefined);
+        if (signedLayers.has(name) && !matchesGraphicAsset(url, buffer)) throw new Error('nesouhlasí otisk');
+        const value = url.endsWith('.json') ? JSON.parse(new TextDecoder().decode(buffer)) : parsePack(buffer);
+        if (validate && !validate(value)) throw new Error('neplatná struktura vrstvy');
+        out[name] = value;
+        return buffer;
+      } catch (error) {
+        if (!validate) throw new Error('Chyba povinných dat ' + url + ' · ' + error.message, { cause: error });
+        console.warn('Vynechávám volitelnou vrstvu ' + url + ' · ' + error.message);
+        return null;
+      }
+    }),
+  );
   const fingerprints = new Map();
   const fingerprint = (name) => {
-    if (!fingerprints.has(name)) fingerprints.set(name, assetFingerprint(results[FILES.findIndex(([key]) => key === name)]));
+    if (!fingerprints.has(name))
+      fingerprints.set(name, assetFingerprint(results[FILES.findIndex(([key]) => key === name)]));
     return fingerprints.get(name);
   };
-  out.heritage ??= {tiles:[], districts:[]};
-  out.collisionRoofs ??= {tiles:[]};
-  if (fingerprint('buildings') !== out.heritage.osm || fingerprint('terrain') !== out.heritage.terrain ||
-      out.heritage.sha256 !== out.collisionRoofs.source) out.heritage.tiles = [];
-  if (out.landscape && !['terrain', 'roads', 'rails', 'buildings', 'land'].every((name) =>
-    out.landscape.header.sources?.[name] === fingerprint(name))) delete out.landscape;
-  if (out.gradeSeparations && (!out.landscape || !['terrain', 'roads', 'rails', 'landscape'].every((name) =>
-    out.gradeSeparations.sources?.[name] === fingerprint(name)))) delete out.gradeSeparations;
-  if (out.underpasses && (!out.gradeSeparations || out.underpasses.source !== fingerprint('gradeSeparations'))) delete out.underpasses;
-  if (out.treeTypes && (out.treeTypes.osm !== out.meta.osmTimestamp ||
-    !['trees','land'].every(name => out.treeTypes.sources?.[name] === fingerprint(name)))) delete out.treeTypes;
-  if (out.buildingMaterials && (out.buildingMaterials.osm !== out.meta.osmTimestamp ||
-    out.buildingMaterials.buildings !== fingerprint('buildings'))) delete out.buildingMaterials;
+  out.heritage ??= { tiles: [], districts: [] };
+  out.collisionRoofs ??= { tiles: [] };
+  if (
+    fingerprint('buildings') !== out.heritage.osm ||
+    fingerprint('terrain') !== out.heritage.terrain ||
+    out.heritage.sha256 !== out.collisionRoofs.source
+  )
+    out.heritage.tiles = [];
+  if (
+    out.landscape &&
+    !['terrain', 'roads', 'rails', 'buildings', 'land'].every(
+      (name) => out.landscape.header.sources?.[name] === fingerprint(name),
+    )
+  )
+    delete out.landscape;
+  if (
+    out.gradeSeparations &&
+    (!out.landscape ||
+      !['terrain', 'roads', 'rails', 'landscape'].every(
+        (name) => out.gradeSeparations.sources?.[name] === fingerprint(name),
+      ))
+  )
+    delete out.gradeSeparations;
+  if (out.underpasses && (!out.gradeSeparations || out.underpasses.source !== fingerprint('gradeSeparations')))
+    delete out.underpasses;
+  if (
+    out.treeTypes &&
+    (out.treeTypes.osm !== out.meta.osmTimestamp ||
+      !['trees', 'land'].every((name) => out.treeTypes.sources?.[name] === fingerprint(name)))
+  )
+    delete out.treeTypes;
+  if (
+    out.buildingMaterials &&
+    (out.buildingMaterials.osm !== out.meta.osmTimestamp ||
+      out.buildingMaterials.buildings !== fingerprint('buildings'))
+  )
+    delete out.buildingMaterials;
   const structures = await structureRequest;
-  if (structures && out.gradeSeparations && out.landscape &&
-    ['terrain', 'roads', 'rails', 'landscape', 'buildings', 'trees', 'grade-separations'].every(key =>
-      structures.index.sources?.[key] === fingerprint(key === 'grade-separations' ? 'gradeSeparations' : key))) {
+  if (
+    structures &&
+    out.gradeSeparations &&
+    out.landscape &&
+    ['terrain', 'roads', 'rails', 'landscape', 'buildings', 'trees', 'grade-separations'].every(
+      (key) => structures.index.sources?.[key] === fingerprint(key === 'grade-separations' ? 'gradeSeparations' : key),
+    )
+  ) {
     out.structures = structures;
   }
   const streets = out.streetDetails;
-  if (new URLSearchParams(globalThis.location?.search).get('streets') === '0' || !out.heritage.tiles.length || !streets || streets.version !== 1 || streets.city !== out.heritage.sha256 ||
-      streets.structures !== out.structures?.manifestHash || !Array.isArray(streets.sections) ||
-      !streets.sections.every(s => s && typeof s.id === 'string' && /^[a-z0-9-]+$/.test(s.id) &&
-        s.name === s.id + '.bin' && Array.isArray(s.tiles))) delete out.streetDetails;
+  if (
+    new URLSearchParams(globalThis.location?.search).get('streets') === '0' ||
+    !out.heritage.tiles.length ||
+    !streets ||
+    streets.version !== 1 ||
+    streets.city !== out.heritage.sha256 ||
+    streets.structures !== out.structures?.manifestHash ||
+    !Array.isArray(streets.sections) ||
+    !streets.sections.every(
+      (s) =>
+        s &&
+        typeof s.id === 'string' &&
+        /^[a-z0-9-]+$/.test(s.id) &&
+        s.name === s.id + '.bin' &&
+        Array.isArray(s.tiles),
+    )
+  )
+    delete out.streetDetails;
   out.orthophotoSources = { terrain: fingerprint('terrain'), land: fingerprint('land') };
   if (out.lampSurvey?.osm !== out.meta.osmTimestamp) delete out.lampSurvey;
   if (out.stopSurvey?.osm !== out.meta.osmTimestamp) delete out.stopSurvey;

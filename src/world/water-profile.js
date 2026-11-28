@@ -12,14 +12,14 @@ const CHANNEL_SLOPE = 0.025;
 const MAX_DEPTH = 2.4;
 export const BANK_RANGE = BANK_WIDTH + (MAX_DEPTH - BANK_WIDTH * BANK_SLOPE) / CHANNEL_SLOPE;
 
-const smooth = x => x * x * (3 - 2 * x);
+const smooth = (x) => x * x * (3 - 2 * x);
 
 export function waterPilotAt(x, z) {
-  return pilots.find(p => x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ);
+  return pilots.find((p) => x > p.minX && x < p.maxX && z > p.minZ && z < p.maxZ);
 }
 
 export function waterPilotTile(x, z, size) {
-  return pilots.some(p => x < p.maxX && x + size > p.minX && z < p.maxZ && z + size > p.minZ);
+  return pilots.some((p) => x < p.maxX && x + size > p.minX && z < p.maxZ && z + size > p.minZ);
 }
 
 export function waterPilotWeight(pilot, x, z) {
@@ -27,12 +27,20 @@ export function waterPilotWeight(pilot, x, z) {
 }
 
 export function waterDepthFromShore(distance) {
-  return Math.min(MAX_DEPTH, Math.min(distance, BANK_WIDTH) * BANK_SLOPE +
-    Math.max(0, distance - BANK_WIDTH) * CHANNEL_SLOPE);
+  return Math.min(
+    MAX_DEPTH,
+    Math.min(distance, BANK_WIDTH) * BANK_SLOPE + Math.max(0, distance - BANK_WIDTH) * CHANNEL_SLOPE,
+  );
 }
 
 // Směr Radbuzy podle bodů osy toku v podkladech OpenStreetMap.
-const axis = [[210.7, 577.1], [202.4, 501.6], [209.9, 469.3], [216.5, 375.3], [246.5, 318]];
+const axis = [
+  [210.7, 577.1],
+  [202.4, 501.6],
+  [209.9, 469.3],
+  [216.5, 375.3],
+  [246.5, 318],
+];
 
 export function waterCurrent(pilot, x, z, distance, out) {
   out.vx = out.vz = 0;
@@ -48,7 +56,8 @@ export function waterCurrent(pilot, x, z, distance, out) {
 function axisX(z) {
   let i = 1;
   while (i < axis.length - 1 && z < axis[i][1]) i++;
-  const [ax, az] = axis[i - 1], [bx, bz] = axis[i];
+  const [ax, az] = axis[i - 1],
+    [bx, bz] = axis[i];
   return ax + (bx - ax) * clamp01((z - az) / (bz - az));
 }
 
@@ -70,12 +79,13 @@ export function sampleWater(world, x, z, out) {
   const improved = world.improvedWater;
   const pilot = improved ? waterPilotAt(x, z) : null;
   const area = improved ? world.waterAreaAt?.(x, z) : -1;
-  const distance = improved ? world.nearestShore(x, z, BANK_RANGE, area)?.[2] ?? BANK_RANGE : 0;
+  const distance = improved ? (world.nearestShore(x, z, BANK_RANGE, area)?.[2] ?? BANK_RANGE) : 0;
   out.level = levelAt(world, pilot, x, z, world.heightAt(x, z), distance);
   out.depth = waterDepthFromShore(distance);
   mapWaterCurrent(world, area, x, z, distance, out);
   if (pilot) {
-    const vx = out.vx, vz = out.vz;
+    const vx = out.vx,
+      vz = out.vz;
     const baseWeight = 1 - waterPilotWeight(pilot, x, z);
     waterCurrent(pilot, x, z, distance, out);
     out.vx += vx * baseWeight;

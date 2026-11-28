@@ -7,7 +7,7 @@ import {
   Float32BufferAttribute,
   IcosahedronGeometry,
   Quaternion,
-  Vector3
+  Vector3,
 } from 'three/webgpu';
 
 export const TREE_TYPES = ['listnaty', 'jehlicnaty', 'ker', 'ovocny'];
@@ -21,24 +21,24 @@ const crowns = [
     [0, 4.5, 0, 2.1],
     [1.05, 5.6, 0.35, 1.65],
     [-1, 5.35, -0.6, 1.55],
-    [-0.15, 6.35, 0.65, 1.5]
+    [-0.15, 6.35, 0.65, 1.5],
   ],
   [
     [0, 3.5, 0, 1.95],
     [0, 5.2, 0, 1.55],
-    [0, 6.8, 0, 1.05]
+    [0, 6.8, 0, 1.05],
   ],
   [
     [0, 1, 0, 1.15],
     [0.65, 1.4, 0.15, 0.85],
-    [-0.7, 1.15, -0.25, 0.85]
+    [-0.7, 1.15, -0.25, 0.85],
   ],
   [
     [0, 3.3, 0, 1.4],
     [1.15, 3.6, 0.3, 1.25],
     [-1.15, 3.5, -0.25, 1.2],
-    [0.2, 4.3, 0.5, 1.1]
-  ]
+    [0.2, 4.3, 0.5, 1.1],
+  ],
 ];
 const wood = new Color(0x604d3c);
 const up = new Vector3(0, 1, 0);
@@ -61,7 +61,9 @@ export function treeModel(type) {
       const faceShade = foliage ? 0.72 + 0.036 * p.getY(i) + 0.075 * Math.sin(i * 12.9898) : 1;
       const c = foliage ? tint : wood;
       for (let j = i; j < i + 3; j++) {
-        const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
+        const x = p.getX(j),
+          y = p.getY(j),
+          z = p.getZ(j);
         normal.set(n.getX(j), n.getY(j), n.getZ(j));
         let shade = faceShade;
         if (foliage && center) {
@@ -115,7 +117,7 @@ export const SEASON_TINT = [
   [1.22, 1.38, 0.87],
   [1, 1, 1],
   [2.5, 0.63, 0.28],
-  [1, 1, 1]
+  [1, 1, 1],
 ];
 export function treeSeason(day) {
   const month = new Date(day * 86400000).getUTCMonth();

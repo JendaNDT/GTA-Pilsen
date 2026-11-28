@@ -4,7 +4,7 @@ import {
   Float32BufferAttribute,
   Mesh,
   MeshStandardMaterial,
-  SRGBColorSpace
+  SRGBColorSpace,
 } from 'three/webgpu';
 import { drawStreetFixture } from './street-furniture.js';
 import { SolidBuf } from './solid-buffer.js';
@@ -98,7 +98,7 @@ export function buildStopBoards(world, owner, fixtures, glassMaterial) {
         [1, 0],
         [0, 1],
         [1, 0],
-        [0, 0]
+        [0, 0],
       ]) {
         if (printed)
           uv.push(
@@ -108,7 +108,7 @@ export function buildStopBoards(world, owner, fixtures, glassMaterial) {
                 (printed === 'směry' ? HEIGHT : 0) +
                 1 +
                 v * ((printed === 'směry' ? CELL_HEIGHT - HEIGHT : HEIGHT) - 2)) /
-                canvas.height
+                canvas.height,
           );
         else uv.push(...white);
       }
@@ -147,7 +147,7 @@ export function buildStopBoards(world, owner, fixtures, glassMaterial) {
     map: texture,
     vertexColors: true,
     roughness: 0.83,
-    side: DoubleSide
+    side: DoubleSide,
   });
   const geometry = solid.geometry();
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));

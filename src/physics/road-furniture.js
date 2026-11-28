@@ -1,10 +1,13 @@
 import { railingFaces } from './railings.js';
 import { layers } from './world.js';
 
-function bodyKey(body) { return body.GetID().GetIndexAndSequenceNumber(); }
+function bodyKey(body) {
+  return body.GetID().GetIndexAndSequenceNumber();
+}
 
 function readPose(body) {
-  const p = body.GetPosition(), q = body.GetRotation();
+  const p = body.GetPosition(),
+    q = body.GetRotation();
   return { x: p.GetX(), y: p.GetY(), z: p.GetZ(), qx: q.GetX(), qy: q.GetY(), qz: q.GetZ(), qw: q.GetW() };
 }
 
@@ -17,7 +20,9 @@ export class RoadFurnitureBodies {
     this.debug = debug;
     this.tiles = new Set();
     this.rails = new Map();
-    world.refreshStreetCollision = ci => { if (this.tiles.has(ci)) this.dirty.add(ci); };
+    world.refreshStreetCollision = (ci) => {
+      if (this.tiles.has(ci)) this.dirty.add(ci);
+    };
     this.footRails = new Map();
     this.byBody = new Map();
     this.loose = new Map();
@@ -62,10 +67,15 @@ export class RoadFurnitureBodies {
   buildRailMesh(ci) {
     this.removeRailMesh(ci);
     if (!this.tiles.has(ci)) return;
-    const edges = [...(this.world.bridgeEdges.get(ci) ?? []), ...(this.world.streetFixtures?.get(ci) ?? []),
-      ...(this.world.transitStops?.fixtures(ci) ?? [])];
+    const edges = [
+      ...(this.world.bridgeEdges.get(ci) ?? []),
+      ...(this.world.streetFixtures?.get(ci) ?? []),
+      ...(this.world.transitStops?.fixtures(ci) ?? []),
+    ];
     if (!edges.length) return;
-    const positions = [], footPositions = [], ids = [];
+    const positions = [],
+      footPositions = [],
+      ids = [];
     edges.forEach((edge, index) => {
       const intact = this.registry.state(edge.id) === 'intact';
       if (!intact && edge.kind) return;
@@ -127,9 +137,14 @@ export class RoadFurnitureBodies {
     let height = fixture.height;
     if (fixture.closure) {
       const [, , dx, dz, width] = fixture.closure;
-      corners = [[-1,-1], [-1,1], [1,1], [1,-1]].map(([side, end]) => {
-        const px = x - dz * side * (width + 0.5) / 2 + dx * end * 0.24;
-        const pz = z + dx * side * (width + 0.5) / 2 + dz * end * 0.24;
+      corners = [
+        [-1, -1],
+        [-1, 1],
+        [1, 1],
+        [1, -1],
+      ].map(([side, end]) => {
+        const px = x - (dz * side * (width + 0.5)) / 2 + dx * end * 0.24;
+        const pz = z + (dx * side * (width + 0.5)) / 2 + dz * end * 0.24;
         return [px, this.world.heightAt(px, pz), pz];
       });
       height = 0.88;
@@ -137,10 +152,11 @@ export class RoadFurnitureBodies {
     const hull = new Jolt.ConvexHullShapeSettings();
     hull.mHullTolerance = 0.0001;
     hull.mMaxConvexRadius = 0.005;
-    for (const [px, py, pz] of corners) for (const h of [0, height]) {
-      this.vector.Set(px - x, py + h - y, pz - z);
-      hull.mPoints.push_back(this.vector);
-    }
+    for (const [px, py, pz] of corners)
+      for (const h of [0, height]) {
+        this.vector.Set(px - x, py + h - y, pz - z);
+        hull.mPoints.push_back(this.vector);
+      }
     const shape = hull.Create();
     try {
       const pose = this.registry.damaged.get(fixture.id)?.pose;
@@ -148,8 +164,13 @@ export class RoadFurnitureBodies {
       this.rotation.Set(pose?.qx ?? 0, pose?.qy ?? 0, pose?.qz ?? 0, pose?.qw ?? 1);
       // U velmi krátkého ořezu na styku mostovek může být obal degenerovaný.
       this.vector.Set(0.04, height / 2, 0.04);
-      const settings = new Jolt.BodyCreationSettings(shape.HasError() ? new Jolt.BoxShape(this.vector, 0.005) : shape.Get(),
-        this.position, this.rotation, Jolt.EMotionType_Dynamic, layers.DEBRIS);
+      const settings = new Jolt.BodyCreationSettings(
+        shape.HasError() ? new Jolt.BoxShape(this.vector, 0.005) : shape.Get(),
+        this.position,
+        this.rotation,
+        Jolt.EMotionType_Dynamic,
+        layers.DEBRIS,
+      );
       settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
       settings.mMassPropertiesOverride.mMass = fixture.closure ? 20 : fixture.style === 'stone' ? 180 : 28;
       const body = bodies.CreateBody(settings);
@@ -158,11 +179,12 @@ export class RoadFurnitureBodies {
       const item = { body, fixture, active: !!hit };
       this.loose.set(fixture.id, item);
       if (fixture.closure) this.closureBodies.set(bodyKey(body), item);
-      else this.physics.debris?.add(body, () => {
-        this.destroyBody(body);
-        this.loose.delete(fixture.id);
-        this.registry.setPose(fixture.id, null);
-      });
+      else
+        this.physics.debris?.add(body, () => {
+          this.destroyBody(body);
+          this.loose.delete(fixture.id);
+          this.registry.setPose(fixture.id, null);
+        });
       if (hit) {
         this.vector.Set(hit.vx * 0.7, 1, hit.vz * 0.7);
         bodies.SetLinearVelocity(body.GetID(), this.vector);
@@ -201,10 +223,14 @@ export class RoadFurnitureBodies {
     }
     const list = [];
     for (let i = 0; i < fixture.obstacles.length; i += 3) {
-      const dx = fixture.obstacles[i] - fixture.x, dz = fixture.obstacles[i + 1] - fixture.z;
+      const dx = fixture.obstacles[i] - fixture.x,
+        dz = fixture.obstacles[i + 1] - fixture.z;
       const { qx, qy, qz, qw } = pose;
-      list.push(pose.x + dx * (1 - 2 * (qy*qy + qz*qz)) + dz * 2 * (qx*qz + qw*qy),
-        pose.z + dx * 2 * (qx*qz - qw*qy) + dz * (1 - 2 * (qx*qx + qy*qy)), fixture.obstacles[i + 2]);
+      list.push(
+        pose.x + dx * (1 - 2 * (qy * qy + qz * qz)) + dz * 2 * (qx * qz + qw * qy),
+        pose.z + dx * 2 * (qx * qz - qw * qy) + dz * (1 - 2 * (qx * qx + qy * qy)),
+        fixture.obstacles[i + 2],
+      );
     }
     this.world.addObstacles(list);
     this.moved.set(fixture.id, list);
@@ -218,7 +244,11 @@ export class RoadFurnitureBodies {
       this.hits.delete(fixture);
       if (!this.tiles.has(fixture.tile) || !this.registry.damage(fixture.id, 'broken', now)) continue;
       if (fixture.piece !== 'sklo') this.createLoose(fixture, hit);
-      this.physics.onFurnitureDamage?.(fixture, hit, fixture.piece === 'sklo' ? 'glass' : fixture.style === 'stone' ? 'stone' : 'metal');
+      this.physics.onFurnitureDamage?.(
+        fixture,
+        hit,
+        fixture.piece === 'sklo' ? 'glass' : fixture.style === 'stone' ? 'stone' : 'metal',
+      );
       this.dirty.add(fixture.tile);
       budget--;
     }
@@ -250,7 +280,11 @@ export class RoadFurnitureBodies {
       const pose = readPose(body);
       if (fixture.closure) {
         if (this.registry.state(fixture.id) === 'intact') {
-          if (Math.hypot(pose.x-fixture.x, pose.y-fixture.y, pose.z-fixture.z) < 0.015 && Math.abs(pose.qw) > 0.9999) continue;
+          if (
+            Math.hypot(pose.x - fixture.x, pose.y - fixture.y, pose.z - fixture.z) < 0.015 &&
+            Math.abs(pose.qw) > 0.9999
+          )
+            continue;
           this.registry.damage(fixture.id, 'moved', now);
           if (item.hit) this.physics.onFurnitureDamage?.(fixture, item.hit, 'metal');
         }

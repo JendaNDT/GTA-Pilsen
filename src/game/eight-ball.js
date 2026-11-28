@@ -19,7 +19,8 @@ export class EightBall {
 
   settle({ first, pocketed, railAfterContact, scratch }) {
     if (this.winner) return;
-    const player = this.player, other = 3 - player;
+    const player = this.player,
+      other = 3 - player;
     const group = this.groups[player];
     const onBlack = !!group && this.remaining[group] === 0;
     let foul = '';
@@ -44,7 +45,7 @@ export class EightBall {
       this.groups[player] = ballGroup(pocketed[0]);
       this.groups[other] = this.groups[player] === 'plné' ? 'půlené' : 'plné';
     }
-    const scored = pocketed.some(n => !this.groups[player] || ballGroup(n) === this.groups[player]);
+    const scored = pocketed.some((n) => !this.groups[player] || ballGroup(n) === this.groups[player]);
     if (foul || !scored) this.player = other;
     this.inHand = !!foul;
     this.message = foul;
@@ -65,7 +66,11 @@ export class EightBall {
       return `Vyhrává hráč ${this.winner}. ${this.message}`;
     }
     const ball = this.targetBall;
-    const target = !ball ? 'Otevřený stůl' : ball === 'černá' ? 'na řadě je černá' : `${ball} · zbývá ${this.remaining[ball]}`;
+    const target = !ball
+      ? 'Otevřený stůl'
+      : ball === 'černá'
+        ? 'na řadě je černá'
+        : `${ball} · zbývá ${this.remaining[ball]}`;
     const label = this.computer ? (this.player === 1 ? 'Tvůj tah' : 'Na tahu je počítač') : `Hráč ${this.player}`;
     return `${label} · ${target}.${this.message ? ' ' + this.message : ''}`;
   }

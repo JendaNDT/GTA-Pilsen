@@ -5,31 +5,37 @@ import { waitForGame } from './ready.js';
 
 const [site] = ACTIVITY_SITES;
 const saveId = 'skodaland-minigolf-kolo';
-const panelFor = page => page.getByRole('region', { name: /^Minigolf/ });
+const panelFor = (page) => page.getByRole('region', { name: /^Minigolf/ });
 
 async function approach(page, touch = false) {
   await page.goto(gameUrl('/?debug&quality=low&view=620&hour=10'));
   await waitForGame(page);
   const play = page.getByRole('button', { name: 'Hrát', exact: true });
-  if (touch) await play.tap(); else await play.click();
-  const reached = await page.evaluate(({ start, entry }) => {
-    __freeze(true);
-    const { colliders, player, world, vehicles, peds } = __game;
-    vehicles.spawnTimer = peds.timer = 100_000;
-    player.place(start.x, start.z);
-    for (let i = 0; i < 25; i++) colliders.update(player.x, player.z);
-    for (let i = 0; i < 300; i++) {
-      const x = entry.x - player.x, z = entry.z - player.z, distance = Math.hypot(x, z);
-      if (distance < 0.75) break;
-      player.update(0.035, x / distance, z / distance, false, false);
-    }
-    __step(0.16);
-    return {
-      distance: Math.hypot(entry.x - player.x, entry.z - player.z),
-      lane: world.onCarriageway(player.x, player.z, player.y),
-      water: world.isWater(player.x, player.z),
-    };
-  }, { start: site.trial.target, entry: site.golf });
+  if (touch) await play.tap();
+  else await play.click();
+  const reached = await page.evaluate(
+    ({ start, entry }) => {
+      __freeze(true);
+      const { colliders, player, world, vehicles, peds } = __game;
+      vehicles.spawnTimer = peds.timer = 100_000;
+      player.place(start.x, start.z);
+      for (let i = 0; i < 25; i++) colliders.update(player.x, player.z);
+      for (let i = 0; i < 300; i++) {
+        const x = entry.x - player.x,
+          z = entry.z - player.z,
+          distance = Math.hypot(x, z);
+        if (distance < 0.75) break;
+        player.update(0.035, x / distance, z / distance, false, false);
+      }
+      __step(0.16);
+      return {
+        distance: Math.hypot(entry.x - player.x, entry.z - player.z),
+        lane: world.onCarriageway(player.x, player.z, player.y),
+        water: world.isWater(player.x, player.z),
+      };
+    },
+    { start: site.trial.target, entry: site.golf },
+  );
   expect(reached.distance, JSON.stringify(reached)).toBeLessThan(1);
   expect(reached).toMatchObject({ lane: false, water: false });
   await expect(page.locator('#prompt')).toContainText('Zahrát minigolf');
@@ -83,10 +89,13 @@ test('E54 – první jamku lze odehrát klávesnicí i myší a opakovat do limi
   await expect(panel.getByRole('status')).toContainText('Dojdi ke značce u jamky 2');
   await panel.getByRole('button', { name: 'Odejít' }).click();
   await expect(panel).toBeHidden();
-  expect(await page.evaluate(() => ({
-    active: __game.activities.active, body: __game.activities.golf.ball,
-    saved: JSON.parse(localStorage.getItem('plzen-naplno-v1')).activity,
-  }))).toEqual({ active: null, body: null, saved: null });
+  expect(
+    await page.evaluate(() => ({
+      active: __game.activities.active,
+      body: __game.activities.golf.ball,
+      saved: JSON.parse(localStorage.getItem('plzen-naplno-v1')).activity,
+    })),
+  ).toEqual({ active: null, body: null, saved: null });
 });
 
 test('E54 – dotykem lze zamířit, odpálit a po obnovení pokračovat pěšky', async ({ browser }) => {
@@ -128,17 +137,17 @@ test('E54 – dotykem lze zamířit, odpálit a po obnovení pokračovat pěšky
   }
 });
 
-
 async function goToTee(page, holeNo, touch = false) {
   const panel = panelFor(page);
   await expect(panel.getByRole('heading')).toHaveText(`Minigolf · jamka ${holeNo}/3`);
   const approach = await page.evaluate(() => {
-    const g = __game, { player, activities } = g;
+    const g = __game,
+      { player, activities } = g;
     const point = activities.golf.nextEntry;
     const initial = Math.hypot(point.x - player.x, point.z - player.z);
     const hintAtStart = activities.choice();
-    const targetShown = activities.beacon.visible &&
-      activities.beacon.position.x === point.x && activities.beacon.position.z === point.z;
+    const targetShown =
+      activities.beacon.visible && activities.beacon.position.x === point.x && activities.beacon.position.z === point.z;
     __setInput(0, 1);
     for (let i = 0; i < 600; i++) {
       if (Math.hypot(point.x - player.x, point.z - player.z) < 1.1) break;
@@ -149,7 +158,9 @@ async function goToTee(page, holeNo, touch = false) {
     __setInput(undefined, undefined);
     __step(0.16);
     return {
-      initial, hintAtStart, targetShown,
+      initial,
+      hintAtStart,
+      targetShown,
       destination: Math.hypot(point.x - player.x, point.z - player.z),
       road: g.world.onCarriageway(player.x, player.z, player.y),
       water: player.swimming,
@@ -171,7 +182,10 @@ async function goToTee(page, holeNo, touch = false) {
 
 async function shoot(page, aim, power, touch = false) {
   const panel = panelFor(page);
-  for (const [id, value] of [['golf-aim', aim], ['golf-power', power]]) {
+  for (const [id, value] of [
+    ['golf-aim', aim],
+    ['golf-power', power],
+  ]) {
     await panel.locator(`#${id}`).evaluate((field, value) => {
       field.value = value;
       field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -196,7 +210,9 @@ test('E54 – pěšky mezi třemi jamkami, skóre celé partie, opakování ulo�
   await shoot(page, -25, 84);
   await expect(panel.getByRole('status')).toHaveText('Míček je v jamce.');
   await expect(panel.locator('#golf-round')).toHaveText('Celkem 2 · jamky 1 + 1');
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('plzen-naplno-v1')).stats.minigolfBest)).toBeUndefined();
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('plzen-naplno-v1')).stats.minigolfBest),
+  ).toBeUndefined();
 
   await page.keyboard.press('f');
   await page.evaluate(() => __step(1 / 60));
@@ -205,8 +221,10 @@ test('E54 – pěšky mezi třemi jamkami, skóre celé partie, opakování ulo�
   await expect(panel.locator('#golf-count')).toHaveText('1 / 7 úderů');
   await page.evaluate(() => {
     const setItem = Storage.prototype.setItem;
-    window.restoreGolfSaving = () => { Storage.prototype.setItem = setItem; };
-    Storage.prototype.setItem = function(key, value) {
+    window.restoreGolfSaving = () => {
+      Storage.prototype.setItem = setItem;
+    };
+    Storage.prototype.setItem = function (key, value) {
       if (key === 'plzen-naplno-v1' && JSON.parse(value).stats?.minigolfBest) throw new Error('Zkušební chyba uložení');
       return setItem.call(this, key, value);
     };
@@ -220,7 +238,8 @@ test('E54 – pěšky mezi třemi jamkami, skóre celé partie, opakování ulo�
   await expect(panel.getByRole('status')).toHaveText('Partie dokončena. Nový osobní rekord.');
   await expect(panel.locator('#golf-record')).toHaveText('Osobní rekord 4');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('plzen-naplno-v1')))).toMatchObject({
-    activity: null, stats: { minigolfBest: 4 },
+    activity: null,
+    stats: { minigolfBest: 4 },
   });
 
   await panel.getByRole('button', { name: 'Nová partie' }).click();
@@ -231,11 +250,13 @@ test('E54 – pěšky mezi třemi jamkami, skóre celé partie, opakování ulo�
   await panel.getByRole('button', { name: 'Odejít' }).click();
   await page.reload();
   await waitForGame(page);
-  expect(await page.evaluate(() => ({
-    record: __game.stats.minigolfBest, active: __game.activities.active,
-  }))).toEqual({ record: 4, active: null });
+  expect(
+    await page.evaluate(() => ({
+      record: __game.stats.minigolfBest,
+      active: __game.activities.active,
+    })),
+  ).toEqual({ record: 4, active: null });
 });
-
 
 test('E54 – po dotykovém dohrání jamky se vrátí páčka a jde rozehrát další jamku', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });

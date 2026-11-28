@@ -2,7 +2,7 @@ import { readSave } from './save-data.js';
 import { RC } from '../config.js';
 import { jobTitle } from './missions.js';
 
-const el = id => document.getElementById(id);
+const el = (id) => document.getElementById(id);
 const sections = ['rides', 'jobs', 'garage', 'shifts', 'help', 'about', 'settings', 'save'];
 
 function locationName(world, { x, z }) {
@@ -36,7 +36,9 @@ export function initMenu(game, updateWork, showClock) {
     if (section === 'save') {
       const saved = readSave();
       const position = Number.isFinite(saved?.x) && Number.isFinite(saved.z) ? saved : game.focus;
-      el('save-location').textContent = saved ? 'Uložená poloha · ' + locationName(game.world, position) : 'Zatím nemáš uloženou hru.';
+      el('save-location').textContent = saved
+        ? 'Uložená poloha · ' + locationName(game.world, position)
+        : 'Zatím nemáš uloženou hru.';
     }
     const objective = el('menu-objective');
     objective.textContent = paused ? menuObjective(game) : '';
@@ -82,6 +84,6 @@ export function initMenu(game, updateWork, showClock) {
       select(null);
       return true;
     },
-    refresh
+    refresh,
   };
 }

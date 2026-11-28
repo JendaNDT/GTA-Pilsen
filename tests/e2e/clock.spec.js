@@ -15,8 +15,15 @@ test('E06 – půlnoc, odjezdy, pauza a uložené nastavení hodin', async ({ pa
     const v = g.transit.vehicles.find((v) => v.event.trip.id === '695549');
     const before = { hour: g.hour, s: v.s, day: g.clock.day };
     window.__step(1 / 60, 82);
-    return { before, day: g.clock.day, hour: g.hour, envHour: g.env.hour, s: v.s, from: v.event.day,
-      same: g.transit.vehicles.includes(v) };
+    return {
+      before,
+      day: g.clock.day,
+      hour: g.hour,
+      envHour: g.env.hour,
+      s: v.s,
+      from: v.event.day,
+      same: g.transit.vehicles.includes(v),
+    };
   });
   expect(transition.day).toBe(transition.before.day + 1);
   expect(transition.from).toBe(transition.before.day);
@@ -39,7 +46,9 @@ test('E06 – půlnoc, odjezdy, pauza a uložené nastavení hodin', async ({ pa
   expect(nightRows.length).toBeGreaterThan(0);
   const jump = await page.evaluate(() => {
     const e = new KeyboardEvent('keydown', { code: 'KeyN' });
-    window.dispatchEvent(e); window.__step(1 / 60); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyN' }));
+    window.dispatchEvent(e);
+    window.__step(1 / 60);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyN' }));
     return { day: __game.clock.day, hour: __game.hour };
   });
   expect(jump.day).toBe(transition.day);
@@ -53,10 +62,17 @@ test('E06 – půlnoc, odjezdy, pauza a uložené nastavení hodin', async ({ pa
 
   await page.locator('#btn-menu').click();
   const paused = await page.evaluate(() => {
-    const g = window.__game, now = g.clock.now, signal = g.world.traffic.time, positions = g.transit.vehicles.map((v) => v.s);
+    const g = window.__game,
+      now = g.clock.now,
+      signal = g.world.traffic.time,
+      positions = g.transit.vehicles.map((v) => v.s);
     window.__step(1 / 60, 120);
-    return { paused: g.paused, clock: now === g.clock.now, signal: signal === g.world.traffic.time,
-      transit: g.transit.vehicles.every((v, i) => v.s === positions[i]) };
+    return {
+      paused: g.paused,
+      clock: now === g.clock.now,
+      signal: signal === g.world.traffic.time,
+      transit: g.transit.vehicles.every((v, i) => v.s === positions[i]),
+    };
   });
   expect(paused).toEqual({ paused: true, clock: true, signal: true, transit: true });
   await page.getByRole('button', { name: 'Nastavení' }).click();
@@ -87,21 +103,32 @@ test('hodiny ukážou čas v Plzni, uloží ruční volbu a přepočítají spoj
   await field.fill('09:15');
   await page.getByRole('button', { name: 'Nastavit čas', exact: true }).click();
   await expect(page.locator('#clock-status')).toHaveText('Ručně nastavený čas');
-  expect(await page.evaluate((key) => {
-    const { clock, transit, env } = window.__game;
-    const expected = transit.timetable.events(clock.day).filter(({ start, end }) => start <= clock.now && end > clock.now);
-    return { hour: clock.hour, sky: env.hour, correctVehicles: transit.vehicles.length === expected.length
-      && expected.every(({ key }) => transit.active.has(key)), save: JSON.parse(localStorage.getItem(key)).clockMode };
-  }, saveKey)).toEqual({ hour: 9.25, sky: 9.25, correctVehicles: true, save: 'manual' });
+  expect(
+    await page.evaluate((key) => {
+      const { clock, transit, env } = window.__game;
+      const expected = transit.timetable
+        .events(clock.day)
+        .filter(({ start, end }) => start <= clock.now && end > clock.now);
+      return {
+        hour: clock.hour,
+        sky: env.hour,
+        correctVehicles:
+          transit.vehicles.length === expected.length && expected.every(({ key }) => transit.active.has(key)),
+        save: JSON.parse(localStorage.getItem(key)).clockMode,
+      };
+    }, saveKey),
+  ).toEqual({ hour: 9.25, sky: 9.25, correctVehicles: true, save: 'manual' });
 
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
-  expect(await page.evaluate(() => {
-    const g = window.__game;
-    window.__freeze(true);
-    const before = g.clock.now;
-    g.update(0.05, 0.75);
-    return g.clock.now - before;
-  })).toBeCloseTo(0.75, 5);
+  expect(
+    await page.evaluate(() => {
+      const g = window.__game;
+      window.__freeze(true);
+      const before = g.clock.now;
+      g.update(0.05, 0.75);
+      return g.clock.now - before;
+    }),
+  ).toBeCloseTo(0.75, 5);
   await page.locator('#btn-menu').click();
   await page.clock.setFixedTime(new Date('2026-11-18T20:34:00Z'));
   await page.reload();

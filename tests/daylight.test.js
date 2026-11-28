@@ -28,7 +28,8 @@ test('nový vzhled: za jasného dne slunce převládá a stíny jsou plné', () 
 });
 
 test('nový vzhled: noc se nemění', () => {
-  const light = daylight(night), old = daylight(night, 'puvodni');
+  const light = daylight(night),
+    old = daylight(night, 'puvodni');
   assert.equal(light.sun, 0);
   assert.equal(light.hemi, old.hemi);
   assert.equal(light.environment, 0);
@@ -69,6 +70,7 @@ test('vzhled stránky se čte z adresy a v Node je nový', async () => {
 
 test('nový vzhled: světlo oblohy je ve dne teplé, aby dlažba ve stínu neztratila barvu', () => {
   const [first] = daylight(noon).hemiSky;
-  const red = first >> 16, blue = first & 255;
+  const red = first >> 16,
+    blue = first & 255;
   assert.ok(red - blue > 30);
 });

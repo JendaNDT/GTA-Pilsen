@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { parsePack } from '../src/data.js';
 import { CycleNetwork } from '../src/world/cycle-network.js';
 
-const finish = iterator => {
+const finish = (iterator) => {
   let step;
-  do { step = iterator.next(); } while (!step.done);
+  do {
+    step = iterator.next();
+  } while (!step.done);
   return step.value;
 };
 const point = (x, z) => ({ x, z });
@@ -14,38 +16,102 @@ const point = (x, z) => ({ x, z });
 function network(nodes, segments, kinds, directions, restrictions = []) {
   const graph = new CycleNetwork({
     header: { restrictions },
-    x: nodes.map(p => p[0] * 10), z: nodes.map(p => p[1] * 10),
-    a: segments.map(p => p[0]), b: segments.map(p => p[1]), way: segments.map(p => p[2]),
-    direction: directions, kind: kinds, level: kinds.map(() => 0),
+    x: nodes.map((p) => p[0] * 10),
+    z: nodes.map((p) => p[1] * 10),
+    a: segments.map((p) => p[0]),
+    b: segments.map((p) => p[1]),
+    way: segments.map((p) => p[2]),
+    direction: directions,
+    kind: kinds,
+    level: kinds.map(() => 0),
   });
   finish(graph.prepare());
   return (a, b, connect) => finish(graph.route(a, b, connect));
 }
 
 test('cyklistická trasa respektuje jednosměrku i na prostředku stejného úseku', () => {
-  const route = network([[0, 0], [100, 0]], [[0, 1, 0]], [11], [1]);
+  const route = network(
+    [
+      [0, 0],
+      [100, 0],
+    ],
+    [[0, 1, 0]],
+    [11],
+    [1],
+  );
   assert.deepEqual(route(point(20, 0), point(70, 0)), [20, 0, 70, 0]);
   assert.equal(route(point(70, 0), point(20, 0)), null);
-  assert.equal(route(point(20, 0), point(70, 0), (_a, b) => b.x < 60), null);
+  assert.equal(
+    route(point(20, 0), point(70, 0), (_a, b) => b.x < 60),
+    null,
+  );
 });
 
 test('cyklistická trasa upřednostní použitelnou cyklostezku před hlavní silnicí', () => {
-  const route = network([[-100, 0], [0, 0], [60, 45], [120, 0], [220, 0]],
-    [[0, 1, 0], [1, 3, 1], [1, 2, 2], [2, 3, 2], [3, 4, 3]], [11, 4, 18, 11], [3, 3, 3, 3]);
+  const route = network(
+    [
+      [-100, 0],
+      [0, 0],
+      [60, 45],
+      [120, 0],
+      [220, 0],
+    ],
+    [
+      [0, 1, 0],
+      [1, 3, 1],
+      [1, 2, 2],
+      [2, 3, 2],
+      [3, 4, 3],
+    ],
+    [11, 4, 18, 11],
+    [3, 3, 3, 3],
+  );
   const line = route(point(-50, 0), point(170, 0));
   assert.deepEqual(line, [-50, 0, 0, 0, 60, 45, 120, 0, 170, 0]);
 });
 
 test('zákaz odbočení přesměruje cyklistu na legální cestu', () => {
-  const route = network([[-140, 0], [0, 0], [0, 120], [100, 0], [100, 120]],
-    [[0, 1, 0], [1, 2, 1], [1, 3, 2], [3, 4, 3], [4, 2, 4]], [11, 11, 11, 11, 11], [3, 3, 3, 3, 3],
-    [{ from: [0], to: [1], at: [0, 0], node: 1, kind: 'no_right_turn' }]);
+  const route = network(
+    [
+      [-140, 0],
+      [0, 0],
+      [0, 120],
+      [100, 0],
+      [100, 120],
+    ],
+    [
+      [0, 1, 0],
+      [1, 2, 1],
+      [1, 3, 2],
+      [3, 4, 3],
+      [4, 2, 4],
+    ],
+    [11, 11, 11, 11, 11],
+    [3, 3, 3, 3, 3],
+    [{ from: [0], to: [1], at: [0, 0], node: 1, kind: 'no_right_turn' }],
+  );
   assert.deepEqual(route(point(-60, 0), point(0, 80)), [-60, 0, 0, 0, 100, 0, 100, 120, 0, 120, 0, 80]);
 });
 
 test('dvě cesty se stejnými souřadnicemi bez společného uzlu se nespojí', () => {
-  const route = network([[-100, 0], [0, 0], [100, 0], [0, -100], [0, 0], [0, 100]],
-    [[0, 1, 0], [1, 2, 0], [3, 4, 1], [4, 5, 1]], [11, 18], [3, 3]);
+  const route = network(
+    [
+      [-100, 0],
+      [0, 0],
+      [100, 0],
+      [0, -100],
+      [0, 0],
+      [0, 100],
+    ],
+    [
+      [0, 1, 0],
+      [1, 2, 0],
+      [3, 4, 1],
+      [4, 5, 1],
+    ],
+    [11, 18],
+    [3, 3],
+  );
   assert.equal(route(point(-70, 0), point(0, 70)), null);
 });
 

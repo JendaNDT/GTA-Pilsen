@@ -12,7 +12,7 @@ import {
   texture,
   transformNormalToView,
   vec2,
-  vec3
+  vec3,
 } from 'three/tsl';
 import { layerAtlas } from './layer-atlas.js';
 const surface = struct({ gain: 'vec3', normal: 'vec3', rough: 'float' });
@@ -21,7 +21,7 @@ let maps;
 export function facadeDetail(code, cell, camera, heritage, glass) {
   maps ??= layerAtlas(
     { directory: 'facades', columns: 4, rows: 3, layers: 12, sourceSide: 1024 },
-    { barva: [128, 128, 128], povrch: [128, 128, 211] }
+    { barva: [128, 128, 128], povrch: [128, 128, 211] },
   );
   const sample = Fn(() => {
     const n = normalWorldGeometry.toVar(),
@@ -41,12 +41,8 @@ export function facadeDetail(code, cell, camera, heritage, glass) {
             select(
               code.equal(-4),
               6,
-              select(
-                code.equal(-2),
-                4,
-                select(roof, select(cathedralRoof, 11, 7), select(code.mod(8).equal(2), 3, 0))
-              )
-            )
+              select(code.equal(-2), 4, select(roof, select(cathedralRoof, 11, 7), select(code.mod(8).equal(2), 3, 0))),
+            ),
           )
         : attribute('buildingLayer', 'float');
       const wallAxis = vec3(n.z, 0, n.x.negate());
@@ -68,6 +64,6 @@ export function facadeDetail(code, cell, camera, heritage, glass) {
   return {
     gain: sample.get('gain'),
     normal: transformNormalToView(sample.get('normal')),
-    rough: sample.get('rough')
+    rough: sample.get('rough'),
   };
 }

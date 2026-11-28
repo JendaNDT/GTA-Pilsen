@@ -11,17 +11,25 @@ test('počítač míří na svou skupinu a na černou přejde až po jejím dohr
   const match = new EightBall(2);
   match.breakShot = false;
   match.groups[2] = 'plné';
-  const balls = [ball(0, 0, 0), ball(1, .25, 0), ball(8, -.2, 0), ball(10, -.3, .6)];
+  const balls = [ball(0, 0, 0), ball(1, 0.25, 0), ball(8, -0.2, 0), ball(10, -0.3, 0.6)];
   assert.equal(choosePoolShot(balls, match).degrees, 0);
   match.remaining.plné = 0;
-  assert.equal(Math.abs(choosePoolShot(balls.filter(b => b.number !== 1), match).degrees), 180);
+  assert.equal(
+    Math.abs(
+      choosePoolShot(
+        balls.filter((b) => b.number !== 1),
+        match,
+      ).degrees,
+    ),
+    180,
+  );
 });
 
 test('při zakrytém cíli zkouší soupeř odraz přes mantinel', () => {
   const match = new EightBall();
   match.breakShot = false;
   match.groups[1] = 'plné';
-  const balls = [ball(0, -.35, -.3), ball(1, .35, -.3), ball(11, 0, -.3)];
+  const balls = [ball(0, -0.35, -0.3), ball(1, 0.35, -0.3), ball(11, 0, -0.3)];
   const shot = choosePoolShot(balls, match);
   assert.ok(Math.abs(shot.degrees) > 10);
   assert.equal(shot.power, 1);
@@ -38,8 +46,8 @@ test('soupeř po faulu položí bílou na volné místo a legálně potopí rozh
     table.match.groups[2] = 'plné';
     table.match.remaining.plné = 0;
     table.match.inHand = true;
-    table.place(table.balls[8], .16, 0);
-    table.place(table.balls[12], -.05, .5);
+    table.place(table.balls[8], 0.16, 0);
+    table.place(table.balls[12], -0.05, 0.5);
     const shot = planTableShot(table);
     assert.ok(shot.placement);
     assert.ok(table.placeWhite(shot.placement.x, shot.placement.z));
@@ -49,7 +57,9 @@ test('soupeř po faulu položí bílou na volné místo a legálně potopí rozh
     assert.equal(table.match.winner, 2);
     assert.equal(table.shot.first, 8);
     assert.equal(table.shot.scratch, false);
-  } finally { table.dispose(); }
+  } finally {
+    table.dispose();
+  }
 });
 
 test('celá partie od rozstřelu do čisté výhry používá polohu koulí a fyziku obou hráčů', async () => {
@@ -65,5 +75,7 @@ test('celá partie od rozstřelu do čisté výhry používá polohu koulí a fy
     }
     assert.ok(table.complete);
     assert.equal(table.match.message, 'Černá je v kapse.');
-  } finally { table.dispose(); }
+  } finally {
+    table.dispose();
+  }
 });

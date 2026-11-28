@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  enterFullscreen, exitFullscreen, fullscreenOnPlay, fullscreenSupported, isFullscreen, toggleFullscreen,
+  enterFullscreen,
+  exitFullscreen,
+  fullscreenOnPlay,
+  fullscreenSupported,
+  isFullscreen,
+  toggleFullscreen,
 } from '../src/game/fullscreen.js';
 
 /** Falešný dokument: standardní rozhraní, starší Safari (webkit) nebo prohlížeč bez celé obrazovky. */
@@ -18,12 +23,21 @@ function fakeDocument({ kind = 'standard', refuse = false } = {}) {
       if (refuse) throw new Error('Permissions check failed');
       doc.fullscreenElement = root;
     };
-    doc.exitFullscreen = async () => { calls.push(['exit']); doc.fullscreenElement = null; };
+    doc.exitFullscreen = async () => {
+      calls.push(['exit']);
+      doc.fullscreenElement = null;
+    };
   } else if (kind === 'webkit') {
     doc.webkitFullscreenEnabled = true;
     doc.webkitFullscreenElement = null;
-    root.webkitRequestFullscreen = async () => { calls.push(['webkit-request']); doc.webkitFullscreenElement = root; };
-    doc.webkitExitFullscreen = async () => { calls.push(['webkit-exit']); doc.webkitFullscreenElement = null; };
+    root.webkitRequestFullscreen = async () => {
+      calls.push(['webkit-request']);
+      doc.webkitFullscreenElement = root;
+    };
+    doc.webkitExitFullscreen = async () => {
+      calls.push(['webkit-exit']);
+      doc.webkitFullscreenElement = null;
+    };
   } else {
     doc.fullscreenEnabled = false;
   }

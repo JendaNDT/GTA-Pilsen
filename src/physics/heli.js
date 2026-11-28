@@ -3,12 +3,18 @@ import { Euler, Quaternion, Vector3 } from 'three/webgpu';
 import { layers } from './world.js';
 import { clamp } from '../util/math.js';
 
-const MASS = 2500, G = 9.81;
+const MASS = 2500,
+  G = 9.81;
 const MAX_HORIZONTAL_SPEED = 300 / 3.6;
 const ASSISTED_PITCH = 0.51;
 // Při plném náklonu v rovném letu vyrovná odpor vzduchu vodorovnou složku tahu.
-const FORWARD_DRAG = G * Math.tan(ASSISTED_PITCH) / MAX_HORIZONTAL_SPEED ** 2;
-const skidEnds = [[-0.95, -1.4], [-0.95, 2], [0.95, -1.4], [0.95, 2]];
+const FORWARD_DRAG = (G * Math.tan(ASSISTED_PITCH)) / MAX_HORIZONTAL_SPEED ** 2;
+const skidEnds = [
+  [-0.95, -1.4],
+  [-0.95, 2],
+  [0.95, -1.4],
+  [0.95, 2],
+];
 
 export class HelicopterBody {
   constructor(physics, heli) {
@@ -33,7 +39,13 @@ export class HelicopterBody {
     for (const side of [-1, 1]) box(side * 0.95, 0.1, 0.3, 0.05, 0.05, 1.7);
     const result = shape.Create();
     rotation.Set(this.q.x, this.q.y, this.q.z, this.q.w);
-    const settings = new Jolt.BodyCreationSettings(result.Get(), this.pos, rotation, Jolt.EMotionType_Dynamic, layers.VEHICLE);
+    const settings = new Jolt.BodyCreationSettings(
+      result.Get(),
+      this.pos,
+      rotation,
+      Jolt.EMotionType_Dynamic,
+      layers.VEHICLE,
+    );
     settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
     settings.mMassPropertiesOverride.mMass = MASS;
     settings.mLinearDamping = 0;
@@ -48,8 +60,12 @@ export class HelicopterBody {
     this.ray = new Jolt.RRayCast();
     this.hit = new Jolt.CastRayClosestHitCollisionCollector();
     this.raySettings = new Jolt.RayCastSettings();
-    this.filters = [new Jolt.BroadPhaseLayerFilter(), new Jolt.SpecifiedObjectLayerFilter(layers.STATIC),
-      new Jolt.BodyFilter(), new Jolt.ShapeFilter()];
+    this.filters = [
+      new Jolt.BroadPhaseLayerFilter(),
+      new Jolt.SpecifiedObjectLayerFilter(layers.STATIC),
+      new Jolt.BodyFilter(),
+      new Jolt.ShapeFilter(),
+    ];
     this.holdY = heli.y;
     this.impact = 0;
     this.impactCooldown = 0;
@@ -58,11 +74,15 @@ export class HelicopterBody {
   // Každý konec ližiny má pružinu a tlumič. Paprsek dopadá i na skutečnou síť střechy.
   suspension() {
     const { heli: h, physics, body, point } = this;
-    let clearance = Infinity, contacts = 0;
-    const omega = body.GetAngularVelocity(), com = body.GetCenterOfMassPosition();
+    let clearance = Infinity,
+      contacts = 0;
+    const omega = body.GetAngularVelocity(),
+      com = body.GetCenterOfMassPosition();
     for (const [x, z] of skidEnds) {
       point.set(x, 0.05, z).applyQuaternion(this.q);
-      const px = h.x + point.x, py = h.y + point.y, pz = h.z + point.z;
+      const px = h.x + point.x,
+        py = h.y + point.y,
+        pz = h.z + point.z;
       this.ray.mOrigin.Set(px, py + 0.4, pz);
       this.ray.mDirection.Set(0, -8.4, 0);
       this.hit.Reset();
@@ -95,24 +115,32 @@ export class HelicopterBody {
     const power = clamp((h.rotor - 10) / 16, 0, 1);
     const terrain = h.world.heightAt(h.x, h.z);
     const ceiling = terrain + 600;
-    if (!h.occupied) { forward = 0; turn = 0; lift = -1; }
+    if (!h.occupied) {
+      forward = 0;
+      turn = 0;
+      lift = -1;
+    }
     if (lift || !assisted) this.holdY = h.y;
     const vz = lift ? lift * (lift > 0 ? 8 : 4) : clamp((this.holdY - h.y) * 1.8, -5, 5);
     const vertical = assisted ? (vz - h.vy) * 2.5 : lift * 5;
     const groundEffect = 1 + 0.12 * clamp(1 - clearance / 8, 0, 1);
     point.set(0, 1, 0).applyQuaternion(this.q);
     let thrust = (G + vertical) / (assisted ? Math.max(0.55, point.y) * groundEffect : 1);
-    if (!h.occupied || h.landed && lift <= 0 && this.holdY <= h.y + 0.2) thrust = 0;
+    if (!h.occupied || (h.landed && lift <= 0 && this.holdY <= h.y + 0.2)) thrust = 0;
     if (h.y >= ceiling) thrust = Math.min(thrust, G - Math.max(0, h.vy));
     thrust = clamp(thrust * groundEffect * power, 0, 1.3 * G);
-    const sin = Math.sin(h.yaw), cos = Math.cos(h.yaw);
+    const sin = Math.sin(h.yaw),
+      cos = Math.cos(h.yaw);
     const forwardSpeed = Math.max(0, h.vx * sin + h.vz * cos);
     const drag = h.landed ? 3 : 0.14;
     // Jemné manévry, boční skluz i brzdění po vyrovnání používají původní tlumení.
-    const cruise = h.landed ? 0 : clamp(2 * h.pitch / ASSISTED_PITCH - 1, 0, 1);
+    const cruise = h.landed ? 0 : clamp((2 * h.pitch) / ASSISTED_PITCH - 1, 0, 1);
     const forwardCorrection = cruise * forwardSpeed * (drag - FORWARD_DRAG * forwardSpeed);
-    vec.Set(MASS * (thrust * point.x - h.vx * drag + sin * forwardCorrection), MASS * thrust * point.y,
-      MASS * (thrust * point.z - h.vz * drag + cos * forwardCorrection));
+    vec.Set(
+      MASS * (thrust * point.x - h.vx * drag + sin * forwardCorrection),
+      MASS * thrust * point.y,
+      MASS * (thrust * point.z - h.vz * drag + cos * forwardCorrection),
+    );
     body.AddForce(vec);
 
     const omega = body.GetAngularVelocity();
@@ -122,21 +150,30 @@ export class HelicopterBody {
     const roll = assisted ? (turn * Math.min(0.22, h.speed * 0.018) - h.roll) * 5 : 0;
     const pitchTorque = (pitch - pitchRate) * 16500 * power;
     const rollTorque = (roll - rollRate) * 4300 * power;
-    vec.Set(pitchTorque * cos + rollTorque * sin, (-turn * 1.5 - omega.GetY()) * 12500 * power,
-      -pitchTorque * sin + rollTorque * cos);
+    vec.Set(
+      pitchTorque * cos + rollTorque * sin,
+      (-turn * 1.5 - omega.GetY()) * 12500 * power,
+      -pitchTorque * sin + rollTorque * cos,
+    );
     body.AddTorque(vec);
   }
 
   read() {
     const { heli: h, body } = this;
-    const pos = body.GetPosition(), rotation = body.GetRotation(), v = body.GetLinearVelocity();
+    const pos = body.GetPosition(),
+      rotation = body.GetRotation(),
+      v = body.GetLinearVelocity();
     this.q.set(rotation.GetX(), rotation.GetY(), rotation.GetZ(), rotation.GetW());
     this.euler.setFromQuaternion(this.q);
-    h.pitch = this.euler.x; h.yaw = this.euler.y; h.roll = this.euler.z;
+    h.pitch = this.euler.x;
+    h.yaw = this.euler.y;
+    h.roll = this.euler.z;
     h.x = clamp(pos.GetX(), h.world.playMinX + EDGE_MARGIN.heli, h.world.playMaxX - EDGE_MARGIN.heli);
     h.z = clamp(pos.GetZ(), h.world.playMinZ + EDGE_MARGIN.heli, h.world.playMaxZ - EDGE_MARGIN.heli);
     h.y = pos.GetY();
-    h.vx = v.GetX(); h.vy = v.GetY(); h.vz = v.GetZ();
+    h.vx = v.GetX();
+    h.vy = v.GetY();
+    h.vz = v.GetZ();
     const atBoundary = h.x !== pos.GetX() || h.z !== pos.GetZ();
     if (atBoundary) {
       if (h.x !== pos.GetX()) h.vx = 0;
@@ -148,7 +185,8 @@ export class HelicopterBody {
     const overLimit = h.speed > MAX_HORIZONTAL_SPEED;
     if (overLimit) {
       const scale = MAX_HORIZONTAL_SPEED / h.speed;
-      h.vx *= scale; h.vz *= scale;
+      h.vx *= scale;
+      h.vz *= scale;
       h.speed = MAX_HORIZONTAL_SPEED;
     }
     if (overLimit || atBoundary) {
@@ -161,7 +199,8 @@ export class HelicopterBody {
   dispose() {
     const { Jolt, bodies } = this.physics;
     const id = this.body.GetID();
-    bodies.RemoveBody(id); bodies.DestroyBody(id);
+    bodies.RemoveBody(id);
+    bodies.DestroyBody(id);
     for (const item of [...this.filters, this.raySettings, this.hit, this.ray, this.pos, this.vec]) Jolt.destroy(item);
   }
 }

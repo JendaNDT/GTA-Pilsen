@@ -34,7 +34,7 @@ export function railingSupport(part, world) {
           [a, b],
           [b, c],
           [c, d],
-          [d, a]
+          [d, a],
         ]) {
           const dx = q[0] - p[0],
             dz = q[2] - p[2],
@@ -69,8 +69,7 @@ export function reviewRailings(parts, reports, assigned, world) {
     const s = railingSupport(part, world);
     let reason;
     if (routes.length) reason = 'Měřené plochy zasahují do herní trasy. Posoudit s příslušnou mostovkou.';
-    else if (s.edges)
-      reason = 'V blízkosti je již herní ohrazení. Posoudit náhradu společně s navazující mostovkou.';
+    else if (s.edges) reason = 'V blízkosti je již herní ohrazení. Posoudit náhradu společně s navazující mostovkou.';
     else if (s.supported < s.samples)
       reason = 'Herní povrch nepodpírá celý spodek modelu. Prověřit napojení na konstrukci.';
     else reason = 'Ověřit souvislou oporu mezi vzorky a návaznost obou konců modelu.';

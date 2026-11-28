@@ -6,9 +6,11 @@ export const BIKE_STATIONS = network.stations;
 export const BIKE_LICENSE = network.license;
 
 export function loadBikeStock(stations, saved) {
-  return Object.fromEntries(stations.map(({ id, capacity }) => {
-    const count = saved?.stock?.[id];
-    const parked = Number.isSafeInteger(count) && count >= 0 && count <= capacity ? count : 1;
-    return [id, Math.min(capacity, parked + Number(saved?.origin === id && parked === count))];
-  }));
+  return Object.fromEntries(
+    stations.map(({ id, capacity }) => {
+      const count = saved?.stock?.[id];
+      const parked = Number.isSafeInteger(count) && count >= 0 && count <= capacity ? count : 1;
+      return [id, Math.min(capacity, parked + Number(saved?.origin === id && parked === count))];
+    }),
+  );
 }

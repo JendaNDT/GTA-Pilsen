@@ -27,7 +27,7 @@ export function waterField(land, polygons, lines, weirs, x, z, size = 256, pixel
           depth[i - 1] + step,
           depth[i - n] + step,
           depth[i - n - 1] + diag,
-          depth[i - n + 1] + diag
+          depth[i - n + 1] + diag,
         );
     }
   for (let r = n - 2; r > 0; r--)
@@ -39,7 +39,7 @@ export function waterField(land, polygons, lines, weirs, x, z, size = 256, pixel
           depth[i + 1] + step,
           depth[i + n] + step,
           depth[i + n + 1] + diag,
-          depth[i + n - 1] + diag
+          depth[i + n - 1] + diag,
         );
     }
   const output = new Uint8Array(pixels * pixels * 4),
@@ -89,20 +89,22 @@ export function waterField(land, polygons, lines, weirs, x, z, size = 256, pixel
   }
   if (pilot) {
     const current = {};
-    for (let r = 0; r < pixels; r++) for (let c = 0; c < pixels; c++) {
-      const source = (r + pad) * n + c + pad;
-      if (!body[source]) continue;
-      const px = x + (c + 0.5) * step, pz = z + (r + 0.5) * step;
-      const area = waterPilotAt(px, pz);
-      if (!area) continue;
-      waterCurrent(area, px, pz, depth[source], current);
-      const k = (r * pixels + c) * 4;
-      const keep = 1 - waterPilotWeight(area, px, pz);
-      output[k] = 128 + Math.round((output[k] - 128) * keep + 127 * current.vx);
-      output[k + 1] = 128 + Math.round((output[k + 1] - 128) * keep + 127 * current.vz);
-      // Jemnější pobřežní pás pro barvu mělčiny, beze změny kanálu pěny na jezech.
-      if (area !== RADBUZA) output[k + 2] = Math.round(255 * Math.min(1, Math.max(0, depth[source] - step / 2) / 12));
-    }
+    for (let r = 0; r < pixels; r++)
+      for (let c = 0; c < pixels; c++) {
+        const source = (r + pad) * n + c + pad;
+        if (!body[source]) continue;
+        const px = x + (c + 0.5) * step,
+          pz = z + (r + 0.5) * step;
+        const area = waterPilotAt(px, pz);
+        if (!area) continue;
+        waterCurrent(area, px, pz, depth[source], current);
+        const k = (r * pixels + c) * 4;
+        const keep = 1 - waterPilotWeight(area, px, pz);
+        output[k] = 128 + Math.round((output[k] - 128) * keep + 127 * current.vx);
+        output[k + 1] = 128 + Math.round((output[k + 1] - 128) * keep + 127 * current.vz);
+        // Jemnější pobřežní pás pro barvu mělčiny, beze změny kanálu pěny na jezech.
+        if (area !== RADBUZA) output[k + 2] = Math.round(255 * Math.min(1, Math.max(0, depth[source] - step / 2) / 12));
+      }
   }
   for (const [wx, wz] of weirs) {
     if (wx < x - 12 || wx > x + size + 12 || wz < z - 12 || wz > z + size + 12) continue;
@@ -112,9 +114,7 @@ export function waterField(land, polygons, lines, weirs, x, z, size = 256, pixel
         if (body[(r + pad) * n + c + pad])
           output[i] = Math.max(
             output[i],
-            Math.round(
-              255 * Math.max(0, 1 - Math.hypot(x + (c + 0.5) * step - wx, z + (r + 0.5) * step - wz) / 12)
-            )
+            Math.round(255 * Math.max(0, 1 - Math.hypot(x + (c + 0.5) * step - wx, z + (r + 0.5) * step - wz) / 12)),
           );
       }
   }
@@ -142,7 +142,9 @@ export function waterTile(manager, ci, x, z, size, pilot, detail) {
     manager.weirs,
     x,
     z,
-    size, 64, pilot
+    size,
+    64,
+    pilot,
   );
   const tex = new DataTexture(field, 64, 64);
   tex.minFilter = tex.magFilter = LinearFilter;

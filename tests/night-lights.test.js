@@ -17,7 +17,7 @@ test('výběr světel respektuje vzdálenost v prostoru, limit a stav lampy', ()
     { x: 1, z: 1 },
     { x: 5, z: 0 },
     { x: 2, z: 0, y: 40 },
-    { x: 99, z: 0 }
+    { x: 99, z: 0 },
   ];
   assert.deepEqual(nearestLights(list, { x: 0, z: 0, y: 0 }, 2, 35), [list[1], list[2]]);
 });

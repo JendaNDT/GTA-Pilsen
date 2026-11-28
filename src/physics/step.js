@@ -37,7 +37,8 @@ export class BodyPose {
   read(body) {
     this.previousPosition.copy(this.position);
     this.previousRotation.copy(this.rotation);
-    const pos = body.GetPosition(), rot = body.GetRotation();
+    const pos = body.GetPosition(),
+      rot = body.GetRotation();
     this.position.set(pos.GetX(), pos.GetY(), pos.GetZ());
     this.rotation.set(rot.GetX(), rot.GetY(), rot.GetZ(), rot.GetW());
   }

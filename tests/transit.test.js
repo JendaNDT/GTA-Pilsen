@@ -34,24 +34,36 @@ test('všech 51 linek, jízdní dráhy, zastávky, pořadí a časy mají úpln�
     const { minX, maxX, minZ, maxZ } = meta.bounds;
     for (const [x, z] of route.path) assert.ok(x >= minX && x <= maxX && z >= minZ && z <= maxZ);
   }
-  assert.deepEqual(Object.fromEntries([...lines].map(([type, refs]) => [type, refs.size])), { tram: 3, bus: 35, trolleybus: 13 });
+  assert.deepEqual(Object.fromEntries([...lines].map(([type, refs]) => [type, refs.size])), {
+    tram: 3,
+    bus: 35,
+    trolleybus: 13,
+  });
   for (const ref of ['19', '49', 'N7']) assert.ok(lines.get('trolleybus').has(ref));
   for (const ref of ['30', 'N1', 'N12', '56']) assert.ok(lines.get('bus').has(ref));
-  const literalTime = (value) => value >= 0 ? value : -value - 1;
+  const literalTime = (value) => (value >= 0 ? value : -value - 1);
   for (const [id, service, pattern, values] of data.trips) {
     assert.ok(timetable.byService[service]);
     assert.equal(values.length, data.patterns[pattern][1].length * 2, id);
-    assert.ok(values.every((time, i) => Number.isInteger(time) && (!i || literalTime(time) >= literalTime(values[i - 1]))), id);
+    assert.ok(
+      values.every((time, i) => Number.isInteger(time) && (!i || literalTime(time) >= literalTime(values[i - 1]))),
+      id,
+    );
   }
 });
 
 test('čtyři hraniční varianty zachovávají původní cíl a obousměrný průjezd přes okraj', () => {
   const clipped = data.patterns.filter(([, , , , entry, exit]) => entry || exit);
-  const routeEdge = (ref, side) => clipped.find(([ri, , , , entry, exit]) => data.routes[ri].ref === ref && (side ? entry : exit));
-  for (const [ref, realDestination, lastStop] of [['56', 'Město Touškov', 'Kozolupy, u Jána'], ['N12', 'Stod', 'Líně']]) {
+  const routeEdge = (ref, side) =>
+    clipped.find(([ri, , , , entry, exit]) => data.routes[ri].ref === ref && (side ? entry : exit));
+  for (const [ref, realDestination, lastStop] of [
+    ['56', 'Město Touškov', 'Kozolupy, u Jána'],
+    ['N12', 'Stod', 'Líně'],
+  ]) {
     const [oi, , destination] = routeEdge(ref, false);
     const [ii] = routeEdge(ref, true);
-    const outgoing = data.routes[oi], incoming = data.routes[ii];
+    const outgoing = data.routes[oi],
+      incoming = data.routes[ii];
     assert.equal(destination, realDestination);
     assert.equal(outgoing.stops.at(-1)[1], lastStop);
     assert.equal(incoming.stops[0][1], lastStop);
@@ -65,16 +77,28 @@ test('čtyři hraniční varianty zachovávají původní cíl a obousměrný pr
 
 test('tabule přepočítá odjezd podle skutečné polohy a odstraní již obsloužený spoj', () => {
   const station = data.stops.findIndex(([name, , , code]) => name === 'Bory' && code === '26935/5');
-  const [service, trip, index] = timetable.stopEntries[station].find(([s, t]) =>
-    timetable.profile(day).includes(s) && t.route.ref === '30' && t.times[1] >= 8 * 3600);
+  const [service, trip, index] = timetable.stopEntries[station].find(
+    ([s, t]) => timetable.profile(day).includes(s) && t.route.ref === '30' && t.times[1] >= 8 * 3600,
+  );
   const planned = trip.times[index * 2 + 1];
   const clock = new GameClock(day);
   clock.set(day, (planned + 65) / 3600);
   const at = () => timetable.departuresAt(station, clock, 90 * 60, live).rows;
-  const event = { trip, day }, key = `${day}:${trip.id}`;
-  const live = new Map([[key, {
-    event, visible: true, stopIndex: index, s: trip.stops[index].target[0], wait: 4.8, doorsOpen: true,
-  }]]);
+  const event = { trip, day },
+    key = `${day}:${trip.id}`;
+  const live = new Map([
+    [
+      key,
+      {
+        event,
+        visible: true,
+        stopIndex: index,
+        s: trip.stops[index].target[0],
+        wait: 4.8,
+        doorsOpen: true,
+      },
+    ],
+  ]);
   const first = at()[0];
   assert.ok(timetable.profile(day).includes(service));
   assert.equal(first.ref, '30');

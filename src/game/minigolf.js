@@ -1,10 +1,20 @@
 import * as THREE from 'three/webgpu';
 import { GolfBall } from '../physics/golf-ball.js';
 import { ACTIVITY_SITES } from './activity-sites.js';
-import { GOLF_HOLES, GolfRound, CUP_RADIUS, MINIGOLF_RADIUS, RAIL_HEIGHT, RAIL_WIDTH, STROKE_LIMIT, golfWorldPoint } from './minigolf-rules.js';
+import {
+  GOLF_HOLES,
+  GolfRound,
+  CUP_RADIUS,
+  MINIGOLF_RADIUS,
+  RAIL_HEIGHT,
+  RAIL_WIDTH,
+  STROKE_LIMIT,
+  golfWorldPoint,
+} from './minigolf-rules.js';
 
 function buildLane(course, world, hole) {
-  let low = Infinity, high = -Infinity;
+  let low = Infinity,
+    high = -Infinity;
   for (const x of [-hole.halfWidth, 0, hole.halfWidth]) {
     for (const z of [hole.start, 0, hole.cupZ / 2, hole.cupZ, hole.end]) {
       const point = golfWorldPoint(hole, x, z);
@@ -18,28 +28,37 @@ function buildLane(course, world, hole) {
   group.position.set(hole.x, surface, hole.z);
   group.rotation.y = hole.yaw;
   const add = (geometry, color, x, y, z, parent = group, basic = false) => {
-    const material = basic ? new THREE.MeshBasicMaterial({ color }) : new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+    const material = basic
+      ? new THREE.MeshBasicMaterial({ color })
+      : new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
     parent.add(mesh);
     return mesh;
   };
-  const box = (sx, sy, sz, color, x, y, z) =>
-    add(new THREE.BoxGeometry(sx, sy, sz), color, x, y, z);
+  const box = (sx, sy, sz, color, x, y, z) => add(new THREE.BoxGeometry(sx, sy, sz), color, x, y, z);
   const disk = (geometry, color, x, y, z, basic = false) => {
     const mesh = add(geometry, color, x, y, z, group, basic);
     mesh.rotation.x = -Math.PI / 2;
     return mesh;
   };
-  const center = (hole.end + hole.start) / 2, length = hole.end - hole.start;
+  const center = (hole.end + hole.start) / 2,
+    length = hole.end - hole.start;
   const depth = surface - low + 0.12;
   const width = 2 * (hole.halfWidth + RAIL_WIDTH);
   box(width, depth, length, 0x786850, 0, -depth / 2 - 0.018, center);
   const lawn = box(width, 0.018, length, 0x3a8653, 0, -0.009, center);
   lawn.receiveShadow = true;
   for (const side of [-1, 1]) {
-    const rail = box(RAIL_WIDTH, RAIL_HEIGHT, length, 0x9a672f,
-      side * (hole.halfWidth + RAIL_WIDTH / 2), RAIL_HEIGHT / 2, center);
+    const rail = box(
+      RAIL_WIDTH,
+      RAIL_HEIGHT,
+      length,
+      0x9a672f,
+      side * (hole.halfWidth + RAIL_WIDTH / 2),
+      RAIL_HEIGHT / 2,
+      center,
+    );
     rail.castShadow = true;
     rail.receiveShadow = true;
     box(0.23, 0.004, 0.024, 0xe4e4c5, side * 0.26, 0.002, 0);
@@ -73,14 +92,19 @@ function buildLane(course, world, hole) {
 function buildRental(world, course) {
   const { golf } = ACTIVITY_SITES[0];
   const sign = new THREE.Group();
-  const x = golf.x + 1.05, z = golf.z + 0.15;
+  const x = golf.x + 1.05,
+    z = golf.z + 0.15;
   sign.position.set(x, world.groundY(x, z), z);
   sign.rotation.y = Math.PI * 0.73;
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.1, 0.5),
-    new THREE.MeshStandardMaterial({ color: 0x886d51 }));
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 0.1, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x886d51 }),
+  );
   base.position.y = 0.05;
-  const pole = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.18, 0.075),
-    new THREE.MeshStandardMaterial({ color: 0x886d51 }));
+  const pole = new THREE.Mesh(
+    new THREE.BoxGeometry(0.075, 1.18, 0.075),
+    new THREE.MeshStandardMaterial({ color: 0x886d51 }),
+  );
   pole.position.y = 0.64;
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -96,8 +120,10 @@ function buildRental(world, course) {
   ctx.fillText('PŮJČOVNA HOLÍ', 128, 70);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.356),
-    new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }));
+  const plate = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.95, 0.356),
+    new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide }),
+  );
   plate.position.set(0, 1.17, 0.045);
   sign.add(base, pole, plate);
   course.add(sign);
@@ -149,11 +175,17 @@ export class Minigolf {
     this.shown = {};
   }
 
-  get canUse() { return this.round && !this.game.paused && !this.game.mapOpen; }
+  get canUse() {
+    return this.round && !this.game.paused && !this.game.mapOpen;
+  }
 
-  get hole() { return GOLF_HOLES[this.index]; }
+  get hole() {
+    return GOLF_HOLES[this.index];
+  }
 
-  get lane() { return this.lanes[this.index]; }
+  get lane() {
+    return this.lanes[this.index];
+  }
 
   get nextEntry() {
     return this.round && !this.ball && !this.round.complete ? this.entries[this.round.scores.length] : null;
@@ -165,9 +197,11 @@ export class Minigolf {
     if (near && !this.course) {
       const { scene, world } = this.game;
       this.course = new THREE.Group();
-      this.entries = GOLF_HOLES.map(({ entry = ACTIVITY_SITES[0].golf }) =>
-        ({ ...entry, y: world.groundY(entry.x, entry.z) }));
-      this.lanes = GOLF_HOLES.map(hole => buildLane(this.course, world, hole));
+      this.entries = GOLF_HOLES.map(({ entry = ACTIVITY_SITES[0].golf }) => ({
+        ...entry,
+        y: world.groundY(entry.x, entry.z),
+      }));
+      this.lanes = GOLF_HOLES.map((hole) => buildLane(this.course, world, hole));
       buildRental(world, this.course);
       scene.add(this.course);
     }
@@ -269,7 +303,9 @@ export class Minigolf {
     const { ball, round } = this;
     const score = ball?.score;
     if (score && round.finishHole(this.index, score) && round.complete) this.saveResult();
-    const walking = !ball, aiming = score?.phase === 'aim', rolling = score?.phase === 'rolling';
+    const walking = !ball,
+      aiming = score?.phase === 'aim',
+      rolling = score?.phase === 'rolling';
     const done = !walking && !aiming && !rolling;
     const active = document.activeElement;
     const holeNo = (walking ? round.scores.length : this.index) + 1;
@@ -297,19 +333,24 @@ export class Minigolf {
     const best = this.game.stats.minigolfBest;
     text(this.record, best === undefined ? '' : `Osobní rekord ${best}`);
     let message;
-    if (walking) message = holeNo === 1 ? 'Vrať se k půjčovně a stiskni F.' : `Dojdi ke značce u jamky ${holeNo} a stiskni F.`;
+    if (walking)
+      message = holeNo === 1 ? 'Vrať se k půjčovně a stiskni F.' : `Dojdi ke značce u jamky ${holeNo} a stiskni F.`;
     else if (round.complete) {
-      message = this.saved ? this.newRecord ? 'Partie dokončena. Nový osobní rekord.' : 'Partie dokončena.' :
-        'Partie dokončena. Výsledek se nepodařilo uložit.';
+      message = this.saved
+        ? this.newRecord
+          ? 'Partie dokončena. Nový osobní rekord.'
+          : 'Partie dokončena.'
+        : 'Partie dokončena. Výsledek se nepodařilo uložit.';
     } else if (rolling) message = 'Míček se kutálí…';
     else if (score.phase === 'holed') message = 'Míček je v jamce.';
-    else if (score.phase === 'limit') message = score.lastResult === 'out' ?
-      'Mimo dráhu. Dosažen limit sedmi úderů.' : 'Dosažen limit sedmi úderů.';
+    else if (score.phase === 'limit')
+      message = score.lastResult === 'out' ? 'Mimo dráhu. Dosažen limit sedmi úderů.' : 'Dosažen limit sedmi úderů.';
     else message = score.lastResult === 'out' ? 'Mimo dráhu · trestný úder. Míček se vrátil.' : this.hole.hint;
     text(this.status, message);
 
     if (!ball) return;
-    const aim = Math.round(this.controls.aim), power = Math.round(this.controls.power);
+    const aim = Math.round(this.controls.aim),
+      power = Math.round(this.controls.power);
     if (shown.aim !== aim) {
       this.aim.value = aim;
       text(this.aimValue, aim === 0 ? 'Rovně' : `${Math.abs(aim)}° ${aim > 0 ? 'vpravo' : 'vlevo'}`);

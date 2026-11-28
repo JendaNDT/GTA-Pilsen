@@ -23,12 +23,20 @@ test('po záseku proběhnou nejvýš čtyři kroky a zůstane jen část další
 });
 
 test('mezisnímek interpoluje souřadnice i otočení a teleport zahodí původní polohu', () => {
-  let x = 1, angle = 0;
+  let x = 1,
+    angle = 0;
   const body = {
     GetPosition: () => ({ GetX: () => x, GetY: () => 0, GetZ: () => 0 }),
-    GetRotation: () => ({ GetX: () => 0, GetY: () => Math.sin(angle / 2), GetZ: () => 0, GetW: () => Math.cos(angle / 2) }),
+    GetRotation: () => ({
+      GetX: () => 0,
+      GetY: () => Math.sin(angle / 2),
+      GetZ: () => 0,
+      GetW: () => Math.cos(angle / 2),
+    }),
   };
-  const pose = new BodyPose(body), pos = new Vector3(), rot = new Quaternion();
+  const pose = new BodyPose(body),
+    pos = new Vector3(),
+    rot = new Quaternion();
   x = 5;
   angle = Math.PI / 2;
   pose.read(body);

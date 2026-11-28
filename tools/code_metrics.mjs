@@ -51,29 +51,37 @@ function escapesHtml(node, name) {
   if (name !== 'plain' && name !== 'text') return false;
   // Ve výchozí revizi mají tři kopie jiné názvy, ale nahrazují stejné znaky.
   const entities = new Set();
-  simple(node.body, { Literal: literal => entities.add(literal.value) });
-  return ['&amp;', '&lt;', '&gt;'].every(entity => entities.has(entity));
+  simple(node.body, { Literal: (literal) => entities.add(literal.value) });
+  return ['&amp;', '&lt;', '&gt;'].every((entity) => entities.has(entity));
 }
 
 function scan(file, source, isGameCode) {
   let tree;
   try {
     tree = parse(source, {
-      ecmaVersion: 'latest', sourceType: file.endsWith('.cjs') ? 'commonjs' : 'module', locations: true,
+      ecmaVersion: 'latest',
+      sourceType: file.endsWith('.cjs') ? 'commonjs' : 'module',
+      locations: true,
     });
   } catch (error) {
     throw new Error(`${file}: ${error.message}`, { cause: error });
   }
 
-  let randomCalls = 0, replacesRandom = false, mocksMatchMedia = false;
+  let randomCalls = 0,
+    replacesRandom = false,
+    mocksMatchMedia = false;
   const definitions = { clamp: 0, clamp01: 0, escapeHtml: 0 };
-  const functions = [], branches = new WeakMap();
+  const functions = [],
+    branches = new WeakMap();
   const countBranch = (node, _state, ancestors) => {
     if (node.type === 'SwitchCase' && node.test === null) return;
     // Stejně jako v auditu patří větve vnořené obsluhy i do rozsahu vnější funkce.
     for (const entry of ancestors) {
-      if (entry.type === 'FunctionDeclaration' || entry.type === 'FunctionExpression' ||
-          entry.type === 'ArrowFunctionExpression') {
+      if (
+        entry.type === 'FunctionDeclaration' ||
+        entry.type === 'FunctionExpression' ||
+        entry.type === 'ArrowFunctionExpression'
+      ) {
         branches.set(entry, (branches.get(entry) ?? 0) + 1);
       }
     }
@@ -96,7 +104,9 @@ function scan(file, source, isGameCode) {
         if (name === 'clamp' || name === 'clamp01') definitions[name]++;
         if (escapesHtml(node, name)) definitions.escapeHtml++;
         functions.push({
-          file, name: name ?? '<anonymní>', line: node.loc.start.line,
+          file,
+          name: name ?? '<anonymní>',
+          line: node.loc.start.line,
           lines: node.loc.end.line - node.loc.start.line + 1,
           branches: branches.get(node) ?? 0,
         });
@@ -120,9 +130,11 @@ function scan(file, source, isGameCode) {
 }
 
 export function codeMetrics(root) {
-  const largestFiles = [], functions = [];
+  const largestFiles = [],
+    functions = [];
   const definitions = { clamp: 0, clamp01: 0, escapeHtml: 0 };
-  const randomReplacementFiles = [], matchMediaTestFiles = [];
+  const randomReplacementFiles = [],
+    matchMediaTestFiles = [];
   let randomCalls = 0;
 
   for (const file of javascriptFiles(root, 'src')) {
@@ -143,11 +155,14 @@ export function codeMetrics(root) {
 
   return {
     largestFiles: largestFiles.sort((a, b) => b.lines - a.lines).slice(0, LIST_LIMIT),
-    functionsOver100Lines: functions.filter(fn => fn.lines > LINE_LIMIT).length,
-    functionsOver50Branches: functions.filter(fn => fn.branches > BRANCH_LIMIT).length,
+    functionsOver100Lines: functions.filter((fn) => fn.lines > LINE_LIMIT).length,
+    functionsOver50Branches: functions.filter((fn) => fn.branches > BRANCH_LIMIT).length,
     longestFunctions: [...functions].sort((a, b) => b.lines - a.lines).slice(0, LIST_LIMIT),
     mostBranches: functions.sort((a, b) => b.branches - a.branches).slice(0, LIST_LIMIT),
-    definitions, randomCalls, randomReplacementFiles, matchMediaTestFiles,
+    definitions,
+    randomCalls,
+    randomReplacementFiles,
+    matchMediaTestFiles,
     statusFileBytes: statSync(join(root, STATUS_FILE)).size,
   };
 }

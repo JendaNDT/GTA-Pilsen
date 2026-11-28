@@ -9,8 +9,17 @@ import { DAY_SECONDS } from '../game/clock.js';
 import { DRIVABLE_MAX, RF } from '../config.js';
 import { addDepartureIndicator, addTransitDisplay } from './transit-details.js';
 import {
-  BUS_SECTION, makeSorBus, makeTatraCar, makeTatraCoupler, makeTramJoint, makeTramSection,
-  makeTrolleybus, TROLLEY_SECTION, setModelDoors, TATRA_SECTIONS, TRAM_SECTIONS,
+  BUS_SECTION,
+  makeSorBus,
+  makeTatraCar,
+  makeTatraCoupler,
+  makeTramJoint,
+  makeTramSection,
+  makeTrolleybus,
+  TROLLEY_SECTION,
+  setModelDoors,
+  TATRA_SECTIONS,
+  TRAM_SECTIONS,
 } from './transit-models.js';
 
 export const TRANSIT_NAME = { tram: 'tramvaj', trolleybus: 'trolejbus', bus: 'autobus' };
@@ -48,20 +57,26 @@ export class Route {
     this.laneNormals = new Float32Array(2 * n);
     // Posunuté sousední úseky sdílejí jeden vrchol i v zatáčce. Každá náprava
     // tak dojede na začátek dalšího úseku bez bočního skoku.
-    let nx = 0, nz = 0, previous = 0;
+    let nx = 0,
+      nz = 0,
+      previous = 0;
     for (let i = 1; i < n; i++) {
       const length = this.cum[i] - this.cum[previous];
       if (!length) continue;
       const x = -(this.pts[2 * i + 1] - this.pts[2 * previous + 1]) / length;
       const z = (this.pts[2 * i] - this.pts[2 * previous]) / length;
-      if (!previous) { nx = x; nz = z; }
+      if (!previous) {
+        nx = x;
+        nz = z;
+      }
       const scale = 1 / Math.max(0.5, 1 + nx * x + nz * z);
       for (let j = previous; j < i; j++) {
         this.laneNormals[2 * j] = (nx + x) * scale;
         this.laneNormals[2 * j + 1] = (nz + z) * scale;
       }
       previous = i;
-      nx = x; nz = z;
+      nx = x;
+      nz = z;
     }
     for (let j = previous; j < n; j++) {
       this.laneNormals[2 * j] = nx;
@@ -72,17 +87,21 @@ export class Route {
   posAt(s, side, out) {
     const cum = this.cum;
     s = Math.min(s, this.length);
-    let lo = 0, hi = cum.length - 1;
+    let lo = 0,
+      hi = cum.length - 1;
     while (hi - lo > 1) {
       const m = (lo + hi) >> 1;
       if (cum[m] <= s) lo = m;
       else hi = m;
     }
-    const x = this.pts[lo * 2], z = this.pts[lo * 2 + 1];
-    const dx = this.pts[hi * 2] - x, dz = this.pts[hi * 2 + 1] - z;
+    const x = this.pts[lo * 2],
+      z = this.pts[lo * 2 + 1];
+    const dx = this.pts[hi * 2] - x,
+      dz = this.pts[hi * 2 + 1] - z;
     const length = cum[hi] - cum[lo] || 1;
     const along = (s - cum[lo]) / length;
-    const tx = dx / length, tz = dz / length;
+    const tx = dx / length,
+      tz = dz / length;
     const normals = this.laneNormals;
     out.x = x + dx * along + side * (normals[lo * 2] + along * (normals[hi * 2] - normals[lo * 2]));
     out.z = z + dz * along + side * (normals[lo * 2 + 1] + along * (normals[hi * 2 + 1] - normals[lo * 2 + 1]));
@@ -102,8 +121,9 @@ class TransitVehicle {
     this.isTram = this.route.type === 'tram';
     // Herní střídání na spojích linek 1 a 2, stálé pro konkrétní spoj.
     this.isTatra = this.isTram && ['1', '2'].includes(this.route.ref) && Number(trip.id) % 2 === 0;
-    this.demoService = CABIN_SERVICES.find(service => service.trip === trip.id &&
-      service.type === this.route.type && service.ref === this.route.ref);
+    this.demoService = CABIN_SERVICES.find(
+      (service) => service.trip === trip.id && service.type === this.route.type && service.ref === this.route.ref,
+    );
     this.sections = this.isTatra ? TATRA_SECTIONS : SECTIONS[this.route.type];
     this.footprints = this.sections.map(() => ({}));
     this.len = this.sections.reduce((sum, { length }) => sum + length, 0);
@@ -141,9 +161,12 @@ class TransitVehicle {
   cabinDoorAt(x, z, y) {
     if (!this.visible || !this.canBoard || this.doorFraction < 0.85) return null;
     for (let index = 0; index < this.sections.length; index++) {
-      const mesh = this.meshes[index], dx = x - mesh.position.x, dz = z - mesh.position.z;
+      const mesh = this.meshes[index],
+        dx = x - mesh.position.x,
+        dz = z - mesh.position.z;
       if (Math.abs(mesh.position.y - y) > 2.5) continue;
-      const sin = Math.sin(mesh.rotation.y), cos = Math.cos(mesh.rotation.y);
+      const sin = Math.sin(mesh.rotation.y),
+        cos = Math.cos(mesh.rotation.y);
       const door = boardingDoor(dz * sin - dx * cos, dx * sin + dz * cos, this.sections[index].doors);
       if (door === null) continue;
       if (this.route.type === 'trolleybus' && door !== this.sections[index].doors[0]) continue;
@@ -153,13 +176,15 @@ class TransitVehicle {
   }
 
   get canBoard() {
-    return this.doorsOpen && this.stopIndex < this.stops.length - 1
-      && this.event.trip.times[this.stopIndex * 2 + 1] >= 0;
+    return (
+      this.doorsOpen && this.stopIndex < this.stops.length - 1 && this.event.trip.times[this.stopIndex * 2 + 1] >= 0
+    );
   }
 
   get canAlight() {
-    return this.doorsOpen && (this.stopIndex === this.stops.length - 1
-      || this.event.trip.times[this.stopIndex * 2] >= 0);
+    return (
+      this.doorsOpen && (this.stopIndex === this.stops.length - 1 || this.event.trip.times[this.stopIndex * 2] >= 0)
+    );
   }
 }
 
@@ -169,10 +194,15 @@ export class TransitManager {
     this.world = world;
     this.game = game;
     // Starší lokální balík může ještě odkazovat na původní trasy v metadatech.
-    const source = schedule.version === 1 ? world.meta.transit.map((route, i) => {
-      const key = [route.type, route.ref, route.from, route.to, route.length];
-      return !route.gaps && route.path.length >= 2 && key.every((value, k) => value === schedule.routes[i]?.[k]) ? route : null;
-    }) : schedule.routes;
+    const source =
+      schedule.version === 1
+        ? world.meta.transit.map((route, i) => {
+            const key = [route.type, route.ref, route.from, route.to, route.length];
+            return !route.gaps && route.path.length >= 2 && key.every((value, k) => value === schedule.routes[i]?.[k])
+              ? route
+              : null;
+          })
+        : schedule.routes;
     const routes = source.map((route) => route && new Route(route));
     this.routes = routes.filter(Boolean);
     this.vehicles = [];
@@ -181,7 +211,7 @@ export class TransitManager {
     this.obstacles = [];
     this.drivingPath = Array.from({ length: 7 }, () => ({}));
     this.timetable = new Timetable(schedule, routes);
-    world.transitStops = installTransitStops(world,schedule,routes,survey);
+    world.transitStops = installTransitStops(world, schedule, routes, survey);
     this.seen = new Map();
     this.serviceDay = null;
   }
@@ -244,7 +274,7 @@ export class TransitManager {
     v.visible = on;
     if (on) {
       if (!v.meshes) {
-        v.meshes = v.sections.map(section => this._body(v, section, false));
+        v.meshes = v.sections.map((section) => this._body(v, section, false));
         for (const mesh of v.meshes) mesh.userData.bodyParts = [...mesh.children];
         v.joints = v.isTatra ? [makeTatraCoupler()] : v.meshes.slice(1).map(() => makeTramJoint());
         if (!v.isTram) v.indicator = addDepartureIndicator(v.meshes[0], v.len);
@@ -291,22 +321,33 @@ export class TransitManager {
 
   _spawnSpace(v, nearby, cars) {
     const { x, z, tx, tz } = frontPoint;
-    const centerX = x - tx * v.halfLen, centerZ = z - tz * v.halfLen;
+    const centerX = x - tx * v.halfLen,
+      centerZ = z - tz * v.halfLen;
     for (const car of cars) {
       if (Math.abs(car.y - v.y) > 3) continue;
-      const dx = car.x - centerX, dz = car.z - centerZ;
-      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
-      const parallel = Math.abs(fx * tx + fz * tz), across = Math.abs(fx * tz - fz * tx);
-      if (Math.abs(dx * tx + dz * tz) < v.halfLen + car.halfLen * parallel + car.radius * across + 1 &&
-          Math.abs(dx * tz - dz * tx) < v.radius + car.halfLen * across + car.radius * parallel) return false;
+      const dx = car.x - centerX,
+        dz = car.z - centerZ;
+      const fx = Math.sin(car.yaw),
+        fz = Math.cos(car.yaw);
+      const parallel = Math.abs(fx * tx + fz * tz),
+        across = Math.abs(fx * tz - fz * tx);
+      if (
+        Math.abs(dx * tx + dz * tz) < v.halfLen + car.halfLen * parallel + car.radius * across + 1 &&
+        Math.abs(dx * tz - dz * tx) < v.radius + car.halfLen * across + car.radius * parallel
+      )
+        return false;
     }
     return !nearby.some((other) => {
       if (other === v || !other.visible || Math.abs(other.y - v.y) > 3) return false;
-      const dx = other.x - centerX, dz = other.z - centerZ;
+      const dx = other.x - centerX,
+        dz = other.z - centerZ;
       const across = Math.abs(dx * tz - dz * tx);
       const along = Math.abs(dx * tx + dz * tz);
-      return across < 2.6 && along < (v.len + other.len) / 2 + 1.5
-        && dx * dx + dz * dz < (v.halfLen + other.halfLen + 2) ** 2;
+      return (
+        across < 2.6 &&
+        along < (v.len + other.len) / 2 + 1.5 &&
+        dx * dx + dz * dz < (v.halfLen + other.halfLen + 2) ** 2
+      );
     });
   }
 
@@ -334,15 +375,16 @@ export class TransitManager {
     if (v.isTram) return;
     v.limitTimer = (v.limitTimer ?? 0) - dt;
     if (v.limitTimer <= 0) {
-      const x = frontPoint.x + frontPoint.tz * v.side, z = frontPoint.z - frontPoint.tx * v.side;
+      const x = frontPoint.x + frontPoint.tz * v.side,
+        z = frontPoint.z - frontPoint.tx * v.side;
       const road = this.world.nearestRoad(x, z, 7, DRIVABLE_MAX, 0, roadPoint, v.y);
       const forward = road && road.dx * frontPoint.tx + road.dz * frontPoint.tz >= 0;
       v.roadLimit = road ? this.world.roadSpeed(road.road, forward) / 3.6 : 10.5;
       const { lanes, w, flags } = this.world.r;
       const contraflow = road && this.world.busContraflow.has(road.road);
-      const oneWay = road && (flags[road.road] & RF.ONEWAY) && !contraflow;
+      const oneWay = road && flags[road.road] & RF.ONEWAY && !contraflow;
       const count = road && Math.max(oneWay ? 1 : 2, lanes[road.road]);
-      v.lane = road ? Math.min(2.5, w[road.road] * (1 - 1 / count) / 2) : 1.7;
+      v.lane = road ? Math.min(2.5, (w[road.road] * (1 - 1 / count)) / 2) : 1.7;
       if (contraflow) v.lane = Math.min(2.5, Math.max(v.lane, w[road.road] / 2 - 1.3));
       v.limitTimer = 0.5;
     }
@@ -375,10 +417,14 @@ export class TransitManager {
 
     if (v.departureLane) {
       if (v.s >= v.releaseS) v.departureLane = null;
-      else if (v.v < 0.25 && cars.some(car => {
-        const gap = pulloutGap(v, v.departureLane, car);
-        return gap < 45 && !canYieldAtPullout(gap, car.speed);
-      })) return;
+      else if (
+        v.v < 0.25 &&
+        cars.some((car) => {
+          const gap = pulloutGap(v, v.departureLane, car);
+          return gap < 45 && !canYieldAtPullout(gap, car.speed);
+        })
+      )
+        return;
     }
 
     // Zkušební průjezdy podél trasy mohou nastavit polohu bez posunu hodin.
@@ -396,20 +442,29 @@ export class TransitManager {
     let limit = v.isTram ? 11.5 : Math.min(10.5, v.roadLimit);
     if (stop) limit = Math.min(limit, Math.sqrt(2 * TRANSIT_STOP_DECELERATION * Math.max(0, remaining)) + 0.2);
     const { tx, tz } = frontPoint;
-    const dx = player.x - frontPoint.x, dz = player.z - frontPoint.z;
+    const dx = player.x - frontPoint.x,
+      dz = player.z - frontPoint.z;
     const inLane = dx * tx + dz * tz;
-    const blocking = playerOnFoot && remaining > 8 && v.v < 1 && Math.abs(player.y - v.y) < 2
-      && inLane > 0.5 && inLane < 9 && Math.abs(dx * tz - dz * tx) < 1.55;
+    const blocking =
+      playerOnFoot &&
+      remaining > 8 &&
+      v.v < 1 &&
+      Math.abs(player.y - v.y) < 2 &&
+      inLane > 0.5 &&
+      inLane < 9 &&
+      Math.abs(dx * tz - dz * tx) < 1.55;
     v.hornWait = blocking ? (v.hornWait ?? 0) + dt : 0;
     if (v.hornWait >= 1.2) {
       if (v.isTram) this.game.audio.bell(v);
       else this.game.audio.horn(v);
       v.hornWait = -6;
     }
-    let sampled = false, blocker = null;
+    let sampled = false,
+      blocker = null;
     const check = (other) => {
       if (other === v || Math.abs((other.y ?? v.y) - v.y) > 3) return;
-      const dx = other.x - frontPoint.x, dz = other.z - frontPoint.z;
+      const dx = other.x - frontPoint.x,
+        dz = other.z - frontPoint.z;
       if (dx * dx + dz * dz > 32 ** 2) return;
       const along = dx * tx + dz * tz;
       if (along < 0.2) return;
@@ -419,9 +474,14 @@ export class TransitManager {
       }
       const gap = pathClearance(frontPoint.x, frontPoint.z, Math.atan2(tx, tz), 0, 1.25, other, this.drivingPath);
       const speed = (other.vx || 0) * tx + (other.vz || 0) * tz;
-      const allowed = Math.min(Math.max(0, speed + (gap - 2.5 - v.v) * 1.2),
-        Math.sqrt(Math.max(0, speed) ** 2 + 4 * Math.max(0, gap - 2.5)));
-      if (allowed < limit) { limit = allowed; blocker = other; }
+      const allowed = Math.min(
+        Math.max(0, speed + (gap - 2.5 - v.v) * 1.2),
+        Math.sqrt(Math.max(0, speed) ** 2 + 4 * Math.max(0, gap - 2.5)),
+      );
+      if (allowed < limit) {
+        limit = allowed;
+        blocker = other;
+      }
     };
     for (const other of nearby) {
       if (other === v || !other.visible || Math.hypot(other.x - v.x, other.z - v.z) > 65) continue;
@@ -443,7 +503,8 @@ export class TransitManager {
   _pose(v, dt) {
     v.stoppedInTraffic = !v.doorsOpen && Math.abs(v.v) < 0.02 ? v.stoppedInTraffic + dt : 0;
     const brakingDistance = Math.min(v.v ** 2 / (2 * TRANSIT_STOP_DECELERATION), Math.max(0, v.event.trip.endS - v.s));
-    let referenceY = v.y, end = v.s;
+    let referenceY = v.y,
+      end = v.s;
     for (const [index, mesh] of v.meshes.entries()) {
       const section = v.sections[index];
       const { length } = section;
@@ -459,35 +520,71 @@ export class TransitManager {
       referenceY = y;
       mesh.position.set(x, y, z);
       mesh.rotation.set(Math.atan2(ry - fy, axle * 2), yaw, 0, 'YXZ');
-      const fx = Math.sin(yaw), fz = Math.cos(yaw);
-      const vx = fx * v.v, vz = fz * v.v;
+      const fx = Math.sin(yaw),
+        fz = Math.cos(yaw);
+      const vx = fx * v.v,
+        vz = fz * v.v;
       const collisionSpan = v.isTatra ? length / 2 - 1.35 : axle;
       const collisionPoints = v.isTatra ? [-collisionSpan, -axle, 0, axle, collisionSpan] : [-axle, 0, axle];
       for (const k of collisionPoints) this.heavy.push({ x: x + fx * k, y, z: z + fz * k, r: 1.35, vx, vz });
-      Object.assign(footprint, { route: v.route, center, side: v.side, axle, brakingDistance,
-        y, vx, vz, halfLen: length / 2, radius: 1.4,
-        pulloutBerth: v.pulloutBerth, lane: v.lane, frontS: v.s, routeEnd: v.event.trip.endS,
-        stoppedInTraffic: v.stoppedInTraffic, trafficStop: v.trafficStop, control: v.enteredSignal,
-        departureLane: v.departureLane });
+      Object.assign(footprint, {
+        route: v.route,
+        center,
+        side: v.side,
+        axle,
+        brakingDistance,
+        y,
+        vx,
+        vz,
+        halfLen: length / 2,
+        radius: 1.4,
+        pulloutBerth: v.pulloutBerth,
+        lane: v.lane,
+        frontS: v.s,
+        routeEnd: v.event.trip.endS,
+        stoppedInTraffic: v.stoppedInTraffic,
+        trafficStop: v.trafficStop,
+        control: v.enteredSignal,
+        departureLane: v.departureLane,
+      });
       this.obstacles.push(footprint);
       if (index === (v.isTram ? 1 : 0)) Object.assign(v, { x, y, z, yaw, vx, vz });
     }
     // Spřáhlo nebo měch překrývá konce sousedních skříní i v oblouku.
     for (const [index, joint] of v.joints.entries()) {
-      const a = v.meshes[index], b = v.meshes[index + 1];
+      const a = v.meshes[index],
+        b = v.meshes[index + 1];
       const height = v.isTatra ? 0.62 : 1.75;
-      jointFront.set(0, height, -v.sections[index].length / 2).applyQuaternion(a.quaternion).add(a.position);
-      jointRear.set(0, height, v.sections[index + 1].length / 2).applyQuaternion(b.quaternion).add(b.position);
+      jointFront
+        .set(0, height, -v.sections[index].length / 2)
+        .applyQuaternion(a.quaternion)
+        .add(a.position);
+      jointRear
+        .set(0, height, v.sections[index + 1].length / 2)
+        .applyQuaternion(b.quaternion)
+        .add(b.position);
       joint.position.copy(jointFront).lerp(jointRear, 0.5);
       if (v.isTatra) {
         jointAxis.copy(jointFront).sub(jointRear);
         joint.scale.z = jointAxis.length() + 0.23;
-        joint.rotation.set(-Math.atan2(jointAxis.y, Math.hypot(jointAxis.x, jointAxis.z)),
-          Math.atan2(jointAxis.x, jointAxis.z), 0, 'YXZ');
-        const yaw = Math.atan2(Math.sin(a.rotation.y) + Math.sin(b.rotation.y),
-          Math.cos(a.rotation.y) + Math.cos(b.rotation.y));
-        Object.assign(v, { x: joint.position.x, y: (a.position.y + b.position.y) / 2, z: joint.position.z,
-          yaw, vx: Math.sin(yaw) * v.v, vz: Math.cos(yaw) * v.v });
+        joint.rotation.set(
+          -Math.atan2(jointAxis.y, Math.hypot(jointAxis.x, jointAxis.z)),
+          Math.atan2(jointAxis.x, jointAxis.z),
+          0,
+          'YXZ',
+        );
+        const yaw = Math.atan2(
+          Math.sin(a.rotation.y) + Math.sin(b.rotation.y),
+          Math.cos(a.rotation.y) + Math.cos(b.rotation.y),
+        );
+        Object.assign(v, {
+          x: joint.position.x,
+          y: (a.position.y + b.position.y) / 2,
+          z: joint.position.z,
+          yaw,
+          vx: Math.sin(yaw) * v.v,
+          vz: Math.cos(yaw) * v.v,
+        });
         continue;
       }
       joint.quaternion.copy(a.quaternion).slerp(b.quaternion, 0.5);
@@ -502,8 +599,9 @@ export class TransitManager {
       for (let i = 0; i < count; i++) {
         const index = (cabin.section + i) % cabin.layout.length;
         const point = {};
-        const clear = v.sections[index].doors.some(door =>
-          this.game._platformClear(this.exitPoint(v, point, door, index)));
+        const clear = v.sections[index].doors.some((door) =>
+          this.game._platformClear(this.exitPoint(v, point, door, index)),
+        );
         if (clear) {
           cabin.platform = { ...point, y: v.meshes[index].position.y };
           break;
@@ -514,7 +612,8 @@ export class TransitManager {
     if (v.indicator) v.indicator.visible = !!v.departureLane && this.world.traffic.time % 0.8 < 0.4;
     const target = Number(v.doorsOpen);
     if (v.doorFraction !== target) {
-      v.doorFraction += Math.sign(target - v.doorFraction) * Math.min(Math.abs(target - v.doorFraction), dt * DOOR_SPEED);
+      v.doorFraction +=
+        Math.sign(target - v.doorFraction) * Math.min(Math.abs(target - v.doorFraction), dt * DOOR_SPEED);
       for (const mesh of v.meshes) setModelDoors(mesh, v.doorFraction);
     }
   }
@@ -524,10 +623,12 @@ export class TransitManager {
     if (clock) this._dispatch(clock);
     this.heavy.length = 0;
     this.obstacles.length = 0;
-    const px = player.x, pz = player.z;
+    const px = player.x,
+      pz = player.z;
     const nearby = this.vehicles.filter((v) => v.visible);
     for (let index = this.vehicles.length - 1; index >= 0; index--) {
-      const v = this.vehicles[index], { trip } = v.event;
+      const v = this.vehicles[index],
+        { trip } = v.event;
       const manual = this.game.shifts?.active?.vehicle === v;
       if (now !== undefined && !v.visible && !v.waitingForSpace && now < v.event.end) {
         v.followSchedule(this.timetable.state(v.event, now));
@@ -536,7 +637,7 @@ export class TransitManager {
       const near = player === v || (frontPoint.x - px) ** 2 + (frontPoint.z - pz) ** 2 < VIEW_DISTANCE ** 2;
       const finished = v.stopIndex >= v.stops.length && v.s >= trip.endS - 0.02;
       const grace = near && v.waitingForSpace ? SPAWN_GRACE_SECONDS : 0;
-      if (!manual && (finished || now >= v.event.end + grace && (!near || !v.visible))) {
+      if (!manual && (finished || (now >= v.event.end + grace && (!near || !v.visible)))) {
         if (this.game.ride === v) this.game._alight(true);
         this._dispose(v);
         this.vehicles.splice(index, 1);
@@ -552,10 +653,14 @@ export class TransitManager {
         v.z = frontPoint.z;
         continue;
       }
-      const wasVisible = v.visible, wasOpen = v.doorsOpen;
+      const wasVisible = v.visible,
+        wasOpen = v.doorsOpen;
       if (!v.visible) {
         v.y = this._routeSurface(v, frontPoint);
-        if (!this._spawnSpace(v, nearby, cars)) { v.waitingForSpace = true; continue; }
+        if (!this._spawnSpace(v, nearby, cars)) {
+          v.waitingForSpace = true;
+          continue;
+        }
         v.waitingForSpace = false;
         if (v.wait > 0) v.wait = Math.max(v.wait, STOP_DWELL * 0.7);
         v.v = v.wait > 0 ? 0 : 6.5;
@@ -570,7 +675,7 @@ export class TransitManager {
         this.game.shifts.drive(v, dt, controls, limit, frontPoint, nearby, cars);
       } else this._drive(v, dt, now, nearby, cars, playerOnFoot, player);
       this._pose(v, dt);
-      if (dt > 0 && (v.doorsOpen !== wasOpen || !wasVisible && v.doorsOpen && v.justDispatched)) {
+      if (dt > 0 && (v.doorsOpen !== wasOpen || (!wasVisible && v.doorsOpen && v.justDispatched))) {
         this.game.audio.transitDoors(v, v.doorsOpen, v.stopTarget?.[1]);
         if (!v.doorsOpen && v.isTram && v.stopIndex < v.stops.length) this.game.audio.bell(v);
       }
@@ -579,14 +684,18 @@ export class TransitManager {
   }
 
   boardable(x, z, y) {
-    let best = null, distance = Infinity;
+    let best = null,
+      distance = Infinity;
     const point = {};
     for (const v of this.vehicles) {
       const at = v.cabinDoorAt(x, z, y);
       if (!at) continue;
       this.exitPoint(v, point, at.door, at.index);
       const d = (point.x - x) ** 2 + (point.z - z) ** 2;
-      if (d < distance) { distance = d; best = v; }
+      if (d < distance) {
+        distance = d;
+        best = v;
+      }
     }
     return best;
   }
@@ -595,7 +704,8 @@ export class TransitManager {
   exitPoint(v, out, longitudinal = v.sections[0].doors[0], section = 0) {
     const mesh = v.meshes?.[section];
     const yaw = mesh?.rotation.y ?? v.yaw;
-    const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    const fx = Math.sin(yaw),
+      fz = Math.cos(yaw);
     let offset = 0;
     if (v.isTatra) offset = v.sections[0].length / 2;
     else if (v.isTram) offset = (v.sections[0].length + v.sections[1].length) / 2;

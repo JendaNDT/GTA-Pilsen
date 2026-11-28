@@ -9,7 +9,12 @@ function failFrame() {
 test('úspěšný snímek předá čas a nic nezaznamená', () => {
   const guard = createCrashGuard();
   let frameTime;
-  assert.equal(guard.run(time => { frameTime = time; }, 140), true);
+  assert.equal(
+    guard.run((time) => {
+      frameTime = time;
+    }, 140),
+    true,
+  );
   assert.equal(frameTime, 140);
   assert.equal(guard.fatal, false);
   assert.deepEqual(guard.errors, []);
@@ -18,7 +23,10 @@ test('úspěšný snímek předá čas a nic nezaznamená', () => {
 test('jedna chyba zachová podrobnosti a další snímek pokračuje', () => {
   const guard = createCrashGuard({ now: () => 250 });
   assert.equal(guard.run(failFrame), false);
-  assert.equal(guard.run(() => {}), true);
+  assert.equal(
+    guard.run(() => {}),
+    true,
+  );
   assert.equal(guard.fatal, false);
   assert.equal(guard.errors[0].time, 250);
   assert.equal(guard.errors[0].message, 'Zkušební chyba');
@@ -35,7 +43,10 @@ test('tři chyby do dvou sekund zastaví i další připravený snímek', () => 
   time = 2000;
   guard.run(failFrame);
   assert.equal(guard.fatal, true);
-  assert.equal(guard.run(() => assert.fail('Hra měla zůstat zastavená.')), false);
+  assert.equal(
+    guard.run(() => assert.fail('Hra měla zůstat zastavená.')),
+    false,
+  );
   assert.equal(guard.errors.length, 3);
 });
 
@@ -45,7 +56,10 @@ test('staré chyby vypadnou z časového okna, úspěšný snímek okno nezkrát
   for (const frameTime of [0, 1500, 2200]) {
     time = frameTime;
     assert.equal(guard.run(failFrame), false);
-    assert.equal(guard.run(() => {}), true);
+    assert.equal(
+      guard.run(() => {}),
+      true,
+    );
     assert.equal(guard.fatal, false);
   }
   time = 2400;

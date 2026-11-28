@@ -23,14 +23,29 @@ export class TurnRules {
       for (const from of rule.from.flatMap((road) => byRoad.get(road) || [])) {
         const node = world.eTo[from];
         if (rule.at) {
-          if (rule.node === undefined ? Math.hypot(world.nodeX[node] - rule.at[0], world.nodeZ[node] - rule.at[1]) > 0.18 : rule.node !== node) continue;
-          const targets = new Set(this.outgoing(world, node).filter((e) => outgoing.has(world.eRoad[e])
-            && (!uTurn || !rule.from.includes(world.eRoad[e]) || world.eTo[e] === world.eFrom[from])));
+          if (
+            rule.node === undefined
+              ? Math.hypot(world.nodeX[node] - rule.at[0], world.nodeZ[node] - rule.at[1]) > 0.18
+              : rule.node !== node
+          )
+            continue;
+          const targets = new Set(
+            this.outgoing(world, node).filter(
+              (e) =>
+                outgoing.has(world.eRoad[e]) &&
+                (!uTurn || !rule.from.includes(world.eRoad[e]) || world.eTo[e] === world.eFrom[from]),
+            ),
+          );
           if (!targets.size) continue;
           if (!this.direct.has(from)) this.direct.set(from, []);
           this.direct.get(from).push({ only, targets });
         } else {
-          const chains = this.chains(world, from, rule.via.map((roads) => new Set(roads)), outgoing);
+          const chains = this.chains(
+            world,
+            from,
+            rule.via.map((roads) => new Set(roads)),
+            outgoing,
+          );
           if (!chains.length) continue;
           const root = newTrie(only);
           for (const chain of chains) {
@@ -70,7 +85,9 @@ export class TurnRules {
     return found;
   }
 
-  relevant(edge) { return this.direct.has(edge) || this.starts.has(edge); }
+  relevant(edge) {
+    return this.direct.has(edge) || this.starts.has(edge);
+  }
 
   advance(from, to, context = 0) {
     const direct = this.direct.get(from);
@@ -85,7 +102,10 @@ export class TurnRules {
       if (next?.links.size && !(branch.only && next.end)) following.push(next);
     }
     if (!following.length) return 0;
-    const signature = following.map((b) => b.id).sort((a, b) => a - b).join(',');
+    const signature = following
+      .map((b) => b.id)
+      .sort((a, b) => a - b)
+      .join(',');
     if (!this.contextIds.has(signature)) {
       this.contextIds.set(signature, this.contexts.length);
       this.contexts.push(following);

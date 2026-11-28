@@ -37,7 +37,9 @@ export class Shifts {
     }
   }
 
-  snapshot() { return { active: this.active ? shiftName(this.active.offer) : null, last: this.last }; }
+  snapshot() {
+    return { active: this.active ? shiftName(this.active.offer) : null, last: this.last };
+  }
   offers() {
     const { clock, transit } = this.game;
     return shiftOffers(transit.timetable, clock.followsPrague ? new GameClock() : clock);
@@ -53,8 +55,20 @@ export class Shifts {
     if (!offer) return 'Spoj teď není k dispozici.';
     const stops = shiftStops(offer, g.transit.timetable);
     const run = {
-      offer, stops, index: 0, served: 1, dwell: 0, late: 0, early: 0, red: 0,
-      ignoredStop: 0, yield: 0, speeding: 0, safetyStops: 0, harsh: 0, passed: new Set(),
+      offer,
+      stops,
+      index: 0,
+      served: 1,
+      dwell: 0,
+      late: 0,
+      early: 0,
+      red: 0,
+      ignoredStop: 0,
+      yield: 0,
+      speeding: 0,
+      safetyStops: 0,
+      harsh: 0,
+      passed: new Set(),
       path: [],
     };
     const { trip } = offer.event;
@@ -64,7 +78,10 @@ export class Shifts {
     }
     run.path.push(stops.at(-1).x, stops.at(-1).z);
     this.active = run;
-    if (!g.save()) { this.active = null; return g.saveError; }
+    if (!g.save()) {
+      this.active = null;
+      return g.saveError;
+    }
 
     g.clock.setTime(offer.departure - SHIFT_LEAD);
     const start = stops[0];
@@ -79,13 +96,21 @@ export class Shifts {
     return null;
   }
 
-  get stop() { return this.active?.stops[this.active.index]; }
+  get stop() {
+    return this.active?.stops[this.active.index];
+  }
 
   doors() {
-    const g = this.game, run = this.active, stop = this.stop, v = run.vehicle;
-    if (run.pending) { this.pay(); return; }
+    const g = this.game,
+      run = this.active,
+      stop = this.stop,
+      v = run.vehicle;
+    if (run.pending) {
+      this.pay();
+      return;
+    }
     if (v.doorsOpen) {
-      const exchanging = g.peds?.peds.some(p => p.service === v && (p.state === 'board' || p.state === 'alight'));
+      const exchanging = g.peds?.peds.some((p) => p.service === v && (p.state === 'board' || p.state === 'alight'));
       if (run.dwell < STOP_DWELL || exchanging) {
         g.hud.toast('Nech cestujícím čas na nástup a výstup.');
         return;
@@ -94,15 +119,24 @@ export class Shifts {
       v.wait = 0;
       g.audio.transitDoors(v, false);
       if (v.isTram) g.audio.bell(v);
-      if (run.index === run.stops.length - 1) { this.complete(true); return; }
+      if (run.index === run.stops.length - 1) {
+        this.complete(true);
+        return;
+      }
       run.departure = { s: v.s, time: stop.depart };
       run.index++;
       v.stopIndex = this.stop.i;
       v.stopTarget = null;
       return;
     }
-    if (v.v > STOP_SPEED) { g.hud.toast('Dveře lze otevřít až po zastavení.'); return; }
-    if (Math.abs(v.s - stop.s) > STOP_RANGE) { g.hud.toast(`Zastav přímo u stanoviště ${stop.name}.`); return; }
+    if (v.v > STOP_SPEED) {
+      g.hud.toast('Dveře lze otevřít až po zastavení.');
+      return;
+    }
+    if (Math.abs(v.s - stop.s) > STOP_RANGE) {
+      g.hud.toast(`Zastav přímo u stanoviště ${stop.name}.`);
+      return;
+    }
     v.v = 0;
     run.served++;
     run.dwell = 0;
@@ -113,7 +147,8 @@ export class Shifts {
   }
 
   drive(v, dt, controls, limit, front, nearby, cars) {
-    const run = this.active, g = this.game;
+    const run = this.active,
+      g = this.game;
     if (v.doorsOpen || run.pending || v.doorFraction > 0.01) {
       v.v = 0;
       v.shiftAccel = 0;
@@ -123,15 +158,18 @@ export class Shifts {
       }
       return;
     }
-    const stop = this.stop, traffic = g.world.traffic;
-    const throttle = controls.moveY, emergency = controls.handbrake;
+    const stop = this.stop,
+      traffic = g.world.traffic;
+    const throttle = controls.moveY,
+      emergency = controls.handbrake;
     const motion = shiftMotion(v.v, v.shiftAccel ?? 0, throttle, emergency, v.isTram, dt);
     v.shiftAccel = motion.accel;
     const ahead = v.route.posAt(v.s + 18, v.side, {});
     let clear = traffic.pedestrianDistance(front.x, front.z, ahead) - 1.5;
     for (const other of [...nearby, ...cars]) {
       if (other === v || Math.abs((other.y ?? v.y) - v.y) > 2.8) continue;
-      const dx = other.x - front.x, dz = other.z - front.z;
+      const dx = other.x - front.x,
+        dz = other.z - front.z;
       const along = dx * front.tx + dz * front.tz;
       const across = Math.abs(dx * front.tz - dz * front.tx);
       if (along > 0 && along < 45 && across < 1.55 + (other.radius ?? 1) * 0.35) {
@@ -182,8 +220,14 @@ export class Shifts {
     if (advance <= 0 || distance > advance) return;
     run.passed.add(control);
     traffic.enterJunction(v, control);
-    if (color === 'red') { run.red++; this.game.hud.toast('Průjezd na červenou.', 'bad'); }
-    if (color === 'stop' && run.held < 0.65) { run.ignoredStop++; this.game.hud.toast('Nezastavil jsi u značky STOP.', 'bad'); }
+    if (color === 'red') {
+      run.red++;
+      this.game.hud.toast('Průjezd na červenou.', 'bad');
+    }
+    if (color === 'stop' && run.held < 0.65) {
+      run.ignoredStop++;
+      this.game.hud.toast('Nezastavil jsi u značky STOP.', 'bad');
+    }
     if ((color === 'yield' || color === 'stop') && traffic.conflict(v, control, cars, nearby)) {
       run.yield++;
       this.game.hud.toast('Nedání přednosti v jízdě.', 'bad');
@@ -191,13 +235,15 @@ export class Shifts {
   }
 
   show() {
-    const g = this.game, run = this.active;
+    const g = this.game,
+      run = this.active;
     if (!run) return;
     if (run.pending) {
       g.hud.mission('<b>Směna vyhodnocena</b><br>Zkus výsledek uložit znovu klávesou F nebo v nabídce Směny MHD.');
       return;
     }
-    const stop = this.stop, v = run.vehicle;
+    const stop = this.stop,
+      v = run.vehicle;
     const metres = Math.max(0, Math.round(stop.s - v.s));
     const remaining = Math.ceil(stop.depart - g.clock.now);
     const beforeArrival = Math.ceil(stop.arrive - g.clock.now);
@@ -205,21 +251,36 @@ export class Shifts {
     let action = `${metres} m · příjezd ${formatTime(stop.arrive)}${beforeArrival < 0 ? ` · +${-beforeArrival} s` : ''}`;
     if (v?.doorsOpen) {
       const dwell = Math.ceil(STOP_DWELL - run.dwell);
-      action = dwell > 0 ? `Dveře otevřeny · obsluha ${dwell} s`
-        : run.index === run.stops.length - 1 ? 'F · zavřít dveře a vyhodnotit'
-          : remaining > 0 ? `Odjezd za ${remaining} s · F zavře dveře` : 'F · zavřít dveře a vyjet';
+      action =
+        dwell > 0
+          ? `Dveře otevřeny · obsluha ${dwell} s`
+          : run.index === run.stops.length - 1
+            ? 'F · zavřít dveře a vyhodnotit'
+            : remaining > 0
+              ? `Odjezd za ${remaining} s · F zavře dveře`
+              : 'F · zavřít dveře a vyjet';
     } else if (stopped) action = 'F · otevřít dveře';
     else if (run.departure && g.clock.now < run.departure.time) {
       action = `Odjezd za ${Math.ceil(run.departure.time - g.clock.now)} s`;
     }
-    const signal = { red: 'Červená', amber: 'Žlutá', green: 'Zelená', stop: 'STOP', yield: 'Dej přednost',
-      off: 'Semafor mimo provoz' };
-    const next = !v.doorsOpen && run.signal?.distance > 0
-      ? `<br>${signal[run.signal.color]} · ${Math.ceil(run.signal.distance)} m` : '';
+    const signal = {
+      red: 'Červená',
+      amber: 'Žlutá',
+      green: 'Zelená',
+      stop: 'STOP',
+      yield: 'Dej přednost',
+      off: 'Semafor mimo provoz',
+    };
+    const next =
+      !v.doorsOpen && run.signal?.distance > 0
+        ? `<br>${signal[run.signal.color]} · ${Math.ceil(run.signal.distance)} m`
+        : '';
     const gap = !v.doorsOpen && run.gap != null ? `<br>Provoz vpředu · ${run.gap} m` : '';
     const platform = stop.platform ? ` · st. ${escapeHtml(stop.platform)}` : '';
-    g.hud.mission(`<b>${SHIFT_TYPES[run.offer.type]} ${escapeHtml(run.offer.ref)} · směna</b><br>`
-      + `${run.index + 1}/${run.stops.length} · <b>${escapeHtml(stop.name)}</b>${platform}<br>${action}${next}${gap}`);
+    g.hud.mission(
+      `<b>${SHIFT_TYPES[run.offer.type]} ${escapeHtml(run.offer.ref)} · směna</b><br>` +
+        `${run.index + 1}/${run.stops.length} · <b>${escapeHtml(stop.name)}</b>${platform}<br>${action}${next}${gap}`,
+    );
   }
 
   markers() {
@@ -235,7 +296,8 @@ export class Shifts {
   }
 
   pay() {
-    const g = this.game, result = this.active?.pending;
+    const g = this.game,
+      result = this.active?.pending;
     if (!result) return null;
     const stats = result.amount ? { ...g.stats, shifts: (g.stats.shifts || 0) + 1 } : g.stats;
     if (!g.commitAccount({ money: g.money + result.amount, stats, shift: { active: null, last: result } })) {
@@ -244,8 +306,13 @@ export class Shifts {
     }
     this.last = result;
     this.release();
-    if (result.amount) g.audio.coin(); else g.audio.fail();
-    g.hud.toast(`${SHIFT_STATUS[result.state]} · ${result.score}/100${result.amount ? ` · +${result.amount} Kč` : ''}`, result.amount ? 'big' : 'bad', 6500);
+    if (result.amount) g.audio.coin();
+    else g.audio.fail();
+    g.hud.toast(
+      `${SHIFT_STATUS[result.state]} · ${result.score}/100${result.amount ? ` · +${result.amount} Kč` : ''}`,
+      result.amount ? 'big' : 'bad',
+      6500,
+    );
     return null;
   }
 
@@ -258,7 +325,8 @@ export class Shifts {
   }
 
   release() {
-    const g = this.game, v = this.active.vehicle;
+    const g = this.game,
+      v = this.active.vehicle;
     this.active = null;
     v.v = 0;
     v.trafficStop = null;

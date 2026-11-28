@@ -2,8 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RC, RF } from '../src/config.js';
 import {
-  CURB_HEIGHT, CURB_WIDTH, SIDEWALK_CLASSES, SIDEWALK_RAISED, SIDEWALK_SURF, sidewalkFacing, sidewalkHeight, sidewalkProfile, sidewalkQuads,
-  sidewalkSections, sidewalkTramRange, sidewalkWidth, wallDistance,
+  CURB_HEIGHT,
+  CURB_WIDTH,
+  SIDEWALK_CLASSES,
+  SIDEWALK_RAISED,
+  SIDEWALK_SURF,
+  sidewalkFacing,
+  sidewalkHeight,
+  sidewalkProfile,
+  sidewalkQuads,
+  sidewalkSections,
+  sidewalkTramRange,
+  sidewalkWidth,
+  wallDistance,
 } from '../src/world/sidewalks.js';
 import { SURF } from '../src/world/world.js';
 
@@ -43,19 +54,33 @@ test('chodník končí u stěny domu', () => {
 });
 
 test('plochy chodníku: líc, obrubník a chodník mezi řezy, čela na koncích, mezera v ústí ulice', () => {
-  const section = (x, valid) => ({ valid, cx: x, cz: 0, ox: 0, oz: 1, width: 2, road: 5, terrain: 5.1, profile: sidewalkProfile(5, 5.1, 2) });
+  const section = (x, valid) => ({
+    valid,
+    cx: x,
+    cz: 0,
+    ox: 0,
+    oz: 1,
+    width: 2,
+    road: 5,
+    terrain: 5.1,
+    profile: sidewalkProfile(5, 5.1, 2),
+  });
   const parts = [];
-  sidewalkQuads([section(0, true), section(4, true), section(8, false), section(12, true), section(16, true)],
-    (a, b, c, d, part) => parts.push(part));
+  sidewalkQuads(
+    [section(0, true), section(4, true), section(8, false), section(12, true), section(16, true)],
+    (a, b, c, d, part) => parts.push(part),
+  );
   const count = (part) => parts.filter((p) => p === part).length;
   assert.equal(count('face'), 2);
   assert.equal(count('curb'), 2);
   assert.equal(count('walk'), 2);
-  assert.equal(count('cap'), 8);   // dva úseky, každý se dvěma konci, čelo má dvě plochy
+  assert.equal(count('cap'), 8); // dva úseky, každý se dvěma konci, čelo má dvě plochy
   // osamocený řez a kus kratší než 3 m (zbytky v ostrůvku) se nekreslí
   const lone = [];
-  sidewalkQuads([section(0, true), section(4, false), section(8, true), section(10, true), section(14, false)],
-    (a, b, c, d, part) => lone.push(part));
+  sidewalkQuads(
+    [section(0, true), section(4, false), section(8, true), section(10, true), section(14, false)],
+    (a, b, c, d, part) => lone.push(part),
+  );
   assert.deepEqual(lone, []);
   // líc obrubníku je svislý a sahá pod asfalt
   sidewalkQuads([section(0, true), section(4, true)], (a, b, c, d, part) => {
@@ -79,7 +104,11 @@ test('řezy chodníku: obě strany, konec u domu a mezera v ústí jiné silnice
     rOff: Int32Array.from([0, 2, 4]),
     rpx: Float32Array.from([0, 100, 40, 40]),
     rpz: Float32Array.from([0, 0, 0, 50]),
-    r: { w: Float32Array.from([6, 6]), cls: Uint8Array.from([RC.RESIDENTIAL, RC.RESIDENTIAL]), flags: new Uint8Array(2) },
+    r: {
+      w: Float32Array.from([6, 6]),
+      cls: Uint8Array.from([RC.RESIDENTIAL, RC.RESIDENTIAL]),
+      flags: new Uint8Array(2),
+    },
     sidewalks: Float32Array.from([2, 0]),
     roadSurfaceY: () => 10.05,
     heightAt: () => 10.1,
@@ -94,7 +123,7 @@ test('řezy chodníku: obě strany, konec u domu a mezera v ústí jiné silnice
   assert.equal(sidewalkSections(low, 0, 0, 1), null);
   assert.deepEqual(sidewalkSections(low, 0, 0, 1, world.sidewalks), [left, right]);
   assert.equal(left.length, right.length);
-  assert.ok(left.length >= 13);                      // řezy nejvýš po 8 m
+  assert.ok(left.length >= 13); // řezy nejvýš po 8 m
   const at = (list, x) => list.reduce((best, s) => (Math.abs(s.cx - x) < Math.abs(best.cx - x) ? s : best));
   // levá strana (z < 0) u domu: chodník jen do stěny
   assert.ok(Math.abs(at(left, 72).width - 1.2) < 1e-6);
@@ -111,7 +140,10 @@ test('řezy chodníku: obě strany, konec u domu a mezera v ústí jiné silnice
 test('obrubník ustoupí za tramvajové lože a při kolmém křížení ponechá průchod', () => {
   const track = (ax, az, bx, bz, y = null) => ({
     rail: { pts: [ax, az, bx, bz], flags: 0, y },
-    minX: Math.min(ax, bx), minZ: Math.min(az, bz), maxX: Math.max(ax, bx), maxZ: Math.max(az, bz),
+    minX: Math.min(ax, bx),
+    minZ: Math.min(az, bz),
+    maxX: Math.max(ax, bx),
+    maxZ: Math.max(az, bz),
   });
   const parallel = track(30, 4.4, -10, 4.4);
   const beside = sidewalkTramRange([parallel], 0, 3, 0, 1, 2.5);
@@ -127,14 +159,21 @@ test('obrubník ustoupí za tramvajové lože a při kolmém křížení ponech�
   assert.deepEqual(sidewalkTramRange([track(-10, 4.4, 30, 4.4, [10, 10])], 0, 3, 0, 1, 2.5), { start: 0, width: 2.5 });
 
   const world = {
-    rOff: [0, 2], rpx: [0, 20], rpz: [0, 0], r: { w: [6] },
-    tramTracks: [parallel], sidewalks: [2.5],
-    roadSurfaceY: () => 10.05, heightAt: () => 10,
+    rOff: [0, 2],
+    rpx: [0, 20],
+    rpz: [0, 0],
+    r: { w: [6] },
+    tramTracks: [parallel],
+    sidewalks: [2.5],
+    roadSurfaceY: () => 10.05,
+    heightAt: () => 10,
     forWalls: (_x0, _z0, _x1, _z1, visit) => visit(0, 7.5, 20, 7.5),
-    sidewalkExcluded: () => false, insideOtherCarriageway: () => false,
-    insideSidewalkOf: () => false, isWater: () => false,
+    sidewalkExcluded: () => false,
+    insideOtherCarriageway: () => false,
+    insideSidewalkOf: () => false,
+    isWater: () => false,
   };
   const [left, right] = sidewalkSections(world, 0, 0, 1);
-  assert.ok(left.every(s => s.valid && s.cz === -3 && s.width === 2.5));
-  assert.ok(right.every(s => s.valid && Math.abs(s.cz - 5.75) < 1e-9 && Math.abs(s.width - 1.75) < 1e-9));
+  assert.ok(left.every((s) => s.valid && s.cz === -3 && s.width === 2.5));
+  assert.ok(right.every((s) => s.valid && Math.abs(s.cz - 5.75) < 1e-9 && Math.abs(s.width - 1.75) < 1e-9));
 });

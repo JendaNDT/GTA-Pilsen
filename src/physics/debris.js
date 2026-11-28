@@ -13,8 +13,12 @@ export class DebrisBudget {
     return false;
   }
 
-  add(body, remove) { this.items.set(body, remove); }
-  forget(body) { this.items.delete(body); }
+  add(body, remove) {
+    this.items.set(body, remove);
+  }
+  forget(body) {
+    this.items.delete(body);
+  }
 
   step(budget) {
     const target = Math.max(0, this.limit() - this.needed);
@@ -25,13 +29,14 @@ export class DebrisBudget {
     for (const body of this.items.keys()) {
       groups[Number(body.IsActive()) * 2 + Number(this.inView(body))].push(body);
     }
-    for (const group of groups) for (const body of group) {
-      if (this.items.size <= target || budget === 0) return budget;
-      const remove = this.items.get(body);
-      this.items.delete(body);
-      remove();
-      budget--;
-    }
+    for (const group of groups)
+      for (const body of group) {
+        if (this.items.size <= target || budget === 0) return budget;
+        const remove = this.items.get(body);
+        this.items.delete(body);
+        remove();
+        budget--;
+      }
     return budget;
   }
 }

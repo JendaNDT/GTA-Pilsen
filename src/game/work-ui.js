@@ -16,7 +16,8 @@ export function initWorkUI(game, play, refreshMenu) {
 
   const selectedPizza = initPizzaMenu();
 
-  const region = $('regional-taxi'), destination = $('taxi-destination');
+  const region = $('regional-taxi'),
+    destination = $('taxi-destination');
   const search = $('taxi-search');
   const acceptRegional = $('regional-taxi-start');
   let regionalOrigin, regionalTrip, pricedStand;
@@ -39,12 +40,15 @@ export function initWorkUI(game, play, refreshMenu) {
   function filterDestinations() {
     const matches = taxiDestinations(search.value, regionalOrigin?.stand);
     const previous = destination.selectedIndex < 0 ? null : TAXI_STANDS[Number(destination.value)];
-    const selected = matches.includes(previous) ? previous :
-      matches.find(stand => stand.area === 'Starý Plzenec') ?? matches[0];
-    destination.replaceChildren(...matches.map(stand => {
-      const label = stand.area === stand.label ? stand.area : stand.area + ' · ' + stand.label;
-      return new Option(label, TAXI_STANDS.indexOf(stand), false, stand === selected);
-    }));
+    const selected = matches.includes(previous)
+      ? previous
+      : (matches.find((stand) => stand.area === 'Starý Plzenec') ?? matches[0]);
+    destination.replaceChildren(
+      ...matches.map((stand) => {
+        const label = stand.area === stand.label ? stand.area : stand.area + ' · ' + stand.label;
+        return new Option(label, TAXI_STANDS.indexOf(stand), false, stand === selected);
+      }),
+    );
     destination.disabled = matches.length === 0;
     showRegionalPrice();
   }
@@ -55,7 +59,7 @@ export function initWorkUI(game, play, refreshMenu) {
     filterDestinations();
   }
   search.addEventListener('input', filterDestinations);
-  search.addEventListener('keydown', event => {
+  search.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault();
       search.blur();
@@ -91,7 +95,9 @@ export function initWorkUI(game, play, refreshMenu) {
       const request = document.createElement('p');
       request.textContent = ride.request;
       const pay = document.createElement('p');
-      pay.textContent = ride.bonus ? `Odhad výplaty ${offer.reward}–${offer.reward + ride.bonus} Kč` : `Výplata ${offer.reward} Kč`;
+      pay.textContent = ride.bonus
+        ? `Odhad výplaty ${offer.reward}–${offer.reward + ride.bonus} Kč`
+        : `Výplata ${offer.reward} Kč`;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = 'Přijmout';
@@ -112,8 +118,7 @@ export function initWorkUI(game, play, refreshMenu) {
 
   function updateJobs(showOffers = false) {
     const j = jobs.job;
-    $('job-result').textContent = j ? `Probíhá · ${jobTitle(j)}`
-      : jobs.last ? resultText(jobs.last) : '';
+    $('job-result').textContent = j ? `Probíhá · ${jobTitle(j)}` : jobs.last ? resultText(jobs.last) : '';
     $('job-result').hidden = !j && !jobs.last;
     $('job-offers').hidden = $('job-demo').hidden = !!j;
     $('job-cancel').hidden = !j;
@@ -122,17 +127,32 @@ export function initWorkUI(game, play, refreshMenu) {
   }
 
   function updateGarage() {
-    const owned = garage.snapshot(), repair = garage.repairPrice;
+    const owned = garage.snapshot(),
+      repair = garage.repairPrice;
     $('garage-balance').textContent = `Zůstatek ${game.money.toLocaleString('cs-CZ')} Kč`;
-    const condition = owned ? `Stav vozu ${Math.floor(owned.health)} %${garage.active ? ' · venku' : ' · v garáži'}` : 'První vůz · malé městské auto';
-    const installed = owned && Object.keys(UPGRADES).filter((key) => owned.upgrades[key]).map((key) => UPGRADES[key].label);
+    const condition = owned
+      ? `Stav vozu ${Math.floor(owned.health)} %${garage.active ? ' · venku' : ' · v garáži'}`
+      : 'První vůz · malé městské auto';
+    const installed =
+      owned &&
+      Object.keys(UPGRADES)
+        .filter((key) => owned.upgrades[key])
+        .map((key) => UPGRADES[key].label);
     $('garage-car').textContent = installed?.length ? `${condition} · ${installed.join(', ')}` : condition;
     const prices = { buy: CAR_PRICE, repair, brakes: UPGRADES.brakes.price, tires: UPGRADES.tires.price };
-    const labels = { buy: 'Koupit malé auto', repair: 'Opravit vůz', brakes: UPGRADES.brakes.label, tires: UPGRADES.tires.label };
+    const labels = {
+      buy: 'Koupit malé auto',
+      repair: 'Opravit vůz',
+      brakes: UPGRADES.brakes.label,
+      tires: UPGRADES.tires.label,
+    };
     const available = {
-      buy: !owned, retrieve: owned && !garage.active && owned.health > 0,
-      store: garage.active, repair: owned && !garage.active && repair > 0,
-      brakes: owned && !garage.active && !owned.upgrades.brakes, tires: owned && !garage.active && !owned.upgrades.tires,
+      buy: !owned,
+      retrieve: owned && !garage.active && owned.health > 0,
+      store: garage.active,
+      repair: owned && !garage.active && repair > 0,
+      brakes: owned && !garage.active && !owned.upgrades.brakes,
+      tires: owned && !garage.active && !owned.upgrades.tires,
     };
     for (const button of garageButtons) {
       const key = button.dataset.garage;
@@ -144,8 +164,11 @@ export function initWorkUI(game, play, refreshMenu) {
       button.disabled = !garage.near || game.mode !== 'foot' || game.money < (prices[key] ?? 0);
       if (labels[key]) button.textContent = `${labels[key]} · ${prices[key].toLocaleString('cs-CZ')} Kč`;
     }
-    $('garage-feedback').textContent = !garage.near ? 'Nákup a servis jsou dostupné u garáže.'
-      : game.mode === 'car' ? 'Pro použití garáže vystup z auta.' : '';
+    $('garage-feedback').textContent = !garage.near
+      ? 'Nákup a servis jsou dostupné u garáže.'
+      : game.mode === 'car'
+        ? 'Pro použití garáže vystup z auta.'
+        : '';
   }
 
   const select = $('shift-offer');
@@ -153,10 +176,12 @@ export function initWorkUI(game, play, refreshMenu) {
   const showDirection = () => {
     const offer = offers.find(({ id }) => id === select.value);
     $('shift-direction').textContent = offer
-      ? `Nástup ${offer.from} · konec směny ${offer.to}. Směr ${offer.destination} · odjezd ${shiftTime(offer.departure)}` : 'Žádné dostupné spoje';
+      ? `Nástup ${offer.from} · konec směny ${offer.to}. Směr ${offer.destination} · odjezd ${shiftTime(offer.departure)}`
+      : 'Žádné dostupné spoje';
   };
   function updateShifts() {
-    const run = shifts.active, last = shifts.last;
+    const run = shifts.active,
+      last = shifts.last;
     const selection = select.value;
     offers = run ? [] : shifts.offers();
     select.replaceChildren(...offers.map((offer) => new Option(shiftName(offer), offer.id)));
@@ -168,12 +193,19 @@ export function initWorkUI(game, play, refreshMenu) {
     $('shift-cancel').hidden = !run;
     $('shift-retry').hidden = !run?.pending;
     $('shift-summary').hidden = !run && !last;
-    $('shift-result').textContent = run ? `Probíhá · ${shiftName(run.offer)}` : last
-      ? `${last.name} · ${SHIFT_STATUS[last.state]}${last.amount ? ` · +${last.amount} Kč` : ''}${last.note ? ` · ${last.note}` : ''}` : '';
-    $('shift-score').textContent = !run && last?.score !== undefined
-      ? `${last.score}/100 bodů · zastávky ${last.served}/${last.count} (${last.stops}/45 b.) · rozpis ${last.punctuality}/20 b. · pravidla ${last.rules}/25 b. · plynulost ${last.comfort}/10 b.` : '';
-    $('shift-traffic').textContent = !run && last?.score !== undefined
-      ? `Červená ${last.red} · nezastavení u STOP ${last.ignoredStop} · nedání přednosti ${last.yielding} · nad limitem ${last.speeding} s · zásah brzdy ${last.safetyStops}` : '';
+    $('shift-result').textContent = run
+      ? `Probíhá · ${shiftName(run.offer)}`
+      : last
+        ? `${last.name} · ${SHIFT_STATUS[last.state]}${last.amount ? ` · +${last.amount} Kč` : ''}${last.note ? ` · ${last.note}` : ''}`
+        : '';
+    $('shift-score').textContent =
+      !run && last?.score !== undefined
+        ? `${last.score}/100 bodů · zastávky ${last.served}/${last.count} (${last.stops}/45 b.) · rozpis ${last.punctuality}/20 b. · pravidla ${last.rules}/25 b. · plynulost ${last.comfort}/10 b.`
+        : '';
+    $('shift-traffic').textContent =
+      !run && last?.score !== undefined
+        ? `Červená ${last.red} · nezastavení u STOP ${last.ignoredStop} · nedání přednosti ${last.yielding} · nad limitem ${last.speeding} s · zásah brzdy ${last.safetyStops}`
+        : '';
   }
   select.addEventListener('change', showDirection);
   $('shift-start').addEventListener('click', () => {

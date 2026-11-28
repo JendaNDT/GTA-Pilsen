@@ -8,7 +8,8 @@ function bodyKey(body) {
 }
 
 function readPose(body) {
-  const p = body.GetPosition(), q = body.GetRotation();
+  const p = body.GetPosition(),
+    q = body.GetRotation();
   return { x: p.GetX(), y: p.GetY(), z: p.GetZ(), qx: q.GetX(), qy: q.GetY(), qz: q.GetZ(), qw: q.GetW() };
 }
 
@@ -37,9 +38,9 @@ export class TrafficFurnitureBodies {
     const entries = this.world.traffic.chunks.get(ci);
     if (!entries) return;
     const fixtures = [
-      ...(entries.posts ?? []).map(post => trafficFurniture(this.world, post, 'bollard')),
-      ...entries.signs.map(sign => trafficFurniture(this.world, sign, 'sign')),
-      ...entries.heads.map(head => trafficFurniture(this.world, head, 'signal')),
+      ...(entries.posts ?? []).map((post) => trafficFurniture(this.world, post, 'bollard')),
+      ...entries.signs.map((sign) => trafficFurniture(this.world, sign, 'sign')),
+      ...entries.heads.map((head) => trafficFurniture(this.world, head, 'signal')),
     ];
     this.tiles.set(ci, fixtures);
     for (const fixture of fixtures) {
@@ -68,7 +69,8 @@ export class TrafficFurnitureBodies {
     const { fixture, hinge } = record;
     if (hinge) {
       // Kloub drží patu ve světě. Pro práh zlomení počítáme s oporou v zemi.
-      impulse *= 1 + record.body.GetMotionProperties().GetInverseMass() / vehicle.GetMotionProperties().GetInverseMass();
+      impulse *=
+        1 + record.body.GetMotionProperties().GetInverseMass() / vehicle.GetMotionProperties().GetInverseMass();
     }
     const breaks = impulse >= { bollard: 8000, sign: 9000, signal: 15000 }[fixture.type];
     if (!breaks && (fixture.type !== 'sign' || impulse < 2500 || record.state !== 'intact')) return;
@@ -83,9 +85,10 @@ export class TrafficFurnitureBodies {
     for (const name of parts) {
       const part = fixture[name];
       this.offset.Set(part.width / 2, part.height / 2, part.depth / 2);
-      const shape = name === 'pole'
-        ? new Jolt.CylinderShapeSettings(part.height / 2, part.width / 2, 0.01)
-        : new Jolt.BoxShapeSettings(this.offset, 0.01);
+      const shape =
+        name === 'pole'
+          ? new Jolt.CylinderShapeSettings(part.height / 2, part.width / 2, 0.01)
+          : new Jolt.BoxShapeSettings(this.offset, 0.01);
       this.offset.Set(part.x, part.y, part.z);
       this.rotation.Set(0, Math.sin(part.yaw / 2), 0, Math.cos(part.yaw / 2));
       compound.AddShape(this.offset, this.rotation, shape, 0);
@@ -95,8 +98,13 @@ export class TrafficFurnitureBodies {
       if (result.HasError()) throw new Error('Nepodařilo se vytvořit těleso značky: ' + result.GetError().c_str());
       this.position.Set(pose?.x ?? fixture.x, pose?.y ?? fixture.y, pose?.z ?? fixture.z);
       this.rotation.Set(pose?.qx ?? 0, pose?.qy ?? 0, pose?.qz ?? 0, pose?.qw ?? 1);
-      const settings = new Jolt.BodyCreationSettings(result.Get(), this.position, this.rotation,
-        dynamic ? Jolt.EMotionType_Dynamic : Jolt.EMotionType_Static, dynamic ? layers.DEBRIS : layers.BREAKABLE);
+      const settings = new Jolt.BodyCreationSettings(
+        result.Get(),
+        this.position,
+        this.rotation,
+        dynamic ? Jolt.EMotionType_Dynamic : Jolt.EMotionType_Static,
+        dynamic ? layers.DEBRIS : layers.BREAKABLE,
+      );
       try {
         if (dynamic) {
           settings.mAngularDamping = 0.8;
@@ -118,11 +126,20 @@ export class TrafficFurnitureBodies {
   bend(fixture, hit) {
     const { Jolt, engine, system, bodies } = this.physics;
     const body = this.body(fixture, ['pole', 'panel'], true, {
-      x: fixture.x, y: fixture.y + 0.07, z: fixture.z, qx: 0, qy: 0, qz: 0, qw: 1,
+      x: fixture.x,
+      y: fixture.y + 0.07,
+      z: fixture.z,
+      qx: 0,
+      qy: 0,
+      qz: 0,
+      qw: 1,
     });
     const speed = Math.hypot(hit.vx, hit.vz);
-    this.axis.Set(speed > 0.1 ? hit.vz / speed : fixture.entry.tz, 0,
-      speed > 0.1 ? -hit.vx / speed : -fixture.entry.tx);
+    this.axis.Set(
+      speed > 0.1 ? hit.vz / speed : fixture.entry.tz,
+      0,
+      speed > 0.1 ? -hit.vx / speed : -fixture.entry.tx,
+    );
     const settings = new Jolt.HingeConstraintSettings();
     settings.mSpace = Jolt.EConstraintSpace_WorldSpace;
     this.position.Set(fixture.x, fixture.y + 0.07, fixture.z);
@@ -138,7 +155,7 @@ export class TrafficFurnitureBodies {
     motor.mMaxTorqueLimit = 220;
     const hinge = Jolt.castObject(settings.Create(engine.sGetFixedToWorldBody(), body), Jolt.HingeConstraint);
     Jolt.destroy(settings);
-    hinge.SetTargetAngle(0.25 + 0.25 * (hit.impulse - 2500) / 6500);
+    hinge.SetTargetAngle(0.25 + (0.25 * (hit.impulse - 2500)) / 6500);
     hinge.SetMotorState(Jolt.EMotorState_Position);
     system.AddConstraint(hinge);
     bodies.ActivateBody(body.GetID());
@@ -187,7 +204,7 @@ export class TrafficFurnitureBodies {
     const { body, hinge, pieces, fixture } = record;
     const { system, bodies } = this.physics;
     let count = 0;
-    const remove = bodyToRemove => {
+    const remove = (bodyToRemove) => {
       this.physics.debris?.forget(bodyToRemove);
       const id = bodyToRemove.GetID();
       bodies.RemoveBody(id);
@@ -237,10 +254,12 @@ export class TrafficFurnitureBodies {
       }
     }
     for (const id of this.pending) {
-      const record = this.records.get(id), fixture = this.nearby.get(id), state = this.registry.state(id);
+      const record = this.records.get(id),
+        fixture = this.nearby.get(id),
+        state = this.registry.state(id);
       const remove = record && (!fixture || state !== record.state);
       const place = fixture && state !== 'broken' && (!record || remove);
-      if (budget < (remove ? record.pieces?.length ?? 1 : 0) + Number(!!place)) break;
+      if (budget < (remove ? (record.pieces?.length ?? 1) : 0) + Number(!!place)) break;
       this.pending.delete(id);
       if (remove) budget -= this.removeRecord(record);
       if (place) {
@@ -260,17 +279,19 @@ export class TrafficFurnitureBodies {
           budget -= 2;
         }
       }
-      for (const piece of pieces ?? []) if (piece.mesh) {
-        const p = readPose(piece.body);
-        piece.mesh.position.set(p.x, p.y, p.z);
-        piece.mesh.quaternion.set(p.qx, p.qy, p.qz, p.qw);
-      }
+      for (const piece of pieces ?? [])
+        if (piece.mesh) {
+          const p = readPose(piece.body);
+          piece.mesh.position.set(p.x, p.y, p.z);
+          piece.mesh.quaternion.set(p.qx, p.qy, p.qz, p.qw);
+        }
     }
     return budget;
   }
 
   dispose() {
     for (const record of this.records.values()) this.removeRecord(record);
-    for (const vector of [this.position, this.rotation, this.offset, this.axis, this.up]) this.physics.Jolt.destroy(vector);
+    for (const vector of [this.position, this.rotation, this.offset, this.axis, this.up])
+      this.physics.Jolt.destroy(vector);
   }
 }

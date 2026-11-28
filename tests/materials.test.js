@@ -4,10 +4,12 @@ import { DoubleSide, FrontSide, Matrix4, Raycaster, Texture, Vector3 } from 'thr
 import { withBrowserSearch } from './helpers/browser.js';
 
 await withBrowserSearch('?quality=low', () => import('../src/config.js'));
-const { makeBuildingMaterial, makeDecalMaterial, makeMillraceMaterial, makeTerrainMaterial } = await import('../src/world/materials.js');
+const { makeBuildingMaterial, makeDecalMaterial, makeMillraceMaterial, makeTerrainMaterial } =
+  await import('../src/world/materials.js');
 const { SURFACE } = await import('../src/world/material-table.js');
 const { makeCarMesh } = await import('../src/entities/models.js');
-const { makeTrolleybus, makeSorBus, makeTatraCar, makeTramJoint, setModelDoors, TROLLEY_SECTION } = await import('../src/entities/transit-models.js');
+const { makeTrolleybus, makeSorBus, makeTatraCar, makeTramJoint, setModelDoors, TROLLEY_SECTION } =
+  await import('../src/entities/transit-models.js');
 
 test('povrchy mají fyzikální vlastnosti podle druhu a sdílejí původní barvy', () => {
   for (const { roughness, metalness } of Object.values(SURFACE)) {
@@ -41,7 +43,8 @@ test('povrchy mají fyzikální vlastnosti podle druhu a sdílejí původní bar
 });
 
 test('trolejbusy sdílejí karoserii se dvěma sběrači a každý vůz otevírá vlastní křídla dveří', () => {
-  const a = makeTrolleybus(), b = makeTrolleybus();
+  const a = makeTrolleybus(),
+    b = makeTrolleybus();
   const shell = a.children[0].geometry;
   assert.equal(shell, b.children[0].geometry);
   const positions = shell.getAttribute('position');
@@ -50,9 +53,13 @@ test('trolejbusy sdílejí karoserii se dvěma sběrači a každý vůz otevír�
     if (positions.getY(i) > 5.3 && positions.getZ(i) < -5.7) shoes.add(Math.sign(positions.getX(i)));
   }
   assert.deepEqual(shoes, new Set([-1, 1]));
-  const leaves = a.userData.doors.mesh, matrix = new Matrix4();
+  const leaves = a.userData.doors.mesh,
+    matrix = new Matrix4();
   assert.equal(leaves.count, 2 * TROLLEY_SECTION.doors.length);
-  const centerZ = (mesh, i) => { mesh.getMatrixAt(i, matrix); return matrix.elements[14]; };
+  const centerZ = (mesh, i) => {
+    mesh.getMatrixAt(i, matrix);
+    return matrix.elements[14];
+  };
   setModelDoors(a, 1);
   for (const [i, z] of TROLLEY_SECTION.doors.entries()) {
     assert.ok(centerZ(leaves, 2 * i) < z - 0.7 && centerZ(leaves, 2 * i + 1) > z + 0.7);
@@ -62,24 +69,28 @@ test('trolejbusy sdílejí karoserii se dvěma sběrači a každý vůz otevír�
 
 test('fasády sdílejí uzly podle detailu a druhu, ale lze měnit stranu jednotlivých materiálů', () => {
   const variants = new Set();
-  for (const textures of [false, true]) for (const heritage of [false, true]) {
-    const first = makeBuildingMaterial({ textures, heritage });
-    const second = makeBuildingMaterial({ textures, heritage });
-    assert.notEqual(first, second);
-    assert.equal(first.colorNode, second.colorNode);
-    assert.equal(first.emissiveNode, second.emissiveNode);
-    assert.equal(first.isMeshStandardNodeMaterial, true);
-    assert.equal(first.roughnessNode, second.roughnessNode);
-    first.side = DoubleSide;
-    assert.equal(second.side, FrontSide);
-    variants.add(first.colorNode);
-  }
+  for (const textures of [false, true])
+    for (const heritage of [false, true]) {
+      const first = makeBuildingMaterial({ textures, heritage });
+      const second = makeBuildingMaterial({ textures, heritage });
+      assert.notEqual(first, second);
+      assert.equal(first.colorNode, second.colorNode);
+      assert.equal(first.emissiveNode, second.emissiveNode);
+      assert.equal(first.isMeshStandardNodeMaterial, true);
+      assert.equal(first.roughnessNode, second.roughnessNode);
+      first.side = DoubleSide;
+      assert.equal(second.side, FrontSide);
+      variants.add(first.colorNode);
+    }
   assert.equal(variants.size, 4);
 });
 
 test('silnice a čáry sdílejí povrch a mají odlišné odsazení hloubky', () => {
   const road = makeDecalMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
-  const lines = makeDecalMaterial({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 }, SURFACE.roadPaint);
+  const lines = makeDecalMaterial(
+    { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 },
+    SURFACE.roadPaint,
+  );
   assert.equal(road.colorNode, lines.colorNode);
   for (const mat of [road, lines]) {
     assert.equal(mat.isMeshStandardNodeMaterial, true);
@@ -93,25 +104,50 @@ test('silnice a čáry sdílejí povrch a mají odlišné odsazení hloubky', ()
 });
 
 test('dlaždice sdílejí variantu terénních uzlů a mají vlastní texturu i souřadnice portálů', () => {
-  const texA = new Texture(), texB = new Texture();
+  const texA = new Texture(),
+    texB = new Texture();
   const variants = new Set();
-  for (const detail of [false, true]) for (const paving of [0, 1, 2]) for (const count of [0, 1, 2]) {
-    const cuts = Array.from({ length: count }, (_, i) => ({ x: i + 7, z: 3, dx: 0, dz: 1, y: 2, slope: 0.1, width: 6 }));
-    const a = makeTerrainMaterial(texA, cuts, paving, detail);
-    const b = makeTerrainMaterial(texB, cuts.map((cut) => ({ ...cut, z: 4 })), paving, detail);
-    assert.equal(a.colorNode, b.colorNode);
-    assert.equal(a.emissiveNode, b.emissiveNode);
-    assert.equal(a.isMeshStandardNodeMaterial, true);
-    assert.equal(a.roughnessNode, b.roughnessNode);
-    variants.add(a.colorNode);
-    assert.equal(a.map, texA);
-    assert.equal(b.map, texB);
-    assert.deepEqual(a.portalAxes?.map((axis) => axis.toArray()) ?? [], cuts.map((p) => [p.x, 3, 0, 1]));
-    assert.deepEqual(b.portalAxes?.map((axis) => axis.toArray()) ?? [], cuts.map((p) => [p.x, 4, 0, 1]));
-    assert.deepEqual(a.portalProfiles?.map((profile) => profile.toArray()) ?? [], cuts.map(() => [2, 0.1, 6]));
-    a.dispose();
-    b.dispose();
-  }
+  for (const detail of [false, true])
+    for (const paving of [0, 1, 2])
+      for (const count of [0, 1, 2]) {
+        const cuts = Array.from({ length: count }, (_, i) => ({
+          x: i + 7,
+          z: 3,
+          dx: 0,
+          dz: 1,
+          y: 2,
+          slope: 0.1,
+          width: 6,
+        }));
+        const a = makeTerrainMaterial(texA, cuts, paving, detail);
+        const b = makeTerrainMaterial(
+          texB,
+          cuts.map((cut) => ({ ...cut, z: 4 })),
+          paving,
+          detail,
+        );
+        assert.equal(a.colorNode, b.colorNode);
+        assert.equal(a.emissiveNode, b.emissiveNode);
+        assert.equal(a.isMeshStandardNodeMaterial, true);
+        assert.equal(a.roughnessNode, b.roughnessNode);
+        variants.add(a.colorNode);
+        assert.equal(a.map, texA);
+        assert.equal(b.map, texB);
+        assert.deepEqual(
+          a.portalAxes?.map((axis) => axis.toArray()) ?? [],
+          cuts.map((p) => [p.x, 3, 0, 1]),
+        );
+        assert.deepEqual(
+          b.portalAxes?.map((axis) => axis.toArray()) ?? [],
+          cuts.map((p) => [p.x, 4, 0, 1]),
+        );
+        assert.deepEqual(
+          a.portalProfiles?.map((profile) => profile.toArray()) ?? [],
+          cuts.map(() => [2, 0.1, 6]),
+        );
+        a.dispose();
+        b.dispose();
+      }
   assert.equal(variants.size, 18);
   texA.dispose();
   texB.dispose();
@@ -127,7 +163,7 @@ test('obě boční okna pilotní Tatry propouštějí výhled ze sedadla i z uli
       const ray = new Raycaster(start, direction, 0, 0.75);
       const hits = ray.intersectObject(model);
       assert.ok(hits.length > 0);
-      assert.ok(hits.every(hit => hit.object.material.transparent && hit.object.material.opacity < 0.15));
+      assert.ok(hits.every((hit) => hit.object.material.transparent && hit.object.material.opacity < 0.15));
     }
   }
   model.userData.doors.mesh.dispose();

@@ -1,9 +1,9 @@
 const FRAMES = 10;
 const PINS = 10;
 
-const strike = hits => hits[0] === PINS;
-const spare = hits => hits.length >= 2 && !strike(hits) && hits[0] + hits[1] === PINS;
-const mark = pins => pins === PINS ? 'X' : pins === 0 ? '–' : String(pins);
+const strike = (hits) => hits[0] === PINS;
+const spare = (hits) => hits.length >= 2 && !strike(hits) && hits[0] + hits[1] === PINS;
+const mark = (pins) => (pins === PINS ? 'X' : pins === 0 ? '–' : String(pins));
 
 function symbols(hits, last) {
   return hits.map((pins, index) => {
@@ -16,25 +16,33 @@ function symbols(hits, last) {
 export class BowlingRound {
   frames = [[]];
 
-  get index() { return this.frames.length - 1; }
-  get hits() { return this.frames[this.index]; }
-  get last() { return this.index === FRAMES - 1; }
+  get index() {
+    return this.frames.length - 1;
+  }
+  get hits() {
+    return this.frames[this.index];
+  }
+  get last() {
+    return this.index === FRAMES - 1;
+  }
 
   get complete() {
     const hits = this.hits;
-    return this.last && (hits.length === 3 || hits.length === 2 && !strike(hits) && !spare(hits));
+    return this.last && (hits.length === 3 || (hits.length === 2 && !strike(hits) && !spare(hits)));
   }
 
   get freshRack() {
     const hits = this.hits;
-    return !hits.length || this.last && (hits.length === 1 && strike(hits) ||
-      hits.length === 2 && (spare(hits) || hits[1] === PINS));
+    return (
+      !hits.length ||
+      (this.last && ((hits.length === 1 && strike(hits)) || (hits.length === 2 && (spare(hits) || hits[1] === PINS))))
+    );
   }
 
   get available() {
     const hits = this.hits;
     if (this.complete) return 0;
-    if (!hits.length || strike(hits) && hits.length === 1) return PINS;
+    if (!hits.length || (strike(hits) && hits.length === 1)) return PINS;
     if (hits.length === 1) return PINS - hits[0];
     return spare(hits) || hits[1] === PINS ? PINS : PINS - hits[1];
   }
@@ -48,7 +56,8 @@ export class BowlingRound {
 
   get sheet() {
     const all = this.frames.flat();
-    let next = 0, total = 0;
+    let next = 0,
+      total = 0;
     return this.frames.map((hits, i) => {
       next += hits.length;
       const finalFrame = i === FRAMES - 1;
@@ -63,7 +72,9 @@ export class BowlingRound {
     });
   }
 
-  get total() { return this.sheet.findLast(frame => frame.score !== null)?.score ?? 0; }
+  get total() {
+    return this.sheet.findLast((frame) => frame.score !== null)?.score ?? 0;
+  }
 }
 
 function strikesResolved(hits, nextRolls) {

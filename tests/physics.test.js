@@ -13,9 +13,13 @@ test('těleso padá, narazí do podložky a zůstane na ní stát', async () => 
     const shape = new Jolt.BoxShape(half);
     const pos = new Jolt.RVec3(0, height, 0);
     const rotation = new Jolt.Quat(0, 0, 0, 1);
-    const settings = new Jolt.BodyCreationSettings(shape, pos, rotation,
+    const settings = new Jolt.BodyCreationSettings(
+      shape,
+      pos,
+      rotation,
       dynamic ? Jolt.EMotionType_Dynamic : Jolt.EMotionType_Static,
-      dynamic ? layers.VEHICLE : layers.STATIC);
+      dynamic ? layers.VEHICLE : layers.STATIC,
+    );
     const body = world.bodies.CreateBody(settings);
     world.bodies.AddBody(body.GetID(), dynamic ? Jolt.EActivation_Activate : Jolt.EActivation_DontActivate);
     for (const value of [settings, pos, rotation, half]) Jolt.destroy(value);

@@ -14,7 +14,7 @@ test('trsy se při návratu nemění a vynechají okraj louky, cestu, vodu i dů
     onCarriageway: (x, z, y, pad, maxClass) => {
       assert.equal(maxClass, 99);
       return z < 3;
-    }
+    },
   };
   const manager = { world: w, landIndex: { polys: [[0]] } };
   const sample = () => grassPatch(manager, 0, 0, () => null);

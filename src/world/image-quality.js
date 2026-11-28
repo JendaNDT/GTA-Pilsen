@@ -6,8 +6,8 @@
 // Vzor proto plynule mizí, když promítnutý pixel dosáhne čtvrtiny buňky, a zmizí úplně u poloviny.
 // Původní (pozdější) mizení vrací adresa ?obraz=puvodni kvůli porovnání.
 
-export const FADE_START = 0.25;   // podíl buňky vzoru, od kterého vzor slábne
-export const FADE_END = 0.5;      // podíl buňky, u kterého vzor zmizí (dva pixely na buňku)
+export const FADE_START = 0.25; // podíl buňky vzoru, od kterého vzor slábne
+export const FADE_END = 0.5; // podíl buňky, u kterého vzor zmizí (dva pixely na buňku)
 
 const search = globalThis.location?.search ?? '';
 export const ORIGINAL_IMAGE = new URLSearchParams(search).get('obraz') === 'puvodni';
@@ -51,6 +51,6 @@ export function temporalSharpness(original = ORIGINAL_IMAGE) {
  * a jednou onak podle vzdálenosti od kamery. Pořadí druhů povrchů se tím nemění (rozdíl < 1).
  */
 export function decalOrder(base, ci, cols) {
-  const parity = (ci % cols + Math.floor(ci / cols)) % 2;
+  const parity = ((ci % cols) + Math.floor(ci / cols)) % 2;
   return base + parity * 0.5;
 }

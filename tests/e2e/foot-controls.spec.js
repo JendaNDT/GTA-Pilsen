@@ -10,8 +10,10 @@ async function start(page) {
 test('běžec se nakloní dovnitř obou zatáček a na rovince se narovná', async ({ page }) => {
   await start(page);
   const turns = await page.evaluate(() => {
-    const p = __game.player, x = p.x, z = p.z;
-    return [-1, 1].map(side => {
+    const p = __game.player,
+      x = p.x,
+      z = p.z;
+    return [-1, 1].map((side) => {
       p.place(x, z);
       p.yaw = 0;
       for (let i = 0; i < 60; i++) p.update(1 / 60, 0, 1, true, false);
@@ -101,16 +103,19 @@ test('při odmítnutí zámku funguje tažení myší až do uvolnění tlačít
 test('pěší kamera se tažením podívá kolmo vzhůru a vrátí se k obzoru', async ({ page }) => {
   await start(page);
   await page.locator('#btn-play').click();
-  const direction = () => page.evaluate(() => {
-    const g = __game, c = g.camera;
-    return c.getWorldDirection(c.position.clone()).y;
-  });
+  const direction = () =>
+    page.evaluate(() => {
+      const g = __game,
+        c = g.camera;
+      return c.getWorldDirection(c.position.clone()).y;
+    });
   await page.mouse.move(365, 530);
   await page.mouse.down();
   await page.mouse.move(365, 25, { steps: 8 });
   await expect.poll(direction).toBeGreaterThan(0.999999);
   const clearance = await page.evaluate(() => {
-    const g = __game, p = g.camera.position;
+    const g = __game,
+      p = g.camera.position;
     return p.y - g.world.heightAt(p.x, p.z);
   });
   expect(clearance).toBeGreaterThanOrEqual(0.69);
@@ -126,11 +131,17 @@ test.describe('dotykové ovládání', () => {
     await page.locator('#btn-play').click();
     const speeds = await page.evaluate(() => {
       __freeze(true);
-      const p = __game.player, stick = document.getElementById('stick'), r = stick.getBoundingClientRect();
+      const p = __game.player,
+        stick = document.getElementById('stick'),
+        r = stick.getBoundingClientRect();
       const samples = [];
-      for (const [i, amount] of [0.35, 0.70, 0.84, 0.86, 1, 0].entries()) {
-        const touch = new Touch({ identifier: 1, target: stick, clientX: r.left + r.width / 2,
-          clientY: r.top + r.height / 2 * (1 - amount) });
+      for (const [i, amount] of [0.35, 0.7, 0.84, 0.86, 1, 0].entries()) {
+        const touch = new Touch({
+          identifier: 1,
+          target: stick,
+          clientX: r.left + r.width / 2,
+          clientY: r.top + (r.height / 2) * (1 - amount),
+        });
         const type = amount === 0 ? 'touchend' : i === 0 ? 'touchstart' : 'touchmove';
         stick.dispatchEvent(new TouchEvent(type, { changedTouches: [touch], cancelable: true }));
         __step(1 / 60, 65);

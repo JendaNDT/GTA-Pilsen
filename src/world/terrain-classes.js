@@ -14,7 +14,7 @@ const types = new Map([
   [LC.RAILWAY, 3],
   [LC.FARMLAND, 4],
   [LC.SAND, 5],
-  [LC.FOREST, 6]
+  [LC.FOREST, 6],
 ]);
 
 export function terrainClassMask(land, polygons, groups, x, z, size, pixels = 64) {

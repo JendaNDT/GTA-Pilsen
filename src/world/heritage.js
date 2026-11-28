@@ -6,7 +6,12 @@ import { outerTiles, buildOuterSite } from './dominanty/outer-sites.js';
 // Měřené městské dlaždice a vlastní model vodního hamru.
 import { canopyTile, stationMaterials, stationSurfaces, stationTile } from './station-building.js';
 import { alignTheatreTerrace, theatreMaterial, theatreSurfaces, theatreTile } from './theatre.js';
-import { modernTheatreGeometry, modernTheatreMaterial, modernTheatreSite, modernTheatreTile } from './modern-theatre.js';
+import {
+  modernTheatreGeometry,
+  modernTheatreMaterial,
+  modernTheatreSite,
+  modernTheatreTile,
+} from './modern-theatre.js';
 import { cathedralGeometry, cathedralHands, cathedralMaterial, cathedralTile } from './cathedral.js';
 import { museumGeometry, museumMaterial, museumTile } from './museum.js';
 import { hasSquareFronts, squareFrontGeometry, squareFrontMaterial } from './square-fronts.js';
@@ -34,7 +39,7 @@ const showNorthSquare = PARAMS.get('stity') !== 'puvodni';
 const showSynagogue = PARAMS.get('synagoga') !== 'puvodni';
 const stationTiles = new Set(PARAMS.get('pruceli') === 'puvodni' ? [] : [stationTile, canopyTile]);
 
-export const detailRequestLimit = () => QUALITY.groundTex === 256 ? 2 : 4;
+export const detailRequestLimit = () => (QUALITY.groundTex === 256 ? 2 : 4);
 
 function cityMesh(pack, prefix) {
   const src = pack[prefix + 'p'];
@@ -55,7 +60,7 @@ function cityMesh(pack, prefix) {
       geometry.setAttribute('aStreet', new THREE.BufferAttribute(pack.street, 4));
       geometry.setAttribute('aEntrance', new THREE.BufferAttribute(pack.entrances, 1));
     }
-    const win = Float32Array.from(pack.win, (v, i) => i % 3 === 2 ? v : v / 32);
+    const win = Float32Array.from(pack.win, (v, i) => (i % 3 === 2 ? v : v / 32));
     geometry.setAttribute('aWin', new THREE.BufferAttribute(win, 3));
   }
   geometry.setIndex(new THREE.BufferAttribute(pack[prefix + 'i'], 1));
@@ -86,22 +91,23 @@ export class Heritage {
       if (!this.buildingLists.has(ci)) this.buildingLists.set(ci, new Set(world.bChunks[ci]));
       return this.buildingLists.get(ci);
     };
-    for (const [ci, { replacements }] of this.cells) for (const i of replacements) {
-      const old = world.chunkIndex((world.bMinX[i] + world.bMaxX[i]) / 2, (world.bMinZ[i] + world.bMaxZ[i]) / 2);
-      if (old >= 0 && old !== ci) {
-        override(old).delete(i);
-        if (!moved.has(ci)) moved.set(ci, []);
-        moved.get(ci).push(i);
+    for (const [ci, { replacements }] of this.cells)
+      for (const i of replacements) {
+        const old = world.chunkIndex((world.bMinX[i] + world.bMaxX[i]) / 2, (world.bMinZ[i] + world.bMaxZ[i]) / 2);
+        if (old >= 0 && old !== ci) {
+          override(old).delete(i);
+          if (!moved.has(ci)) moved.set(ci, []);
+          moved.get(ci).push(i);
+        }
       }
-    }
     for (const [ci, buildings] of moved) {
       const group = override(ci);
       for (const i of buildings) group.add(i);
     }
-    if (showTheatre && manifest.tiles.some(tile=>tile[2]===theatreTile)) {
-      this.theatreTerrace=alignTheatreTerrace(world);
+    if (showTheatre && manifest.tiles.some((tile) => tile[2] === theatreTile)) {
+      this.theatreTerrace = alignTheatreTerrace(world);
     }
-    this.modernTheatre = PARAMS.get('noveDivadlo') === 'puvodni' ? null : modernTheatreSite(world,manifest);
+    this.modernTheatre = PARAMS.get('noveDivadlo') === 'puvodni' ? null : modernTheatreSite(world, manifest);
     const forge = world.buildingAt(FORGE.x, FORGE.z);
     this.forgeIndex = forge;
     this.forgeWorking = false;
@@ -109,8 +115,13 @@ export class Heritage {
     if (forge >= 0) this.replaced.add(forge);
     this.forgeChunk = world.chunkIndex(FORGE.x, FORGE.z);
     this.far = makeSurfaceMaterial(SURFACE.timber, { vertexColors: true });
-    this.streetGlass = makeSurfaceMaterial(SURFACE.glass, {vertexColors:true, transparent:true,
-      opacity:.30, depthWrite:false, side:THREE.DoubleSide});
+    this.streetGlass = makeSurfaceMaterial(SURFACE.glass, {
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
     this.cityFar = makeSurfaceMaterial(SURFACE.plaster, { vertexColors: true, side: THREE.DoubleSide });
     this.applyQuality();
   }
@@ -143,33 +154,54 @@ export class Heritage {
       this.fetching++;
       const tile = this.cells.get(ch.ci);
       const hasStreet = this.streets?.tiles.has(tile.name);
-      const customFacade = (this.iconsEnabled && !!sheets[tile.name]) || (showNorthSquare && (hasNorthSquare(tile.name) || hasSquareFronts(tile.name))) || stationTiles.has(tile.name) || (showSynagogue && tile.name === synagogueTile)
-        || (showMuseum && tile.name === museumTile)
-        || (showCathedral && tile.name === cathedralTile) || (showTownHall && tile.name === townHallTile) || (showTheatre && tile.name === theatreTile) || (this.modernTheatre && tile.name === modernTheatreTile);
-      loadCityTile(tile.name, controller.signal, hasStreet || customFacade).then(async (pack) => {
-        if (controller.signal.aborted) return;
-        const { version, cx, cz } = pack.header;
-        const n = pack.p?.length;
-        if (version === 1 && cx === tile.x && cz === tile.z && n && n % 3 === 0
-            && pack.n?.length === n && pack.c?.length === n && pack.win?.length === n
-            && pack.i?.length && pack.i.length % 3 === 0 && pack.roof?.length % 3 === 0) {
-          if (hasStreet) {
-            pack.scenery = [];
-            pack.entrances = new Float32Array(n / 3);
-            pack.street = await this.streets.forTile(tile.name, pack.fileHash, n / 3, pack.scenery, pack.entrances);
+      const customFacade =
+        (this.iconsEnabled && !!sheets[tile.name]) ||
+        (showNorthSquare && (hasNorthSquare(tile.name) || hasSquareFronts(tile.name))) ||
+        stationTiles.has(tile.name) ||
+        (showSynagogue && tile.name === synagogueTile) ||
+        (showMuseum && tile.name === museumTile) ||
+        (showCathedral && tile.name === cathedralTile) ||
+        (showTownHall && tile.name === townHallTile) ||
+        (showTheatre && tile.name === theatreTile) ||
+        (this.modernTheatre && tile.name === modernTheatreTile);
+      loadCityTile(tile.name, controller.signal, hasStreet || customFacade)
+        .then(async (pack) => {
+          if (controller.signal.aborted) return;
+          const { version, cx, cz } = pack.header;
+          const n = pack.p?.length;
+          if (
+            version === 1 &&
+            cx === tile.x &&
+            cz === tile.z &&
+            n &&
+            n % 3 === 0 &&
+            pack.n?.length === n &&
+            pack.c?.length === n &&
+            pack.win?.length === n &&
+            pack.i?.length &&
+            pack.i.length % 3 === 0 &&
+            pack.roof?.length % 3 === 0
+          ) {
+            if (hasStreet) {
+              pack.scenery = [];
+              pack.entrances = new Float32Array(n / 3);
+              pack.street = await this.streets.forTile(tile.name, pack.fileHash, n / 3, pack.scenery, pack.entrances);
+            }
+            if (!controller.signal.aborted) ch.cityData = pack;
           }
-          if (!controller.signal.aborted) ch.cityData = pack;
-        }
-      }).catch(() => {
-        // Při chybě zůstane na místě původní zástavba. Znovu se zkusí při návratu do dlaždice.
-      }).finally(() => {
-        this.fetching--;
-      });
+        })
+        .catch(() => {
+          // Při chybě zůstane na místě původní zástavba. Znovu se zkusí při návratu do dlaždice.
+        })
+        .finally(() => {
+          this.fetching--;
+        });
     }
   }
 
   roofHeight(x, z) {
-    if (Math.abs(x - FORGE.x) < 15 && Math.abs(z - FORGE.z) < 19) return forgeRoofHeight(this.world, this.forgeIndex, x, z);
+    if (Math.abs(x - FORGE.x) < 15 && Math.abs(z - FORGE.z) < 19)
+      return forgeRoofHeight(this.world, this.forgeIndex, x, z);
     const indexes = this.roofCells.get(this.world.chunkIndex(x, z));
     let top = -Infinity;
     if (indexes) for (const roofs of indexes) top = Math.max(top, roofs.heightAt(x, z));
@@ -193,7 +225,7 @@ export class Heritage {
     const buf = new Exterior();
     buildOuterSite(buf, this.world, sites);
     this.addExterior(buf.geometry(), owner.group, owner, sites[0].site.name);
-    owner.exteriorBuildings = new Set(sites.map(record => record.id));
+    owner.exteriorBuildings = new Set(sites.map((record) => record.id));
   }
 
   build(ci, owner) {
@@ -202,8 +234,13 @@ export class Heritage {
     if (!city && ci !== this.forgeChunk) return null;
     const group = new THREE.Group();
     group.name = city ? 'Měřené budovy Plzně' : 'Vodní hamr Dobřív';
-    const base = [], detail = [], wheels = [], night = [], roofChunks = [];
-    let roofs = null, exterior = null;
+    const base = [],
+      detail = [],
+      wheels = [],
+      night = [],
+      roofChunks = [];
+    let roofs = null,
+      exterior = null;
     const add = (geo, mat, layer) => {
       if (!geo) return null;
       const mesh = new THREE.Mesh(geo, mat);
@@ -219,15 +256,15 @@ export class Heritage {
       const geometry = cityMesh(pack, '');
       const sections = [...(pack.scenery ?? [])];
       if (showCathedral && entry.name === cathedralTile) {
-        const stone = cathedralGeometry(pack,geometry);
+        const stone = cathedralGeometry(pack, geometry);
         if (stone) {
           const material = cathedralMaterial();
-          add(stone,material).name = 'Katedrála sv. Bartoloměje';
+          add(stone, material).name = 'Katedrála sv. Bartoloměje';
           const hands = cathedralHands();
           hands.setTime(this.hour ?? 0);
           add(hands.geometry, material, detail).name = 'Hodiny katedrály';
           owner.cathedralClock = this.cathedralClock = hands;
-          owner.disposables.push(material,material.map);
+          owner.disposables.push(material, material.map);
         }
       }
       if (showMuseum && entry.name === museumTile) {
@@ -248,11 +285,13 @@ export class Heritage {
           this.clock = clock;
           owner.townHallClock = clock;
           group.add(clock);
-          owner.disposables.push(material, material.map, ...clock.children.map(hand => hand.geometry));
+          owner.disposables.push(material, material.map, ...clock.children.map((hand) => hand.geometry));
         }
       }
-      const north = showNorthSquare && hasNorthSquare(entry.name)
-        ? northSquareGeometry(entry.name, pack, geometry, QUALITY.heritageDetail) : null;
+      const north =
+        showNorthSquare && hasNorthSquare(entry.name)
+          ? northSquareGeometry(entry.name, pack, geometry, QUALITY.heritageDetail)
+          : null;
       if (showSynagogue && entry.name === synagogueTile) {
         const front = synagogueSurface(pack, geometry);
         if (front) {
@@ -267,7 +306,7 @@ export class Heritage {
           owner.facadeBuildings = new Set([this.theatreTerrace]);
           const material = theatreMaterial();
           add(theatre.geometry, material).name = 'Velké divadlo';
-          sections.push({id:'divadlo-zabradli', fixtures:theatre.fixtures, paving:[]});
+          sections.push({ id: 'divadlo-zabradli', fixtures: theatre.fixtures, paving: [] });
           owner.disposables.push(material, material.map);
         }
       }
@@ -297,12 +336,14 @@ export class Heritage {
           owner.disposables.push(material, material.map);
         }
       }
-      const layers = [{ solid:new SolidBuf(), ranges:[], material:this.cityFar },
-        { solid:new SolidBuf(), ranges:[], material:this.streetGlass }];
+      const layers = [
+        { solid: new SolidBuf(), ranges: [], material: this.cityFar },
+        { solid: new SolidBuf(), ranges: [], material: this.streetGlass },
+      ];
       for (const section of sections) {
         let fixtures = this.streetSections.get(section.id);
         if (!fixtures) {
-          fixtures = section.fixtures ?? section.items.flatMap(item => streetFixtures(item, this.world));
+          fixtures = section.fixtures ?? section.items.flatMap((item) => streetFixtures(item, this.world));
           this.streetSections.set(section.id, fixtures);
           const touched = new Set();
           for (const fixture of fixtures) {
@@ -317,14 +358,14 @@ export class Heritage {
         }
         for (const fixture of fixtures) {
           if (this.world.transitStops?.authoredIds.has(fixture.id)) continue;
-          const {solid,ranges} = layers[fixture.piece === 'sklo' ? 1 : 0];
+          const { solid, ranges } = layers[fixture.piece === 'sklo' ? 1 : 0];
           const start = solid.p.length;
           drawStreetFixture(solid, fixture, QUALITY.heritageDetail);
-          ranges.push({fixture, start, end:solid.p.length});
+          ranges.push({ fixture, start, end: solid.p.length });
         }
       }
       owner.streetVisuals = [];
-      for (const {solid,ranges,material} of layers) {
+      for (const { solid, ranges, material } of layers) {
         if (!ranges.length) continue;
         const props = solid.geometry();
         add(props, material, detail);
@@ -336,7 +377,7 @@ export class Heritage {
           measuredDetails(buf, this.world, entry.name);
           const mesh = this.addExterior(buf.geometry(), group, owner, 'Dominanty Plzně');
           mesh.geometry.computeBoundingBox();
-          exterior = {mesh, shell:geometry, nearCount:geometry.drawRange.count};
+          exterior = { mesh, shell: geometry, nearCount: geometry.drawRange.count };
         }
       }
       add(geometry, pack.street ? this.streetClose : this.cityClose, base);
@@ -357,11 +398,32 @@ export class Heritage {
       for (const i of entry.replacements) this.replaced.add(i);
       owner.cityData = null;
     } else {
-      buildForge(this.world, this.forgeIndex, this.close, this.far, this.water, add, { base, detail, wheels, night, group, disposables: owner.disposables });
+      buildForge(this.world, this.forgeIndex, this.close, this.far, this.water, add, {
+        base,
+        detail,
+        wheels,
+        night,
+        group,
+        disposables: owner.disposables,
+      });
     }
     owner.group.add(group);
-    const x = city ? entry.x : FORGE.x, z = city ? entry.z : FORGE.z;
-    return { group, base, detail, wheels, night, exterior, city, roofs, roofChunks, x, z, y: this.world.heightAt(x, z) };
+    const x = city ? entry.x : FORGE.x,
+      z = city ? entry.z : FORGE.z;
+    return {
+      group,
+      base,
+      detail,
+      wheels,
+      night,
+      exterior,
+      city,
+      roofs,
+      roofChunks,
+      x,
+      z,
+      y: this.world.heightAt(x, z),
+    };
   }
 
   dispose(ch) {
@@ -387,19 +449,26 @@ export class Heritage {
   }
 
   update(chunk, x, z, y = chunk.y) {
-    const distance = Math.hypot(Math.max(0, Math.abs(chunk.x - x) - (chunk.city ? CHUNK * 0.5 : 0)),
-      Math.max(0, Math.abs(chunk.z - z) - (chunk.city ? CHUNK * 0.5 : 0)), chunk.y - y);
+    const distance = Math.hypot(
+      Math.max(0, Math.abs(chunk.x - x) - (chunk.city ? CHUNK * 0.5 : 0)),
+      Math.max(0, Math.abs(chunk.z - z) - (chunk.city ? CHUNK * 0.5 : 0)),
+      chunk.y - y,
+    );
     if (chunk.exterior) {
-      const {mesh,shell,nearCount} = chunk.exterior;
-      const {min,max} = mesh.geometry.boundingBox;
-      const range = Math.hypot(Math.max(min.x-x,0,x-max.x),Math.max(min.z-z,0,z-max.z),Math.max(0,y-max.y));
+      const { mesh, shell, nearCount } = chunk.exterior;
+      const { min, max } = mesh.geometry.boundingBox;
+      const range = Math.hypot(
+        Math.max(min.x - x, 0, x - max.x),
+        Math.max(min.z - z, 0, z - max.z),
+        Math.max(0, y - max.y),
+      );
       // V dálce se původní měřená silueta vejde zpět do jediného volání za celou dlaždici.
       mesh.visible = range < (QUALITY.heritageDetail ? 400 : 265);
       mesh.castShadow = range < 145;
-      shell.setDrawRange(0,mesh.visible ? nearCount : shell.index.count);
+      shell.setDrawRange(0, mesh.visible ? nearCount : shell.index.count);
     }
     const near = distance < (QUALITY.heritageDetail ? 260 : 175);
-    const mat = chunk.city ? (near ? this.cityClose : this.cityFar) : (near ? this.close : this.far);
+    const mat = chunk.city ? (near ? this.cityClose : this.cityFar) : near ? this.close : this.far;
     for (const mesh of chunk.base) {
       mesh.material = chunk.city && near && mesh.geometry.hasAttribute('aStreet') ? this.streetClose : mat;
       if (chunk.city) mesh.castShadow = distance < 560;

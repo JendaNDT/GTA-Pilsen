@@ -18,18 +18,25 @@ export class CarFragments {
     mesh.position.copy(center);
     mesh.position.y -= height;
     mesh.position.applyQuaternion(mesh.quaternion).add(pose.position);
-    this.pending.push({mesh, vx: car.vx, vy: car.vy, vz: car.vz});
+    this.pending.push({ mesh, vx: car.vx, vy: car.vy, vz: car.vz });
   }
 
-  create({mesh, vx, vy, vz}) {
-    const { physics } = this, { bodies, Jolt } = physics;
+  create({ mesh, vx, vy, vz }) {
+    const { physics } = this,
+      { bodies, Jolt } = physics;
     const half = mesh.geometry.boundingBox.getSize(new Vector3()).multiplyScalar(0.5);
     this.vector.Set(Math.max(0.04, half.x), Math.max(0.04, half.y), Math.max(0.04, half.z));
-    const p = mesh.position, q = mesh.quaternion;
+    const p = mesh.position,
+      q = mesh.quaternion;
     this.position.Set(p.x, p.y, p.z);
     this.rotation.Set(q.x, q.y, q.z, q.w);
-    const settings = new Jolt.BodyCreationSettings(new Jolt.BoxShape(this.vector, 0.02),
-      this.position, this.rotation, Jolt.EMotionType_Dynamic, layers.DEBRIS);
+    const settings = new Jolt.BodyCreationSettings(
+      new Jolt.BoxShape(this.vector, 0.02),
+      this.position,
+      this.rotation,
+      Jolt.EMotionType_Dynamic,
+      layers.DEBRIS,
+    );
     settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
     settings.mMassPropertiesOverride.mMass = 12;
     const body = bodies.CreateBody(settings);
@@ -55,7 +62,8 @@ export class CarFragments {
 
   step(budget, focus) {
     for (const [body, mesh] of this.active) {
-      const p = body.GetPosition(), q = body.GetRotation();
+      const p = body.GetPosition(),
+        q = body.GetRotation();
       mesh.position.set(p.GetX(), p.GetY(), p.GetZ());
       mesh.quaternion.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW());
       if (budget && Math.hypot(mesh.position.x - focus.x, mesh.position.z - focus.z) > 160) {

@@ -6,18 +6,29 @@ import { POLICE_STATIONS, BORY_RELEASE } from '../../src/game/police-stations.js
 test('místa návratu leží na volné pěší ploše a služebnu v Rokycanech lze najít na mapě', async ({ page }) => {
   await page.goto(gameUrl('/?debug&quality=low'));
   await waitForGame(page);
-  const blocked = await page.evaluate(points => {
-    window.__freeze(true);
-    const g = window.__game, w = g.world;
-    return points.filter(({ x, z }) => {
-      g.chunks.update(x, z, 300, 40, w.groundY(x, z));
-      g.colliders.update(x, z);
-      const road = w.nearestRoad(x, z, 20, 13);
-      return !w.inBounds(x, z, 20) || w.blocked(x, z, 0.9) || w.buildingAt(x, z) >= 0 ||
-        w.isWater(x, z) || (road && road.dist < w.r.w[road.road] / 2 + 0.9) ||
-        w.blocksTramTrack(x, z, w.groundY(x, z), 0, 2, 2);
-    }).map(point => point.name);
-  }, [...POLICE_STATIONS, BORY_RELEASE]);
+  const blocked = await page.evaluate(
+    (points) => {
+      window.__freeze(true);
+      const g = window.__game,
+        w = g.world;
+      return points
+        .filter(({ x, z }) => {
+          g.chunks.update(x, z, 300, 40, w.groundY(x, z));
+          g.colliders.update(x, z);
+          const road = w.nearestRoad(x, z, 20, 13);
+          return (
+            !w.inBounds(x, z, 20) ||
+            w.blocked(x, z, 0.9) ||
+            w.buildingAt(x, z) >= 0 ||
+            w.isWater(x, z) ||
+            (road && road.dist < w.r.w[road.road] / 2 + 0.9) ||
+            w.blocksTramTrack(x, z, w.groundY(x, z), 0, 2, 2)
+          );
+        })
+        .map((point) => point.name);
+    },
+    [...POLICE_STATIONS, BORY_RELEASE],
+  );
   expect(blocked).toEqual([]);
   await page.click('#btn-play');
   await page.keyboard.press('m');
@@ -33,7 +44,7 @@ test('zatčení po srážce při prodlevě mezi hvězdami vede na Bory i po nač
   await page.evaluate(() => {
     window.__freeze(true);
     const g = window.__game;
-    const car = g.vehicles.cars.find(c => c.mode === 'parked');
+    const car = g.vehicles.cars.find((c) => c.mode === 'parked');
     g._enterCar(car);
     g.addWanted(2, 'Poškození veřejného majetku');
     const ped = g.peds.spawnAt(car.x, car.z + 2, 0);
@@ -64,7 +75,7 @@ test('zatčení po srážce při prodlevě mezi hvězdami vede na Bory i po nač
   expect(result.prison).toEqual([BORY_RELEASE.x, BORY_RELEASE.z, 'foot', 0, null]);
   expect(result.message).toContain('Věznice Bory');
   expect(result.message).toContain('Srazil jsi chodce');
-  const station = POLICE_STATIONS.find(s => s.name.includes('Rokycany, radnice'));
+  const station = POLICE_STATIONS.find((s) => s.name.includes('Rokycany, radnice'));
   expect(result.station).toEqual([station.x, station.z]);
   expect(result.arrests).toBe(2);
 });

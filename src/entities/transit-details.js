@@ -26,7 +26,7 @@ export function addTransitDisplay(mesh, length, ref, destination) {
       for (const side of [-1, 1]) {
         const board = new THREE.Mesh(displayGeometry, material);
         board.position.set(side * sign.sideX, sign.sideY, sign.sideZ);
-        board.rotation.y = side * Math.PI / 2;
+        board.rotation.y = (side * Math.PI) / 2;
         board.scale.set(0.52, 0.38, 1);
         mesh.add(board);
       }

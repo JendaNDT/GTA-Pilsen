@@ -1,6 +1,6 @@
 import { CABIN_SERVICES } from './game/tram-cabin.js';
 import { BIKE_LICENSE } from './game/bike-stations.js';
-import packageInfo from '../package.json' with {type:'json'};
+import packageInfo from '../package.json' with { type: 'json' };
 import { PhotoMode } from './game/photo-mode.js';
 import { loadJolt } from './physics/jolt.js';
 import { PhysicsWorld } from './physics/world.js';
@@ -22,7 +22,13 @@ import { createTrafficWaits } from './game/traffic-waits.js';
 import { initPerfPanel } from './game/perf-panel.js';
 import { QUALITY, IS_TOUCH, IS_MOBILE, DEBUG, PARAMS, refreshSavedGraphics } from './config.js';
 import { profilePixelRatio } from './world/image-quality.js';
-import { enterFullscreen, fullscreenOnPlay, fullscreenSupported, isFullscreen, toggleFullscreen } from './game/fullscreen.js';
+import {
+  enterFullscreen,
+  fullscreenOnPlay,
+  fullscreenSupported,
+  isFullscreen,
+  toggleFullscreen,
+} from './game/fullscreen.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -30,7 +36,8 @@ const loadText = $('loadtext');
 const bar = document.querySelector('#bar i');
 initializeRandom(PARAMS.get('seed'));
 
-const HELP_HTML = IS_TOUCH ? `
+const HELP_HTML = IS_TOUCH
+  ? `
   <h3>Ovládání na dotykové obrazovce</h3>
   <table>
     <tr><td>Páčka vlevo</td><td>chůze, zatáčení autem</td></tr>
@@ -42,7 +49,8 @@ const HELP_HTML = IS_TOUCH ? `
     <tr><td>🗺</td><td>mapa okolí (přibliž dvěma prsty, vyber místo a klepni na Navigovat sem)</td></tr>
     <tr><td>⛶</td><td>celá obrazovka (kde ji prohlížeč dovolí)</td></tr>
     <tr><td>Tah prstem</td><td>otáčení kamery</td></tr>
-  </table>` : `
+  </table>`
+  : `
   <h3>Ovládání</h3>
   <table>
     <tr><td>W A S D / šipky</td><td>chůze, řízení auta</td></tr>
@@ -143,16 +151,19 @@ const ABOUT_HTML = (meta, rendering) => `
   Hra spojuje zastávky s trasami z OpenStreetMap, zkracuje trasy na hranici mapy a převádí kalendář k místnímu použití.</p>
   <p>Česká hlášení jsou syntetizovaná pro hru pomocí Piperu.
   <a href="${import.meta.env.BASE_URL}audio/zdroje.txt" target="_blank" rel="noopener">Autoři a licence zvukových podkladů</a>.</p>
-  <p>Datum mapových dat OpenStreetMap: ${meta.osmTimestamp
-    ? `${new Date(meta.osmTimestamp).toLocaleString('cs-CZ', { timeZone: 'UTC' })} UTC`
-    : 'u této starší datové sady není doloženo'}.</p>
+  <p>Datum mapových dat OpenStreetMap: ${
+    meta.osmTimestamp
+      ? `${new Date(meta.osmTimestamp).toLocaleString('cs-CZ', { timeZone: 'UTC' })} UTC`
+      : 'u této starší datové sady není doloženo'
+  }.</p>
   <p>Povrchy a okna budov jsou stylizované, názvy ulic, podniků a zastávek jsou skutečné.
   Hra je nezávislý fanouškovský projekt a není oficiálním produktem města ani dopravního podniku.</p>
   <p>Inspirováno projektem HrejBrno.cz.</p>`;
 
 const guard = createCrashGuard();
 let releaseSaveLock, leaveGame;
-let departed = false, startupFailed = false;
+let departed = false,
+  startupFailed = false;
 
 function fail(error) {
   if (startupFailed) return;
@@ -175,11 +186,11 @@ function reportGlobalError(error) {
   console.error(entry.stack || entry.message);
 }
 
-addEventListener('error', event => reportGlobalError(event.error ?? event.message));
-addEventListener('unhandledrejection', event => reportGlobalError(event.reason));
+addEventListener('error', (event) => reportGlobalError(event.error ?? event.message));
+addEventListener('unhandledrejection', (event) => reportGlobalError(event.reason));
 
 const crashDialog = $('crash');
-crashDialog.addEventListener('cancel', event => event.preventDefault());
+crashDialog.addEventListener('cancel', (event) => event.preventDefault());
 $('crash-reload').addEventListener('click', () => location.reload());
 if (DEBUG) {
   $('crash-copy').addEventListener('click', async () => {
@@ -196,7 +207,8 @@ if (DEBUG) {
 function showCrash(errors) {
   if (DEBUG) {
     $('crash-errors').textContent = [
-      `Semínko ${getRandomSeed()}`, ...errors.map(error => error.stack || error.message),
+      `Semínko ${getRandomSeed()}`,
+      ...errors.map((error) => error.stack || error.message),
     ].join('\n\n');
     $('crash-details').hidden = false;
   }
@@ -208,31 +220,42 @@ addEventListener('pagehide', () => {
   leaveGame?.();
   releaseSaveLock?.();
 });
-addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
 
 async function boot() {
   const transfer = $('btn-transfer');
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('plzen-predani-hry') : null;
   transfer.onclick = () => channel?.postMessage('prevzit');
-  let canSave = true, onLockLost;
+  let canSave = true,
+    onLockLost;
   try {
-    releaseSaveLock = await acquireSaveLock(() => {
-      if (startupFailed) return;
-      loadText.textContent = 'Hra je otevřená v jiné kartě. Po jejím zavření zde načtu aktuální postup.';
-      transfer.hidden = !channel;
-    }, () => {
-      canSave = false;
-      onLockLost?.();
-    });
+    releaseSaveLock = await acquireSaveLock(
+      () => {
+        if (startupFailed) return;
+        loadText.textContent = 'Hra je otevřená v jiné kartě. Po jejím zavření zde načtu aktuální postup.';
+        transfer.hidden = !channel;
+      },
+      () => {
+        canSave = false;
+        onLockLost?.();
+      },
+    );
   } catch {
     canSave = false;
   }
-  if (departed || startupFailed) { releaseSaveLock?.(); return; }
+  if (departed || startupFailed) {
+    releaseSaveLock?.();
+    return;
+  }
   transfer.hidden = true;
   loadText.textContent = 'Načítám město…';
   refreshSavedGraphics();
   const renderer = new THREE.WebGPURenderer({
-    canvas, antialias: !IS_MOBILE, powerPreference: 'high-performance',
+    canvas,
+    antialias: !IS_MOBILE,
+    powerPreference: 'high-performance',
     forceWebGL: PARAMS.get('renderer') === 'webgl',
     trackTimestamp: DEBUG || PARAMS.get('adapt') !== '0',
   });
@@ -252,7 +275,9 @@ async function boot() {
   renderer.toneMappingExposure = 1.0;
 
   const [data, jolt] = await Promise.all([
-    loadAll(p => { bar.style.width = `${Math.round(p * 75)}%`; }),
+    loadAll((p) => {
+      bar.style.width = `${Math.round(p * 75)}%`;
+    }),
     loadJolt(),
   ]);
   if (startupFailed) return;
@@ -269,20 +294,31 @@ async function boot() {
   };
   if (!canSave) $('save-status').textContent = 'Prohlížeč nyní neumožňuje ukládání postupu.';
   const perf = DEBUG || PARAMS.get('adapt') !== '0' ? createFrameProfiler(game, { sampleEvery: DEBUG ? 1 : 16 }) : null;
-  const syncMouseLock = initInput(canvas, () =>
-    input.enabled && game.freeLook && (game.mode === 'foot' || game.cabin) && !game.activities.golf.ball && !game.activities.playingBowling && !game.activities.playingTargets && !game.mapOpen && !game.paused);
+  const syncMouseLock = initInput(
+    canvas,
+    () =>
+      input.enabled &&
+      game.freeLook &&
+      (game.mode === 'foot' || game.cabin) &&
+      !game.activities.golf.ball &&
+      !game.activities.playingBowling &&
+      !game.activities.playingTargets &&
+      !game.mapOpen &&
+      !game.paused,
+  );
   if (PARAMS.has('hour') || PARAMS.has('date')) {
     game.setClock(PARAMS.get('date'), PARAMS.has('hour') ? +PARAMS.get('hour') : game.hour);
   }
 
   loadText.textContent = 'Připravuji okolí do 1 km…';
-  await game.chunks.prepareStart(game.focus, QUALITY.view, fraction => {
+  await game.chunks.prepareStart(game.focus, QUALITY.view, (fraction) => {
     bar.style.width = `${80 + Math.round(fraction * 15)}%`;
   });
   if (startupFailed) return;
   game._updateCamera(0.016);
   const initialCamera = !game.hasSave && {
-    position: game.camera.position.clone(), rotation: game.camera.quaternion.clone()
+    position: game.camera.position.clone(),
+    rotation: game.camera.quaternion.clone(),
   };
   game.env.update(game.camera);
   loadText.textContent = 'Připravuji vykreslování…';
@@ -295,10 +331,10 @@ async function boot() {
   const up = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < 8; i++) {
     game.camera.quaternion.copy(facing);
-    game.camera.rotateOnWorldAxis(up, i * Math.PI / 4);
+    game.camera.rotateOnWorldAxis(up, (i * Math.PI) / 4);
     game.env.update(game.camera);
     game.render();
-    await new Promise(resolve => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     if (startupFailed) return;
   }
   await renderer.backend.device?.queue.onSubmittedWorkDone();
@@ -320,12 +356,15 @@ async function boot() {
   $('panel-about').innerHTML = ABOUT_HTML(data.meta, rendering);
   if (IS_TOUCH) $('touch').classList.remove('hidden');
 
-  let running = false, last = 0, firstPlay = true;
+  let running = false,
+    last = 0,
+    firstPlay = true;
   let testCrash = DEBUG ? PARAMS.get('chyba') : null;
   let playStartedAt = 0;
   const perfPanel = DEBUG ? initPerfPanel(perf, rendering, game, () => running && !game.mapOpen) : null;
   const menu = $('menu');
-  const timeInput = $('game-time'), clockStatus = $('clock-status');
+  const timeInput = $('game-time'),
+    clockStatus = $('clock-status');
   const showClock = () => {
     timeInput.value = formatTime(game.clock.seconds);
     clockStatus.textContent = game.clock.followsPrague ? 'Aktuální čas v Plzni' : 'Ručně nastavený čas';
@@ -344,12 +383,16 @@ async function boot() {
     if (guard.fatal) return;
     if (game.mapOpen) game.toggleMap(false);
     if (game.activities.playingTargets) game.activities.targets.hide();
-    running = false; input.enabled = false; game.paused = true;
+    running = false;
+    input.enabled = false;
+    game.paused = true;
     syncMouseLock();
     perfPanel?.close();
-    menu.classList.remove('hidden'); game.hud.show(false);
+    menu.classList.remove('hidden');
+    game.hud.show(false);
     $('btn-photo').disabled = game.activities.playingBowling || game.activities.playingTargets;
-    game.audio.suspend(); game.save();
+    game.audio.suspend();
+    game.save();
     input.pressed.clear();
     navigation.show(true);
   };
@@ -357,10 +400,15 @@ async function boot() {
     if (guard.fatal) return;
     // Prohlížeč dovolí celou obrazovku jen hned po kliknutí, proto dřív než cokoli dalšího.
     if (fullscreenOnPlay(game.fullscreenEnabled)) void enterFullscreen();
-    menu.classList.add('hidden'); game.hud.show(true);
-    running = true; input.enabled = true; game.paused = false; last = performance.now();
+    menu.classList.add('hidden');
+    game.hud.show(true);
+    running = true;
+    input.enabled = true;
+    game.paused = false;
+    last = performance.now();
     perf?.reset();
-    game.audio.start(); game.audio.resume();
+    game.audio.start();
+    game.audio.resume();
     if (game.activities.playingTargets) game.activities.targets.show();
     if (firstPlay) {
       playStartedAt = last;
@@ -372,12 +420,29 @@ async function boot() {
       firstPlay = false;
       if (!game.hasSave && !game.jobs.job && !game.shifts.active && !game.cabin) {
         game.hud.toast('Vítej v Plzni! Stojíš na náměstí Republiky.', 'big', 5000);
-        setTimeout(() => game.hud.toast(IS_TOUCH ? 'Tlačítkem F nastoupíš do auta, ✉ ti dá zakázku.' : 'Klávesou F nastoupíš do auta, J ti dá zakázku, M otevře mapu.', '', 7000), 1500);
+        setTimeout(
+          () =>
+            game.hud.toast(
+              IS_TOUCH
+                ? 'Tlačítkem F nastoupíš do auta, ✉ ti dá zakázku.'
+                : 'Klávesou F nastoupíš do auta, J ti dá zakázku, M otevře mapu.',
+              '',
+              7000,
+            ),
+          1500,
+        );
       } else if (game.activities.interrupted) {
-        game.hud.toast(game.activities.interruptedGolf ? 'Minigolf byl při načtení přerušen.'
-          : game.activities.interrupted.bowling ? 'Bowling byl při načtení přerušen.'
-          : game.activities.interrupted.targets ? 'Po načtení jsi zpět u terčů v Lobzích.'
-          : 'Zkušební trasa byla při načtení přerušena.', '', 5800);
+        game.hud.toast(
+          game.activities.interruptedGolf
+            ? 'Minigolf byl při načtení přerušen.'
+            : game.activities.interrupted.bowling
+              ? 'Bowling byl při načtení přerušen.'
+              : game.activities.interrupted.targets
+                ? 'Po načtení jsi zpět u terčů v Lobzích.'
+                : 'Zkušební trasa byla při načtení přerušena.',
+          '',
+          5800,
+        );
       } else if (game.bikes.interrupted) {
         game.hud.toast('Půjčené elektrokolo se vrátilo na výchozí stanoviště.', '', 5800);
       } else if (game.shifts.last?.state === 'interrupted' && game.shifts.last.note === 'Načtení uložené hry') {
@@ -399,33 +464,52 @@ async function boot() {
     }
   });
   const openPhoto = () => {
-    if (guard.fatal || game.graphicsBusy || game.mapOpen || game.activities.playingBowling || game.activities.playingTargets) return;
+    if (
+      guard.fatal ||
+      game.graphicsBusy ||
+      game.mapOpen ||
+      game.activities.playingBowling ||
+      game.activities.playingTargets
+    )
+      return;
     photoFromPlay = running;
-    running = false; input.enabled = false; game.paused = true;
+    running = false;
+    input.enabled = false;
+    game.paused = true;
     syncMouseLock();
     input.pressed.clear();
     game.audio.suspend();
-    game.hud.show(false); menu.classList.add('hidden');
-    photo.open(); last = performance.now();
+    game.hud.show(false);
+    menu.classList.add('hidden');
+    photo.open();
+    last = performance.now();
   };
   $('btn-photo').addEventListener('click', openPhoto);
-  for (const [id, setting] of [['sun-flare','flareEnabled'], ['motion-blur','motionEnabled']]) {
+  for (const [id, setting] of [
+    ['sun-flare', 'flareEnabled'],
+    ['motion-blur', 'motionEnabled'],
+  ]) {
     const control = $(id);
     control.checked = game[setting];
     control.addEventListener('change', () => {
       game[setting] = control.checked;
-      game.applyOptics(); game.save();
+      game.applyOptics();
+      game.save();
       if (!running && !game.graphicsBusy) game.render();
     });
   }
   $('btn-play').addEventListener('click', play);
   function boardFromMenu(trip) {
     const error = game.startCabinRide(trip);
-    if (error) { $('ride-feedback').textContent = error; return; }
+    if (error) {
+      $('ride-feedback').textContent = error;
+      return;
+    }
     play();
     game._updateCamera(0);
-    game.hud.toast(IS_TOUCH ? 'Páčkou projdi uličkou. U sedadla klepni na akci.'
-      : 'Klávesou W projdi uličkou, u sedadla stiskni F.');
+    game.hud.toast(
+      IS_TOUCH ? 'Páčkou projdi uličkou. U sedadla klepni na akci.' : 'Klávesou W projdi uličkou, u sedadla stiskni F.',
+    );
   }
   for (const service of CABIN_SERVICES) {
     const button = document.createElement('button');
@@ -442,19 +526,25 @@ async function boot() {
     $('ride-options').append(button);
   }
   // Celá obrazovka: po kliknutí na Hrát (volba v nastavení) a tlačítkem ⛶ ve hře.
-  const fullscreenButton = $('btn-fullscreen'), fullscreenChoice = $('fullscreen-play');
+  const fullscreenButton = $('btn-fullscreen'),
+    fullscreenChoice = $('fullscreen-play');
   const supported = fullscreenSupported();
   fullscreenButton.classList.toggle('hidden', !supported);
   $('fullscreen-setting').classList.toggle('hidden', !supported);
   fullscreenChoice.checked = game.fullscreenEnabled;
-  fullscreenChoice.addEventListener('change', () => { game.fullscreenEnabled = fullscreenChoice.checked; game.save(); });
+  fullscreenChoice.addEventListener('change', () => {
+    game.fullscreenEnabled = fullscreenChoice.checked;
+    game.save();
+  });
   const showFullscreen = () => {
     const on = isFullscreen();
     fullscreenButton.setAttribute('aria-pressed', on);
     fullscreenButton.title = on ? 'Zpět do okna' : 'Celá obrazovka';
   };
   for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, showFullscreen);
-  fullscreenButton.addEventListener('click', () => { void toggleFullscreen(); });
+  fullscreenButton.addEventListener('click', () => {
+    void toggleFullscreen();
+  });
   const updateWork = initWorkUI(game, play, () => navigation.refresh());
   updateWork();
   const navigation = initMenu(game, updateWork, showClock);
@@ -465,7 +555,7 @@ async function boot() {
     game.toggleMap(true);
     $('bigmap-canvas').focus({ preventScroll: true });
   };
-  document.addEventListener('keydown', event => {
+  document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || guard.fatal) return;
     if (event.code !== 'Escape' && !(mapFromPause && event.code === 'KeyM')) return;
     if (menu.classList.contains('hidden') && !mapFromPause) return;
@@ -477,7 +567,7 @@ async function boot() {
     else if (!navigation.back() && !firstPlay) play();
   });
   $('weather-mode').value = game.weather.mode;
-  $('weather-mode').addEventListener('change', event => game.setWeatherMode(event.target.value));
+  $('weather-mode').addEventListener('change', (event) => game.setWeatherMode(event.target.value));
   $('show-clock').checked = game.clockVisible;
   $('show-clock').addEventListener('change', (event) => game.setClockVisible(event.target.checked));
   showClock();
@@ -491,21 +581,36 @@ async function boot() {
   $('sound-enabled').addEventListener('change', (event) => game.setSoundEnabled(event.target.checked));
   const heliAssist = $('heli-assist');
   heliAssist.checked = game.heliAssist;
-  heliAssist.addEventListener('change', () => { game.heliAssist = heliAssist.checked; game.save(); });
+  heliAssist.addEventListener('change', () => {
+    game.heliAssist = heliAssist.checked;
+    game.save();
+  });
   const freeLook = $('free-look');
   freeLook.checked = game.freeLook;
   freeLook.disabled = !canvas.requestPointerLock;
-  freeLook.addEventListener('change', () => { game.freeLook = freeLook.checked; game.save(); });
+  freeLook.addEventListener('change', () => {
+    game.freeLook = freeLook.checked;
+    game.save();
+  });
   const steering = $('steering');
   steering.value = game.steering;
-  steering.addEventListener('change', () => { game.steering = steering.value; game.save(); });
-  const qualitySelect = $('graphics-quality'), qualityStatus = $('graphics-status');
+  steering.addEventListener('change', () => {
+    game.steering = steering.value;
+    game.save();
+  });
+  const qualitySelect = $('graphics-quality'),
+    qualityStatus = $('graphics-status');
   const showQuality = () => {
     qualitySelect.value = game.graphicsOverride ?? game.graphics.choice;
-    qualityStatus.textContent = qualitySelect.value === 'auto'
-      ? `Automatická předvolba · ${qualitySelect.querySelector(`option[value="${QUALITY.name}"]`).textContent}` : '';
+    qualityStatus.textContent =
+      qualitySelect.value === 'auto'
+        ? `Automatická předvolba · ${qualitySelect.querySelector(`option[value="${QUALITY.name}"]`).textContent}`
+        : '';
   };
-  game.onGraphicsChanged = () => { perf?.reset(); showQuality(); };
+  game.onGraphicsChanged = () => {
+    perf?.reset();
+    showQuality();
+  };
   showQuality();
   qualitySelect.addEventListener('change', async () => {
     qualitySelect.disabled = true;
@@ -516,13 +621,13 @@ async function boot() {
     qualitySelect.disabled = false;
   });
   $('particles-enabled').checked = game.particles.enabled;
-  $('particles-enabled').addEventListener('change', event => {
+  $('particles-enabled').addEventListener('change', (event) => {
     game.particles.enabled = event.target.checked;
     game.particles.mesh.visible = false;
     game.save();
   });
   $('falls-enabled').checked = game.falls.enabled;
-  $('falls-enabled').addEventListener('change', event => {
+  $('falls-enabled').addEventListener('change', (event) => {
     game.falls.enabled = event.target.checked;
     if (!game.falls.enabled) game.falls.limit(0);
     game.save();
@@ -531,7 +636,12 @@ async function boot() {
   $('orthophoto-enabled').checked = Boolean(game.chunks.orthophoto) && game.orthophotoEnabled;
   $('orthophoto-enabled').addEventListener('change', (event) => game.setOrthophotoEnabled(event.target.checked));
   $('btn-reset').addEventListener('click', () => {
-    if (!confirm('Opravdu začít od začátku? Smaže se celý uložený postup včetně peněz, auta, zakázek a objevených památek.')) return;
+    if (
+      !confirm(
+        'Opravdu začít od začátku? Smaže se celý uložený postup včetně peněz, auta, zakázek a objevených památek.',
+      )
+    )
+      return;
     if (game.clearSave()) location.reload();
     else alert('Postup se nepodařilo smazat. Zkus to znovu.');
   });
@@ -543,29 +653,34 @@ async function boot() {
     navigation.show(true);
     $('btn-map').focus({ preventScroll: true });
   });
-  $('minimap').addEventListener('click', () => { if (running) game.toggleMap(true); });
+  $('minimap').addEventListener('click', () => {
+    if (running) game.toggleMap(true);
+  });
   addEventListener('resize', () => {
     if (guard.fatal) return;
     game.resize();
     if (!running && !game.graphicsBusy) game.render();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && running) openMenu(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && running) openMenu();
+  });
   leaveGame = () => {
     if (!firstPlay && !guard.fatal) game.save();
     game.saveEnabled = false;
     channel?.close();
   };
-  if (channel) channel.onmessage = ({ data }) => {
-    if (data !== 'prevzit' || !game.saveEnabled || running || photo.active || game.graphicsBusy) return;
-    if (!firstPlay && !game.save()) return;
-    // Čekající karta má požadavek ve frontě. Stará stránka už nesmí znovu zapsat.
-    game.saveEnabled = false;
-    location.reload();
-  };
+  if (channel)
+    channel.onmessage = ({ data }) => {
+      if (data !== 'prevzit' || !game.saveEnabled || running || photo.active || game.graphicsBusy) return;
+      if (!firstPlay && !game.save()) return;
+      // Čekající karta má požadavek ve frontě. Stará stránka už nesmí znovu zapsat.
+      game.saveEnabled = false;
+      location.reload();
+    };
 
   const frame = (now) => {
     if (photo.active) {
-      photo.update(Math.min(.05, Math.max(0,(now - last) / 1000)));
+      photo.update(Math.min(0.05, Math.max(0, (now - last) / 1000)));
       last = now;
       return;
     }
@@ -591,7 +706,11 @@ async function boot() {
     }
     if (input.pressed.has('menu')) {
       input.pressed.delete('menu');
-      if (game.mapOpen) game.toggleMap(false); else { openMenu(); return; }
+      if (game.mapOpen) game.toggleMap(false);
+      else {
+        openMenu();
+        return;
+      }
     }
     if (perf) {
       perf.frame(dt, elapsed);
@@ -635,17 +754,27 @@ async function boot() {
     window.__perf = { summary: perf.summary, reset: perf.reset, renderStats: perf.renderStats };
     if (PARAMS.get('kolony') === '1') {
       game.trafficWaits = createTrafficWaits(game);
-      window.__kolony = minimum => game.trafficWaits.queues(minimum);
+      window.__kolony = (minimum) => game.trafficWaits.queues(minimum);
     }
     window.__play = play;
-    window.__step = (dt, n = 1) => { for (let i = 0; i < n; i++) game.update(dt); game.render(); };
-    window.__freeze = (b) => { running = !b; };
+    window.__step = (dt, n = 1) => {
+      for (let i = 0; i < n; i++) game.update(dt);
+      game.render();
+    };
+    window.__freeze = (b) => {
+      running = !b;
+    };
     window.__setClock = (date, hour) => game.setClock(date, hour);
-    window.__setInput = (steer, thr) => { input.debugSteer = steer; input.debugThr = thr; };
+    window.__setInput = (steer, thr) => {
+      input.debugSteer = steer;
+      input.debugThr = thr;
+    };
     window.__view = (x, y, z, tx, ty, tz) => {
-      game.camera.position.set(x, y, z); game.camera.lookAt(tx, ty, tz);
+      game.camera.position.set(x, y, z);
+      game.camera.lookAt(tx, ty, tz);
       game.postfx?.resetHistory();
-      game.env.update(game.camera); game.render();
+      game.env.update(game.camera);
+      game.render();
     };
   }
   window.__ready = true;

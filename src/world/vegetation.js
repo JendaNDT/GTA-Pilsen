@@ -15,7 +15,7 @@ import {
   varying,
   vec2,
   vec3,
-  vec4
+  vec4,
 } from 'three/tsl';
 import { SEASON_TINT, TREE_FRAME, TREE_PIVOT, TREE_TYPES, treeModel, treeSeason } from './tree-models.js';
 import { snowColor, snowDepth } from './weather-surfaces.js';
@@ -40,21 +40,26 @@ function resources() {
   if (assets) return assets;
   const leaf = attribute('foliage', 'float');
   const position = positionLocal.add(wind(positionLocal, positionGeometry.y));
-  const green = makeSurfaceMaterial(SURFACE.grass, { colorNode: vec4(snowColor(vertexColor().rgb), 1), positionNode: position });
+  const green = makeSurfaceMaterial(SURFACE.grass, {
+    colorNode: vec4(snowColor(vertexColor().rgb), 1),
+    positionNode: position,
+  });
   const deciduous = makeSurfaceMaterial(SURFACE.grass, {
     positionNode: position,
     colorNode: vec4(snowColor(vertexColor().rgb.mul(mix(vec3(1), seasonTint, leaf))), 1),
     opacityNode: season.equal(3).select(leaf.oneMinus(), 1),
-    alphaTest: 0.5
+    alphaTest: 0.5,
   });
   const atlas = new THREE.Texture();
-  graphicAsset('models/vegetation/stromy.png').then(blob => createImageBitmap(blob, {imageOrientation:'flipY'}))
-    .then(bitmap => {
+  graphicAsset('models/vegetation/stromy.png')
+    .then((blob) => createImageBitmap(blob, { imageOrientation: 'flipY' }))
+    .then((bitmap) => {
       atlas.image = bitmap;
       atlas.flipY = false;
       atlas.needsUpdate = true;
       assets.ready = true;
-    }).catch(() => {}); // Do načtení zůstávají v dálce jednoduché koruny.
+    })
+    .catch(() => {}); // Do načtení zůstávají v dálce jednoduché koruny.
   atlas.colorSpace = THREE.SRGBColorSpace;
   atlas.minFilter = THREE.LinearMipMapLinearFilter;
   const root = attribute('treeRoot', 'vec4'),
@@ -72,17 +77,15 @@ function resources() {
   const fx = encoded.x.add(encoded.y).mul(0.5),
     fz = encoded.x.sub(encoded.y).mul(0.5);
   const facing = vec3(fx, float(1).sub(fx.abs(), fz.abs()), fz).normalize();
-  const right = facing.y
-    .greaterThan(0.999)
-    .select(vec3(1, 0, 0), vec3(facing.z, 0, facing.x.negate()).normalize());
+  const right = facing.y.greaterThan(0.999).select(vec3(1, 0, 0), vec3(facing.z, 0, facing.x.negate()).normalize());
   const top = facing.cross(right);
   const offset = right.mul(positionGeometry.x).add(top.mul(positionGeometry.y)).mul(TREE_FRAME);
   const point = center.add(
     vec3(
       offset.x.mul(cs).add(offset.z.mul(sn)).mul(root.w),
       offset.y.mul(layout.y),
-      offset.z.mul(cs).sub(offset.x.mul(sn)).mul(root.w)
-    )
+      offset.z.mul(cs).sub(offset.x.mul(sn)).mul(root.w),
+    ),
   );
   const atlasCell = varying(vec2(layout.z.mul(5).add(frame.x), season.mul(5).add(frame.y)));
   const sample = texture(
@@ -91,16 +94,16 @@ function resources() {
       .add(
         uv()
           .mul(63 / 64)
-          .add(0.5 / 64)
+          .add(0.5 / 64),
       )
-      .div(20)
+      .div(20),
   );
   const far = makeSurfaceMaterial(SURFACE.grass, {
     positionNode: point,
     normalNode: transformNormalToView(vec3(0, 1, 0)),
-    colorNode: vec4(mix(sample.rgb, vec3(.78,.83,.87), snowDepth.mul(uv().y, .74)), sample.a),
+    colorNode: vec4(mix(sample.rgb, vec3(0.78, 0.83, 0.87), snowDepth.mul(uv().y, 0.74)), sample.a),
     alphaTest: 0.4,
-    side: THREE.DoubleSide
+    side: THREE.DoubleSide,
   });
   assets = { ready: false, geometries: TREE_TYPES.map((_, i) => treeModel(i)), green, deciduous, far };
   return assets;
@@ -122,11 +125,7 @@ export function vegetationBatch(rows) {
   const sphere = bounds.getBoundingSphere(new THREE.Sphere());
   const near = counts.map((count, type) => {
     if (!count) return null;
-    const m = new THREE.InstancedMesh(
-      shared.geometries[type],
-      type === 1 ? shared.green : shared.deciduous,
-      count
-    );
+    const m = new THREE.InstancedMesh(shared.geometries[type], type === 1 ? shared.green : shared.deciduous, count);
     m.castShadow = true;
     m.boundingSphere = sphere;
     return m;
@@ -145,8 +144,7 @@ export function vegetationBatch(rows) {
     hadAtlas;
   function update(x, z, tileDistance) {
     const band = tileDistance > 332 ? 'far' : tileDistance < 24 ? 'center' : 'border';
-    if (hadAtlas === shared.ready && zone === band && (band === 'far' || Math.hypot(x - lastX, z - lastZ) < 6))
-      return;
+    if (hadAtlas === shared.ready && zone === band && (band === 'far' || Math.hypot(x - lastX, z - lastZ) < 6)) return;
     lastX = x;
     lastZ = z;
     zone = band;
@@ -187,6 +185,6 @@ export function vegetationBatch(rows) {
     dispose() {
       for (const m of near) m?.dispose();
       geometry.dispose();
-    }
+    },
   };
 }

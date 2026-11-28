@@ -51,12 +51,20 @@ export class LampBodies {
     const { Jolt, bodies } = this.physics;
     const height = head ? 0.14 : lamp.height;
     const width = head ? lamp.head : 0.16;
-    this.position.Set(head ? lamp.lightX ?? lamp.x : lamp.x, lamp.y + (head ? lamp.height + height / 2 : height / 2),
-      head ? lamp.lightZ ?? lamp.z : lamp.z);
+    this.position.Set(
+      head ? (lamp.lightX ?? lamp.x) : lamp.x,
+      lamp.y + (head ? lamp.height + height / 2 : height / 2),
+      head ? (lamp.lightZ ?? lamp.z) : lamp.z,
+    );
     this.vector.Set(width / 2, height / 2, width / 2);
     const shape = head ? new Jolt.BoxShape(this.vector) : new Jolt.CylinderShape(height / 2, 0.1, 0.02);
-    const settings = new Jolt.BodyCreationSettings(shape, this.position, this.rotation,
-      loose ? Jolt.EMotionType_Dynamic : Jolt.EMotionType_Static, loose ? layers.DEBRIS : layers.BREAKABLE);
+    const settings = new Jolt.BodyCreationSettings(
+      shape,
+      this.position,
+      this.rotation,
+      loose ? Jolt.EMotionType_Dynamic : Jolt.EMotionType_Static,
+      loose ? layers.DEBRIS : layers.BREAKABLE,
+    );
     if (loose) {
       settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
       settings.mMassPropertiesOverride.mMass = head ? 5 : 45;
@@ -98,10 +106,11 @@ export class LampBodies {
 
   dispose() {
     for (const body of this.bodies.values()) this.remove(body);
-    for (const pieces of this.debris.values()) for (const { body, mesh } of pieces) {
-      this.scene.remove(mesh);
-      this.remove(body);
-    }
+    for (const pieces of this.debris.values())
+      for (const { body, mesh } of pieces) {
+        this.scene.remove(mesh);
+        this.remove(body);
+      }
     for (const value of [this.position, this.rotation, this.vector]) this.physics.Jolt.destroy(value);
   }
 
@@ -115,7 +124,8 @@ export class LampBodies {
     for (const [id, hit] of this.hits) {
       if (budget < 3 || this.physics.debris?.room(2) === false) break;
       this.hits.delete(id);
-      const lamp = this.nearby.get(id), body = this.bodies.get(id);
+      const lamp = this.nearby.get(id),
+        body = this.bodies.get(id);
       if (!lamp || !body || !this.registry.damage(id, 'broken', now)) continue;
       this.byBody.delete(body.GetID().GetIndexAndSequenceNumber());
       this.remove(body);
@@ -151,11 +161,13 @@ export class LampBodies {
         budget--;
       }
     }
-    for (const pieces of this.debris.values()) for (const { body, mesh } of pieces) {
-      const p = body.GetPosition(), q = body.GetRotation();
-      mesh.position.set(p.GetX(), p.GetY(), p.GetZ());
-      mesh.quaternion.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW());
-    }
+    for (const pieces of this.debris.values())
+      for (const { body, mesh } of pieces) {
+        const p = body.GetPosition(),
+          q = body.GetRotation();
+        mesh.position.set(p.GetX(), p.GetY(), p.GetZ());
+        mesh.quaternion.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW());
+      }
     return budget;
   }
 }

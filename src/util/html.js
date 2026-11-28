@@ -2,5 +2,5 @@ const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 
 // Pro text v HTML a hodnoty atributů v uvozovkách.
 export function escapeHtml(text) {
-  return String(text).replace(/[&<>"']/g, character => ENTITIES[character]);
+  return String(text).replace(/[&<>"']/g, (character) => ENTITIES[character]);
 }

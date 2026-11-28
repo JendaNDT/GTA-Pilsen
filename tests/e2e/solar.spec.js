@@ -31,8 +31,19 @@ test('E17 – hra rozloží světlo z oblohy a po západu svítí měsíc', { ta
     const dusk = env.day;
     const duskDate = env.date;
     env.setHour(22);
-    return { ready, states, minute, firstMinute, resting, dusk, duskDate, nightDate: env.date,
-      sky: env.sky.isSkyMesh, sun: env.sun.intensity, moon: env.moon.intensity };
+    return {
+      ready,
+      states,
+      minute,
+      firstMinute,
+      resting,
+      dusk,
+      duskDate,
+      nightDate: env.date,
+      sky: env.sky.isSkyMesh,
+      sun: env.sun.intensity,
+      moon: env.moon.intensity,
+    };
   });
 
   expect(result.sky).toBe(true);

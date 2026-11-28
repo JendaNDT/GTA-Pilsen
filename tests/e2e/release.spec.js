@@ -57,12 +57,21 @@ test('E12 – Krkavec, policejní pokuta a nákup s nízkým zůstatkem přímo 
   await page.getByRole('button', { name: 'Garáž', exact: true }).click();
   await expect(page.getByRole('button', { name: /Koupit malé auto/ })).toBeDisabled();
   const garage = await page.evaluate(() => {
-    const g = window.__game, before = localStorage.getItem('plzen-naplno-v1');
+    const g = window.__game,
+      before = localStorage.getItem('plzen-naplno-v1');
     const message = g.garage.perform('buy');
-    return { near: g.garage.near, money: g.money, message, owned: g.garage.owned,
-      unchanged: localStorage.getItem('plzen-naplno-v1') === before };
+    return {
+      near: g.garage.near,
+      money: g.money,
+      message,
+      owned: g.garage.owned,
+      unchanged: localStorage.getItem('plzen-naplno-v1') === before,
+    };
   });
   expect(garage).toMatchObject({ near: true, message: 'Na nákup nemáš dost peněz.', owned: null, unchanged: true });
   expect(garage.money).toBeLessThan(1350);
-  await info.attach('kontrolní scénáře', { body: JSON.stringify({ krkavec, police, garage }), contentType: 'application/json' });
+  await info.attach('kontrolní scénáře', {
+    body: JSON.stringify({ krkavec, police, garage }),
+    contentType: 'application/json',
+  });
 });

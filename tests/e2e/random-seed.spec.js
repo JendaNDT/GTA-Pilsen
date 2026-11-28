@@ -15,7 +15,9 @@ test('ladicí výstupy uvádějí semínko hry', async ({ page }) => {
   await page.getByRole('button', { name: 'Měření' }).click();
   await expect(page.getByRole('textbox', { name: 'Výsledky měření výkonu' })).toHaveValue(/Semínko 42/);
   await page.evaluate(() => {
-    window.__game.jobs.update = () => { throw new Error('Zkušební chyba se semínkem'); };
+    window.__game.jobs.update = () => {
+      throw new Error('Zkušební chyba se semínkem');
+    };
   });
 
   const dialog = page.locator('#crash');

@@ -15,15 +15,13 @@ test('E24 – detailní povrchy budov se načtou a vykreslí na střední předv
     () =>
       performance
         .getEntriesByType('resource')
-        .filter((r) => /\/textures\/facades\/(barva|povrch)\.webp/.test(r.name) && r.responseEnd).length === 2
+        .filter((r) => /\/textures\/facades\/(barva|povrch)\.webp/.test(r.name) && r.responseEnd).length === 2,
   );
   const data = await page.evaluate(async () => {
     const g = __game;
     __freeze(true);
     const map = g.world.buildingMaterials;
-    const ch = [...g.chunks.chunks.values()].find((ch) =>
-      ch.regularBuildings?.geometry.getAttribute('buildingLayer')
-    );
+    const ch = [...g.chunks.chunks.values()].find((ch) => ch.regularBuildings?.geometry.getAttribute('buildingLayer'));
     const geo = ch.regularBuildings.geometry,
       layer = geo.getAttribute('buildingLayer');
     const p = geo.getAttribute('position'),
@@ -35,7 +33,7 @@ test('E24 – detailní povrchy budov se načtou a vykreslí na střední předv
       p.getZ(idx) + n.getZ(idx) * 6,
       p.getX(idx),
       p.getY(idx) + 1.5,
-      p.getZ(idx)
+      p.getZ(idx),
     );
     for (let i = 0; i < 4; i++) {
       await new Promise(requestAnimationFrame);
@@ -47,7 +45,7 @@ test('E24 – detailní povrchy budov se načtou a vykreslí na střední předv
       positions: p.count,
       layers: layer.count,
       roof: layer.array.some((v) => v >= 7),
-      normal: !!g.chunks.paintedBuildings.normalNode
+      normal: !!g.chunks.paintedBuildings.normalNode,
     };
   });
   expect(data.tagged).toBeGreaterThan(0);

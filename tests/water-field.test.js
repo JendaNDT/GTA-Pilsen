@@ -13,7 +13,7 @@ test('vodní pole zachová směr toku, klid vedlejšího rybníka, mělčinu a h
     lCls: [0],
     lStart: [0, 2],
     lx: [-400, 1200],
-    lz: [160, 160]
+    lz: [160, 160],
   };
   const field = (x) => waterField(land, [0, 1], [0], [[31.5, 15.5]], x, 0, 64, 64);
   const pixel = (tile, x, z) => [...tile.subarray((z * 64 + x) * 4, (z * 64 + x) * 4 + 4)];

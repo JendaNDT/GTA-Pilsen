@@ -38,7 +38,7 @@ export function updateCarWheels(car, dt, physical, lag) {
     state.roll = physical[0].GetRotationAngle();
   } else {
     if (car.mode === 'parked' && !state.wasMoving) return;
-    state.roll = (state.roll + car.speed * dt / state.wheelR) % (2 * Math.PI);
+    state.roll = (state.roll + (car.speed * dt) / state.wheelR) % (2 * Math.PI);
   }
   state.wasMoving = car.mode !== 'parked';
   setWheelMatrices(wheels, -car.steer, state.roll, physical, lag);

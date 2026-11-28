@@ -1,5 +1,24 @@
 import * as THREE from 'three/webgpu';
-import { Fn, If, float, uniform, int, smoothstep, convertToTexture, materialReference, mix, mrt, normalView, output, pass, renderOutput, texture3D, vec3, vec4, velocity } from 'three/tsl';
+import {
+  Fn,
+  If,
+  float,
+  uniform,
+  int,
+  smoothstep,
+  convertToTexture,
+  materialReference,
+  mix,
+  mrt,
+  normalView,
+  output,
+  pass,
+  renderOutput,
+  texture3D,
+  vec3,
+  vec4,
+  velocity,
+} from 'three/tsl';
 import { godrays } from 'three/addons/tsl/display/GodraysNode.js';
 import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
 import { motionBlur } from 'three/addons/tsl/display/MotionBlur.js';
@@ -22,9 +41,18 @@ function buffers(waterReflections) {
   // Průhledné lampy a značky se přimíchají pouze do barvy. Normála a pohyb
   // mají odpovídat ploše, která zapsala do hloubky.
   const alpha = materialReference('depthWrite', 'bool').select(1, 0);
-  const water = waterReflections ? Fn(builder => builder.material.waterField
-    ? smoothstep(0.35, 0.65, materialReference('map', 'texture').a).oneMinus() : float(0))() : 0;
-  const targets = mrt({ output, normal: vec4(normalView.mul(alpha), alpha), velocity: vec4(velocity.mul(alpha), water, alpha) });
+  const water = waterReflections
+    ? Fn((builder) =>
+        builder.material.waterField
+          ? smoothstep(0.35, 0.65, materialReference('map', 'texture').a).oneMinus()
+          : float(0),
+      )()
+    : 0;
+  const targets = mrt({
+    output,
+    normal: vec4(normalView.mul(alpha), alpha),
+    velocity: vec4(velocity.mul(alpha), water, alpha),
+  });
   const retainSurface = new THREE.BlendMode(THREE.NormalBlending);
   targets.setBlendMode('normal', retainSurface);
   targets.setBlendMode('velocity', retainSurface);
@@ -44,7 +72,8 @@ export class PostFX {
     this.scenePass.name = 'Obraz hry';
     this.oncePerDraw(this.scenePass);
     this.color = this.scenePass.getTextureNode();
-    this.exposure = QUALITY.shadowCascades > 0 && PARAMS.get('exposure') !== '0' ? new EyeAdaptation(renderer, this.color) : null;
+    this.exposure =
+      QUALITY.shadowCascades > 0 && PARAMS.get('exposure') !== '0' ? new EyeAdaptation(renderer, this.color) : null;
     this.depth = this.scenePass.getTextureNode('depth');
     this.pipeline = new THREE.RenderPipeline(renderer);
     this.pipeline.outputColorTransform = false;
@@ -82,7 +111,7 @@ export class PostFX {
       }
       if (reflectWater) {
         const mask = this.velocity.b;
-        const reflection = ssr(this.color, this.depth, this.normal, {camera, metalnessNode: mask});
+        const reflection = ssr(this.color, this.depth, this.normal, { camera, metalnessNode: mask });
         reflection.resolutionScale = 0.5;
         reflection.maxDistance.value = 85;
         reflection.thickness.value = 0.8;
@@ -102,7 +131,7 @@ export class PostFX {
       image = Fn(() => {
         const color = resolved.toVar();
         If(this.motion, () => {
-          color.assign(motionBlur(resolved, this.velocity.xy.mul(.55), int(7)));
+          color.assign(motionBlur(resolved, this.velocity.xy.mul(0.55), int(7)));
         });
         return color;
       })();
@@ -111,7 +140,7 @@ export class PostFX {
     }
 
     if (QUALITY.shadowCascades > 0 && PARAMS.get('bloom') !== '0') {
-      this.glow = bloom(image, mix(0.10, 0.48, env.night), 0.32, mix(1.60, 0.30, env.night));
+      this.glow = bloom(image, mix(0.1, 0.48, env.night), 0.32, mix(1.6, 0.3, env.night));
       this.glow.smoothWidth.value = 0.14;
       this.effects.push(this.glow);
       image = vec4(image.rgb.add(this.glow.rgb), image.a);
@@ -122,12 +151,12 @@ export class PostFX {
       this.rayLight = new THREE.DirectionalLight();
       const rays = godrays(this.depth, camera, this.rayLight);
       rays.raymarchSteps.value = 20;
-      rays.resolutionScale = .25;
-      rays.density.value = .025;
-      rays.maxDensity.value = .28;
+      rays.resolutionScale = 0.25;
+      rays.density.value = 0.025;
+      rays.maxDensity.value = 0.28;
       this.effects.push(rays);
       this.rays = rays;
-      image = vec4(image.rgb.add(vec3(.55,.38,.19).mul(rays.r, env.night.oneMinus())), image.a);
+      image = vec4(image.rgb.add(vec3(0.55, 0.38, 0.19).mul(rays.r, env.night.oneMinus())), image.a);
     }
     const toneMapping = PARAMS.get('tone') === 'agx' ? THREE.AgXToneMapping : THREE.ACESFilmicToneMapping;
     this.toned = renderOutput(image, toneMapping, THREE.LinearSRGBColorSpace);
@@ -214,7 +243,7 @@ export class PostFX {
     }
     if (this.photoPipeline) return;
     this.photoInput = convertToTexture(this.displayColor);
-    this.photoDOF = dof(this.photoInput, this.scenePass.getViewZNode(), this.photoFocus, .07, 3);
+    this.photoDOF = dof(this.photoInput, this.scenePass.getViewZNode(), this.photoFocus, 0.07, 3);
     this.photoPipeline = new THREE.RenderPipeline(this.renderer);
     this.photoPipeline.outputColorTransform = false;
     this.photoPipeline.outputNode = renderOutput(this.photoDOF, THREE.NoToneMapping, THREE.SRGBColorSpace);
@@ -231,7 +260,11 @@ export class PostFX {
     const weights = env.colorGrade.value;
     if (!this.grade || this.lastGrade.equals(weights)) return;
     this.lastGrade.copy(weights);
-    blendLutData(this.grade.image.data, this.luts.map(({ data }) => data), weights.toArray());
+    blendLutData(
+      this.grade.image.data,
+      this.luts.map(({ data }) => data),
+      weights.toArray(),
+    );
     this.grade.needsUpdate = true;
   }
 
@@ -239,8 +272,12 @@ export class PostFX {
     this.updateGrade();
     const { position, quaternion } = this.camera;
     if (this.temporal) {
-      if (this.hasPreviousCamera && (position.distanceToSquared(this.lastPosition) > 25 ** 2
-        || Math.abs(quaternion.dot(this.lastRotation)) < Math.cos(Math.PI / 8))) this.resetHistory();
+      if (
+        this.hasPreviousCamera &&
+        (position.distanceToSquared(this.lastPosition) > 25 ** 2 ||
+          Math.abs(quaternion.dot(this.lastRotation)) < Math.cos(Math.PI / 8))
+      )
+        this.resetHistory();
       this.lastPosition.copy(position);
       this.lastRotation.copy(quaternion);
       this.hasPreviousCamera = true;
@@ -266,6 +303,8 @@ export function createPostFX(renderer, scene, camera, world, environment) {
   const webgpu = renderer.backend.isWebGPUBackend;
   const gl = webgpu ? null : renderer.backend.getContext();
   if (gl && !gl.getExtension('EXT_color_buffer_float')) return null;
-  const independentBlending = webgpu ? !renderer.backend.compatibilityMode : Boolean(gl.getExtension('OES_draw_buffers_indexed'));
+  const independentBlending = webgpu
+    ? !renderer.backend.compatibilityMode
+    : Boolean(gl.getExtension('OES_draw_buffers_indexed'));
   return new PostFX(renderer, scene, camera, world, independentBlending, environment);
 }

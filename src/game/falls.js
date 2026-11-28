@@ -32,13 +32,17 @@ export class Falls {
 
   sync(actor, doll, mesh) {
     for (let i = 0; i < doll.links.length; i++) {
-      const body = doll.links[i], pos = body.GetPosition(), q = body.GetRotation();
+      const body = doll.links[i],
+        pos = body.GetPosition(),
+        q = body.GetRotation();
       const limb = mesh.children[i];
       limb.position.set(pos.GetX(), pos.GetY(), pos.GetZ());
       limb.quaternion.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW());
     }
     const root = mesh.children[0].position;
-    actor.x = root.x; actor.y = root.y; actor.z = root.z;
+    actor.x = root.x;
+    actor.y = root.y;
+    actor.z = root.z;
   }
 
   step(dt) {
@@ -60,13 +64,18 @@ export class Falls {
       }
       doll.update(dt);
       this.sync(actor, doll, mesh);
-      const ready = actor === this.game.player
-        ? doll.age >= 3.6 || (doll.age >= 2 && doll.rest > 0.25) : doll.rest >= 3;
+      const ready =
+        actor === this.game.player ? doll.age >= 3.6 || (doll.age >= 2 && doll.rest > 0.25) : doll.rest >= 3;
       if (ready) {
         const floor = this.game.colliders.exitHeight(actor.x, actor.z, actor.y);
-        entry.rise = { time: 0, floor, cos: Math.cos(actor.yaw), sin: Math.sin(actor.yaw),
+        entry.rise = {
+          time: 0,
+          floor,
+          cos: Math.cos(actor.yaw),
+          sin: Math.sin(actor.yaw),
           rotation: new Quaternion(0, Math.sin(actor.yaw / 2), 0, Math.cos(actor.yaw / 2)),
-          from: mesh.children.map(limb => ({ position: limb.position.clone(), rotation: limb.quaternion.clone() })) };
+          from: mesh.children.map((limb) => ({ position: limb.position.clone(), rotation: limb.quaternion.clone() })),
+        };
         doll.dispose();
       }
     }
@@ -88,8 +97,10 @@ export class Falls {
     } else {
       // Při uvolnění limitu může být nejstarší chodec ještě ve vzduchu.
       actor.y = game.world.surfaceAt(actor.x, actor.z, y + 0.35);
-      actor.state = 'flee'; actor.timer = 4;
-      actor.fx = Math.sin(actor.yaw); actor.fz = Math.cos(actor.yaw);
+      actor.state = 'flee';
+      actor.timer = 4;
+      actor.fx = Math.sin(actor.yaw);
+      actor.fz = Math.cos(actor.yaw);
       actor.mesh.position.set(actor.x, actor.y, actor.z);
       actor.mesh.rotation.set(0, actor.yaw, 0);
     }

@@ -15,8 +15,8 @@ export class MapView {
   resize(width, height) {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
-    this.fit = .9 * Math.min(this.width / (this.area.maxX - this.area.minX),
-      this.height / (this.area.maxZ - this.area.minZ));
+    this.fit =
+      0.9 * Math.min(this.width / (this.area.maxX - this.area.minX), this.height / (this.area.maxZ - this.area.minZ));
     // Měřítko přehledu malé oblasti může překročit běžný strop přiblížení.
     if (this.scale) this.scale = clamp(this.scale, this.fit, Math.max(this.fit, 6));
   }
@@ -24,7 +24,7 @@ export class MapView {
   home(x, z) {
     this.x = x;
     this.z = z;
-    this.scale = clamp(Math.min(this.width, this.height) / 650, .55, 1.35);
+    this.scale = clamp(Math.min(this.width, this.height) / 650, 0.55, 1.35);
   }
 
   overview() {
@@ -34,13 +34,11 @@ export class MapView {
   }
 
   world(u, v) {
-    return { x: this.x + (u - this.width / 2) / this.scale,
-      z: this.z + (v - this.height / 2) / this.scale };
+    return { x: this.x + (u - this.width / 2) / this.scale, z: this.z + (v - this.height / 2) / this.scale };
   }
 
   screen(x, z) {
-    return [(x - this.x) * this.scale + this.width / 2,
-      (z - this.z) * this.scale + this.height / 2];
+    return [(x - this.x) * this.scale + this.width / 2, (z - this.z) * this.scale + this.height / 2];
   }
 
   move(dx, dy) {

@@ -3,18 +3,22 @@ import { gameUrl } from './game-url.js';
 
 async function overitCelouObrazovku(page, zapnuta) {
   // Prohlížeč může změnit režim o snímek dříve, než hře doručí fullscreenchange.
-  await expect.poll(() => page.evaluate(() => {
-    const tlacitko = document.getElementById('btn-fullscreen');
-    return {
-      celaObrazovka: Boolean(document.fullscreenElement),
-      stisknuto: tlacitko.getAttribute('aria-pressed'),
-      napoveda: tlacitko.title,
-    };
-  })).toEqual({
-    celaObrazovka: zapnuta,
-    stisknuto: String(zapnuta),
-    napoveda: zapnuta ? 'Zpět do okna' : 'Celá obrazovka',
-  });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const tlacitko = document.getElementById('btn-fullscreen');
+        return {
+          celaObrazovka: Boolean(document.fullscreenElement),
+          stisknuto: tlacitko.getAttribute('aria-pressed'),
+          napoveda: tlacitko.title,
+        };
+      }),
+    )
+    .toEqual({
+      celaObrazovka: zapnuta,
+      stisknuto: String(zapnuta),
+      napoveda: zapnuta ? 'Zpět do okna' : 'Celá obrazovka',
+    });
 }
 
 test('po kliknutí na Hrát běží hra přes celou obrazovku a tlačítko ⛶ ji přepíná', async ({ page }) => {
