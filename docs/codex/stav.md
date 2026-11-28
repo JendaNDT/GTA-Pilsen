@@ -19,8 +19,13 @@ dotykového ovládání a uložení předvolby. Před úpravou a po ní vyšlo s
 kontrol konfigurace ve WebGL 2. Pokryly počítač, emulovaný telefon a tablet,
 starší uloženou hru, uloženou automatiku a přednost hodnot z adresy.
 
-Další je krok 3, založení společných funkcí pro omezení čísel a ošetření textu.
-Potom následuje náhrada místních kopií, kontrola stylu, úprava zápisu a aktualizace Vite.
+Krok 3 přidal společné funkce `clamp`, `clamp01` a `escapeHtml` do `src/util/`.
+Čtyři nové zkoušky pokrývají číselné meze, převod hodnoty na text a ošetření
+pěti zvláštních znaků HTML. Prošlo všech 465 zkoušek JavaScriptu. Všech
+835 souborů produkčního sestavení se shoduje po bajtech s krokem 2.
+
+Další je krok 4, náhrada místních funkcí pro omezení čísel a ověření otisku simulace.
+Potom následuje sjednocení ošetření textu, kontrola stylu, úprava zápisu a aktualizace Vite.
 
 # Oprava kolony na Americké
 
