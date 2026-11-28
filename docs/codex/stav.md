@@ -1,3 +1,18 @@
+# E87 · Úklid kódu a pravidla stylu
+
+Větev `etapa/E87` navazuje na opravu Americké `c5090f9` a otisk simulace E86.
+V kroku 1 přibyl nástroj pro měření kódu a výchozí výpis z revize auditu `3d79342`.
+Výpis se při opakování shodoval po bajtech. Potvrdil 32 funkcí delších než
+100 řádků a 27 funkcí s více než 50 rozhodovacími větvemi.
+[Zadání](E87.md) · [Srovnání s auditem a postup měření](../E87/mereni-kodu.md)
+
+Prošlo čisté nainstalování závislostí, 461 zkoušek JavaScriptu, produkční
+sestavení a 34 zkoušek Pythonu s jednou přeskočenou. Minutový otisk simulace
+a čitelnost nabídek včetně O hře prošly ve WebGL 2 i WebGPU.
+
+Další je krok 2, načtení konfigurace v rychlých testech bez náhražek prohlížeče.
+Potom následují společné pomocné funkce, kontrola stylu, úprava zápisu a aktualizace Vite.
+
 # Oprava kolony na Americké
 
 Na větvi `codex/oprava-kolony-americka` z revize E86 `803325e` dá auto před

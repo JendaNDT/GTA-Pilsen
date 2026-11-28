@@ -19,9 +19,11 @@
     "three": "0.187.0"
   },
   "devDependencies": {
-    "vite": "^8.3.8",
     "@playwright/test": "^1.65.1",
-    "picomatch": "file:vendor/picomatch"
+    "acorn": "8.19.0",
+    "acorn-walk": "8.3.5",
+    "picomatch": "file:vendor/picomatch",
+    "vite": "^8.3.8"
   },
   "overrides": {
     "picomatch": "$picomatch"
