@@ -30,8 +30,15 @@ ověřený stejný strop přiblížení při zvětšování i změně velikosti 
 Prošlo 466 zkoušek JavaScriptu, produkční sestavení a šest zkoušek v Chromiu.
 Otisk simulace odpovídal referenci ve WebGL 2 i WebGPU.
 
-V kroku 4 zbývá převést vozidla, pohyb hráče a řízení provozu. Potom následuje
-sjednocení ošetření textu, kontrola stylu, úprava zápisu a aktualizace Vite.
+Druhá skupina převedla vozidla, pohyb hráče, kameru, řízení provozu a směny MHD.
+V herním kódu zůstala jedna definice `clamp` a jedna `clamp01`. Porovnání řízení
+vozidel před a po úpravě dalo shodný výsledek pro všech 500 zkoušených kombinací.
+Prošlo všech 466 zkoušek JavaScriptu, produkční sestavení a všech 18 závěrečných
+zkoušek v Chromiu. Minutový otisk odpovídal původní referenci ve WebGL 2 i WebGPU.
+V obou režimech prošla i zkouška přednosti linky 20 při odbočení z Americké.
+
+Další je krok 5, sjednocení ošetření textu v herním rozhraní. Pak následuje
+kontrola stylu, úprava zápisu a aktualizace Vite.
 
 # Oprava kolony na Americké
 

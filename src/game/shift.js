@@ -1,10 +1,10 @@
 import { GameClock, formatTime } from './clock.js';
 import { shiftName, shiftOffers, shiftResult, shiftStops, SHIFT_LEAD, SHIFT_TYPES } from './shift-plans.js';
 import { STOP_DWELL } from './timetable.js';
+import { clamp } from '../util/math.js';
 
 const STOP_RANGE = 4.5;
 const STOP_SPEED = 0.28;
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const text = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 // Zrychlení vozu ve směru kolejí nebo jízdního pruhu. Přilnavost omezuje sílu na obvodu kol.

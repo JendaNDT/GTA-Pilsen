@@ -54,8 +54,8 @@ import { TrafficRhythm } from './traffic-rhythm.js';
 import { readSave, SAVE_KEY } from './save-data.js';
 import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
 import { profilePixelRatio } from '../world/image-quality.js';
+import { clamp } from '../util/math.js';
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const _road = {};
 const _v = new THREE.Vector3();
 const START = { x: -42, z: 52 };

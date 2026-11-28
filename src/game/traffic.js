@@ -2,6 +2,7 @@ import { sectionPose, TRANSIT_STOP_DECELERATION } from './transit-path.js';
 import { nextLaneOffset } from './bus-departure.js';
 import { breakableId } from '../physics/breakables.js';
 import { COLL_CELL, CROSSING_HALF_WIDTH, RF } from '../config.js';
+import { clamp } from '../util/math.js';
 
 const cell = (x, z) => Math.floor(x / COLL_CELL) * 8192 + Math.floor(z / COLL_CELL);
 const STOP_DECELERATION = 5.5;
@@ -9,7 +10,6 @@ const stopDistance = (distance, dt) => {
   const remaining = Math.max(0, distance);
   return Math.min(Math.sqrt(2 * STOP_DECELERATION * remaining), dt > 0 ? remaining / dt : Infinity);
 };
-const clamp = (x, hi) => Math.max(0, Math.min(hi, x));
 const exitStart = {}, exitEnd = {}, crossingStart = {}, crossingEnd = {};
 
 function addTo(map, key, entry) {
@@ -253,7 +253,7 @@ export class Traffic {
       const dx = w.rpx[p + 1] - ax, dz = w.rpz[p + 1] - az;
       const length = Math.hypot(dx, dz);
       if (length < 0.05) continue;
-      const t = clamp(((x - ax) * dx + (z - az) * dz) / (length * length), 1);
+      const t = clamp(((x - ax) * dx + (z - az) * dz) / (length * length), 0, 1);
       const cx = ax + dx * t, cz = az + dz * t;
       let s = this.progress[p] + length * t;
       let transitOnly = false;
@@ -266,7 +266,7 @@ export class Traffic {
       }
       const score = Math.hypot(x - cx, z - cz) + (s < 0.15 ? 0.025 : 0);
       if (score < best) {
-        result = { edge, s: clamp(s, w.eLen[edge]), x: cx, z: cz, tx: direction * dx / length, tz: direction * dz / length, transitOnly };
+        result = { edge, s: clamp(s, 0, w.eLen[edge]), x: cx, z: cz, tx: direction * dx / length, tz: direction * dz / length, transitOnly };
         best = score;
       }
     }

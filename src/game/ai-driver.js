@@ -1,4 +1,4 @@
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+import { clamp, clamp01 } from '../util/math.js';
 
 // Vzorek trasy leží před středem auta. Úhel kol počítáme od zadní nápravy.
 export function driveRoute(car, pointAt, speedLimit, stopGap, previous, dt) {
@@ -32,7 +32,7 @@ export function driveRoute(car, pointAt, speedLimit, stopGap, previous, dt) {
   const downhill = room <= speed * speed / 6 + car.type.len ? 9.81 * Math.max(0, Math.sin(car.pitch ?? 0)) : 0;
   const effort = -deceleration - downhill + 1.6 * error + 0.45 * integral + 0.12 * clamp(derivative, -10, 10);
   const hold = atLine || targetSpeed < 0.12 && speed < 0.18;
-  return { targetSpeed, steer, throttle: hold ? 0 : clamp(effort / 3.5, 0, 1),
-    brake: hold ? 1 : clamp(-effort / 8, 0, 1),
+  return { targetSpeed, steer, throttle: hold ? 0 : clamp01(effort / 3.5),
+    brake: hold ? 1 : clamp01(-effort / 8),
     integral, error };
 }

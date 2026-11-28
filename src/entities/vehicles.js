@@ -11,6 +11,7 @@ import { opposingLeftTurns, laneTurn, oncomingDistance, pathClearance, turnDista
 import * as THREE from 'three/webgpu';
 import { CAR_TYPES, CAR_COLORS, makeCarMesh } from './models.js';
 import { QUALITY, RC, RF, DRIVABLE_MAX, CHUNK } from '../config.js';
+import { clamp } from '../util/math.js';
 
 const _pt = { x: 0, z: 0, tx: 0, tz: 1 };
 const _pt2 = { x: 0, z: 0, tx: 0, tz: 1 };
@@ -18,7 +19,6 @@ const _road = {};
 const TRAFFIC_TYPES = ['hatch', 'hatch', 'hatch', 'sedan', 'sedan', 'kombi', 'kombi', 'suv', 'suv', 'van', 'pickup', 'sport', 'taxi'];
 
 export const wrapAngle = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export class Car {
   constructor(typeId, color) {

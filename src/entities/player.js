@@ -11,8 +11,8 @@ import { LANDING_TIME, landingStrength, phaseRate } from './character-pose.js';
 import { ORIGINAL_CHARACTER } from './character-shape.js';
 import { QUALITY, RC, RF } from '../config.js';
 import { wrapAngle } from './vehicles.js';
+import { clamp } from '../util/math.js';
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const _pt = { x: 0, z: 0, tx: 0, tz: 1 };
 
 export class Player {

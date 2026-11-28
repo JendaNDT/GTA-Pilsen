@@ -1,13 +1,13 @@
 import { EDGE_MARGIN } from '../world/travel-bounds.js';
 import { Euler, Quaternion, Vector3 } from 'three/webgpu';
 import { layers } from './world.js';
+import { clamp } from '../util/math.js';
 
 const MASS = 2500, G = 9.81;
 const MAX_HORIZONTAL_SPEED = 300 / 3.6;
 const ASSISTED_PITCH = 0.51;
 // Při plném náklonu v rovném letu vyrovná odpor vzduchu vodorovnou složku tahu.
 const FORWARD_DRAG = G * Math.tan(ASSISTED_PITCH) / MAX_HORIZONTAL_SPEED ** 2;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const skidEnds = [[-0.95, -1.4], [-0.95, 2], [0.95, -1.4], [0.95, 2]];
 
 export class HelicopterBody {
