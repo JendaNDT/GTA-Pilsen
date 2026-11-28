@@ -1,0 +1,8 @@
+public/
+dist/
+vendor/
+godot/
+docs/
+data-raw/
+**/*.json
+**/*.svg

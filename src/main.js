@@ -89,6 +89,7 @@ const ABOUT_HTML = (meta, rendering) => `
   target="_blank" rel="noopener">Acorn a acorn-walk</a> (licence MIT).</p>
   <p>Kód při vývoji kontroluje <a href="https://github.com/eslint/eslint" target="_blank" rel="noopener">ESLint a @eslint/js</a>
   se seznamy prostředí z balíčku <a href="https://github.com/sindresorhus/globals" target="_blank" rel="noopener">globals</a> (licence MIT).</p>
+  <p>Zápis kódu sjednocuje <a href="https://github.com/prettier/prettier" target="_blank" rel="noopener">Prettier</a> (licence MIT).</p>
   <p>Mapová data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a>
   (licence ODbL). Terén vychází z digitálního modelu reliéfu DMR 5G, výšky budov z rozdílu modelu povrchu
   DMP 1G a DMR 5G © <a href="https://www.cuzk.gov.cz" target="_blank" rel="noopener">ČÚZK</a>.</p>
