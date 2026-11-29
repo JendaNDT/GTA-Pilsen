@@ -1,3 +1,5 @@
-# Stav rozpracované etapy
+# E94 · Paměť, načítání a závislosti
 
-E93 je uzavřena. Měření, zkoušky a známé odchylky jsou v [protokolu E93](../E93.md). [Historie etap](historie.md)
+Změřeno přidělování paměti během hry. Prošlo 519 jednotkových a 4 prohlížečových zkoušek. Následuje ověření nákladných funkcí z profilu.
+
+[Protokol etapy](../E94.md)
