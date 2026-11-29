@@ -361,7 +361,7 @@ Inspirací byl projekt [HrejBrno.cz](https://www.hrejbrno.cz/).
 
 ## Jak je hra postavená
 
-[Architektura hry](docs/architektura.md) ukazuje cestu od načtení dat k běžícímu světu a kam přidat novou funkci.
+[Architektura hry](docs/architektura.md) ukazuje cestu od načtení dat k běžícímu světu a kam přidat novou funkci. Minutový otisk chůze a jízdy a měření po rozdělení řízení hry najdeš v [protokolu E89](docs/E89.md).
 
 - [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite 8.4.0](https://vite.dev/) pro sestavení (licence MIT).
 - `src/world/` – svět: načtení dat, terén a mosty, kolize, silniční síť, stavba 3D geometrie po dlaždicích.

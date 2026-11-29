@@ -1,3 +1,4 @@
+import { writeMarker } from './minimap-markers.js';
 // Zakázky (rozvoz jídla), objevování památek, navigace k cíli.
 import { simulationRandom } from './random.js';
 import { makePizzaBox } from '../entities/bike-model.js';
@@ -769,12 +770,22 @@ export class Jobs {
   }
 
   markers() {
-    const out = this.game.garage.markers();
-    const t = this.job && this.target();
-    if (t) out.push({ x: t.x, z: t.z, color: '#f2b632', size: 6.5 });
-    const activity = this.game.activities?.active;
-    if (activity) out.push({ ...(activity.site.trial?.target ?? activity.site), color: ACTIVITY_COLOR, size: 6 });
-    else if (this.waypoint) out.push({ x: this.waypoint.x, z: this.waypoint.z, color: '#b07cff', size: 6 });
+    const out = [];
+    this.writeMarkers(out);
+    const site = this.game.activities?.active?.site;
+    if (site) out[out.length - 1] = { ...(site.trial?.target ?? site), ...out.at(-1) };
     return out;
+  }
+
+  writeMarkers(out) {
+    let index = this.game.garage.writeMarkers(out);
+    const target = this.job && this.target();
+    if (target) index = writeMarker(out, index, target.x, target.z, '#f2b632', 6.5);
+    const activity = this.game.activities?.active;
+    if (activity) {
+      const site = activity.site.trial?.target ?? activity.site;
+      index = writeMarker(out, index, site.x, site.z, ACTIVITY_COLOR, 6);
+    } else if (this.waypoint) index = writeMarker(out, index, this.waypoint.x, this.waypoint.z, '#b07cff', 6);
+    return index;
   }
 }

@@ -1,6 +1,9 @@
 // Ukazatele na obrazovce, minimapa a velká mapa.
 import { formatDay, formatTime, WEEKDAYS, weekday } from './clock.js';
-import { CHUNK, DRIVABLE_MAX, RC, LC, BF } from '../config.js';
+import { CHUNK, DRIVABLE_MAX, RC, LC, BF, IS_TOUCH } from '../config.js';
+import { collectMarkers } from './minimap-markers.js';
+import { promptFor } from './hud-prompt.js';
+import { TRANSIT_NAME } from '../entities/transit.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -194,6 +197,8 @@ export class MapTiles {
   }
 }
 
+const _road = {};
+
 export class Hud {
   constructor(world) {
     this.world = world;
@@ -361,6 +366,78 @@ export class Hud {
     this.el.toast.appendChild(d);
     while (this.el.toast.children.length > (innerHeight < 520 ? 2 : 3)) this.el.toast.firstElementChild.remove();
     setTimeout(() => d.remove(), ms);
+  }
+
+  update(game, dt) {
+    const hud = this,
+      f = game.focus,
+      w = game.world;
+    hud.wanted(game.wanted);
+    hud.health(game.player.health);
+    if (game.mode === 'car')
+      hud.speed(
+        game.car.speed * 3.6,
+        `${game.car === game.garage.active ? 'Vlastní · ' : ''}${game.car.type.name}${game.car.health < 40 ? ' · poškozené' : ''}`,
+      );
+    else if (game.mode === 'bike')
+      hud.speed(game.bikes.speed * 3.6, game.bikes.rental?.courier ? 'Kurýrní kolo' : 'Sdílené elektrokolo');
+    else if (game.mode === 'heli') hud.speed(game.heli.speed * 3.6, `Vrtulník · výška ${Math.round(game.heli.y)} m`);
+    else if (game.mode === 'transit')
+      hud.speed(
+        game.ride.v * 3.6,
+        `${TRANSIT_NAME[game.ride.route.type]} ${game.ride.route.ref} → ${game.ride.destination}`,
+      );
+    else hud.speed(null);
+
+    game.placeTimer -= dt;
+    if (game.placeTimer <= 0) {
+      game.placeTimer = 0.4;
+      const r = w.nearestRoad(f.x, f.z, 45, RC.PEDESTRIAN, 0, _road);
+      const name = r ? w.roadNames[w.r.name[r.road]] : '';
+      const alt = Math.round(w.baseElevation + (game.mode === 'heli' ? w.heightAt(f.x, f.z) : f.y || 0));
+      const dist = w.districtAt(f.x, f.z);
+      hud.place(name || '', `${dist ? `${dist} · ` : ''}${alt} m n. m.`);
+      let limit = 0;
+      if (game.mode === 'car') {
+        const road = w.nearestRoad(f.x, f.z, 16, DRIVABLE_MAX, 0, _road, f.y);
+        if (road && road.dist <= w.r.w[road.road] / 2 + 0.7) {
+          const forward = road.dx * Math.sin(f.yaw) + road.dz * Math.cos(f.yaw) >= 0;
+          limit = (forward ? w.r.limitForward : w.r.limitBackward)?.[road.road] ?? 0;
+        }
+      }
+      hud.speedLimit(game.shifts.active ? f.shiftLimit : limit);
+    }
+    game.promptTimer -= dt;
+    if (game.promptTimer <= 0) {
+      game.promptTimer = 0.15;
+      const { html, actionLabel } = promptFor({
+        mode: game.mode,
+        footAction: game.mode === 'foot' ? game._footAction()?.label : undefined,
+        swimming: game.player.swimming,
+        bike: game.mode === 'bike' ? game.bikes.rideLabel() : undefined,
+        shift: game.shifts.active,
+        cabin: game.cabin,
+        ride: game.ride,
+        heli: game.heli,
+        touch: IS_TOUCH,
+      });
+      hud.prompt(html, actionLabel);
+    }
+    // minimapa
+    if (game.mode === 'foot' || game.mode === 'transit') {
+      game.transit.timetable.nearbyStopIndices(game.nearbyStops, f.x, f.z, 240);
+    }
+    const markers = collectMarkers(game.mapMarkers, game);
+    hud.minimap(
+      f.x,
+      f.z,
+      game.camYaw,
+      f.yaw || 0,
+      markers,
+      game.shifts.active?.path ?? game.jobs.displayedRoad,
+      game.jobs.displayedWalk,
+      game.jobs.displayedBike,
+    );
   }
 
   /** Minimapa: střed = hráč, nahoře = směr pohledu kamery. */

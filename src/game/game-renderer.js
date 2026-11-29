@@ -1,0 +1,143 @@
+import { NightLights } from '../world/night-lights.js';
+import { QUALITY, IS_MOBILE, PARAMS, DEFAULT_QUALITY, applyQualityProfile } from '../config.js';
+import { Environment } from '../world/scene.js';
+import { createPostFX } from '../world/postfx.js';
+import { addCarLight, setCarAppearanceQuality } from '../entities/models.js';
+import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
+import { profilePixelRatio } from '../world/image-quality.js';
+
+export function renderGame(game) {
+  if (game.activities.playingTargets) return;
+  game.renderer.info.reset();
+  if (game.activities.playingBowling) return game.activities.bowling.render(game.renderer, game.camera.aspect);
+  const cam = game.camera.position;
+  game.precipitation.update(
+    game.weather,
+    QUALITY.particles,
+    !game.particles.enabled ||
+      ((game.weather.rain || game.weather.flakes) && game.world.tunnelAt(cam.x, cam.z, cam.y)?.inside),
+  );
+  if (game.postfx) game.postfx.motion.value = game.motionEnabled;
+  game.env.clouds?.render(game.camera);
+  game.env.updateSkyLight();
+  game.nightLights?.update(
+    game.camera,
+    game.chunks.chunks,
+    game.vehicles.cars,
+    game.env.night,
+    game.mode === 'car' ? game.car : null,
+  );
+  if (game.postfx) game.postfx.render();
+  else game.renderer.render(game.scene, game.camera);
+}
+
+export function adaptGraphics(game, elapsed, measure) {
+  if (
+    PARAMS.get('adapt') === '0' ||
+    game.graphicsBusy ||
+    game.mapOpen ||
+    game.activities.playingBowling ||
+    game.activities.playingTargets
+  )
+    return;
+  game.graphicsTime += elapsed;
+  game.resolutionTime += elapsed;
+  const choosing =
+    game.graphicsTime >= 10 && !game.graphicsOverride && game.graphics.choice === 'auto' && !game.graphics.automatic;
+  if (game.resolutionTime < 2 && !choosing) return;
+  game.resolutionTime = 0;
+  const { workMs, gpuMs } = measure(choosing ? 10000 : 2000);
+  if (!workMs) return;
+  const cpu = workMs.p95,
+    gpu = gpuMs?.p95 ?? null;
+  if (choosing) {
+    const profile = automaticQuality(IS_MOBILE, cpu, gpu);
+    game.graphics.automatic = profile;
+    void game.changeGraphics(profile).then((applied) => {
+      if (!applied) game.graphics.automatic = QUALITY.name;
+      game.save();
+      game.onGraphicsChanged?.();
+    });
+    return;
+  }
+  game.setResolutionScale(resolutionScale(game.resolutionScale, cpu, gpu));
+}
+
+export function setResolutionScale(game, scale) {
+  const ratio = Math.min(devicePixelRatio || 1, profilePixelRatio(QUALITY.pixelRatio, IS_MOBILE)) * scale;
+  game.resolutionScale = scale;
+  if (ratio === game.pixelRatio) return;
+  game.pixelRatio = ratio;
+  game.renderer.setPixelRatio(ratio);
+}
+
+export async function setGraphicsChoice(game, choice) {
+  if (game.graphicsBusy || (choice !== 'auto' && !Object.hasOwn(PROFILES, choice))) return false;
+  if (!(await game.changeGraphics(choice === 'auto' ? DEFAULT_QUALITY : choice))) return false;
+  game.graphicsOverride = null;
+  game.graphics = { choice, automatic: null };
+  game.graphicsTime = 0;
+  game.save();
+  game.onGraphicsChanged?.();
+  return true;
+}
+
+export async function changeGraphics(game, profile) {
+  if (profile === QUALITY.name) return true;
+  const previous = QUALITY.name;
+  game.graphicsBusy = true;
+  try {
+    await game.rebuildGraphics(profile);
+    return true;
+  } catch (error) {
+    console.warn('Předvolbu grafiky se nepodařilo použít.', error);
+    try {
+      await game.rebuildGraphics(previous);
+    } catch (restoreError) {
+      console.error('Původní grafiku se nepodařilo obnovit.', restoreError);
+    }
+    return false;
+  } finally {
+    game.graphicsBusy = false;
+  }
+}
+
+export async function rebuildGraphics(game, profile) {
+  game.postfx?.dispose();
+  game.postfx = null;
+  game.env.dispose();
+  game.nightLights?.dispose();
+  applyQualityProfile(profile);
+  game.nightLights = QUALITY.pointLights
+    ? new NightLights(game.renderer, game.scene, QUALITY.pointLights, QUALITY.headLights)
+    : null;
+  game.falls.limit(QUALITY.ragdolls);
+  game.renderer.shadowMap.enabled = QUALITY.shadows;
+  game.camera.far = QUALITY.view * 1.35;
+  game.camera.updateProjectionMatrix();
+  game.setResolutionScale(1);
+  game.chunks.applyQuality();
+  for (const car of game.vehicles.cars) {
+    setCarAppearanceQuality(car.mesh);
+    if (QUALITY.carLights) addCarLight(car.mesh, car.type);
+    else if (car.mesh.userData.light) car.mesh.userData.light.visible = false;
+  }
+  game.env = new Environment(game.scene, game.renderer);
+  game.env.setFlare(game.flareEnabled);
+  game.updateWeather();
+  game.env.setHour(game.hour, game.clock.day);
+  game.env.update(game.camera);
+  game.postfx = createPostFX(game.renderer, game.scene, game.camera, game.world, game.env);
+  await game.chunks.prepareStart(game.focus, QUALITY.view);
+  await game.env.prepareSkyLight();
+  if (game.postfx) await game.postfx.prepare();
+  else await game.renderer.compileAsync(game.scene, game.camera);
+  game.render();
+}
+
+export function resizeGame(game) {
+  game.camera.aspect = innerWidth / innerHeight;
+  game.camera.updateProjectionMatrix();
+  if (game.env.csm?.camera) game.env.csm.updateFrustums();
+  game.renderer.setSize(innerWidth, innerHeight);
+}
