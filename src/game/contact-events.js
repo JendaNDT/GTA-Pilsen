@@ -1,3 +1,7 @@
+import { DebrisBudget } from '../physics/debris.js';
+import * as THREE from 'three/webgpu';
+import { QUALITY } from '../config.js';
+
 export function attachContactEvents(game, physics) {
   game.pedHits = new Map();
   physics.onPedContact = (walker, vehicle) => {
@@ -26,6 +30,21 @@ export function attachContactEvents(game, physics) {
 }
 
 export function attachDamageEvents(game, physics) {
+  const view = new THREE.Frustum(),
+    matrix = new THREE.Matrix4(),
+    sphere = new THREE.Sphere();
+  physics.debris = new DebrisBudget(
+    () => QUALITY.debris,
+    (body) => {
+      matrix.multiplyMatrices(game.camera.projectionMatrix, game.camera.matrixWorldInverse);
+      view.setFromProjectionMatrix(matrix, game.camera.coordinateSystem, game.camera.reversedDepth);
+      const p = body.GetPosition();
+      sphere.center.set(p.GetX(), p.GetY(), p.GetZ());
+      sphere.radius = body.GetShape().GetInnerRadius() + 3;
+      return view.intersectsSphere(sphere);
+    },
+  );
+
   let nextSparks = 0;
   physics.onMetalScrape = (x, y, z) => {
     if (game.time < nextSparks || Math.hypot(x - game.focus.x, z - game.focus.z) > 90) return;

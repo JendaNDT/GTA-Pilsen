@@ -29,7 +29,7 @@ export function buildSave({
   heliAssist,
   mode,
   focus: f,
-  activeCar,
+  owned,
   wanted,
   pursuitOffence,
   stats,
@@ -73,7 +73,7 @@ export function buildSave({
             yaw: f.yaw,
             health: f.health,
             dirt: f.dirt,
-            owned: f === activeCar,
+            owned,
           }
         : null,
     pursuit: wanted && pursuitOffence ? { stars: wanted, ...pursuitOffence } : null,

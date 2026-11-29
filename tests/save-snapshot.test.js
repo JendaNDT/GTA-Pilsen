@@ -41,7 +41,7 @@ test('uložení zachová vybavení, nastavení, rozpracovanou směnu a zakázku 
     bikeShare: { stock: [2] },
     changes: { money: 743 },
   };
-  state.activeCar = state.focus;
+  state.owned = true;
   const expected = {
     v: 2,
     money: 743,
