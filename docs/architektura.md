@@ -127,3 +127,7 @@ Po spuštění s parametrem `?debug` vytvoří konstruktor `window.__game` s ins
 1. V [pravidlech činností](../src/game/player-state.js) určete, jak činnost rozpoznat, a zkontrolujte přednost při současně otevřené mapě, pauze či směně.
 2. U každé akce vyplňte očekávání v [tabulce rychlých testů](../tests/player-state.test.js). Zachovejte také dřívější uloženou hru a souběh s aktivní zakázkou.
 3. V obsluze akce použijte `allowed(view, action)`. Při volání v každém snímku předejte existující stav. Zpracování kláves v samostatném dialogu ověřte [v prohlížeči](../tests/e2e/player-state.spec.js).
+
+## Jak ověřit změnu napříč celou hrou
+
+Po sestavení spusť základní herní zkoušky v obou vykreslovačích. Značka `@dlouhy` provede tři odjezdy a návraty na náměstí. Minutový otisk simulace a otisky dlaždic ve dvanácti místech pomohou rozlišit změnu chování od kolísání doby snímku. Čas hry a práci grafické karty porovnávej na stejném zařízení a při stejné kvalitě. [Závěrečný protokol po auditu](E95.md)

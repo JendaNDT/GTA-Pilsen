@@ -1,3 +1,7 @@
+# E95 · Závěrečné převzetí po auditu
+
+Výsledky celé sady na hlavní větvi, šestnáct metrik, opakovaná měření na Macu, dotykové ovládání na telefonu a stav nálezů jsou v [protokolu E95](../E95.md).
+
 # E94 · Paměť, načítání a fyzika
 
 Při jízdě kleslo vzorkované přidělení ze 476 na 344 MB za deset sekund. Méně malých úklidů a nižší celkový čas úklidu při minutové jízdě doprovázejí jednotlivé delší pauzy. Fyzika Jolt 1.1.2 prošla zkouškami vozidel a uložených her. Na Galaxy S24 Ultra se tlačítko Hrát objevilo za 10,58 s. [Protokol E94](../E94.md)

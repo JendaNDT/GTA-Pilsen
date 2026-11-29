@@ -365,6 +365,8 @@ Inspirací byl projekt [HrejBrno.cz](https://www.hrejbrno.cz/).
 
 Při jízdě a letu hra znovu používá paměť pro kolize a kresbu uzavírek. V Železniční fyzika při nasazení postaví dodávku do sklonu silnice. Měření včetně zkoušky na Galaxy S24 Ultra uvádí [protokol E94](docs/E94.md).
 
+Výsledky úplné sady na hlavní větvi, měření obou vykreslovačů, průjezd Wilsonovým mostem na telefonu a stav všech deseti nálezů auditu shrnuje [převzetí E95](docs/E95.md).
+
 - [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite 8.4.0](https://vite.dev/) pro sestavení (licence MIT).
 - `src/world/` – svět: načtení dat, terén a mosty, kolize, silniční síť, stavba 3D geometrie po dlaždicích.
 - `src/entities/` – auta, chodci, tramvaje, vrtulník a jejich modely.

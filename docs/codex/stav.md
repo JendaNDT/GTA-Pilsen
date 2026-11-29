@@ -1,3 +1,3 @@
 # Stav etap
 
-E94 je uzavřená. Prošlo 521 rychlých zkoušek JavaScriptu, 110 vybraných zkoušek fyziky a uložení a obě dlouhé zkoušky paměti. Úplná sada na GitHubu měla 729 úspěšných, 17 neúspěšných a 0 přeskočených případů. Výsledky a odchylky uvádí [protokol E94](../E94.md). Další etapou je převzetí E95.
+E95 je uzavřená. Výsledky a otevřené body z převzetí E84–E94 jsou v [závěrečném protokolu](../E95.md). Uzavřené etapy jsou v [historii](historie.md).
