@@ -1,3 +1,4 @@
+import { fountainContact, fountainSurface, fountainRay } from './fountain-site.js';
 import * as THREE from 'three/webgpu';
 import { attribute, color, mix, positionLocal, positionWorld, sin, vec2, vec3, vertexColor } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -486,5 +487,21 @@ export function buildSady(world, tile, owner, solidMaterial, detail, flow, clock
     const mesh = attach(buf.geometry(), solidMaterial, 'Lavičky ve Smetanových sadech');
     limitDistance(mesh, detail ? 155 : 115);
     owner.sadyBenches = attachRoadFurniture(world.breakables, owner.group, mesh.geometry, solidMaterial, ranges);
+  }
+}
+
+export function registerSady(registry, garden) {
+  if (!garden) return;
+  // První položka vlastní stavební dlaždice, skupiny mají jen prostorové dotazy.
+  registry.register({ id: 'smetanovy-a-kopeckeho-sady', bounds: garden.bounds, tiles: garden.tiles.keys() });
+  for (const [index, group] of garden.groups.entries()) {
+    registry.register({
+      id: 'sady-kasna-' + index,
+      bounds: group.bounds,
+      tiles: [],
+      contact: (hit, r, y, yTop) => fountainContact(group.sites, hit, r, y, yTop),
+      surface: (x, z, maxY) => fountainSurface(group.sites, x, z, maxY),
+      ray: (x0, z0, x1, z1, y) => fountainRay(group.sites, x0, z0, x1, z1, y),
+    });
   }
 }

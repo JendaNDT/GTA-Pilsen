@@ -3,7 +3,7 @@ import { SiteRegistry } from './sites.js';
 import { coveredRoads, coveredHeight } from './covered-roads.js';
 import { museumWaterPolygon } from './sady-layout.js';
 import { indexWaterCurrents } from './water-current.js';
-import { createSady } from './sady-model.js';
+import { createSady, registerSady } from './sady-model.js';
 import { createBorySite, registerBory } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
 import {
@@ -57,10 +57,6 @@ import {
   wallDistance,
 } from './sidewalks.js';
 import { armCut, cornerOverlap, cornerPolygon, findCorners, insidePolygon, shrinkPolygon } from './corners.js';
-
-function overlapsPark(bounds, x0, z0, x1, z1) {
-  return x0 <= bounds.max.x && x1 >= bounds.min.x && z0 <= bounds.max.z && z1 >= bounds.min.z;
-}
 
 export const SURF = 0.05; // o kolik nad terénem leží povrch, po kterém se jezdí (kvůli vrstvě asfaltu)
 const ROAD_TERRAIN_STEP = 4; // rozteč úprav terénu pod silnicemi (m)
@@ -242,6 +238,7 @@ export class World {
       }
     }
     registerFountains(this, this.fountainTiles);
+    registerSady(this.sites, this.sady);
     registerBory(this.sites, this.bory);
     registerColumn(this, this.plagueColumn);
     registerPavilion(this.sites, this.pavilion);
@@ -777,15 +774,6 @@ export class World {
       hit.z += hit.nz * hit.depth;
       any = true;
     }
-    if (this.sady && overlapsPark(this.sady.bounds, hit.x - r, hit.z - r, hit.x + r, hit.z + r)) {
-      for (const group of this.sady.groups) {
-        if (
-          overlapsPark(group.bounds, hit.x - r, hit.z - r, hit.x + r, hit.z + r) &&
-          fountainContact(group.sites, hit, r, y, yTop)
-        )
-          any = true;
-      }
-    }
     if (this.sites?.contact(hit, r, y, yTop)) any = true;
     const B = this.b,
       vx = this.bvx,
@@ -984,11 +972,6 @@ export class World {
     const imported = this.heritage?.roofHeight(x, z) ?? -Infinity;
     let h = Number.isFinite(imported) && imported <= maxY ? imported : -1e9;
     if (this.sites) h = Math.max(h, this.sites.surface(x, z, maxY));
-    if (this.sady && overlapsPark(this.sady.bounds, x, z, x, z)) {
-      for (const group of this.sady.groups) {
-        if (overlapsPark(group.bounds, x, z, x, z)) h = Math.max(h, fountainSurface(group.sites, x, z, maxY));
-      }
-    }
     for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
       const i = this.bCellItems[k];
       const replacement = this.sites?.buildings.get(i);
@@ -1026,18 +1009,6 @@ export class World {
       vz = this.bvz;
     const len = Math.hypot(x1 - x0, z1 - z0);
     let tBest = this.sites?.ray(x0, z0, x1, z1, y) ?? 1;
-    if (this.sady) {
-      const xmin = Math.min(x0, x1),
-        xmax = Math.max(x0, x1),
-        zmin = Math.min(z0, z1),
-        zmax = Math.max(z0, z1);
-      if (overlapsPark(this.sady.bounds, xmin, zmin, xmax, zmax)) {
-        for (const group of this.sady.groups) {
-          if (overlapsPark(group.bounds, xmin, zmin, xmax, zmax))
-            tBest = Math.min(tBest, fountainRay(group.sites, x0, z0, x1, z1, y));
-        }
-      }
-    }
     const steps = Math.max(1, Math.ceil(len / (COLL_CELL * 0.5)));
     let lastCell = -1;
     const seen = this._seen || (this._seen = new Set());
