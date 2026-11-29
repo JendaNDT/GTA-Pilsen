@@ -21,3 +21,5 @@ Krok 5c převedl kašny na náměstí na společné rozhraní. Prošlo 491 jedno
 Krok 5d převedl kašny v sadech na společné rozhraní. Prošlo 491 jednotkových a 4 prohlížečových testů, sestavení a ESLint. Všech šest vzorů míst souhlasí.
 
 Krok 5e převedl pivovarskou bránu na společné rozhraní. Prošlo 491 jednotkových a 4 prohlížečových testů, sestavení a ESLint. Všech šest vzorů míst souhlasí.
+
+Krok 6. Zkouška odjezdu o 2,2 km porovnala celé seznamy připojených rozbitných objektů před odjezdem a po návratu. Test sloupu čte společný seznam částí dlaždice. Kritéria rozbití, opravy a vzdáleného modelu zůstávají stejná. Prošlo 492 jednotkových a 20 prohlížečových zkoušek, ESLint a sestavení.

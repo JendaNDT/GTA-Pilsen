@@ -37,3 +37,22 @@ test('rejstřík vybere dlaždici, aplikuje kontakty postupně a vybere nejbliž
   sites.build(9, {}, {});
   assert.deepEqual(calls, [1, 2, 9]);
 });
+
+test('dlaždice uvolní vlastní prostředky míst a odpojí každou připojenou část jednou', () => {
+  const registry = new SiteRegistry();
+  const released = [];
+  registry.register({
+    id: 'zkouska',
+    tiles: [8],
+    bounds: { min: { x: 0, z: 0 }, max: { x: 2, z: 2 } },
+    dispose(chunk) {
+      released.push(chunk.ci);
+    },
+  });
+  const chunk = { ci: 8, siteParts: ['lavice', 'zabradli'] };
+  registry.dispose(chunk, {
+    world: { breakables: { detach: (part) => released.push(part) } },
+  });
+  assert.deepEqual(released, [8, 'lavice', 'zabradli']);
+  assert.deepEqual(chunk.siteParts, []);
+});

@@ -328,6 +328,7 @@ export function registerBory(registry, site) {
   if (!site) return;
   const { cx, cz } = site;
   registry.register({
+    build: (_ci, ch, ctx) => buildBory(ctx.world, ch, ctx.quality.heritageDetail),
     id: 'bory',
     bounds: { min: { x: cx - 190, z: cz - 190 }, max: { x: cx + 190, z: cz + 190 } },
     tiles: [site.tile],

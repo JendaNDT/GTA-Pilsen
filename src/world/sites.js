@@ -56,4 +56,12 @@ export class SiteRegistry {
     const sites = this.byTile.get(tile);
     if (sites) for (const site of sites) site.build?.(tile, chunk, context);
   }
+  dispose(chunk, context) {
+    const sites = this.byTile.get(chunk.ci);
+    if (sites) for (const site of sites) site.dispose?.(chunk, context);
+    if (chunk.siteParts) {
+      for (const visual of chunk.siteParts) context.world.breakables.detach(visual);
+      chunk.siteParts.length = 0;
+    }
+  }
 }

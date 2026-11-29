@@ -486,14 +486,22 @@ export function buildSady(world, tile, owner, solidMaterial, detail, flow, clock
     }
     const mesh = attach(buf.geometry(), solidMaterial, 'Lavičky ve Smetanových sadech');
     limitDistance(mesh, detail ? 155 : 115);
-    owner.sadyBenches = attachRoadFurniture(world.breakables, owner.group, mesh.geometry, solidMaterial, ranges);
+    (owner.siteParts ??= []).push(
+      ...attachRoadFurniture(world.breakables, owner.group, mesh.geometry, solidMaterial, ranges),
+    );
   }
 }
 
 export function registerSady(registry, garden) {
   if (!garden) return;
   // První položka vlastní stavební dlaždice, skupiny mají jen prostorové dotazy.
-  registry.register({ id: 'smetanovy-a-kopeckeho-sady', bounds: garden.bounds, tiles: garden.tiles.keys() });
+  registry.register({
+    build: (ci, ch, ctx) =>
+      buildSady(ctx.world, garden.tiles.get(ci), ch, ctx.solidMat, ctx.quality.heritageDetail, ctx.flow, ctx.clock),
+    id: 'smetanovy-a-kopeckeho-sady',
+    bounds: garden.bounds,
+    tiles: [...garden.tiles.keys()],
+  });
   for (const [index, group] of garden.groups.entries()) {
     registry.register({
       id: 'sady-kasna-' + index,

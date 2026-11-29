@@ -64,7 +64,7 @@ test('sloup má úspornou vzdálenou siluetu a rozbití jednoho pole uvolní jen
   assert.equal(far.attributes.position.version, 0);
   world.breakables.repairDue(2 * 86400);
   assert.deepEqual(positions.array, old);
-  for (const visual of owner.columnRails) world.breakables.detach(visual);
+  for (const visual of owner.siteParts) world.breakables.detach(visual);
   for (const asset of owner.disposables) asset.dispose();
   mat.dispose();
 });

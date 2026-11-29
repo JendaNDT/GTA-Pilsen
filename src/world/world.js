@@ -1,3 +1,6 @@
+import { registerFountains } from './fountains.js';
+import { registerColumn } from './plague-column.js';
+import { registerPavilion } from './pavilion.js';
 import { SiteRegistry } from './sites.js';
 // Herní svět: dekódování dat, prostorové indexy, kolize, silniční graf.
 import { coveredRoads, coveredHeight } from './covered-roads.js';
@@ -6,9 +9,9 @@ import { indexWaterCurrents } from './water-current.js';
 import { createSady, registerSady } from './sady-model.js';
 import { createBorySite, registerBory } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
-import { createFountainSites, registerFountains } from './fountain-site.js';
-import { createPavilionSite, registerPavilion } from './pavilion-site.js';
-import { createColumnSite, registerColumn } from './plague-column-site.js';
+import { createFountainSites } from './fountain-site.js';
+import { createPavilionSite } from './pavilion-site.js';
+import { createColumnSite } from './plague-column-site.js';
 import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
 import { indexLampSurvey, streetLamps } from './lamps.js';
@@ -234,8 +237,8 @@ export class World {
     registerFountains(this, this.fountainTiles);
     registerSady(this.sites, this.sady);
     registerBory(this.sites, this.bory);
-    registerColumn(this, this.plagueColumn);
     registerPavilion(this.sites, this.pavilion);
+    registerColumn(this, this.plagueColumn);
     this.treeTypes = new Map(data.treeTypes?.trees);
     this.forestTypes = new Map(data.treeTypes?.land);
     this.trees = data.trees;

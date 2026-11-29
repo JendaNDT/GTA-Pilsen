@@ -3,6 +3,7 @@ import { streetCorners } from './street-furniture.js';
 
 const cx = -800.1,
   cz = -1533.25;
+export const pavilionBounds = { min: { x: cx - 21, z: cz - 12 }, max: { x: cx + 21, z: cz + 12 } };
 const yaw = Math.atan2(-1.6, 15.5),
   cs = Math.cos(yaw),
   sn = Math.sin(yaw);
@@ -21,19 +22,7 @@ export function pavilionPoint(site, u, h, v) {
 function local(x, z) {
   return [(x - cx) * cs + (z - cz) * sn, (z - cz) * cs - (x - cx) * sn];
 }
-export function registerPavilion(registry, site) {
-  if (!site) return;
-  registry.register({
-    id: 'lochotinsky-pavilonek',
-    bounds: { min: { x: cx - 21, z: cz - 12 }, max: { x: cx + 21, z: cz + 12 } },
-    tiles: [site.tile],
-    contact: (hit, r, y, yTop) => pavilionContact(site, hit, r, y, yTop),
-    surface: (x, z, maxY) => pavilionSurface(site, x, z, maxY),
-    ray: (x0, z0, x1, z1, y) => pavilionRay(site, x0, z0, x1, z1, y),
-    // Vlastní tvar již zpracoval celý pavilonek včetně terasy.
-    building: { id: site.building, contact: () => false, surface: () => -Infinity, ray: () => 1 },
-  });
-}
+
 export function createPavilionSite(world) {
   const building = world.buildingAt(cx, cz);
   if (world.bNames.get(building) !== 'Lochotínský pavilonek') return null;
