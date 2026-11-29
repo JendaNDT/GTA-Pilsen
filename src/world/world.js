@@ -6,13 +6,7 @@ import { indexWaterCurrents } from './water-current.js';
 import { createSady, registerSady } from './sady-model.js';
 import { createBorySite, registerBory } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
-import {
-  createFountainSites,
-  registerFountains,
-  fountainContact,
-  fountainRay,
-  fountainSurface,
-} from './fountain-site.js';
+import { createFountainSites, registerFountains } from './fountain-site.js';
 import { createPavilionSite, registerPavilion } from './pavilion-site.js';
 import { createColumnSite, registerColumn } from './plague-column-site.js';
 import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
@@ -797,13 +791,6 @@ export class World {
               }
               continue;
             }
-            if (i === this.heritage?.breweryGate?.building) {
-              if (fountainContact(this.heritage.breweryGate.surfaces, hit, r, y, yTop)) {
-                any = true;
-                moved = true;
-              }
-              continue;
-            }
             x = hit.x;
             z = hit.z;
             if (x + r < this.bMinX[i] || x - r > this.bMaxX[i] || z + r < this.bMinZ[i] || z - r > this.bMaxZ[i])
@@ -979,10 +966,6 @@ export class World {
         h = Math.max(h, replacement.surface(x, z, maxY));
         continue;
       }
-      if (i === this.heritage?.breweryGate?.building) {
-        h = Math.max(h, fountainSurface(this.heritage.breweryGate.surfaces, x, z, maxY));
-        continue;
-      }
       if (x < this.bMinX[i] || x > this.bMaxX[i] || z < this.bMinZ[i] || z > this.bMaxZ[i]) continue;
       if (Number.isFinite(imported) && this.heritage.replaced.has(i)) continue;
       const top = this.bTop[i];
@@ -1025,11 +1008,6 @@ export class World {
         if (replacement?.ray) {
           seen.add(i);
           tBest = Math.min(tBest, replacement.ray(x0, z0, x1, z1, y));
-          continue;
-        }
-        if (i === this.heritage?.breweryGate?.building) {
-          seen.add(i);
-          tBest = Math.min(tBest, fountainRay(this.heritage.breweryGate.surfaces, x0, z0, x1, z1, y));
           continue;
         }
         seen.add(i);
