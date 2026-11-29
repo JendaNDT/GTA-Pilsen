@@ -239,7 +239,7 @@ Výsledek je ve složce `dist/` – obyčejné statické soubory, které jde nah
 Příkaz `npm run lint` spustí stejnou kontrolu JavaScriptu jako GitHub Actions.
 Zápis zdrojů, testů a nástrojů sjednotí `npm run format`. Výsledek ověří `npm run format:check`.
 Nástroj `node tools/code_metrics.mjs` vypíše velikost a složitost herního kódu ve formátu JSON.
-[Výchozí hodnoty a způsob měření](docs/E87/mereni-kodu.md)
+[Srovnání před a po E87, testy a výkon](docs/E87.md) · [Způsob měření](docs/E87/mereni-kodu.md)
 
 [Audit hry z 25. listopadu 2026](docs/audit-hry-2026-11-25.md) uvádí ověřené chyby, nedodělky a měření výkonu.
 [Plán oprav po auditu](docs/plan-oprav-po-auditu.md) řadí opravy do šesti etap a popisuje, jak je převzít ve hře.
@@ -549,7 +549,7 @@ Inspirací byl projekt [HrejBrno.cz](https://www.hrejbrno.cz/).
 
 ## Jak je hra postavená
 
-- [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite](https://vitejs.dev) pro sestavení.
+- [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite 8.4.0](https://vite.dev/) pro sestavení (licence MIT).
 - `src/world/` – svět: načtení dat, terén a mosty, kolize, silniční síť, stavba 3D geometrie po dlaždicích.
 - `src/entities/` – auta, chodci, tramvaje, vrtulník a jejich modely.
 - `src/game/` – pravidla hry, kamera, ovládání, mapa, zakázky, zvuky.

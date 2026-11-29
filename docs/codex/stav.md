@@ -110,7 +110,21 @@ V Chromiu prošlo všech 14 zkoušek ve WebGL 2 a WebGPU, včetně spuštění h
 s poškozenými či nedostupnými podklady, návratu k pomalu načítané ulici
 a porovnání minutové simulace s referencí E86.
 
-Další je krok 9, aktualizace Vite na 8.4.0, závěrečné měření kódu a protokol E87.
+Krok 9 uzavřel E87 aktualizací Vite na 8.4.0. Všechny nástroje pro kontrolu
+a formátování mají uvedené licence v README i v nabídce O hře. Příkazy jsou
+v pokynech pro přispěvatele a rychlé kontroly na GitHubu vypisují metriky kódu.
+
+Prošlo čisté nainstalování, ESLint, Prettier, všech 467 zkoušek JavaScriptu
+a produkční sestavení. Na Node.js 22.12.0 i 24.22.3 bylo všech 835 souborů
+po bajtech stejných. V Pythonu prošlo 34 zkoušek a jedna se přeskočila.
+V Chromiu prošlo všech 12 základních zkoušek a 44 průchodů sadou pro nabídky,
+zakázky, směny MHD, pizzu a taxi. Oba grafické režimy zopakovaly minutu E86.
+Jízda i let na nízké předvolbě splnily všechny čtyři časové rozpočty.
+
+Počet definic `clamp` klesl ze 14 na jednu, ošetření HTML ze tří na jedno
+a rychlých testů nahrazujících `matchMedia` z 25 na nulu. Všech devět kroků
+E87 je hotových. Následuje E88, uspořádání repozitáře a podkladů pro vývoj.
+[Protokol, snímky a měření](../E87.md) · [Konečné metriky](../E87/metriky.json)
 
 # Oprava kolony na Americké
 

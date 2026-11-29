@@ -26,6 +26,9 @@ s pomocí AI. Píšeš proto kód, testy i vysvětlení tak, aby výsledek šel 
 ```bash
 npm ci
 npm run dev          # vývojový server, obvykle http://localhost:5173
+npm run lint         # kontrola JavaScriptu
+npm run format       # sjednocení zápisu zdrojů, testů a nástrojů
+npm run format:check # ověření zápisu bez úprav
 npm test             # testy JavaScriptu (node:test)
 npm run test:python  # testy nástrojů (po instalaci tools/requirements.txt)
 npm run build        # produkční sestavení do dist/
