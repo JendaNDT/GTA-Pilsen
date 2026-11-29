@@ -726,7 +726,13 @@ export class VehicleManager {
     let sampled = false,
       blocker = null;
     if (pointAt) car.queued = false;
+    const west = car.x - 30,
+      east = car.x + 30,
+      north = car.z - 30,
+      south = car.z + 30;
     const check = (o) => {
+      // Autobusu vyjíždějícímu ze zastávky dáváme přednost i mimo okolí 30 metrů.
+      if (!o.departureLane && (o.x < west || o.x > east || o.z < north || o.z > south)) return;
       const dx = o.x - car.x,
         dz = o.z - car.z;
       if (o.departureLane) {

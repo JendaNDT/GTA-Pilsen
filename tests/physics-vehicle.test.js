@@ -604,3 +604,17 @@ test('deset řidičů postupně opustí frontu a při zabrzdění čela zachovaj
     }
   }
 });
+
+test('řidič hlídá blízkou překážku a dá přednost i autobusu za hranicí třiceti metrů', () => {
+  const car = { x: 20, y: 0, z: -5, yaw: 0, speed: 4, halfLen: 2, type: { wid: 2 }, mode: 'ai' };
+  const bus = { x: 20, y: 0, z: 30, halfLen: 5, departureLane: { x: 20, z: 30, tx: 0, tz: 1 } };
+  const manager = { cars: [car], obstacles: [bus] };
+  const limit = () => VehicleManager.prototype._obstacleLimit.call(manager, car, 18, null);
+  assert.equal(limit(), Math.sqrt(5 * (35 - 5 - 2 - 2)));
+  delete bus.departureLane;
+  assert.equal(limit(), 18);
+  manager.obstacles = [{ x: 20, y: 0, z: 5, radius: 1, halfLen: 1 }];
+  assert.ok(limit() < 6);
+  manager.obstacles[0].x += 31;
+  assert.equal(limit(), 18);
+});

@@ -1,5 +1,5 @@
 # E94 · Paměť, načítání a závislosti
 
-Uchovat kresbu uzavírek pro opakované snímky mapy. Prošlo 520 jednotkových a 12 prohlížečových zkoušek. Následuje další měření podle zadání.
+Omezit výpočty vzdálených překážek v dopravní špičce. Prošlo 521 jednotkových a 24 prohlížečových zkoušek. Následuje další měření podle zadání.
 
 [Protokol etapy](../E94.md)
