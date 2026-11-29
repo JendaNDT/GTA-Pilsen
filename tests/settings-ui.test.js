@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bindCheckboxes } from '../src/game/settings-ui.js';
+
+test('přepínače uloží volbu jednou, překreslí optiku v pauze a uplatní vedlejší účinky', () => {
+  const controls = new Map();
+  function element(id) {
+    if (!controls.has(id))
+      controls.set(id, {
+        addEventListener(name, handler) {
+          this[name] = handler;
+        },
+      });
+    return controls.get(id);
+  }
+  let running = false,
+    saves = 0,
+    renders = 0,
+    optics = 0,
+    limit;
+  const game = {
+    flareEnabled: false,
+    audio: { muted: true },
+    chunks: {},
+    particles: { enabled: true, mesh: { visible: true } },
+    falls: {
+      enabled: true,
+      limit(value) {
+        limit = value;
+      },
+    },
+    save() {
+      saves++;
+    },
+    render() {
+      renders++;
+    },
+    applyOptics() {
+      optics++;
+    },
+  };
+  bindCheckboxes(element, game, () => running);
+  const toggle = (id) => {
+    const control = element(id);
+    control.checked = !control.checked;
+    control.change();
+  };
+  assert.equal(element('sound-enabled').checked, false);
+  assert.equal(element('orthophoto-enabled').checked, false);
+  toggle('sun-flare');
+  assert.deepEqual([game.flareEnabled, saves, renders, optics], [true, 1, 1, 1]);
+  running = true;
+  toggle('sun-flare');
+  assert.deepEqual([game.flareEnabled, saves, renders, optics], [false, 2, 1, 2]);
+  toggle('particles-enabled');
+  toggle('falls-enabled');
+  assert.deepEqual(
+    [game.particles.mesh.visible, game.particles.enabled, game.falls.enabled, limit, saves],
+    [false, false, false, 0, 4],
+  );
+});

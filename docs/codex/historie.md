@@ -1,3 +1,7 @@
+# E90 · Rozdělení startu hry
+
+Start řídí 68 řádků, ovládání i uložené volby prošly v obou vykreslovačích. Na Galaxy S24 Ultra se na stejné USB trase zobrazilo tlačítko Hrát za 10,31 s před úpravou a 10,36 s po ní. [Protokol E90](../E90.md)
+
 # E91 · Památky přes společné rozhraní
 
 Šest míst má společné prostorové dotazy a stavbu dlaždic. Vzorky výšek, nárazů a paprsků odpovídají původní hře. Po návratu na náměstí se obnoví stejné rozbitné části. [Protokol E91](../E91.md)

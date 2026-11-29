@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { aboutHtml, helpHtml } from '../src/game/about-text.js';
+import pkg from '../package.json' with { type: 'json' };
+
+test('nápověda vybere ovládání a ladicí klávesy podle režimu', () => {
+  assert.match(helpHtml({ touch: true, debug: false }), /Páčka vlevo/);
+  assert.match(helpHtml({ touch: false, debug: true }), /F8 · F9/);
+  assert.doesNotMatch(helpHtml({ touch: false, debug: false }), /F8 · F9|Páčka vlevo/);
+});
+
+test('O hře uvádí knihovny, zdroje dat a verzi hry', () => {
+  const html = aboutHtml({}, 'WebGL 2', 'zkouška');
+  assert.match(html, /verze zkouška/);
+  assert.match(html, /WebGL 2/);
+  const names = { three: 'three.js', 'jolt-physics': 'Jolt Physics' };
+  for (const [name, version] of Object.entries(pkg.dependencies)) {
+    assert.ok(html.includes((names[name] ?? name) + ' ' + version), name);
+  }
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const sources = readme.split('## Zdroje a licence dat\n')[1].split('\n## ')[0];
+  // Některé odkazy v README vedou na jinou stránku téhož zdroje než poděkování ve hře.
+  const aliases = new Map([
+    ['https://pmdpbike.admin.freebike.com/api/gbfs/v30/station_information', 'PMDP / Freebike'],
+    ['https://github.com/MobilityData/gbfs/blob/v3.0/gbfs.md#system_informationjson', 'GBFS 3.0'],
+    ['https://github.com/jrouwe/JoltPhysics.js/blob/main/LICENSE', 'Jorrit Rouwe, licence MIT'],
+    ['https://github.com/mrdoob/three.js/tree/r187', 'three.js'],
+    ['https://github.com/micromatch/picomatch', 'picomatch'],
+    ['https://www.cuzk.cz', 'ČÚZK'],
+    ['https://aoc.archi/cs/projekt/20/tri-kasny-pro-namesti-republiky-v-plzni/description', 'Aoc architekti'],
+    ['https://www.openstreetmap.org/way/109759707', 'Lochotínský pavilonek'],
+    ['https://opendata.plzen.eu/public/opendata/dataset/37', 'volné užití'],
+    ['https://www.hrejbrno.cz/', 'HrejBrno.cz'],
+  ]);
+  for (const [, url] of sources.matchAll(/\]\((https?:\/\/[^)]+)\)/gu)) {
+    assert.ok(html.includes(aliases.get(url) ?? url), url);
+  }
+  for (const credit of [
+    'RÚIAN',
+    'DMP 1G',
+    'DMR 5G',
+    'DTM Plzeňského kraje',
+    'SUDOP Praha',
+    'Wikimedia Commons',
+    'Aisano',
+    'Txllxt TxllxT',
+    'Honza Groh',
+    'Křížky a vetřelci',
+    'Sochy a města',
+    'GEOREAL',
+    'ODbL',
+    'CC BY-SA',
+  ]) {
+    assert.ok(html.includes(credit), credit);
+  }
+});

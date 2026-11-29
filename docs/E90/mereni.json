@@ -1,0 +1,218 @@
+{
+  "pred-low": {
+    "car": {
+      "p95_ms": {
+        "physics": 1,
+        "logic": 0.7,
+        "render": 2.6,
+        "gpu": 9.306
+      },
+      "physicsSteps": 605,
+      "metres": 102
+    },
+    "heli": {
+      "p95_ms": {
+        "physics": 0.5,
+        "logic": 0.3,
+        "render": 1.8,
+        "gpu": 7.668
+      },
+      "physicsSteps": 605,
+      "metres": 250
+    }
+  },
+  "pred-rush": {
+    "rush": {
+      "p95_ms": {
+        "physics": 2.4,
+        "logic": 1,
+        "render": 7.9,
+        "gpu": 14.68
+      },
+      "physicsSteps": 605,
+      "peakCars": 40,
+      "peakDriven": 33,
+      "metres": 0
+    }
+  },
+  "pred-low-2": {
+    "car": {
+      "p95_ms": {
+        "physics": 1,
+        "logic": 0.7,
+        "render": 2.6,
+        "gpu": 9.503
+      },
+      "physicsSteps": 605,
+      "metres": 102
+    },
+    "heli": {
+      "p95_ms": {
+        "physics": 0.5,
+        "logic": 0.3,
+        "render": 2.1,
+        "gpu": 6.75
+      },
+      "physicsSteps": 605,
+      "metres": 250
+    }
+  },
+  "pred-rush-2": {
+    "rush": {
+      "p95_ms": {
+        "physics": 2.6,
+        "logic": 1.0,
+        "render": 8.3,
+        "gpu": 14.68
+      },
+      "physicsSteps": 605,
+      "peakCars": 40,
+      "peakDriven": 38,
+      "metres": 0
+    }
+  },
+  "pred-low-3": {
+    "car": {
+      "p95_ms": {
+        "physics": 1.2,
+        "logic": 0.7,
+        "render": 2.5,
+        "gpu": 8.913
+      },
+      "physicsSteps": 605,
+      "metres": 102
+    },
+    "heli": {
+      "p95_ms": {
+        "physics": 0.4,
+        "logic": 0.3,
+        "render": 1.9,
+        "gpu": 9.11
+      },
+      "physicsSteps": 605,
+      "metres": 250
+    }
+  },
+  "pred-rush-3": {
+    "rush": {
+      "p95_ms": {
+        "physics": 9.4,
+        "logic": 1.9,
+        "render": 13.4,
+        "gpu": 20.775
+      },
+      "physicsSteps": 605,
+      "peakCars": 40,
+      "peakDriven": 35,
+      "metres": 0
+    }
+  },
+  "po-low": {
+    "car": {
+      "p95_ms": {
+        "physics": 1.2,
+        "logic": 0.8,
+        "render": 2.6,
+        "gpu": 9.175
+      },
+      "physicsSteps": 605,
+      "metres": 102
+    },
+    "heli": {
+      "p95_ms": {
+        "physics": 0.5,
+        "logic": 0.2,
+        "render": 1.7,
+        "gpu": 9.241
+      },
+      "physicsSteps": 605,
+      "metres": 250
+    }
+  },
+  "po-rush": {
+    "rush": {
+      "p95_ms": {
+        "physics": 5.3,
+        "logic": 1.8,
+        "render": 12.8,
+        "gpu": 18.678
+      },
+      "physicsSteps": 605,
+      "peakCars": 40,
+      "peakDriven": 34,
+      "metres": 0
+    }
+  },
+  "po-low-2": {
+    "car": {
+      "p95_ms": {
+        "physics": 1.1,
+        "logic": 0.7,
+        "render": 2.8,
+        "gpu": 12.386
+      },
+      "physicsSteps": 605,
+      "metres": 102
+    },
+    "heli": {
+      "p95_ms": {
+        "physics": 0.5,
+        "logic": 0.3,
+        "render": 2.1,
+        "gpu": 6.947
+      },
+      "physicsSteps": 605,
+      "metres": 250
+    }
+  },
+  "po-rush-2": {
+    "rush": {
+      "p95_ms": {
+        "physics": 2.4,
+        "logic": 1.0,
+        "render": 8,
+        "gpu": 15.008
+      },
+      "physicsSteps": 605,
+      "peakCars": 40,
+      "peakDriven": 33,
+      "metres": 0
+    }
+  },
+  "po-low-3": {
+    "car": {
+      "p95_ms": {
+        "physics": 1.1,
+        "logic": 0.7,
+        "render": 2.6,
+        "gpu": 9.175
+      },
+      "physicsSteps": 605,
+      "metres": 102
+    },
+    "heli": {
+      "p95_ms": {
+        "physics": 0.5,
+        "logic": 0.3,
+        "render": 1.8,
+        "gpu": 7.668
+      },
+      "physicsSteps": 605,
+      "metres": 250
+    }
+  },
+  "po-rush-3": {
+    "rush": {
+      "p95_ms": {
+        "physics": 2.4,
+        "logic": 1.1,
+        "render": 8,
+        "gpu": 14.483
+      },
+      "physicsSteps": 605,
+      "peakCars": 40,
+      "peakDriven": 33,
+      "metres": 0
+    }
+  }
+}

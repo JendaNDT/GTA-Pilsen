@@ -17,6 +17,10 @@ x míří na východ, z na jih a y nahoru. Před spuštěním hry se připraví 
 hráče, světlo a vykreslovací programy. Nabídky a jejich tlačítka propojuje `main.js`
 s příslušnými herními moduly.
 
+[Relace ukládání](../src/game/session.js) získá zámek před načtením světa a obsluhuje předání hry mezi kartami. Po [přípravě vykreslovače](../src/game/renderer-setup.js) a načtení dat se [připraví první obraz](../src/game/warmup.js), včetně dlaždic kolem hráče a osmi pohledů kamery.
+
+[Ovládání a přehled zdrojů](../src/game/about-text.js) tvoří obsah nápovědy a nabídky O hře. [Nastavení](../src/game/settings-ui.js) propojí volby s herními hodnotami. [Herní smyčka](../src/game/game-loop.js) rozlišuje hraní, pauzu a fotorežim a reaguje na chyby snímku. Nakonec se připojí [ladicí rozhraní](../src/game/debug-api.js).
+
 ## Co se stane během snímku
 
 Běžnou smyčku spouští `renderer.setAnimationLoop`. Volá `game.update(dt, elapsed)`
@@ -84,3 +88,18 @@ Playwright nad produkčním sestavením.
 4. Když model nahrazuje mapovou budovu, uveď její číslo v `building.id` a potřebné náhradní dotazy v `building`. U skupiny půdorysů zadej predikát `ownsBuilding(i)`. Při registraci se vytvoří stejný index pro všechny její budovy. Tím zůstane pořadí kontaktů se sousední zástavbou stejné i při posunutí postavy.
 5. Do `build(ci, ch, context)` zapoj vykreslení na dané dlaždici. Použij sdílené materiály a předvolbu z kontextu. Nově připojené rozbitné části přidej do `ch.siteParts`. Správce je odpojí při uvolnění dlaždice. Vlastní zdroje lze uklidit v `dispose(ch, context)`.
 6. Ověř skutečný svět pomocí `tests/helpers/world-fixture.js`. Při převodu existujícího místa pořiď otisk předem. Přidej kontrolu ze země i z vrtulníku a vyzkoušej odjezd a návrat.
+
+## Ladicí rozhraní startu
+
+Po spuštění s parametrem `?debug` vytvoří konstruktor `window.__game` s instancí hry. Příznak `window.__ready` oznamuje dokončený start ve všech režimech.
+
+- `window.__seed` – Vrací aktuální semínko simulace.
+- `window.__random` – Zpřístupní ovládání náhodných posloupností pro opakovatelnou zkoušku.
+- `window.__perf` – Zpřístupní časování snímků, statistiky vykreslení a jejich vynulování.
+- `window.__kolony` – Vypíše zácpy delší než zvolené minimum při zapnutém sledování kolon.
+- `window.__play` – Spustí hru stejně jako tlačítko Hrát.
+- `window.__step` – Posune simulaci o daný počet kroků a vykreslí výsledek.
+- `window.__freeze` – Zastaví nebo obnoví běžný běh simulace.
+- `window.__setClock` – Nastaví herní datum a čas.
+- `window.__setInput` – Nastaví řízení a plyn pro zkoušku jízdy.
+- `window.__view` – Umístí kameru, zamíří ji na bod a vykreslí snímek.

@@ -90,3 +90,10 @@ test('metriky ve výpisu JSON rozliší skutečný kód od komentářů a podobn
   assert.deepEqual(result.matchMediaTestFiles, ['tests/ukazka.test.js']);
   assert.equal(result.statusFileBytes, Buffer.byteLength('Příprava\n'));
 });
+
+test('metriky sledují vstupní funkci hry i mimo seznam nejdelších funkcí', (t) => {
+  const { root, write } = project(t);
+  assert.equal(codeMetrics(root).boot, null);
+  write('src/main.js', 'async function boot() {\n  if (true) return;\n}\n');
+  assert.deepEqual(codeMetrics(root).boot, { file: 'src/main.js', name: 'boot', line: 1, lines: 3, branches: 1 });
+});
