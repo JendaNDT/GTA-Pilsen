@@ -467,7 +467,8 @@ export class TransitManager {
       Object.assign(footprint, { route: v.route, center, side: v.side, axle, brakingDistance,
         y, vx, vz, halfLen: length / 2, radius: 1.4,
         pulloutBerth: v.pulloutBerth, lane: v.lane, frontS: v.s, routeEnd: v.event.trip.endS,
-        stoppedInTraffic: v.stoppedInTraffic, control: v.enteredSignal, departureLane: v.departureLane });
+        stoppedInTraffic: v.stoppedInTraffic, trafficStop: v.trafficStop, control: v.enteredSignal,
+        departureLane: v.departureLane });
       this.obstacles.push(footprint);
       if (index === (v.isTram ? 1 : 0)) Object.assign(v, { x, y, z, yaw, vx, vz });
     }

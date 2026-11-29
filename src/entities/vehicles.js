@@ -625,7 +625,11 @@ export class VehicleManager {
   _leftTurnRoom(car, turn, leftDistance) {
     const a = turn.start, buffer = car.halfLen + 0.75;
     let room = Infinity, blocker = null;
-    for (const other of this.cars) {
+    const carCount = this.cars.length;
+    for (let i = 0; i < carCount + this.obstacles.length; i++) {
+      const other = i < carCount ? this.cars[i] : this.obstacles[i - carCount];
+      // Z dalších překážek může mít v protisměru přednost jen MHD.
+      if (i >= carCount && !other.route) continue;
       if (other === car || other.mode === 'parked' || other.mode === 'loose' || Math.abs(other.y - car.y) > 3) continue;
       const x = a.x - other.x, z = a.z - other.z;
       if (x * x + z * z > 50 ** 2) continue;

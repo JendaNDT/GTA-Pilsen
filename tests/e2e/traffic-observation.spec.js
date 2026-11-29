@@ -4,30 +4,68 @@ import { expect, test } from '@playwright/test';
 import { installTrafficMonitor } from './traffic-monitor.js';
 import { gameUrl } from './game-url.js';
 
+async function startObservation(page, site, seed) {
+  await page.goto(gameUrl('/?debug&kolony=1&quality=high&adapt=0&date=2026-11-09&hour=7.5', { seed }));
+  await waitForGame(page);
+  await page.evaluate(site => {
+    const g = __game, w = g.world;
+    g.fullscreenEnabled = false;
+    __play();
+    __freeze(true);
+    g.setClock('2026-11-09', 7.5);
+    if (site === 'Klatovská') {
+      const [edge] = [...g.trafficRhythm.measured].find(([, entry]) =>
+        entry.curve.id === 'klatovska-jih' && entry.distance === 0);
+      const point = w.edgePoint(edge, 58, 0, {});
+      g.player.place(point.x - point.tz * 10, point.z + point.tx * 10);
+    } else {
+      const station = w.meta.landmarks.find(([, , name]) => name === 'Hlavní nádraží');
+      const road = w.nearestRoad(station[0], station[1], 150, 8, 0, {});
+      const offset = w.r.w[road.road] / 2 + 2;
+      g.player.place(road.x - road.dz * offset, road.z + road.dx * offset);
+    }
+    for (let i = 0; i < 25; i++) g.colliders.update(g.player.x, g.player.z);
+  }, site);
+}
+
+test('na Americké dá auto před odbočením do Jungmannovy přednost lince 20', async ({ page }) => {
+  await startObservation(page, 'Klatovská', 20261118);
+  const result = await page.evaluate(() => {
+    const g = __game, americka = 56968, jungmannova = 56970;
+    const junctionX = g.world.nodeX[g.world.eTo[americka]];
+    let bus, car, yielded = false, passedAt = null, turnedAt = null;
+    for (let frame = 0; frame < 40 * 30 && turnedAt === null; frame++) {
+      g.camYaw += Math.PI * 2 / 1800;
+      g.update(1 / 30);
+      bus ??= g.transit.vehicles.find(v => v.visible && v.event.trip.id === '687260');
+      car ??= g.vehicles.cars.find(c => c.mode === 'ai' && c.typeId === 'hatch' &&
+        c.edge === americka && c.next === jungmannova);
+      if (!bus || !car) continue;
+      const turn = car.upcomingLeft;
+      yielded ||= passedAt === null && bus.x > junctionX && bus.v > 1 &&
+        turn?.from === americka && car.blocked >= 1 && car.s + car.halfLen < turn.entry;
+      const rear = bus.footprints.at(-1);
+      if (passedAt === null && rear.x - Math.sin(rear.yaw) * rear.halfLen < junctionX - 1) {
+        passedAt = frame / 30;
+      }
+      if (car.edge === jungmannova && car.s > 6) turnedAt = frame / 30;
+    }
+    return { yielded, passedAt, turnedAt };
+  });
+  expect(result.yielded, JSON.stringify(result)).toBe(true);
+  expect(result.passedAt).not.toBeNull();
+  expect(result.turnedAt).not.toBeNull();
+  expect(result.turnedAt).toBeGreaterThan(result.passedAt);
+});
+
 for (const site of ['Klatovská', 'hlavní nádraží']) {
   test('E20 – deset minut ranní špičky, ' + site, async ({ page }, info) => {
     test.setTimeout(Math.max(info.timeout, 240_000));
     const seed = Number(process.env.PLZEN_TRAFFIC_SEED || 20261118);
     await page.addInitScript(installTrafficMonitor);
-    await page.goto(gameUrl('/?debug&kolony=1&quality=high&adapt=0&date=2026-11-09&hour=7.5', { seed }));
-    await waitForGame(page);
+    await startObservation(page, site, seed);
     const result = await page.evaluate(async (site) => {
-      __play();
-      __freeze(true);
       const g = __game, w = g.world;
-      g.setClock('2026-11-09', 7.5);
-      const [edge] = [...g.trafficRhythm.measured].find(([, entry]) =>
-        entry.curve.id === 'klatovska-jih' && entry.distance === 0);
-      const point = w.edgePoint(edge, 58, 0, {});
-      if (site === 'Klatovská') g.player.place(point.x - point.tz * 10, point.z + point.tx * 10);
-      else {
-        const station = w.meta.landmarks.find(([, , name]) => name === 'Hlavní nádraží');
-        const road = w.nearestRoad(station[0], station[1], 150, 8, 0, {});
-        const offset = w.r.w[road.road] / 2 + 2;
-        g.player.place(road.x - road.dz * offset, road.z + road.dx * offset);
-      }
-      for (let i = 0; i < 25; i++) g.colliders.update(g.player.x, g.player.z);
-
       const monitor = window.observeTraffic(g);
       const seen = new Map(), flow = [], departures = [];
       let longestStop = 0, stoppedAt = null, peak = 0, samples = 0;

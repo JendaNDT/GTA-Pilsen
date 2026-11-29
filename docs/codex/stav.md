@@ -1,3 +1,13 @@
+# Oprava kolony na Americké
+
+Na větvi `codex/oprava-kolony-americka` z revize E86 `803325e` dá auto před
+odbočením z Americké do Jungmannovy přednost protijedoucí lince 20. Prošlo
+459 testů JavaScriptu, produkční sestavení a deset zkoušek v Chromiu ve WebGL 2
+a WebGPU. V obou desetiminutových pozorováních se semínkem `20261118` kleslo
+nejdelší stání z 316,5 na 64 sekund. Změnu lze ověřit u odbočky do Jungmannovy
+sledováním aut odbočujících před protijedoucí MHD.
+[Průběh a snímky](../oprava-kolony-americka.md)
+
 # E86 · Opakovatelný provoz a otisk simulace
 
 Výchozí revize `ccbf222` obsahuje převzatou E85. Hra má samostatnou náhodu pro
