@@ -4,8 +4,14 @@ export const HOUR_SECONDS = 3600;
 const DAY_MS = DAY_SECONDS * 1000;
 export const WEEKDAYS = ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'];
 const pragueTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Prague', year: 'numeric', month: 'numeric', day: 'numeric',
-  hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23',
+  timeZone: 'Europe/Prague',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric',
+  hourCycle: 'h23',
 });
 
 export function parseDay(value) {
@@ -15,8 +21,12 @@ export function parseDay(value) {
   return milliseconds / DAY_MS;
 }
 
-export function formatDay(day) { return new Date(day * DAY_MS).toISOString().slice(0, 10); }
-export function weekday(day) { return ((day + 3) % 7 + 7) % 7; }
+export function formatDay(day) {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
+}
+export function weekday(day) {
+  return (((day + 3) % 7) + 7) % 7;
+}
 
 export function formatTime(seconds) {
   const inDay = seconds % DAY_SECONDS;
@@ -49,7 +59,7 @@ export class GameClock {
     const { year, month, day, hour, minute, second } = fields;
     this.followsPrague = true;
     this.day = Date.UTC(year, month - 1, day) / DAY_MS;
-    this.seconds = hour * HOUR_SECONDS + minute * 60 + second + ((instant % 1000 + 1000) % 1000) / 1000;
+    this.seconds = hour * HOUR_SECONDS + minute * 60 + second + (((instant % 1000) + 1000) % 1000) / 1000;
   }
 
   add(seconds) {
@@ -59,7 +69,13 @@ export class GameClock {
     this.seconds -= days * DAY_SECONDS;
   }
 
-  tick(dt) { this.add(dt); }
-  get hour() { return this.seconds / HOUR_SECONDS; }
-  get now() { return this.day * DAY_SECONDS + this.seconds; }
+  tick(dt) {
+    this.add(dt);
+  }
+  get hour() {
+    return this.seconds / HOUR_SECONDS;
+  }
+  get now() {
+    return this.day * DAY_SECONDS + this.seconds;
+  }
 }

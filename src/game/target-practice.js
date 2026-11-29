@@ -8,7 +8,9 @@ export class TargetRound {
     this.time = this.rest = this.hits = this.attempts = 0;
   }
 
-  get finished() { return this.series && this.attempts === SERIES_LENGTH; }
+  get finished() {
+    return this.series && this.attempts === SERIES_LENGTH;
+  }
 
   step(dt) {
     while (dt > 0 && !this.finished) {
@@ -29,13 +31,13 @@ export class TargetRound {
     if (hit) this.hits++;
     if (hit || this.series) {
       this.time = 0;
-      this.rest = .65;
+      this.rest = 0.65;
     }
   }
 
   position() {
-    const phase = this.time * .85 + (this.series ? this.attempts : this.hits) * 2.4;
-    return { x: .5 + .36 * Math.sin(phase), y: .5 - .22 * Math.cos(phase * 1.4) };
+    const phase = this.time * 0.85 + (this.series ? this.attempts : this.hits) * 2.4;
+    return { x: 0.5 + 0.36 * Math.sin(phase), y: 0.5 - 0.22 * Math.cos(phase * 1.4) };
   }
 
   attempt(dx, dy, radius) {
@@ -48,7 +50,7 @@ export class TargetRound {
 
 export class TargetPractice {
   constructor(game, leave) {
-    const el = id => document.getElementById(id);
+    const el = (id) => document.getElementById(id);
     this.game = game;
     this.heading = el('target-heading');
     this.attemptLabel = el('target-attempt-label');
@@ -75,33 +77,40 @@ export class TargetPractice {
     this.retry.addEventListener('click', () => this.saveResult());
     this.confirm.addEventListener('click', () => this.attempt());
     el('target-exit').addEventListener('click', leave);
-    this.dialog.addEventListener('cancel', e => { e.preventDefault(); leave(); });
-    this.dialog.addEventListener('keydown', e => {
+    this.dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      leave();
+    });
+    this.dialog.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.code === 'Escape') { e.preventDefault(); leave(); return; }
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        leave();
+        return;
+      }
       if (e.target !== this.field) return;
-      const arrows = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] };
+      const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
       if (arrows[e.code]) {
         e.preventDefault();
         const [dx, dy] = arrows[e.code];
-        this.aim(this.x + dx * .025, this.y + dy * .025);
+        this.aim(this.x + dx * 0.025, this.y + dy * 0.025);
       } else if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
         if (!e.repeat) this.attempt();
       }
     });
-    const point = e => {
+    const point = (e) => {
       const rect = this.field.getBoundingClientRect();
       this.aim((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
     };
-    this.field.addEventListener('pointerdown', e => {
+    this.field.addEventListener('pointerdown', (e) => {
       if (!e.isPrimary || e.button !== 0) return;
       this.field.focus({ preventScroll: true });
       point(e);
       if (e.pointerType === 'mouse') this.attempt();
       else this.field.setPointerCapture(e.pointerId);
     });
-    this.field.addEventListener('pointermove', e => {
+    this.field.addEventListener('pointermove', (e) => {
       if (e.isPrimary && (e.pointerType === 'mouse' || this.field.hasPointerCapture(e.pointerId))) point(e);
     });
   }
@@ -120,7 +129,7 @@ export class TargetPractice {
     this.attempts.textContent = series ? '1' : '0';
     this.feedback.textContent = '';
     this.show();
-    this.aim(.5, .5);
+    this.aim(0.5, 0.5);
     this.update(0);
   }
 
@@ -135,7 +144,8 @@ export class TargetPractice {
   }
 
   saveResult() {
-    const score = this.round.hits, { stats } = this.game;
+    const score = this.round.hits,
+      { stats } = this.game;
     const better = stats.targetSeriesBest === undefined || score > stats.targetSeriesBest;
     const saved = !better || this.game.commitAccount({ stats: { ...stats, targetSeriesBest: score } });
     this.retry.hidden = saved;
@@ -172,8 +182,11 @@ export class TargetPractice {
   attempt() {
     if (!this.dialog.open || !this.round) return;
     const { x, y } = this.round.position();
-    const hit = this.round.attempt((this.x - x) * this.field.clientWidth,
-      (this.y - y) * this.field.clientHeight, this.disc.offsetWidth / 2);
+    const hit = this.round.attempt(
+      (this.x - x) * this.field.clientWidth,
+      (this.y - y) * this.field.clientHeight,
+      this.disc.offsetWidth / 2,
+    );
     if (hit === null) return;
     this.feedback.textContent = hit ? 'Zásah!' : 'Vedle';
     this.updateScore();

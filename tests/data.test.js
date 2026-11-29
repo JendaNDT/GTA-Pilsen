@@ -58,10 +58,17 @@ test('balík leteckých snímků odpovídá mapě, katalogu a rozpočtu 30 MiB',
   const { x0, z0, g, cols, rows } = parsePack(terrain).header;
   const fingerprints = { terrain: assetFingerprint(terrain), land: assetFingerprint(await buffer('land')) };
   const blocks = orthophotoBlocks(manifest, {
-    origin: [x0, z0], chunk: 256, cols: (cols - 1) * g / 256, rows: (rows - 1) * g / 256, fingerprints,
+    origin: [x0, z0],
+    chunk: 256,
+    cols: ((cols - 1) * g) / 256,
+    rows: ((rows - 1) * g) / 256,
+    fingerprints,
   });
   assert.ok(blocks?.size > 0);
-  assert.deepEqual((await readdir(directory)).filter((name) => name.endsWith('.webp')).sort(), [...blocks.values()].sort());
+  assert.deepEqual(
+    (await readdir(directory)).filter((name) => name.endsWith('.webp')).sort(),
+    [...blocks.values()].sort(),
+  );
   let size = index.length;
   for (const [key, file] of blocks) {
     const bytes = await readFile(new URL(file, directory));
@@ -77,10 +84,12 @@ test('jemný terén odpovídá podkladům a všechny hrany dlaždic navazují', 
   const pack = parsePack(await buffer('landscape'));
   const terrain = parsePack(await buffer('terrain')).header;
   const { g, cols, sources } = pack.header;
-  const steps = 256 / g, width = steps + 1, size = width ** 2;
-  const rows = (terrain.rows - 1) * terrain.g / 256;
+  const steps = 256 / g,
+    width = steps + 1,
+    size = width ** 2;
+  const rows = ((terrain.rows - 1) * terrain.g) / 256;
   assert.equal(g, terrain.g / 2);
-  assert.equal(cols, (terrain.cols - 1) * terrain.g / 256);
+  assert.equal(cols, ((terrain.cols - 1) * terrain.g) / 256);
   assert.equal(pack.offsets.length, pack.tiles.length * size);
   assert.ok(pack.tiles.length > 150);
   for (const name of ['terrain', 'roads', 'rails', 'buildings', 'land']) {
@@ -89,7 +98,8 @@ test('jemný terén odpovídá podkladům a všechny hrany dlaždic navazují', 
   const tiles = new Map(Array.from(pack.tiles, (id, i) => [id, pack.offsets.subarray(i * size, (i + 1) * size)]));
   assert.equal(tiles.size, pack.tiles.length);
   for (const [id, data] of tiles) {
-    const col = id % cols, row = Math.floor(id / cols);
+    const col = id % cols,
+      row = Math.floor(id / cols);
     assert.ok(row < rows);
     const west = col > 0 ? tiles.get(id - 1) : null;
     const east = col + 1 < cols ? tiles.get(id + 1) : null;
@@ -118,14 +128,22 @@ test('metadata obsahují datum OSM s doloženým zdrojem nebo výslovně neznám
 test('všechny balíčky měřeného centra mají platné indexy a jednoho vlastníka náhrady OSM', async () => {
   const root = new URL('../public/detail/city/', import.meta.url);
   const index = JSON.parse(await readFile(new URL('index.json', root)));
-  const osm = await buffer('buildings'), terrain = await buffer('terrain');
+  const osm = await buffer('buildings'),
+    terrain = await buffer('terrain');
   assert.equal(index.osm, assetFingerprint(osm));
   assert.equal(index.terrain, assetFingerprint(terrain));
   assert.equal(new Set(index.districts.map(([id]) => id)).size, 10);
-  const b = parsePack(osm), replacements = new Set();
-  const blobs = await Promise.all(index.tiles.map(async ([x, z, name, , matched]) => ({
-    x, z, name, matched, bytes: await readFile(new URL(name, root)),
-  })));
+  const b = parsePack(osm),
+    replacements = new Set();
+  const blobs = await Promise.all(
+    index.tiles.map(async ([x, z, name, , matched]) => ({
+      x,
+      z,
+      name,
+      matched,
+      bytes: await readFile(new URL(name, root)),
+    })),
+  );
   let records = 0;
   for (const { x, z, name, matched, bytes } of blobs) {
     const pack = parsePack(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -141,7 +159,10 @@ test('všechny balíčky měřeného centra mají platné indexy a jednoho vlast
     for (const key of ['n', 'c', 'win']) assert.equal(pack[key].length, size);
     for (const key of ['i', 'roof']) {
       assert.equal(pack[key].length % 3, 0);
-      assert.ok(pack[key].every((i) => i < size / 3), `${name}.${key}`);
+      assert.ok(
+        pack[key].every((i) => i < size / 3),
+        `${name}.${key}`,
+      );
     }
   }
   assert.equal(records, index.buildings);

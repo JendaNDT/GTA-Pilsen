@@ -1,0 +1,223 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": "1920 × 1080",
+  "pilot": false,
+  "centerFlight": false,
+  "coldStartMs": [
+    5534,
+    5516,
+    5447
+  ],
+  "quality": "low",
+  "work": {
+    "date": "2026-11-17",
+    "hour": 10,
+    "adaptive": false,
+    "durationMs": 10000,
+    "chromiumFlags": []
+  },
+  "renderer": "WebGPU",
+  "gpu": "apple / metal-3",
+  "car": {
+    "metres": 102,
+    "start": [
+      100,
+      528
+    ],
+    "end": [
+      123,
+      627
+    ],
+    "chunks": 1,
+    "maxPending": 0,
+    "shadowEnabled": false,
+    "drawingBuffer": [
+      1920,
+      1080
+    ],
+    "cityTiles": 51,
+    "fps": 59,
+    "p95FrameMs": 16.8,
+    "maxFrameMs": 50,
+    "framesOver50Ms": 0,
+    "measurement": {
+      "logicMs": {
+        "median": 0.2999999988824129,
+        "p95": 0.6999999992549419,
+        "p99": 18.899999998509884
+      },
+      "logicSamples": 591,
+      "physicsMs": {
+        "median": 0.7000000011175871,
+        "p95": 1.199999999254942,
+        "p99": 1.300000000745058
+      },
+      "physicsSamples": 591,
+      "renderSamples": 591,
+      "durationMs": 9973.800000000745,
+      "frames": 591,
+      "updateMs": {
+        "median": 1.200000001117587,
+        "p95": 2.199999999254942,
+        "p99": 20.5
+      },
+      "renderMs": {
+        "median": 1.699999999254942,
+        "p95": 2.5,
+        "p99": 3.099999999627471
+      },
+      "workMs": {
+        "median": 2.900000000372529,
+        "p95": 4.699999999254942,
+        "p99": 22
+      },
+      "gpuMs": {
+        "median": 5.111808,
+        "p95": 9.109504,
+        "p99": 9.699328
+      },
+      "gpuSamples": 561,
+      "renderStats": {
+        "calls": 142,
+        "triangles": 208807,
+        "geometries": 352,
+        "textures": 141
+      },
+      "pixelRatio": 1,
+      "shadows": false
+    },
+    "physicsSteps": 605,
+    "physicsP95Ms": 1.1000000014901161,
+    "budgets": {
+      "physics": {
+        "p95": 1.199999999254942,
+        "limit": 4,
+        "samples": 591,
+        "required": 100,
+        "status": "splněno"
+      },
+      "logic": {
+        "p95": 0.6999999992549419,
+        "limit": 2,
+        "samples": 591,
+        "required": 100,
+        "status": "splněno"
+      },
+      "render": {
+        "p95": 2.5,
+        "limit": 6,
+        "samples": 591,
+        "required": 100,
+        "status": "splněno"
+      },
+      "gpu": {
+        "p95": 9.109504,
+        "limit": 12,
+        "samples": 561,
+        "required": 30,
+        "status": "splněno"
+      }
+    }
+  },
+  "heli": {
+    "metres": 250,
+    "start": [
+      23421,
+      0
+    ],
+    "end": [
+      23671,
+      0
+    ],
+    "chunks": 2,
+    "maxPending": 7,
+    "shadowEnabled": false,
+    "drawingBuffer": [
+      1920,
+      1080
+    ],
+    "cityTiles": 0,
+    "fps": 60,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "framesOver50Ms": 0,
+    "measurement": {
+      "logicMs": {
+        "median": 0.09999999962747097,
+        "p95": 0.30000000074505806,
+        "p99": 1.900000000372529
+      },
+      "logicSamples": 601,
+      "physicsMs": {
+        "median": 0.30000000074505806,
+        "p95": 0.5,
+        "p99": 0.6000000014901161
+      },
+      "physicsSamples": 601,
+      "renderSamples": 601,
+      "durationMs": 9999.60000000149,
+      "frames": 601,
+      "updateMs": {
+        "median": 0.599999999627471,
+        "p95": 1.200000001117587,
+        "p99": 2.5
+      },
+      "renderMs": {
+        "median": 1,
+        "p95": 1.8999999985098839,
+        "p99": 2.099999999627471
+      },
+      "workMs": {
+        "median": 1.699999999254942,
+        "p95": 2.900000000372529,
+        "p99": 3.400000000372529
+      },
+      "gpuMs": {
+        "median": 4.456448,
+        "p95": 7.602176,
+        "p99": 8.060928
+      },
+      "gpuSamples": 600,
+      "renderStats": {
+        "calls": 55,
+        "triangles": 145496,
+        "geometries": 59,
+        "textures": 60
+      },
+      "pixelRatio": 1,
+      "shadows": false
+    },
+    "physicsSteps": 605,
+    "physicsP95Ms": 0.5,
+    "budgets": {
+      "physics": {
+        "p95": 0.5,
+        "limit": 4,
+        "samples": 601,
+        "required": 100,
+        "status": "splněno"
+      },
+      "logic": {
+        "p95": 0.30000000074505806,
+        "limit": 2,
+        "samples": 601,
+        "required": 100,
+        "status": "splněno"
+      },
+      "render": {
+        "p95": 1.8999999985098839,
+        "limit": 6,
+        "samples": 601,
+        "required": 100,
+        "status": "splněno"
+      },
+      "gpu": {
+        "p95": 7.602176,
+        "limit": 12,
+        "samples": 600,
+        "required": 30,
+        "status": "splněno"
+      }
+    }
+  }
+}

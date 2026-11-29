@@ -5,7 +5,9 @@ test('při rychlé jízdě po Karlovarské a dálnici zůstanou všechna čtyři
   await page.goto(gameUrl('/?debug&quality=low&adapt=0&date=2026-11-09&hour=10'));
   await page.waitForFunction(() => window.__ready);
   const rides = await page.evaluate(() => {
-    const game = window.__game, world = game.world, car = game.player.lastCar;
+    const game = window.__game,
+      world = game.world,
+      car = game.player.lastCar;
     game._enterCar(car);
     game.paused = false;
     game.vehicles.spawnTimer = game.peds.timer = 1e5;
@@ -15,16 +17,28 @@ test('při rychlé jízdě po Karlovarské a dálnici zůstanou všechna čtyři
     game.transit.active.clear();
     for (const other of [...game.vehicles.cars]) if (other !== car) game.vehicles.remove(other);
 
-    return [[53, 25, 4, 450, 315], [2846, 25, 4, 320, 130], [97, 33.3, 100, 700, 575]].map(([road, speed, start, end, checkAt]) => {
-      const first = world.rOff[road], last = world.rOff[road + 1] - 1, stations = world.roadGrade.station;
+    return [
+      [53, 25, 4, 450, 315],
+      [2846, 25, 4, 320, 130],
+      [97, 33.3, 100, 700, 575],
+    ].map(([road, speed, start, end, checkAt]) => {
+      const first = world.rOff[road],
+        last = world.rOff[road + 1] - 1,
+        stations = world.roadGrade.station;
       function target(distance) {
         let k = first;
         while (k + 1 < last && stations[k + 1] < distance) k++;
-        const dx = world.rpx[k + 1] - world.rpx[k], dz = world.rpz[k + 1] - world.rpz[k];
-        const length = Math.hypot(dx, dz), t = Math.max(0, Math.min(1, (distance - stations[k]) / length));
+        const dx = world.rpx[k + 1] - world.rpx[k],
+          dz = world.rpz[k + 1] - world.rpz[k];
+        const length = Math.hypot(dx, dz),
+          t = Math.max(0, Math.min(1, (distance - stations[k]) / length));
         const side = 0.26 * world.r.w[road];
-        return { x: world.rpx[k] + dx * t + dz / length * side, z: world.rpz[k] + dz * t - dx / length * side,
-          dx: dx / length, dz: dz / length };
+        return {
+          x: world.rpx[k] + dx * t + (dz / length) * side,
+          z: world.rpz[k] + dz * t - (dx / length) * side,
+          dx: dx / length,
+          dz: dz / length,
+        };
       }
       const origin = target(start);
       car.place(origin.x, origin.z, Math.atan2(origin.dx, origin.dz), world.groundY(origin.x, origin.z));
@@ -35,12 +49,20 @@ test('při rychlé jízdě po Karlovarské a dálnici zůstanou všechna čtyři
       driver.body.SetLinearVelocity(driver.velocity);
       for (const wheel of driver.wheels) wheel.SetAngularVelocity(speed / wheel.GetSettings().mRadius);
 
-      let station = start, samples = 0, lostContact = 0, maxSpeed = 0, fastSamples = 0, maxError = 0;
-      let previousVy = null, acceleration = 0, checkSpeed = Infinity;
+      let station = start,
+        samples = 0,
+        lostContact = 0,
+        maxSpeed = 0,
+        fastSamples = 0,
+        maxError = 0;
+      let previousVy = null,
+        acceleration = 0,
+        checkSpeed = Infinity;
       for (let tick = 0; tick < 2400 && station < end - 12; tick++) {
         const pt = target(station);
         station += Math.max(0, (car.x - pt.x) * pt.dx + (car.z - pt.z) * pt.dz);
-        const ahead = target(station + 15), yaw = Math.atan2(ahead.x - car.x, ahead.z - car.z) - car.yaw;
+        const ahead = target(station + 15),
+          yaw = Math.atan2(ahead.x - car.x, ahead.z - car.z) - car.yaw;
         const steer = Math.atan2(Math.sin(yaw), Math.cos(yaw));
         window.__setInput(Math.max(-1, Math.min(1, -steer * 2)), Math.max(0, Math.min(1, (speed - car.speed) * 0.7)));
         game.update(1 / 60);
@@ -51,7 +73,7 @@ test('při rychlé jízdě po Karlovarské a dálnici zůstanou všechna čtyři
         maxSpeed = Math.max(maxSpeed, car.speed * 3.6);
         if (Math.abs(station - checkAt) < 6) checkSpeed = Math.min(checkSpeed, car.speed * 3.6);
         if (car.speed > speed * 0.92) fastSamples++;
-        if (driver.wheels.some(wheel => !wheel.HasContact())) lostContact++;
+        if (driver.wheels.some((wheel) => !wheel.HasContact())) lostContact++;
         if (previousVy !== null) acceleration = Math.max(acceleration, Math.abs(car.vy - previousVy) * 60);
         previousVy = car.vy;
       }

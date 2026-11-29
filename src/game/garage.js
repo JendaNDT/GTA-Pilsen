@@ -32,15 +32,23 @@ export class Garage {
   }
 
   snapshot() {
-    return this.owned && { ...this.owned, dirt: dirtLevel(this.active?.dirt ?? this.owned.dirt), damage: panelLevels(this.active ? this.active.damage : this.owned.damage),
-      health: condition(this.active?.health ?? this.owned.health) };
+    return (
+      this.owned && {
+        ...this.owned,
+        dirt: dirtLevel(this.active?.dirt ?? this.owned.dirt),
+        damage: panelLevels(this.active ? this.active.damage : this.owned.damage),
+        health: condition(this.active?.health ?? this.owned.health),
+      }
+    );
   }
 
   get near() {
     const { focus, mode, world } = this.game;
-    return (mode === 'foot' || mode === 'car')
-      && Math.hypot(focus.x - GARAGE.x, focus.z - GARAGE.z) < 22
-      && Math.abs(world.groundY(GARAGE.x, GARAGE.z) - focus.y) < 5;
+    return (
+      (mode === 'foot' || mode === 'car') &&
+      Math.hypot(focus.x - GARAGE.x, focus.z - GARAGE.z) < 22 &&
+      Math.abs(world.groundY(GARAGE.x, GARAGE.z) - focus.y) < 5
+    );
   }
 
   get repairPrice() {
@@ -60,7 +68,9 @@ export class Garage {
     if (action === 'buy' && !owned) {
       if (g.money < CAR_PRICE) return 'Na nákup nemáš dost peněz.';
       const car = { model: 'hatch', health: 100, upgrades: { brakes: false, tires: false } };
-      return g.commitAccount({ money: g.money - CAR_PRICE, garage: car }) ? 'Auto je tvoje a čeká v garáži.' : g.saveError;
+      return g.commitAccount({ money: g.money - CAR_PRICE, garage: car })
+        ? 'Auto je tvoje a čeká v garáži.'
+        : g.saveError;
     }
     if (!owned) return 'Zatím nemáš vlastní auto.';
     if (action === 'retrieve' && !this.active) {
@@ -88,7 +98,8 @@ export class Garage {
       const price = this.repairPrice;
       if (g.money < price) return 'Na opravu nemáš dost peněz.';
       return g.commitAccount({ money: g.money - price, garage: { ...owned, damage: {}, health: 100 } })
-        ? `Opraveno za ${price} Kč.` : g.saveError;
+        ? `Opraveno za ${price} Kč.`
+        : g.saveError;
     }
     const upgrade = Object.hasOwn(UPGRADES, action) && UPGRADES[action];
     if (upgrade && !owned.upgrades[action]) {
@@ -96,7 +107,9 @@ export class Garage {
       return g.commitAccount({
         money: g.money - upgrade.price,
         garage: { ...owned, upgrades: { ...owned.upgrades, [action]: true } },
-      }) ? `${upgrade.label} jsou namontované.` : g.saveError;
+      })
+        ? `${upgrade.label} jsou namontované.`
+        : g.saveError;
     }
     return 'Tato možnost teď není k dispozici.';
   }
@@ -109,7 +122,9 @@ export class Garage {
 
   markers() {
     const car = this.active;
-    return [{ x: GARAGE.x, z: GARAGE.z, color: '#6be0bc', size: 5.5 },
-      ...(car ? [{ x: car.x, z: car.z, color: '#6be0bc', size: 4 }] : [])];
+    return [
+      { x: GARAGE.x, z: GARAGE.z, color: '#6be0bc', size: 5.5 },
+      ...(car ? [{ x: car.x, z: car.z, color: '#6be0bc', size: 4 }] : []),
+    ];
   }
 }

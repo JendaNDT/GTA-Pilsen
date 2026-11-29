@@ -9,7 +9,7 @@ export function wheelTrail(world, x, z, y, wet, out = {}) {
     const grade =
       Math.hypot(
         world.heightAt(x + 1, z) - world.heightAt(x - 1, z),
-        world.heightAt(x, z + 1) - world.heightAt(x, z - 1)
+        world.heightAt(x, z + 1) - world.heightAt(x, z - 1),
       ) * 0.5;
     return puddleAt(x, z, wet, grade) > 0.3 ? 'spray' : null;
   }

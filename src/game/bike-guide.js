@@ -7,8 +7,12 @@ const OUTSIDE = 'Cíl leží za hranicí cyklistické navigace herní mapy.';
 const NO_ROUTE = 'Průjezdnou trasu pro kolo se nepodařilo najít.';
 // U muzea vede výjezd kolem vybavení před veřejným vstupem do Kopeckého sadů.
 const MUSEUM_ID = '43';
-const MUSEUM_ACCESS = [[78, 300], [78, 314], [79, 322.5]];
-const museumStation = BIKE_STATIONS.find(station => station.id === MUSEUM_ID);
+const MUSEUM_ACCESS = [
+  [78, 300],
+  [78, 314],
+  [79, 322.5],
+];
+const museumStation = BIKE_STATIONS.find((station) => station.id === MUSEUM_ID);
 
 export class BikeGuide {
   constructor(world) {
@@ -25,28 +29,38 @@ export class BikeGuide {
   load() {
     const base = import.meta.env?.BASE_URL || '/';
     this.loading = fetch(base + 'data/cycle-network.bin', { cache: 'no-cache' })
-      .then(response => {
+      .then((response) => {
         if (!response.ok) throw new Error('Chybí cyklistická síť.');
         return response.arrayBuffer();
-      }).then(buffer => {
+      })
+      .then((buffer) => {
         const pack = parsePack(buffer);
-        if (pack.header.osmTimestamp !== this.world.meta.osmTimestamp) throw new Error('Cyklistická síť patří k jiné mapě.');
+        if (pack.header.osmTimestamp !== this.world.meta.osmTimestamp)
+          throw new Error('Cyklistická síť patří k jiné mapě.');
         this.network = new CycleNetwork(pack);
         this.preparation = this.network.prepare();
-      }).catch(() => {
+      })
+      .catch(() => {
         if (this.target) this.status = 'Cyklistickou síť se nepodařilo načíst.';
       })
-      .finally(() => { this.loading = null; });
+      .finally(() => {
+        this.loading = null;
+      });
   }
 
   connect(point, candidate, level) {
-    const { world } = this, { x, z, distance } = candidate;
+    const { world } = this,
+      { x, z, distance } = candidate;
     const ground = world.heightAt(x, z);
-    const y = level > 0 ? world.deckAt(x, z, point.y + 2) :
-      level < 0 ? world.tunnelAt(x, z, point.y, 0, true)?.floor :
-      world.groundY(x, z, Math.min(ground + 1, point.y + 1));
-    return Number.isFinite(y) && Math.abs(point.y - y) <= Math.max(1.6, distance * .20) &&
-      canJoin(world, point, { x, z, y });
+    const y =
+      level > 0
+        ? world.deckAt(x, z, point.y + 2)
+        : level < 0
+          ? world.tunnelAt(x, z, point.y, 0, true)?.floor
+          : world.groundY(x, z, Math.min(ground + 1, point.y + 1));
+    return (
+      Number.isFinite(y) && Math.abs(point.y - y) <= Math.max(1.6, distance * 0.2) && canJoin(world, point, { x, z, y })
+    );
   }
 
   *route(from, to, toMuseum) {
@@ -82,12 +96,13 @@ export class BikeGuide {
     }
     if (this.preparation) return;
 
-    const moved = !this.start || Math.hypot(this.start.x - focus.x, this.start.z - focus.z, this.start.y - focus.y) > 22;
+    const moved =
+      !this.start || Math.hypot(this.start.x - focus.x, this.start.z - focus.z, this.start.y - focus.y) > 22;
     if (!this.search && moved) {
       const { x, y, z } = focus;
       this.start = { x, y, z };
       const [minX, minZ, maxX, maxZ] = this.network.pack.header.bounds;
-      const covered = p => p.x >= minX && p.x <= maxX && p.z >= minZ && p.z <= maxZ;
+      const covered = (p) => p.x >= minX && p.x <= maxX && p.z >= minZ && p.z <= maxZ;
       if (!covered(focus) || !covered(target)) {
         this.path = null;
         this.status = OUTSIDE;

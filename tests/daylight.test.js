@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { daylight, lookFromParams, wallLift } from '../src/world/daylight.js';
+import { withBrowserSearch } from './helpers/browser.js';
 
 const noon = { elevation: 0.8, day: 1, dusk: 0, overcast: 0 };
 const night = { elevation: -0.5, day: 0, dusk: 0, overcast: 0 };
@@ -27,7 +28,8 @@ test('nový vzhled: za jasného dne slunce převládá a stíny jsou plné', () 
 });
 
 test('nový vzhled: noc se nemění', () => {
-  const light = daylight(night), old = daylight(night, 'puvodni');
+  const light = daylight(night),
+    old = daylight(night, 'puvodni');
   assert.equal(light.sun, 0);
   assert.equal(light.hemi, old.hemi);
   assert.equal(light.environment, 0);
@@ -60,16 +62,15 @@ test('vzhled se volí adresou a neznámá hodnota vrátí nový vzhled', () => {
 test('vzhled stránky se čte z adresy a v Node je nový', async () => {
   const { pageLook } = await import('../src/world/daylight.js');
   assert.equal(pageLook(), 'novy');
-  globalThis.location = { search: '?debug&vzhled=puvodni' };
-  try {
+  await withBrowserSearch('?debug&vzhled=puvodni', () => {
     assert.equal(pageLook(), 'puvodni');
-  } finally {
-    delete globalThis.location;
-  }
+  });
+  assert.equal(pageLook(), 'novy');
 });
 
 test('nový vzhled: světlo oblohy je ve dne teplé, aby dlažba ve stínu neztratila barvu', () => {
   const [first] = daylight(noon).hemiSky;
-  const red = first >> 16, blue = first & 255;
+  const red = first >> 16,
+    blue = first & 255;
   assert.ok(red - blue > 30);
 });

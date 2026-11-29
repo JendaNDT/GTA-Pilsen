@@ -1,16 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { Parts } = await import('../src/entities/models.js');
-const { ARM_INSET, CHARACTER_SHADING, HAIR_STYLES, ORIGINAL_CHARACTER, characterOcclusion, stylizedPart } = await import('../src/entities/character-shape.js');
-const { parts } = await import('../src/physics/ragdoll.js');
+import { Parts } from '../src/entities/models.js';
+import {
+  ARM_INSET,
+  CHARACTER_SHADING,
+  HAIR_STYLES,
+  ORIGINAL_CHARACTER,
+  characterOcclusion,
+  stylizedPart,
+} from '../src/entities/character-shape.js';
+import { parts } from '../src/physics/ragdoll.js';
 
 const look = {
-  skin: [0.8, 0.6, 0.5], hair: [0.1, 0.08, 0.06], shirt: [0.9, 0.6, 0.1], pants: [0.1, 0.12, 0.15],
-  shoes: [0.9, 0.9, 0.9], sole: [0.2, 0.2, 0.2], hairStyle: 0, style: 1, shading: false,
+  skin: [0.8, 0.6, 0.5],
+  hair: [0.1, 0.08, 0.06],
+  shirt: [0.9, 0.6, 0.1],
+  pants: [0.1, 0.12, 0.15],
+  shoes: [0.9, 0.9, 0.9],
+  sole: [0.2, 0.2, 0.2],
+  hairStyle: 0,
+  style: 1,
+  shading: false,
 };
 
 function build(variant) {
@@ -23,35 +33,41 @@ test('stylizovaná postava je výchozí a původní kvádry vrátí jen ?postava
 });
 
 test('každý díl má plochy otočené ven a leží v kvádru fyzikální postavy', () => {
-  for (const style of [0, 1, 2, 3]) for (let hairStyle = 0; hairStyle < HAIR_STYLES.length; hairStyle++) {
-    for (const { part, p } of build({ style, hairStyle })) {
-      const P = p.p, N = p.n;
-      assert.ok(P.length > 0, part.name);
-      for (let i = 0; i < P.length; i += 9) {
-        const a = P.slice(i, i + 3), b = P.slice(i + 3, i + 6), c = P.slice(i + 6, i + 9);
-        const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        if (Math.hypot(...n) < 1e-12) continue;
-        const avg = [0, 1, 2].map((k) => N[i + k] + N[i + 3 + k] + N[i + 6 + k]);
-        assert.ok(n[0] * avg[0] + n[1] * avg[1] + n[2] * avg[2] >= 0, `${part.name}: plocha otočená dovnitř`);
-      }
-      // vybočení: paže se posouvají k tělu o ARM_INSET, vlasy a boty smějí kvádr mírně přesáhnout
-      const [w, h, d] = part.size;
-      for (let i = 0; i < P.length; i += 3) {
-        assert.ok(Math.abs(P[i]) <= w / 2 + ARM_INSET + 0.02, `${part.name} x ${P[i]}`);
-        assert.ok(Math.abs(P[i + 1]) <= h / 2 + 0.09, `${part.name} y ${P[i + 1]}`);
-        assert.ok(Math.abs(P[i + 2]) <= d / 2 + 0.12, `${part.name} z ${P[i + 2]}`);
+  for (const style of [0, 1, 2, 3])
+    for (let hairStyle = 0; hairStyle < HAIR_STYLES.length; hairStyle++) {
+      for (const { part, p } of build({ style, hairStyle })) {
+        const P = p.p,
+          N = p.n;
+        assert.ok(P.length > 0, part.name);
+        for (let i = 0; i < P.length; i += 9) {
+          const a = P.slice(i, i + 3),
+            b = P.slice(i + 3, i + 6),
+            c = P.slice(i + 6, i + 9);
+          const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+            v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+          const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          if (Math.hypot(...n) < 1e-12) continue;
+          const avg = [0, 1, 2].map((k) => N[i + k] + N[i + 3 + k] + N[i + 6 + k]);
+          assert.ok(n[0] * avg[0] + n[1] * avg[1] + n[2] * avg[2] >= 0, `${part.name}: plocha otočená dovnitř`);
+        }
+        // vybočení: paže se posouvají k tělu o ARM_INSET, vlasy a boty smějí kvádr mírně přesáhnout
+        const [w, h, d] = part.size;
+        for (let i = 0; i < P.length; i += 3) {
+          assert.ok(Math.abs(P[i]) <= w / 2 + ARM_INSET + 0.02, `${part.name} x ${P[i]}`);
+          assert.ok(Math.abs(P[i + 1]) <= h / 2 + 0.09, `${part.name} y ${P[i + 1]}`);
+          assert.ok(Math.abs(P[i + 2]) <= d / 2 + 0.12, `${part.name} z ${P[i + 2]}`);
+        }
       }
     }
-  }
 });
 
 test('postava má nejvýš 1 800 trojúhelníků a paže leží u trupu', () => {
   let most = 0;
-  for (const style of [0, 1, 2, 3]) for (let hairStyle = 0; hairStyle < HAIR_STYLES.length; hairStyle++) {
-    const count = build({ style, hairStyle }).reduce((sum, { p }) => sum + p.p.length / 9, 0);
-    most = Math.max(most, count);
-  }
+  for (const style of [0, 1, 2, 3])
+    for (let hairStyle = 0; hairStyle < HAIR_STYLES.length; hairStyle++) {
+      const count = build({ style, hairStyle }).reduce((sum, { p }) => sum + p.p.length / 9, 0);
+      most = Math.max(most, count);
+    }
   assert.ok(most <= 1800, `${most} trojúhelníků`);
   // vnitřní okraj paže sahá k trupu (trup má v úrovni ramen poloviční šířku 0,212 m)
   const arm = build({ style: 1 }).find(({ part }) => part.name === 'paze1');
@@ -64,7 +80,13 @@ test('obličej, vlasy a oblečení mají barvy postavy', () => {
   const colors = (variant, name) => {
     const { p } = build(variant).find(({ part }) => part.name === name);
     const set = new Set();
-    for (let i = 0; i < p.c.length; i += 3) set.add(p.c.slice(i, i + 3).map((v) => v.toFixed(3)).join(','));
+    for (let i = 0; i < p.c.length; i += 3)
+      set.add(
+        p.c
+          .slice(i, i + 3)
+          .map((v) => v.toFixed(3))
+          .join(','),
+      );
     return set;
   };
   const key = (rgb) => rgb.map((v) => v.toFixed(3)).join(',');
@@ -130,15 +152,24 @@ test('zastínění ztmaví podpaží, krk a vnitřní stranu stehen a jde vypnou
   assert.ok(armpit < chest * 0.7, `podpaží ${armpit}`);
   // krk pod bradou, vnitřní strana stehna a paže, rozkrok
   assert.ok(characterOcclusion('hlava', 0, 1.55, -0.05, 0, 0, -1) < 0.75);
-  assert.ok(characterOcclusion('stehno1', 0.05, 0.8, 0, -1, 0, 0) < characterOcclusion('stehno1', 0.2, 0.8, 0, 1, 0, 0) * 0.7);
+  assert.ok(
+    characterOcclusion('stehno1', 0.05, 0.8, 0, -1, 0, 0) < characterOcclusion('stehno1', 0.2, 0.8, 0, 1, 0, 0) * 0.7,
+  );
   assert.ok(characterOcclusion('paze1', 0.18, 1.3, 0, -1, 0, 0) < 0.7);
   assert.ok(characterOcclusion('panev', 0, 0.82, 0, 0, -1, 0) < 0.55);
   // nikde příliš tmavé ani přesvětlené
   for (const name of ['hrudnik', 'paze1', 'stehno1', 'panev', 'hlava', 'lytko1']) {
-    for (let y = 0; y <= 1.8; y += 0.1) for (const n of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1]]) {
-      const k = characterOcclusion(name, 0.15, y, 0, ...n);
-      assert.ok(k >= 0.4 && k <= 1.1, `${name} ${y} ${k}`);
-    }
+    for (let y = 0; y <= 1.8; y += 0.1)
+      for (const n of [
+        [1, 0, 0],
+        [-1, 0, 0],
+        [0, 1, 0],
+        [0, -1, 0],
+        [0, 0, 1],
+      ]) {
+        const k = characterOcclusion(name, 0.15, y, 0, ...n);
+        assert.ok(k >= 0.4 && k <= 1.1, `${name} ${y} ${k}`);
+      }
   }
   // se zastíněním jsou barvy dílu tmavší nebo stejné, bez něj přesně barvy postavy
   for (const name of ['hrudnik', 'stehno1']) {

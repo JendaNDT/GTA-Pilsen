@@ -7,24 +7,30 @@
 // dozadu, u kolena a lokte je to ohnutí), y = natočení kolem svislé osy, z = do strany
 // (kladné z posune konec končetiny ke straně +x). Strana 1 leží na +x, strana −1 na −x.
 import { parts } from '../physics/ragdoll.js';
+import { clamp } from '../util/math.js';
 
 const TAU = Math.PI * 2;
 const RAD = Math.PI / 180;
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const smooth = (a, b, v) => {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
 
-export const WALK_SPEED = 2.4, RUN_SPEED = 6.4;   // rychlosti hráče z Player.update (m/s)
+export const WALK_SPEED = 2.4,
+  RUN_SPEED = 6.4; // rychlosti hráče z Player.update (m/s)
 
 /** Meze kloubů z fyzikální postavy v radiánech: { x: [min, max], y, z }. Pánev je volná. */
-export const JOINT_LIMITS = Object.fromEntries(parts.map((part) => {
-  if (part.hinge) return [part.name, { x: [part.hinge[0] * RAD, part.hinge[1] * RAD], y: [0, 0], z: [0, 0] }];
-  if (part.cone) {
-    const [normal, plane, twist] = part.cone.map((deg) => deg * RAD);
-    return [part.name, { x: [-normal, normal], y: [-twist, twist], z: [-plane, plane] }];
-  }
-  return [part.name, null];
-}));
+export const JOINT_LIMITS = Object.fromEntries(
+  parts.map((part) => {
+    if (part.hinge) return [part.name, { x: [part.hinge[0] * RAD, part.hinge[1] * RAD], y: [0, 0], z: [0, 0] }];
+    if (part.cone) {
+      const [normal, plane, twist] = part.cone.map((deg) => deg * RAD);
+      return [part.name, { x: [-normal, normal], y: [-twist, twist], z: [-plane, plane] }];
+    }
+    return [part.name, null];
+  }),
+);
 
 /**
  * Délka jednoho celého cyklu kroku (levá i pravá noha) v metrech podle rychlosti. Svižná chůze
@@ -41,14 +47,18 @@ export function strideLength(speed) {
  * takže boty po zemi neklouzají.
  */
 export function phaseRate(speed) {
-  return speed > 0.02 ? TAU * speed / strideLength(speed) : 0;
+  return speed > 0.02 ? (TAU * speed) / strideLength(speed) : 0;
 }
 
 /** Podíl běhu (0 = chůze, 1 = plný běh) podle rychlosti. */
-export function runBlend(speed) { return smooth(3.2, 5.6, speed); }
+export function runBlend(speed) {
+  return smooth(3.2, 5.6, speed);
+}
 
 /** Podíl pohybu (0 = stání, 1 = chůze) podle rychlosti. */
-export function moveBlend(speed) { return smooth(0.05, 0.9, speed); }
+export function moveBlend(speed) {
+  return smooth(0.05, 0.9, speed);
+}
 
 function emptyPose() {
   const joints = {};
@@ -58,7 +68,9 @@ function emptyPose() {
 
 /** Pozvolné „náhodné“ kolísání pro rozhlížení a přenášení váhy (stejné pro stejný čas a semínko). */
 function drift(t, seed) {
-  return Math.sin(t * 0.37 + seed) * 0.6 + Math.sin(t * 0.91 + seed * 2.3) * 0.3 + Math.sin(t * 1.73 + seed * 0.7) * 0.1;
+  return (
+    Math.sin(t * 0.37 + seed) * 0.6 + Math.sin(t * 0.91 + seed * 2.3) * 0.3 + Math.sin(t * 1.73 + seed * 0.7) * 0.1
+  );
 }
 
 /**
@@ -71,10 +83,21 @@ function drift(t, seed) {
  * předklon (x) a náklon do strany (z) celé postavy.
  */
 export function characterPose(s) {
-  const pose = emptyPose(), J = pose.joints, root = pose.root;
-  const speed = Math.max(0, s.speed ?? 0), phase = s.phase ?? 0, time = s.time ?? 0, seed = s.seed ?? 0;
-  const move = moveBlend(speed), run = runBlend(speed) * (s.calm ? 0.5 : 1);
-  const add = (name, x = 0, y = 0, z = 0) => { const j = J[name]; j[0] += x; j[1] += y; j[2] += z; };
+  const pose = emptyPose(),
+    J = pose.joints,
+    root = pose.root;
+  const speed = Math.max(0, s.speed ?? 0),
+    phase = s.phase ?? 0,
+    time = s.time ?? 0,
+    seed = s.seed ?? 0;
+  const move = moveBlend(speed),
+    run = runBlend(speed) * (s.calm ? 0.5 : 1);
+  const add = (name, x = 0, y = 0, z = 0) => {
+    const j = J[name];
+    j[0] += x;
+    j[1] += y;
+    j[2] += z;
+  };
 
   if (s.swimming) {
     swimPose(pose, s, speed, time);
@@ -83,7 +106,7 @@ export function characterPose(s) {
 
   // ---- stání: dýchání, přenášení váhy, rozhlížení
   const still = 1 - move;
-  const breath = Math.sin(time * TAU / 4.2);
+  const breath = Math.sin((time * TAU) / 4.2);
   add('hrudnik', 0.02 * breath * still);
   add('hlava', -0.015 * breath * still);
   const shift = drift(time * 0.5, seed) * still;
@@ -101,11 +124,11 @@ export function characterPose(s) {
   if (move > 0) {
     for (const side of [1, -1]) {
       const legPhase = phase + (side > 0 ? 0 : Math.PI);
-      const forward = Math.sin(legPhase);               // 1 = noha nejvíc vpředu
-      const swinging = Math.max(0, Math.cos(legPhase));  // noha jde dopředu (fáze švihu)
+      const forward = Math.sin(legPhase); // 1 = noha nejvíc vpředu
+      const swinging = Math.max(0, Math.cos(legPhase)); // noha jde dopředu (fáze švihu)
       const thigh = -mix(0.4, 0.72, run) * forward * (s.calm ? 0.85 : 1);
-      const knee = mix(0.12, 0.25, run) * Math.max(0, forward) +
-        mix(0.65, 1.55, run) * swinging ** 1.4 + mix(0.05, 0.15, run);
+      const knee =
+        mix(0.12, 0.25, run) * Math.max(0, forward) + mix(0.65, 1.55, run) * swinging ** 1.4 + mix(0.05, 0.15, run);
       add('stehno' + side, thigh * move);
       add('lytko' + side, knee * move);
       // paže proti noze téže strany; při běhu pokrčené lokty a silnější švih
@@ -130,7 +153,9 @@ export function characterPose(s) {
 
   // ---- ve vzduchu: při stoupání pokrčené nohy, při pádu natažené a ruce do stran
   if (s.grounded === false) {
-    const vy = s.vy ?? 0, falling = smooth(-1, -6, vy), air = 1;
+    const vy = s.vy ?? 0,
+      falling = smooth(-1, -6, vy),
+      air = 1;
     for (const side of [1, -1]) {
       J['stehno' + side][0] = mix(J['stehno' + side][0], mix(-0.75, -0.25, falling), air * 0.85);
       J['lytko' + side][0] = mix(J['lytko' + side][0], mix(1.1, 0.35, falling), air * 0.85);
@@ -158,12 +183,14 @@ export function characterPose(s) {
 
 /** Plavání: v pohybu prsa, na místě šlapání vody. Postava je skloněná dopředu. */
 function swimPose(pose, s, speed, time) {
-  const J = pose.joints, root = pose.root;
+  const J = pose.joints,
+    root = pose.root;
   const moving = smooth(0.2, 1.2, speed);
   // prsa: cyklus asi 1,3 s, šlapání vody pomalejší
-  const cycle = mix(time * TAU / 1.9, s.phase ?? time * TAU / 1.3, moving);
-  const pull = Math.sin(cycle), kick = Math.sin(cycle + Math.PI * 0.6);
-  root.x = mix(0.25, 1.05, moving);           // skoro vodorovně při plavání
+  const cycle = mix((time * TAU) / 1.9, s.phase ?? (time * TAU) / 1.3, moving);
+  const pull = Math.sin(cycle),
+    kick = Math.sin(cycle + Math.PI * 0.6);
+  root.x = mix(0.25, 1.05, moving); // skoro vodorovně při plavání
   root.y = 0;
   for (const side of [1, -1]) {
     // ruce: vpřed nad hlavu, roztažení do stran a přitažení k hrudi
@@ -176,7 +203,7 @@ function swimPose(pose, s, speed, time) {
     J['stehno' + side][2] = side * mix(0.08, 0.25 * Math.max(0, kick), moving);
     J['lytko' + side][0] = mix(0.55 + 0.35 * tread, 0.25 + 1.0 * Math.max(0, kick), moving);
   }
-  J.hlava[0] = -root.x * 0.75;                 // hlava se dívá dopředu nad hladinu
+  J.hlava[0] = -root.x * 0.75; // hlava se dívá dopředu nad hladinu
   J.hrudnik[0] = 0.04 * Math.sin(cycle);
 }
 
@@ -196,5 +223,7 @@ function limit(pose) {
  * Doznívání dopadu: síla 0–1 podle svislé rychlosti těsně před dopadem (m/s, záporná dolů),
  * slabé došlapy (pod 2 m/s) se nepočítají.
  */
-export function landingStrength(vy) { return smooth(2, 9, -vy); }
-export const LANDING_TIME = 0.32;   // jak dlouho podřep po dopadu trvá (s)
+export function landingStrength(vy) {
+  return smooth(2, 9, -vy);
+}
+export const LANDING_TIME = 0.32; // jak dlouho podřep po dopadu trvá (s)

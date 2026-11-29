@@ -23,7 +23,9 @@ async function bakePilot(page) {
 
 test('pozdě načtené letecké snímky se doplní do již postaveného terénu', { tag: '@webgpu' }, async ({ page }) => {
   let release;
-  const hold = new Promise((resolve) => { release = resolve; });
+  const hold = new Promise((resolve) => {
+    release = resolve;
+  });
   await page.route('**/orthophoto/*.webp', async (route) => {
     await hold;
     await route.continue();
@@ -74,8 +76,10 @@ test('nastavení leteckých snímků funguje a uloží se i se starším postupe
   await expect.poll(async () => (await bakePilot(page)).applied).toBeGreaterThan(0);
   await checkbox.uncheck();
   await expect.poll(async () => (await bakePilot(page)).applied).toBe(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('plzen-naplno-v1'))))
-    .toMatchObject({ money: 1234, orthophotoEnabled: false });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('plzen-naplno-v1')))).toMatchObject({
+    money: 1234,
+    orthophotoEnabled: false,
+  });
 
   await page.reload();
   await page.waitForFunction(() => window.__ready);

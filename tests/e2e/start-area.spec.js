@@ -4,25 +4,33 @@ import { gameUrl } from './game-url.js';
 
 for (const saved of [false, true]) {
   test('Kilometr před vstupem do hry ' + (saved ? 'v Rokycanech po načtení' : 'u nové postavy'), async ({ page }) => {
-    if (saved) await page.addInitScript(() => localStorage.setItem('plzen-naplno-v1',
-      JSON.stringify({ v: 2, x: 15703, z: 598, money: 777 })));
+    if (saved)
+      await page.addInitScript(() =>
+        localStorage.setItem('plzen-naplno-v1', JSON.stringify({ v: 2, x: 15703, z: 598, money: 777 })),
+      );
     await page.goto(gameUrl('/?debug&quality=low&adapt=0'));
     await waitForGame(page);
     const result = await page.evaluate(() => {
-      const g = window.__game, m = g.chunks, w = g.world, { x, z } = g.focus;
+      const g = window.__game,
+        m = g.chunks,
+        w = g.world,
+        { x, z } = g.focus;
       const original = new Map(m.chunks);
-      let missing = 0, hidden = 0;
-      for (let cz = 0; cz < w.rows; cz++) for (let cx = 0; cx < w.cols; cx++) {
-        const left = w.minX + cx * 256, top = w.minZ + cz * 256;
-        if (Math.hypot(Math.max(left-x, x-left-256, 0), Math.max(top-z, z-top-256, 0)) > 1000) continue;
-        const ch = original.get(cz * w.cols + cx);
-        if (!ch || ch.stage !== 4 || !ch.tex) missing++;
-        if (ch && !ch.group.visible) hidden++;
-      }
-      g.update(1/60);
-      const retained = [...original].every(([id,ch]) => m.chunks.get(id) === ch);
+      let missing = 0,
+        hidden = 0;
+      for (let cz = 0; cz < w.rows; cz++)
+        for (let cx = 0; cx < w.cols; cx++) {
+          const left = w.minX + cx * 256,
+            top = w.minZ + cz * 256;
+          if (Math.hypot(Math.max(left - x, x - left - 256, 0), Math.max(top - z, z - top - 256, 0)) > 1000) continue;
+          const ch = original.get(cz * w.cols + cx);
+          if (!ch || ch.stage !== 4 || !ch.tex) missing++;
+          if (ch && !ch.group.visible) hidden++;
+        }
+      g.update(1 / 60);
+      const retained = [...original].every(([id, ch]) => m.chunks.get(id) === ch);
       m.update(x + 4000, z, 620, 1);
-      const oldLeft = [...original.keys()].some(id => m.chunks.has(id));
+      const oldLeft = [...original.keys()].some((id) => m.chunks.has(id));
       return { x, missing, hidden, retained, oldLeft };
     });
     expect(result.missing).toBe(0);
@@ -38,9 +46,11 @@ test('rozpracovaná vozovka po dokončení odpovídá jednorázovému sestavení
   await page.goto(gameUrl('/?debug&quality=low&adapt=0'));
   await waitForGame(page);
   const result = await page.evaluate(() => {
-    const g = __game, manager = g.chunks, { x, z } = g.focus;
+    const g = __game,
+      manager = g.chunks,
+      { x, z } = g.focus;
     const id = g.world.chunkIndex(x, z);
-    const fingerprint = ch => {
+    const fingerprint = (ch) => {
       const geo = ch.asphalt.geometry;
       let sum = 0;
       for (const value of geo.getAttribute('position').array) sum += value;

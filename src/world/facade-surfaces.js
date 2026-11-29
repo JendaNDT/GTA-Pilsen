@@ -4,14 +4,14 @@ const defaultRoofs = new Map([
   [SURFACE.tile, 7],
   [SURFACE.sheet, 8],
   [SURFACE.copper, 9],
-  [SURFACE.felt, 10]
+  [SURFACE.felt, 10],
 ]);
 const mappedRoofs = new Map([
   [0x5f8f7b, 9],
   [0x4a4d52, 11],
   [0x9c4a36, 7],
   [0x8d949b, 8],
-  [0x3f4246, 10]
+  [0x3f4246, 10],
 ]);
 export function buildingLayers(style, district, wall, roof, roofColor, mapped) {
   const defaultWall =

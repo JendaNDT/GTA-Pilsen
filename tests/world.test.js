@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { World, SURF } from '../src/world/world.js';
+import { TurnRules } from '../src/world/turns.js';
+import { RC, RF } from '../src/config.js';
+import { hourlyActivity, TrafficRhythm } from '../src/game/traffic-rhythm.js';
+import { Traffic } from '../src/game/traffic.js';
+import { matchCityProfile } from '../src/game/traffic-profile-map.js';
+import { GameClock, parseDay } from '../src/game/clock.js';
 
 test('herní moduly používají vykreslování bez původních úprav shaderů a hlavního sestavení three.js', async () => {
   const root = new URL('../src/', import.meta.url);
@@ -8,36 +15,52 @@ test('herní moduly používají vykreslování bez původních úprav shaderů 
   for (const file of files) {
     const source = await readFile(new URL(file, root), 'utf8');
     assert.doesNotMatch(source, /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]three['"]/u, file);
-    assert.doesNotMatch(source, /\b(?:onBeforeCompile|ShaderMaterial|RawShaderMaterial|customProgramCacheKey)\b/u, file);
+    assert.doesNotMatch(
+      source,
+      /\b(?:onBeforeCompile|ShaderMaterial|RawShaderMaterial|customProgramCacheKey)\b/u,
+      file,
+    );
   }
 });
 
-// World používá konfiguraci prohlížeče, tyto testy nepotřebují renderer ani DOM.
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { World, SURF } = await import('../src/world/world.js');
-const { TurnRules } = await import('../src/world/turns.js');
-const { RC, RF } = await import('../src/config.js');
-const { hourlyActivity, TrafficRhythm } = await import('../src/game/traffic-rhythm.js');
-const { Traffic } = await import('../src/game/traffic.js');
-const { matchCityProfile } = await import('../src/game/traffic-profile-map.js');
-const { GameClock, parseDay } = await import('../src/game/clock.js');
-
 function emptyWorld() {
   return Object.assign(Object.create(World.prototype), {
-    minX: -256, maxX: 256, minZ: -256, maxZ: 256, cols: 2, rows: 2, gcols: 9, grows: 9,
-    obstacles: new Map(), b: {}, bCellStart: new Uint32Array(82), bCellItems: new Uint32Array(),
-    th: new Float32Array(4), tX0: 0, tZ0: 0, tCols: 2, tRows: 2, tG: 8,
-    bridgeSeg: new Float32Array(), bridgeGrid: new Map(),
+    minX: -256,
+    maxX: 256,
+    minZ: -256,
+    maxZ: 256,
+    cols: 2,
+    rows: 2,
+    gcols: 9,
+    grows: 9,
+    obstacles: new Map(),
+    b: {},
+    bCellStart: new Uint32Array(82),
+    bCellItems: new Uint32Array(),
+    th: new Float32Array(4),
+    tX0: 0,
+    tZ0: 0,
+    tCols: 2,
+    tRows: 2,
+    tG: 8,
+    bridgeSeg: new Float32Array(),
+    bridgeGrid: new Map(),
   });
 }
 
 test('při parkování u koleje rozhoduje směr karoserie a výška mostu', () => {
   const world = emptyWorld();
   world._initRails({
-    header: { count: 1 }, x0: [0], z0: [-200], dx: [0], dz: [400], start: [0, 1],
-    cls: [0], flags: [RF.BRIDGE], bridgeOff: [0], bridgeY: [250, 250],
+    header: { count: 1 },
+    x0: [0],
+    z0: [-200],
+    dx: [0],
+    dz: [400],
+    start: [0, 1],
+    cls: [0],
+    flags: [RF.BRIDGE],
+    bridgeOff: [0],
+    bridgeY: [250, 250],
   });
   assert.equal(world.blocksTramTrack(3.2, 0, 5, Math.PI / 2, 5, 2), true);
   assert.equal(world.blocksTramTrack(3.2, 0, 5, 0, 5, 2), false);
@@ -50,7 +73,10 @@ test('výjezd z křižovatky je volný za odjíždějícím autem, před brzdíc
   let samples = 0;
   traffic.world = {
     eLen: [40],
-    edgePoint(edge, s, lane, point) { samples++; Object.assign(point, { x: lane, z: s }); },
+    edgePoint(edge, s, lane, point) {
+      samples++;
+      Object.assign(point, { x: lane, z: s });
+    },
   };
   const driver = { x: 0, y: 0, z: 0, radius: 1 };
   const lead = { x: 0, y: 0, z: 10, radius: 1, halfLen: 2, yaw: 0, vx: 0, vz: 0 };
@@ -80,10 +106,13 @@ test('řidič, který zastaví nárazníkem 90 cm před stopčárou, po zastaven
 });
 
 test('auto smí využít volné místo mezi křižovatkou a dalším přechodem', () => {
-  const traffic = Object.create(Traffic.prototype), group = {};
+  const traffic = Object.create(Traffic.prototype),
+    group = {};
   traffic.world = {
     eLen: [20, 80],
-    edgePoint(edge, s, lane, p) { Object.assign(p, { x: lane, z: 20 * edge + s }); },
+    edgePoint(edge, s, lane, p) {
+      Object.assign(p, { x: lane, z: 20 * edge + s });
+    },
   };
   traffic.crossingsByEdge = new Map([[1, [{ s: 25, crossing: { group } }]]]);
   const car = { edge: 0, lane: 0, next: 1, nextLane: 0, y: 0, radius: 1, halfLen: 2.3, exitPlan: [] };
@@ -118,7 +147,9 @@ test('hodinový profil plynule přechází z pracovní doby na víkend i přes p
 test('posila hlavního tahu sleduje rušnější směr, slábne se vzdáleností a vynechá tunely', () => {
   const road = { road: 0, seg: 0, dist: 15 };
   const world = {
-    r: { flags: [0] }, edgeOfPt: [0], reverseEdge: () => 1,
+    r: { flags: [0] },
+    edgeOfPt: [0],
+    reverseEdge: () => 1,
     nearestRoad: (_x, _z, radius, roadClass, _min, _out, _y, publicOnly) => {
       assert.equal(roadClass, RC.SECONDARY_LINK);
       assert.equal(publicOnly, true);
@@ -126,9 +157,10 @@ test('posila hlavního tahu sleduje rušnější směr, slábne se vzdáleností
     },
   };
   const rhythm = Object.assign(Object.create(TrafficRhythm.prototype), {
-    world, carWeight: (edge, activity) => (edge === 1 ? 1 : 0.25) * activity,
+    world,
+    carWeight: (edge, activity) => (edge === 1 ? 1 : 0.25) * activity,
   });
-  const demand = activity => rhythm.carDensity(0, 0, activity, true);
+  const demand = (activity) => rhythm.carDensity(0, 0, activity, true);
   assert.equal(demand(1), 1);
   assert.equal(demand(0.15), 0.15);
   road.dist = 67.5;
@@ -145,12 +177,25 @@ test('městský profil používá azimut detektoru i při opačně zapsané čá
   world.meta = { origin: { lat: 0, lon: 0, kx: 1, ky: 1 } };
   world._initRoads({
     header: { count: 2 },
-    x0: [0, 1000], z0: [0, 40], dx: [1000, -1000], dz: [0, 0], start: [0, 1, 2],
-    cls: [RC.PRIMARY, RC.PRIMARY], flags: [RF.ONEWAY, RF.ONEWAY], w: [6, 6],
+    x0: [0, 1000],
+    z0: [0, 40],
+    dx: [1000, -1000],
+    dz: [0, 0],
+    start: [0, 1, 2],
+    cls: [RC.PRIMARY, RC.PRIMARY],
+    flags: [RF.ONEWAY, RF.ONEWAY],
+    w: [6, 6],
   });
   world._initGraph();
-  const geometry = { line: [[0, 0], [100, 0]], point: [50, 0] };
-  const roads = (heading) => [...matchCityProfile(world, { ...geometry, heading }).keys()].map((edge) => world.eRoad[edge]);
+  const geometry = {
+    line: [
+      [0, 0],
+      [100, 0],
+    ],
+    point: [50, 0],
+  };
+  const roads = (heading) =>
+    [...matchCityProfile(world, { ...geometry, heading }).keys()].map((edge) => world.eRoad[edge]);
   assert.deepEqual(roads(270), [1]);
   assert.deepEqual(roads(90), [0]);
   assert.deepEqual(roads(0), []);
@@ -191,13 +236,13 @@ test('výška terénu odpovídá oběma trojúhelníkům vykreslené sítě', ()
 
 test('jemný terén interpoluje odchylku stejnou úhlopříčkou jako vykreslená síť', () => {
   const world = emptyWorld();
-  world.minX = 0; world.minZ = 0;
+  world.minX = 0;
+  world.minZ = 0;
   const offsets = new Int8Array(65 ** 2);
   offsets[1] = 30;
   offsets[65] = 50;
   offsets[66] = -20;
-  world._initTerrainDetail({ header: { g: 4, q: 0.05, x0: 0, z0: 0, cols: 2 },
-    tiles: Uint32Array.of(0), offsets });
+  world._initTerrainDetail({ header: { g: 4, q: 0.05, x0: 0, z0: 0, cols: 2 }, tiles: Uint32Array.of(0), offsets });
   assert.equal(world.heightAt(1, 1), 1);
   assert.equal(world.heightAt(3, 3), 0.5);
   assert.equal(world.heightAt(257, 1), 0);
@@ -216,16 +261,24 @@ test('navigace respektuje jednosměrku a nezařazuje pěšiny do silničního gr
   const world = emptyWorld();
   world._initRoads({
     header: { count: 4 },
-    x0: [-1000, 0, 0, 0], z0: [0, 0, 0, 0],
-    dx: [1000, 1000, 0, 0], dz: [0, 0, -1000, 1000], start: [0, 1, 2, 3, 4],
+    x0: [-1000, 0, 0, 0],
+    z0: [0, 0, 0, 0],
+    dx: [1000, 1000, 0, 0],
+    dz: [0, 0, -1000, 1000],
+    start: [0, 1, 2, 3, 4],
     cls: [RC.RESIDENTIAL, RC.RESIDENTIAL, RC.PATH, RC.SERVICE],
-    flags: [RF.ONEWAY, 0, 0, 0], w: [6, 6, 2, 4],
+    flags: [RF.ONEWAY, 0, 0, 0],
+    w: [6, 6, 2, 4],
   });
   world._initGraph();
-  const west = world.nearestNode(-100, 0, 10), east = world.nearestNode(100, 0, 10);
+  const west = world.nearestNode(-100, 0, 10),
+    east = world.nearestNode(100, 0, 10);
   const path = world.findPath(west, east);
   assert.equal(path.length, 2);
-  assert.equal(path.reduce((sum, edge) => sum + world.eLen[edge], 0), 200);
+  assert.equal(
+    path.reduce((sum, edge) => sum + world.eLen[edge], 0),
+    200,
+  );
   assert.equal(world.findPath(east, west), null);
   assert.equal(world.nearestNode(0, -100, 10), -1);
   assert.deepEqual(world.findPath(east, east), []);
@@ -236,10 +289,14 @@ test('zákaz přes mezilehlý úsek platí jen po příjezdu z určené silnice'
   const world = emptyWorld();
   world._initRoads({
     header: { count: 4 },
-    x0: [-1000, 0, 1000, 0], z0: [0, 0, 0, -1000],
-    dx: [1000, 1000, 0, 0], dz: [0, 0, 1000, 1000], start: [0, 1, 2, 3, 4],
+    x0: [-1000, 0, 1000, 0],
+    z0: [0, 0, 0, -1000],
+    dx: [1000, 1000, 0, 0],
+    dz: [0, 0, 1000, 1000],
+    start: [0, 1, 2, 3, 4],
     cls: [RC.RESIDENTIAL, RC.RESIDENTIAL, RC.RESIDENTIAL, RC.RESIDENTIAL],
-    flags: [RF.ONEWAY, RF.ONEWAY, RF.ONEWAY, RF.ONEWAY], w: [6, 6, 6, 6],
+    flags: [RF.ONEWAY, RF.ONEWAY, RF.ONEWAY, RF.ONEWAY],
+    w: [6, 6, 6, 6],
   });
   world._initGraph();
   world.turns = new TurnRules(world, [{ kind: 'no_right_turn', from: [0], via: [[1]], to: [2] }]);
@@ -265,8 +322,10 @@ test('pěší kapsle se u země vysune od sloupu a nad sloupem má volno', () =>
   assert.equal(hit.x, 2.1);
 });
 test('před levým odbočením řidič nechá projet rozjetý protisměr a vedlejší průběžný pruh zůstává volný', () => {
-  const traffic = Object.create(Traffic.prototype), group = {};
-  const head = { group, tx: 0, tz: 1 }, opposite = { group, tx: 0, tz: -1 };
+  const traffic = Object.create(Traffic.prototype),
+    group = {};
+  const head = { group, tx: 0, tz: 1 },
+    opposite = { group, tx: 0, tz: -1 };
   const first = { control: head, lane: -1.8, left: true };
   const leader = { mode: 'ai', junctionMovement: first };
   const driver = { type: { wid: 1.8 } };
@@ -284,13 +343,14 @@ test('před levým odbočením řidič nechá projet rozjetý protisměr a vedle
 });
 
 test('příčná zelená vyčká na záď posledního vozu z předchozí fáze', () => {
-  const traffic = Object.create(Traffic.prototype), group = { x: 0, z: 0, radius: 20 };
+  const traffic = Object.create(Traffic.prototype),
+    group = { x: 0, z: 0, radius: 20 };
   const previous = { group, axis: 0, tx: 0, tz: 1 };
   const current = { group, axis: 1, tx: 1, tz: 0 };
   const movement = { control: previous, edge: 3, left: false, clearAt: 8 };
   const car = { mode: 'ai', edge: 3, s: 7.9, halfLen: 2, enteredSignal: previous, junctionMovement: movement };
   const driver = { type: { wid: 1.8 } };
-  const wait = control => traffic.turnInProgress(driver, { control, edge: 4, left: false }, [car]);
+  const wait = (control) => traffic.turnInProgress(driver, { control, edge: 4, left: false }, [car]);
   traffic.updateJunction(car, 2, 1);
   assert.equal(wait(current), movement);
   assert.equal(wait({ ...current, group: {} }), undefined);
@@ -305,7 +365,7 @@ test('před zúžením do jednoho pruhu řidič nechá místo sousednímu autu, 
   const entering = { control, edge: 2, lane: 1.8, exitLane: 0, left: false };
   const other = { mode: 'ai', edge: 1, s: 37, halfLen: 2, trafficStop: { entering: true, movement: entering } };
   const driver = { type: { wid: 1.8 } };
-  const waiting = exitLane => traffic.turnInProgress(driver, { ...entering, lane: -1.8, exitLane }, [other]);
+  const waiting = (exitLane) => traffic.turnInProgress(driver, { ...entering, lane: -1.8, exitLane }, [other]);
   assert.equal(waiting(0), entering);
   assert.equal(waiting(-1.8), undefined);
   other.trafficStop.entering = false;
@@ -321,13 +381,20 @@ test('levé odbočení počká na protijedoucí vůz rozjíždějící se od č�
   const east = { kind: 'signal', directedHead: true, group, axis: 0, edge: 2, s: 25, tx: -1, tz: 0 };
   const mine = { control: west, left: true };
   const theirs = { control: east, left: true };
-  const atLine = movement => ({
-    mode: 'ai', type: { wid: 1.8 }, edge: movement.control.edge, s: movement.control.s - 3, halfLen: 2,
-    speed: 0, trafficStop: { rule: movement.control, movement },
+  const atLine = (movement) => ({
+    mode: 'ai',
+    type: { wid: 1.8 },
+    edge: movement.control.edge,
+    s: movement.control.s - 3,
+    halfLen: 2,
+    speed: 0,
+    trafficStop: { rule: movement.control, movement },
   });
-  const driver = atLine(mine), other = atLine(theirs);
+  const driver = atLine(mine),
+    other = atLine(theirs);
   const cars = [driver, other];
-  for (const car of [other, driver]) traffic.drivingRule(car, car.trafficStop.rule, 0.55, 1 / 60, 4, cars, [], null, true);
+  for (const car of [other, driver])
+    traffic.drivingRule(car, car.trafficStop.rule, 0.55, 1 / 60, 4, cars, [], null, true);
   assert.equal(other.trafficStop.entering, true);
   assert.equal(driver.trafficStop.entering, false);
   const wait = () => traffic.turnInProgress(driver, mine, [other]);
@@ -347,7 +414,7 @@ test('po obnovení dlaždice má každý semafor a značka stejné vlastní ID a
   const registry = new Breakables();
   const rebuild = (tiles) => {
     const traffic = Object.create(Traffic.prototype);
-    traffic.world = { chunkIndex: x => x };
+    traffic.world = { chunkIndex: (x) => x };
     traffic.chunks = new Map();
     for (const tile of tiles) {
       for (const kind of ['signs', 'heads', 'signs']) {
@@ -356,7 +423,7 @@ test('po obnovení dlaždice má každý semafor a značka stejné vlastní ID a
     }
     return traffic.chunks;
   };
-  const ids = tile => [...tile.signs, ...tile.heads].map(entry => entry.breakableId);
+  const ids = (tile) => [...tile.signs, ...tile.heads].map((entry) => entry.breakableId);
   const initial = rebuild([7, 8]);
   const [first, second, head] = ids(initial.get(7));
   assert.equal(new Set([...ids(initial.get(7)), ...ids(initial.get(8))]).size, 6);
@@ -367,7 +434,10 @@ test('po obnovení dlaždice má každý semafor a značka stejné vlastní ID a
   assert.equal(registry.damage(first, 'broken', 27 * hour), false);
   const restored = ids(rebuild([8, 7]).get(7));
   assert.deepEqual(restored, [first, second, head]);
-  assert.deepEqual(restored.map(id => registry.state(id)), ['broken', 'intact', 'intact']);
+  assert.deepEqual(
+    restored.map((id) => registry.state(id)),
+    ['broken', 'intact', 'intact'],
+  );
   assert.deepEqual(registry.repairDue(28 * hour - 1), []);
   assert.deepEqual(registry.repairDue(28 * hour), [first]);
   assert.equal(registry.state(first), 'intact');
@@ -376,16 +446,25 @@ test('po obnovení dlaždice má každý semafor a značka stejné vlastní ID a
 
 test('po zhasnutí semaforů řidič zpomalí a dá přednost zprava až do opravy', async () => {
   const { Breakables } = await import('../src/physics/breakables.js');
-  const registry = new Breakables(), traffic = Object.create(Traffic.prototype);
+  const registry = new Breakables(),
+    traffic = Object.create(Traffic.prototype);
   Object.assign(traffic, { time: 3, users: new Map(), world: { breakables: registry }, exitBlocked: () => false });
-  const group = { x: 0, z: 0, greenTime: 15, hasSecond: true, crossings: [], clearance: 0, timeOffset: 0,
-    fixtures: ['signal/1/0', 'signal/1/1'] };
+  const group = {
+    x: 0,
+    z: 0,
+    greenTime: 15,
+    hasSecond: true,
+    crossings: [],
+    clearance: 0,
+    timeOffset: 0,
+    fixtures: ['signal/1/0', 'signal/1/1'],
+  };
   const approach = { kind: 'signal', group, axis: 0, tx: 0, tz: -1, edge: 1 };
   const rightHead = { kind: 'signal', group, axis: 1 };
   const driver = { x: 0, y: 0, z: 12, speed: 0 };
   const fromRight = { x: 10, y: 0, z: 0, vx: -4, vz: 0 };
   const fromLeft = { x: -10, y: 0, z: 0, vx: 4, vz: 0 };
-  const solve = other => traffic.drivingRule(driver, approach, 0, 1 / 60, 12, [other]);
+  const solve = (other) => traffic.drivingRule(driver, approach, 0, 1 / 60, 12, [other]);
   assert.equal(solve(fromRight), 12);
   assert.equal(traffic.light(rightHead), 'red');
   registry.damage('signal/1/1', 'broken', 0);
@@ -403,7 +482,7 @@ test('po zhasnutí semaforů řidič zpomalí a dá přednost zprava až do opra
 test('zničení pěšího semaforu vypne jen jeho křižovatku až do ranní opravy', async () => {
   const { Breakables } = await import('../src/physics/breakables.js');
   const registry = new Breakables();
-  const traffic = new Traffic({ chunkIndex: x => x, rpx: [], edgeCount: 0, breakables: registry });
+  const traffic = new Traffic({ chunkIndex: (x) => x, rpx: [], edgeCount: 0, breakables: registry });
   const group = () => ({ timeOffset: 0, greenTime: 15, crossings: [], clearance: 0 });
   const junction = group();
   const road = traffic.addVisual(1, 0, 'heads', { kind: 'signal', group: junction });
@@ -419,18 +498,27 @@ test('zničení pěšího semaforu vypne jen jeho křižovatku až do ranní opr
 });
 
 test('dráha se stejným pořadovým číslem jako silniční lávka použije své vlastní body', () => {
-  const sample = {cols:1,rows:1,prazdrojRoad:0,chunkIndex:()=>0};
-  World.prototype._initRails.call(sample,{
-    header:{count:1},start:[0,1],x0:[100],z0:[200],dx:[30],dz:[40],
-    cls:[1],flags:[0],bridgeOff:[0],bridgeY:[100,125]
+  const sample = { cols: 1, rows: 1, prazdrojRoad: 0, chunkIndex: () => 0 };
+  World.prototype._initRails.call(sample, {
+    header: { count: 1 },
+    start: [0, 1],
+    x0: [100],
+    z0: [200],
+    dx: [30],
+    dz: [40],
+    cls: [1],
+    flags: [0],
+    bridgeOff: [0],
+    bridgeY: [100, 125],
   });
-  assert.deepEqual([...sample.rails[0].pts],[10,20,13,24]);
-  assert.deepEqual([...sample.rails[0].y],[2,2.5]);
-  assert.deepEqual(sample.railChunks[0],[0]);
+  assert.deepEqual([...sample.rails[0].pts], [10, 20, 13, 24]);
+  assert.deepEqual([...sample.rails[0].y], [2, 2.5]);
+  assert.deepEqual(sample.railChunks[0], [0]);
 });
 
 test('auto a linkový vůz počkají u čáry na dokončení průjezdu přes koleje', () => {
-  const traffic = Object.create(Traffic.prototype), group = {};
+  const traffic = Object.create(Traffic.prototype),
+    group = {};
   const head = { kind: 'signal', directedHead: true, group, axis: 0, width: 7, x: 0, z: -10 };
   const movement = { control: head, left: true, exitX: -5, exitZ: 5 };
   const car = { mode: 'ai', radius: 1, junctionMovement: movement };
@@ -440,8 +528,11 @@ test('auto a linkový vůz počkají u čáry na dokončení průjezdu přes kol
   assert.equal(traffic.turnInProgress(car, movement, [], [{ control: { group: {}, axis: 0 } }]), undefined);
   section.z = 20;
   assert.equal(traffic.turnInProgress(car, movement, [], [section]), undefined);
-  Object.assign(traffic, { transitControl: () => ({ control: head, distance: 0.55 }),
-    light: () => 'green', pedestrianDistance: () => Infinity });
+  Object.assign(traffic, {
+    transitControl: () => ({ control: head, distance: 0.55 }),
+    light: () => 'green',
+    pedestrianDistance: () => Infinity,
+  });
   const tram = { v: 0 };
   const limit = () => traffic.transitLimit(tram, {}, {}, 1 / 60, 1, [car]);
   assert.equal(limit(), 0);

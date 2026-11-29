@@ -29,8 +29,18 @@ test('16bitová pole se ukládají jako bajty se zarovnáním na 4', () => {
 });
 
 test('rastrování vyplní čtverec a vynechá díru podle pravidla sudá–lichá', () => {
-  const W = 10, px = new Uint8Array(W * W);
-  fillRings(px, W, W, [[1, 1, 9, 1, 9, 9, 1, 9], [3, 3, 7, 3, 7, 7, 3, 7]], 5);
+  const W = 10,
+    px = new Uint8Array(W * W);
+  fillRings(
+    px,
+    W,
+    W,
+    [
+      [1, 1, 9, 1, 9, 9, 1, 9],
+      [3, 3, 7, 3, 7, 7, 3, 7],
+    ],
+    5,
+  );
   assert.equal(px[2 * W + 2], 5);
   assert.equal(px[5 * W + 5], 0, 'díra zůstane prázdná');
   assert.equal(px[0], 0);

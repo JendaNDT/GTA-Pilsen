@@ -8,12 +8,40 @@ import { Shifts } from '../src/game/shift.js';
 
 const timetable = new Timetable(JSON.parse(readFileSync(new URL('../public/data/timetable.json', import.meta.url))));
 
+test('pokyny směny vloží linku, zastávku i stanoviště do HTML jako text', () => {
+  let html;
+  const shifts = new Shifts({
+    clock: { now: 100 },
+    hud: {
+      mission: (value) => {
+        html = value;
+      },
+    },
+  });
+  shifts.active = {
+    offer: { type: 'tram', ref: '1 & <sever>' },
+    index: 0,
+    stops: [{ name: 'Zahrada & <východ>', platform: 'A "sever"', s: 40, arrive: 120, depart: 150 }],
+    vehicle: { s: 0, v: 2 },
+  };
+  shifts.show();
+  assert.ok(html.includes('1 &amp; &lt;sever&gt; · směna</b>'));
+  assert.ok(html.includes('<b>Zahrada &amp; &lt;východ&gt;</b> · st. A &quot;sever&quot;'));
+});
+
 test('E11 nabízí úseky všech tří druhů MHD v obou směrech ve všední den i o víkendu', () => {
   const clock = new GameClock(timetable.monday);
-  for (const [day, hour] of [['2026-11-09', 9], ['2026-11-14', 15], ['2026-11-17', 23.99]]) {
+  for (const [day, hour] of [
+    ['2026-11-09', 9],
+    ['2026-11-14', 15],
+    ['2026-11-17', 23.99],
+  ]) {
     clock.set(parseDay(day), hour);
     const offers = shiftOffers(timetable, clock);
-    assert.deepEqual(offers.map(({ type }) => type), ['tram', 'tram', 'trolleybus', 'trolleybus', 'bus', 'bus']);
+    assert.deepEqual(
+      offers.map(({ type }) => type),
+      ['tram', 'tram', 'trolleybus', 'trolleybus', 'bus', 'bus'],
+    );
     for (const offer of offers) {
       assert.ok(offer.departure >= clock.now + SHIFT_LEAD);
       assert.ok(timetable.events(Math.floor(offer.departure / DAY_SECONDS)).some(({ key }) => key === offer.event.key));
@@ -23,7 +51,8 @@ test('E11 nabízí úseky všech tří druhů MHD v obou směrech ve všední de
       assert.equal(stops[0].name, offer.from);
       assert.equal(stops.at(-1).name, offer.to);
       for (let i = 1; i < stops.length; i++) {
-        const { s, arrive, depart } = stops[i], prev = stops[i - 1];
+        const { s, arrive, depart } = stops[i],
+          prev = stops[i - 1];
         assert.ok(s > prev.s && arrive > prev.depart);
         assert.ok(depart - arrive >= STOP_DWELL);
       }
@@ -34,8 +63,19 @@ test('E11 nabízí úseky všech tří druhů MHD v obou směrech ve všední de
 test('E11 hodnotí obsluhu, rozpis, dopravní pravidla a plynulost a podmiňuje výplatu dojetím', () => {
   const offer = shiftOffers(timetable, new GameClock(timetable.monday))[0];
   const stops = shiftStops(offer, timetable);
-  const run = { offer, stops, served: stops.length, late: 0, early: 0, speeding: 0, harsh: 0,
-    red: 0, ignoredStop: 0, yield: 0, safetyStops: 0 };
+  const run = {
+    offer,
+    stops,
+    served: stops.length,
+    late: 0,
+    early: 0,
+    speeding: 0,
+    harsh: 0,
+    red: 0,
+    ignoredStop: 0,
+    yield: 0,
+    safetyStops: 0,
+  };
   const ideal = shiftResult(run, true);
   assert.equal(ideal.score, 100);
   assert.equal(ideal.state, 'paid');
@@ -50,12 +90,18 @@ test('E11 hodnotí obsluhu, rozpis, dopravní pravidla a plynulost a podmiňuje 
 test('E11 zaznamená průjezd na červenou právě jednou a uzná zastavení u STOP', () => {
   const shifts = new Shifts({ hud: { toast() {} } });
   const run = { passed: new Set(), red: 0, ignoredStop: 0, yield: 0 };
-  const signal = { kind: 'signal', directedHead: true }, sign = { kind: 'stop' };
-  const v = { v: 5 }, front = { x: 0, z: 0, tx: 0, tz: 1 };
+  const signal = { kind: 'signal', directedHead: true },
+    sign = { kind: 'stop' };
+  const v = { v: 5 },
+    front = { x: 0, z: 0, tx: 0, tz: 1 };
   let next = { control: signal, distance: 0.4 };
   const crossed = [];
-  const traffic = { transitControl: () => next, light: () => 'red', conflict: () => false,
-    enterJunction: (_vehicle, control) => crossed.push(control) };
+  const traffic = {
+    transitControl: () => next,
+    light: () => 'red',
+    conflict: () => false,
+    enterJunction: (_vehicle, control) => crossed.push(control),
+  };
   shifts.checkTraffic(run, traffic, v, front, 0.25, 0.05, [], []);
   assert.equal(run.red, 0);
   shifts.checkTraffic(run, traffic, v, front, 0.45, 0.05, [], []);
@@ -86,11 +132,15 @@ test('směna omezuje ryv při rozjezdu a změně pedálu a nouzově zastaví dř
     }
     assert.ok(motion.speed > 3);
     const distances = [false, true].map((emergency) => {
-      let v = 10, a = motion.accel, s = 0;
+      let v = 10,
+        a = motion.accel,
+        s = 0;
       for (let i = 0; i < 600 && v > 0; i++) {
         const next = shiftMotion(v, a, -1, emergency, tram, dt);
         if (!emergency && tram) assert.ok(next.accel >= -0.24 * 9.81);
-        v = next.speed; a = next.accel; s += v * dt;
+        v = next.speed;
+        a = next.accel;
+        s += v * dt;
       }
       assert.equal(v, 0);
       return s;
@@ -101,7 +151,14 @@ test('směna omezuje ryv při rozjezdu a změně pedálu a nouzově zastaví dř
 
 test('ve směně se u zhasnutého návěstidla zobrazí výpadek semaforu', () => {
   let message = '';
-  const shifts = new Shifts({ clock: { now: 20 }, hud: { mission(html) { message = html; } } });
+  const shifts = new Shifts({
+    clock: { now: 20 },
+    hud: {
+      mission(html) {
+        message = html;
+      },
+    },
+  });
   shifts.active = {
     offer: { type: 'bus', ref: '30' },
     stops: [{ name: 'Hlavní nádraží', s: 100, depart: 100, arrive: 90 }],

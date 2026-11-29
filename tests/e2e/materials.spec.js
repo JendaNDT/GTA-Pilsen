@@ -60,19 +60,28 @@ test('E15 – obloha má ve dne mraky a v noci ztmavne', { tag: '@webgpu' }, asy
   expect(blue - nightBlue).toBeGreaterThan(145);
 });
 
-test('E15 – některá okna na náměstí v noci svítí a sousední zůstávají tmavá', { tag: '@webgpu' }, async ({ page, baseURL }) => {
-  await openMaterialGame(page, baseURL);
-  await renderReferenceView(page, reference.views.find((view) => view.id === 'namesti-noc'));
-  await page.waitForFunction(()=>{
-    const fronts=__game.scene.getObjectsByProperty('name','Domy na náměstí Republiky');
-    return fronts.some(mesh=>mesh.geometry.userData.squareAddresses.includes(32) && mesh.material.map.image?.complete);
-  });
-  // Dvě sousední okna téhož patra západní řady, vlevo od hotelu Central.
-  const [litRed, , litBlue] = await averageRegion(page, { x: 94, y: 351, width: 8, height: 8 });
-  const [darkRed] = await averageRegion(page, { x: 116, y: 351, width: 8, height: 8 });
-  expect(litRed - darkRed).toBeGreaterThan(100);
-  expect(litRed - litBlue).toBeGreaterThan(12);
-});
+test(
+  'E15 – některá okna na náměstí v noci svítí a sousední zůstávají tmavá',
+  { tag: '@webgpu' },
+  async ({ page, baseURL }) => {
+    await openMaterialGame(page, baseURL);
+    await renderReferenceView(
+      page,
+      reference.views.find((view) => view.id === 'namesti-noc'),
+    );
+    await page.waitForFunction(() => {
+      const fronts = __game.scene.getObjectsByProperty('name', 'Domy na náměstí Republiky');
+      return fronts.some(
+        (mesh) => mesh.geometry.userData.squareAddresses.includes(32) && mesh.material.map.image?.complete,
+      );
+    });
+    // Dvě sousední okna téhož patra západní řady, vlevo od hotelu Central.
+    const [litRed, , litBlue] = await averageRegion(page, { x: 94, y: 351, width: 8, height: 8 });
+    const [darkRed] = await averageRegion(page, { x: 116, y: 351, width: 8, height: 8 });
+    expect(litRed - darkRed).toBeGreaterThan(100);
+    expect(litRed - litBlue).toBeGreaterThan(12);
+  },
+);
 
 test('E15 – proudění náhonu mění odlesk a lampy osvětlují povrch', async ({ page, baseURL }) => {
   await openMaterialGame(page, baseURL);
@@ -112,13 +121,15 @@ test('E15 – světlomety auta zůstávají v noci jasné', async ({ page, baseU
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   const bulbs = await page.evaluate((date) => {
     window.__freeze(true);
-    const game = window.__game, car = game.player.lastCar;
+    const game = window.__game,
+      car = game.player.lastCar;
     window.__setClock(date, 22);
     game._enterCar(car);
     // První jízdní krok rozsvítí potkávací světla nastartovaného auta.
     window.__step(1 / 60);
     const { x, y, z, yaw } = car;
-    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const dx = Math.sin(yaw),
+      dz = Math.cos(yaw);
     window.__view(x + dx * 4, y + 1.15, z + dz * 4, x + dx * 1.5, y + 0.75, z + dz * 1.5);
     const mesh = car.mesh.userData.batches.detail;
     const { position, aLens } = mesh.geometry.attributes;
@@ -126,19 +137,24 @@ test('E15 – světlomety auta zůstávají v noci jasné', async ({ page, baseU
     mesh.updateWorldMatrix(true, false);
     const project = (i) => {
       const p = mesh.localToWorld(mesh.position.clone().fromBufferAttribute(position, i)).project(game.camera);
-      return [(1 + p.x) * width / 2, (1 - p.y) * height / 2];
+      return [((1 + p.x) * width) / 2, ((1 - p.y) * height) / 2];
     };
     return [-1, 1].map((side) => {
       // Vrchol čočky leží na jejím lemu. Měříme uvnitř největšího viditelného čela.
-      let best = null, area = 0;
+      let best = null,
+        area = 0;
       for (let i = 0; i < aLens.count; i += 3) {
         if (aLens.getX(i) !== 1 || Math.sign(position.getX(i)) !== side) continue;
         const [a, b, c] = [project(i), project(i + 1), project(i + 2)];
         const facing = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]);
         if (facing <= area) continue;
         area = facing;
-        best = { x: Math.floor((a[0] + b[0] + c[0]) / 3) - 1,
-          y: Math.floor((a[1] + b[1] + c[1]) / 3) - 1, width: 3, height: 3 };
+        best = {
+          x: Math.floor((a[0] + b[0] + c[0]) / 3) - 1,
+          y: Math.floor((a[1] + b[1] + c[1]) / 3) - 1,
+          width: 3,
+          height: 3,
+        };
       }
       if (!best) throw new Error('Chybí viditelné čelo přední žárovky na straně ' + side);
       return best;
@@ -163,7 +179,10 @@ test('E15 – světlomety auta zůstávají v noci jasné', async ({ page, baseU
 
 test('E15 – voda pod Wilsonovým mostem zůstává modrá', { tag: '@webgpu' }, async ({ page, baseURL }) => {
   await openMaterialGame(page, baseURL);
-  await renderReferenceView(page, reference.views.find((view) => view.id === 'wilson'));
+  await renderReferenceView(
+    page,
+    reference.views.find((view) => view.id === 'wilson'),
+  );
   const [riverRed, , riverBlue] = await averageRegion(page, { x: 460, y: 610, width: 32, height: 32 });
   const [bankRed, , bankBlue] = await averageRegion(page, { x: 160, y: 525, width: 32, height: 32 });
   // G13 rozlišuje světlejší mělčinu u břehu a tmavší střed toku.
@@ -175,7 +194,10 @@ test('E15 – voda pod Wilsonovým mostem zůstává modrá', { tag: '@webgpu' }
 
 test('E15 – portály a značení u Valíku jsou vidět', { tag: '@webgpu' }, async ({ page, baseURL }) => {
   await openMaterialGame(page, baseURL);
-  await renderReferenceView(page, reference.views.find((view) => view.id === 'valik-zapad'));
+  await renderReferenceView(
+    page,
+    reference.views.find((view) => view.id === 'valik-zapad'),
+  );
   const region = (x, y) => ({ x, y, width: 16, height: 16 });
   const [, left] = await averageRegion(page, region(534, 315));
   const [, right] = await averageRegion(page, region(700, 315));
@@ -188,7 +210,10 @@ test('E15 – portály a značení u Valíku jsou vidět', { tag: '@webgpu' }, a
 
 test('E15 – dlažba náměstí Republiky je vidět', { tag: '@webgpu' }, async ({ page, baseURL }) => {
   await openMaterialGame(page, baseURL);
-  await renderReferenceView(page, reference.views.find((view) => view.id === 'namesti-den'));
+  await renderReferenceView(
+    page,
+    reference.views.find((view) => view.id === 'namesti-den'),
+  );
   const [brickRed, brickGreen, brickBlue] = await averageRegion(page, { x: 600, y: 665, width: 32, height: 32 });
   expect(brickRed).toBeGreaterThan(170);
   expect(brickRed - brickBlue).toBeGreaterThan(18);

@@ -30,14 +30,16 @@ export class Structures {
   positionsFor(ci) {
     const tile = this.tiles.get(ci);
     if (!tile) return null;
-    const first = tile.objects[0], last = tile.objects.at(-1);
+    const first = tile.objects[0],
+      last = tile.objects.at(-1);
     return this.positions.subarray(first.start * 3, (last.start + last.count) * 3);
   }
 
   build(ci, parent, material) {
     const positions = this.positionsFor(ci);
     if (!positions) return null;
-    const core = geometry(positions), mesh = new Mesh(core, material);
+    const core = geometry(positions),
+      mesh = new Mesh(core, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     parent.add(mesh);
@@ -58,9 +60,13 @@ export class Structures {
     const controller = new AbortController();
     item.controller = controller;
     this.loading++;
-    loadStructureDetail(item.tile, controller.signal).then(positions => {
-      if (item.controller === controller && positions) item.mesh.geometry = geometry(positions);
-    }).finally(() => { this.loading--; });
+    loadStructureDetail(item.tile, controller.signal)
+      .then((positions) => {
+        if (item.controller === controller && positions) item.mesh.geometry = geometry(positions);
+      })
+      .finally(() => {
+        this.loading--;
+      });
   }
 
   dispose(item) {

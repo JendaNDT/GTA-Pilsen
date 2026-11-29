@@ -4,8 +4,8 @@ import { gameUrl } from './game-url.js';
 
 test('E24 – noční souprava a chůze s jedenácti klouby @webgpu', async ({ page }) => {
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  page.on('console', m => {
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (m) => {
     if (/invalid shader module|validation error|error.*shader|shader.*error/i.test(m.text())) errors.push(m.text());
   });
   await page.setViewportSize({ width: 400, height: 280 });
@@ -16,11 +16,11 @@ test('E24 – noční souprava a chůze s jedenácti klouby @webgpu', async ({ p
     const g = __game;
     __setClock('2026-11-17', 22);
     const actor = g.player.mesh;
-    const vehicle = g.transit.vehicles.find(v => v.isTram);
+    const vehicle = g.transit.vehicles.find((v) => v.isTram);
     g.player.place(vehicle.x, vehicle.z);
     g.transit.update(0, g.player, [], true, g.clock);
     const mesh = vehicle.meshes[0];
-    const shell = mesh.isMesh ? mesh : mesh.children.find(m => m.isMesh && m.geometry.attributes.aSurface);
+    const shell = mesh.isMesh ? mesh : mesh.children.find((m) => m.isMesh && m.geometry.attributes.aSurface);
     const { x, y, z } = shell.getWorldPosition(actor.position.clone());
     __view(x + 8, y + 2, z + 5, x, y + 1.6, z);
     g.render();

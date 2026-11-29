@@ -47,7 +47,9 @@ test('balík PMDP skutečně používá výjimku a po konci opakuje běžný tý
     assert.deepEqual(t.profile(day), profiles[weekly[weekday(day)]]);
     assert.ok(t.events(day).length > 0);
   }
-  const monday = parseDay('2026-11-16'), holiday = parseDay('2026-11-17'), sunday = parseDay('2026-11-15');
+  const monday = parseDay('2026-11-16'),
+    holiday = parseDay('2026-11-17'),
+    sunday = parseDay('2026-11-15');
   assert.equal(weekday(t.monday), 0);
   assert.equal(t.profile(holiday), t.profile(sunday));
   assert.notEqual(t.profile(holiday), t.profile(monday));
@@ -68,7 +70,8 @@ test('vypravení a pobyt na zastávce používají skutečné sekundy', () => {
 
 test('pozice, vypravení i odjezdy po půlnoci čtou předchozí dopravní den', () => {
   const t = new Timetable(dataset);
-  const sunday = parseDay('2026-11-15'), midnight = (sunday + 1) * DAY_SECONDS;
+  const sunday = parseDay('2026-11-15'),
+    midnight = (sunday + 1) * DAY_SECONDS;
   const after = t.events(sunday + 1).find((e) => e.trip.id === '695549');
   const before = t.events(sunday).find((e) => e.key === after.key);
   assert.equal(after.day, sunday);
@@ -82,5 +85,7 @@ test('pozice, vypravení i odjezdy po půlnoci čtou předchozí dopravní den',
   clock.set(clock.day, 0);
   const board = t.departures(x, z, clock);
   assert.equal(board.stop, name);
-  assert.ok(board.rows.some((r) => r.time === sunday * DAY_SECONDS + after.trip.times[departure * 2 + 1] && r.ref === '13'));
+  assert.ok(
+    board.rows.some((r) => r.time === sunday * DAY_SECONDS + after.trip.times[departure * 2 + 1] && r.ref === '13'),
+  );
 });

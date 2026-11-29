@@ -1,9 +1,10 @@
 // Krátké popisky památek, které se zobrazí při objevení.
 // Záměrně jen obecně známá, ověřitelná fakta.
 export const LANDMARK_INFO = {
-  'Katedrála sv. Bartoloměje': 'Gotická katedrála uprostřed náměstí Republiky. Její věž je nejvyšší kostelní věží v Česku.',
+  'Katedrála sv. Bartoloměje':
+    'Gotická katedrála uprostřed náměstí Republiky. Její věž je nejvyšší kostelní věží v Česku.',
   'Velká synagoga': 'Jedna z největších synagog na světě, dokončená koncem 19. století.',
-  'Radnice': 'Renesanční radnice se sgrafitovou výzdobou na náměstí Republiky.',
+  Radnice: 'Renesanční radnice se sgrafitovou výzdobou na náměstí Republiky.',
   'Plzeňský Prazdroj': 'Pivovar, ve kterém se roku 1842 poprvé uvařil světlý ležák plzeňského typu.',
   'Stadion ve Štruncových sadech': 'Domácí stadion fotbalové Viktorie Plzeň.',
   'Techmania Science Center': 'Zábavné vědecké centrum v bývalých halách Škodových závodů.',
@@ -17,7 +18,7 @@ export const LANDMARK_INFO = {
   'Věznice Bory': 'Borská věznice s typickým hvězdicovým půdorysem.',
   'Borský park': 'Velký park na jihu města, oblíbený mezi běžci a bruslaři.',
   'Velký bolevecký rybník': 'Největší z Boleveckých rybníků na severu města.',
-  'DEPO2015': 'Kreativní zóna v bývalé vozovně dopravních podniků.',
+  DEPO2015: 'Kreativní zóna v bývalé vozovně dopravních podniků.',
   'Pivovarské muzeum': 'Muzeum pivovarnictví v původním právovárečném domě.',
   'Zimní stadion': 'Domácí led plzeňských hokejistů.',
   'Západočeská univerzita': 'Kampus Západočeské univerzity v Plzni na Borech.',
@@ -30,7 +31,7 @@ export const LANDMARK_INFO = {
   'Meditační zahrada': 'Meditační zahrada s Památníkem obětem zla.',
   'Lobezský park': 'Park u řeky Úslavy v Lobzích.',
   'Ústřední hřbitov': 'Hlavní městský hřbitov na východě Plzně.',
-  'Papírna': 'Kulturní prostor v areálu bývalé papírny.',
+  Papírna: 'Kulturní prostor v areálu bývalé papírny.',
   'Wilsonův most': 'Kamenný most přes Radbuzu z počátku 20. století.',
   'Košutecké jezírko': 'Jezírko v lesoparku na Košutce.',
   'Šídlovský rybník': 'Jeden z Boleveckých rybníků, kterému se říká Šídlovák.',

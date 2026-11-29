@@ -1,3 +1,4 @@
+// Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
 import { effectsRandom, simulationRandom } from './random.js';
 import { CABIN_SERVICES, PILOT_TRIP, TramCabin } from './tram-cabin.js';
 import { arrestDestination } from './police-stations.js';
@@ -18,10 +19,20 @@ import { PlayerVehicle } from '../physics/vehicle.js';
 import { cameraRailFraction } from '../world/camera-railings.js';
 import { TileColliders } from '../physics/colliders.js';
 import { CollisionView } from '../physics/debug.js';
-// Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
 import * as THREE from 'three/webgpu';
-import { QUALITY, RC, DRIVABLE_MAX, IS_TOUCH, IS_MOBILE, DEBUG, PARAMS, DEFAULT_QUALITY, QUALITY_OVERRIDE,
-  SAVED_GRAPHICS, applyQualityProfile } from '../config.js';
+import {
+  QUALITY,
+  RC,
+  DRIVABLE_MAX,
+  IS_TOUCH,
+  IS_MOBILE,
+  DEBUG,
+  PARAMS,
+  DEFAULT_QUALITY,
+  QUALITY_OVERRIDE,
+  SAVED_GRAPHICS,
+  applyQualityProfile,
+} from '../config.js';
 import { World } from '../world/world.js';
 import { TUNNEL_HEIGHT } from '../world/tunnels.js';
 import { ChunkManager } from '../world/chunks.js';
@@ -54,12 +65,12 @@ import { TrafficRhythm } from './traffic-rhythm.js';
 import { readSave, SAVE_KEY } from './save-data.js';
 import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
 import { profilePixelRatio } from '../world/image-quality.js';
+import { clamp } from '../util/math.js';
+import { escapeHtml } from '../util/html.js';
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const _road = {};
 const _v = new THREE.Vector3();
 const START = { x: -42, z: 52 };
-const plain = (text) => String(text).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 export class Game {
   constructor(renderer, data, physics) {
@@ -78,10 +89,10 @@ export class Game {
     this.weather = new Weather(DEBUG ? PARAMS.get('weather') : null);
     this.tireSurface = (x, z) => {
       const grip = this.weather.surfaceGrip(x, z);
-      if (x > -66 && x < 75 && z > -60 && z < 68) return .9 * grip;
+      if (x > -66 && x < 75 && z > -60 && z < 68) return 0.9 * grip;
       const w = this.world;
-      if (w.onRoad(x, z)) return (w.r.cls[w._tmpRoad.road] >= RC.TRACK ? .6 : 1) * grip;
-      return (w.isSoft(x, z) ? .5 : .6) * grip;
+      if (w.onRoad(x, z)) return (w.r.cls[w._tmpRoad.road] >= RC.TRACK ? 0.6 : 1) * grip;
+      return (w.isSoft(x, z) ? 0.5 : 0.6) * grip;
     };
     this.pedHits = new Map();
     physics.onPedContact = (walker, vehicle) => {
@@ -89,8 +100,10 @@ export class Game {
       const inner = this.player.character?.character.GetInnerBodyID().GetIndexAndSequenceNumber();
       const ped = id === inner ? this.player : this.trafficBodies.owners.get(id);
       const carID = vehicle.GetID().GetIndexAndSequenceNumber();
-      const car = carID === this.driver?.body.GetID().GetIndexAndSequenceNumber()
-        ? this.car : this.trafficBodies.carForBody(carID);
+      const car =
+        carID === this.driver?.body.GetID().GetIndexAndSequenceNumber()
+          ? this.car
+          : this.trafficBodies.carForBody(carID);
       if (ped && car) this.queuePedHit(ped, car, vehicle.GetLinearVelocity());
     };
     physics.onImpact = (first, second, impulse, manifold) => {
@@ -120,8 +133,10 @@ export class Game {
       }
       this.driver?.drive(dt, input.moveY, input.moveX, input.handbrake, this.steering === 'arcade', this.tireSurface);
       if (this.mode === 'foot' && !this.activities.golf.ball && !this.falls.active.has(this.player)) {
-        const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
-        const dx = fx * input.moveY - fz * input.moveX, dz = fz * input.moveY + fx * input.moveX;
+        const fx = Math.sin(this.camYaw),
+          fz = Math.cos(this.camYaw);
+        const dx = fx * input.moveY - fz * input.moveX,
+          dz = fz * input.moveY + fx * input.moveX;
         const { player } = this;
         const wasWet = player.waterContact;
         const speed = Math.hypot(player.vx, player.vy, player.vz);
@@ -150,16 +165,17 @@ export class Game {
       this.fragments.step(panelBudget, this.focus);
       this.driver?.read();
       this.trafficBodies.read(this);
-      for (const h of this.helis) if (h.physical) {
-        h.physical.read();
-        const impact = h.physical.impact;
-        h.physical.impact = 0;
-        if (h === this.heli && impact > 5 && !h.physical.impactCooldown) {
-          h.physical.impactCooldown = 0.45;
-          this.audio.crash(impact, h);
-          this._hurt(impact * 3);
+      for (const h of this.helis)
+        if (h.physical) {
+          h.physical.read();
+          const impact = h.physical.impact;
+          h.physical.impact = 0;
+          if (h === this.heli && impact > 5 && !h.physical.impactCooldown) {
+            h.physical.impactCooldown = 0.45;
+            this.audio.crash(impact, h);
+            this._hurt(impact * 3);
+          }
         }
-      }
       this.falls.step(dt);
       if (DEBUG) physics.lastStepMs = performance.now() - start;
     };
@@ -169,15 +185,20 @@ export class Game {
     this.fragments = new CarFragments(physics, this.scene);
     physics.onCarFragment = this.fragments.queue.bind(this.fragments);
     this.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.4, QUALITY.view * 1.35);
-    const view = new THREE.Frustum(), matrix = new THREE.Matrix4(), sphere = new THREE.Sphere();
-    physics.debris = new DebrisBudget(() => QUALITY.debris, body => {
-      matrix.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
-      view.setFromProjectionMatrix(matrix, this.camera.coordinateSystem, this.camera.reversedDepth);
-      const p = body.GetPosition();
-      sphere.center.set(p.GetX(), p.GetY(), p.GetZ());
-      sphere.radius = body.GetShape().GetInnerRadius() + 3;
-      return view.intersectsSphere(sphere);
-    });
+    const view = new THREE.Frustum(),
+      matrix = new THREE.Matrix4(),
+      sphere = new THREE.Sphere();
+    physics.debris = new DebrisBudget(
+      () => QUALITY.debris,
+      (body) => {
+        matrix.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+        view.setFromProjectionMatrix(matrix, this.camera.coordinateSystem, this.camera.reversedDepth);
+        const p = body.GetPosition();
+        sphere.center.set(p.GetX(), p.GetY(), p.GetZ());
+        sphere.radius = body.GetShape().GetInnerRadius() + 3;
+        return view.intersectsSphere(sphere);
+      },
+    );
     let nextSparks = 0;
     physics.onMetalScrape = (x, y, z) => {
       if (this.time < nextSparks || Math.hypot(x - this.focus.x, z - this.focus.z) > 90) return;
@@ -187,8 +208,13 @@ export class Game {
     this.propertyHits = new Set();
     this.lastPropertyHit = -Infinity;
     physics.onFurnitureDamage = (fixture, hit, material) => {
-      this.particles.emit(material === 'metal' ? 'sparks' : material === 'stone' ? 'dust' : 'glass',
-        fixture.x, fixture.y + 0.6, fixture.z, 12);
+      this.particles.emit(
+        material === 'metal' ? 'sparks' : material === 'stone' ? 'dust' : 'glass',
+        fixture.x,
+        fixture.y + 0.6,
+        fixture.z,
+        12,
+      );
       this.audio.crash(Math.max(4, hit.impulse / 900), fixture, material);
       if (hit.car !== this.driver?.body.GetID().GetIndexAndSequenceNumber()) return;
       if (this.time - this.lastPropertyHit > 5) this.propertyHits.clear();
@@ -207,16 +233,32 @@ export class Game {
       this.tunnelLight.visible = false;
       this.scene.add(this.tunnelLight);
     }
-    this.nightLights = QUALITY.pointLights ? new NightLights(renderer, this.scene, QUALITY.pointLights, QUALITY.headLights) : null;
+    this.nightLights = QUALITY.pointLights
+      ? new NightLights(renderer, this.scene, QUALITY.pointLights, QUALITY.headLights)
+      : null;
     this.precipitation = new Precipitation(this.scene);
     this.env = new Environment(this.scene, renderer);
     this.postfx = createPostFX(renderer, this.scene, this.camera, this.world, this.env);
-    this.chunks = new ChunkManager(this.scene, this.world, renderer, data.heritage, data.orthophotoSources, data.soundPlaces);
+    this.chunks = new ChunkManager(
+      this.scene,
+      this.world,
+      renderer,
+      data.heritage,
+      data.orthophotoSources,
+      data.soundPlaces,
+    );
     this.lampBodies = new LampBodies(physics, this.world.breakables, this.scene);
     this.trafficFurniture = new TrafficFurnitureBodies(physics, this.world, this.scene);
-    this.colliders = new TileColliders(physics, this.world, data, DEBUG ? new CollisionView(this.scene) : null,
-      this.lampBodies, this.trafficFurniture);
-    physics.onRailingHit = (rail, car, subshape, impulse) => this.colliders.roadFurniture.contact(rail, car, subshape, impulse);
+    this.colliders = new TileColliders(
+      physics,
+      this.world,
+      data,
+      DEBUG ? new CollisionView(this.scene) : null,
+      this.lampBodies,
+      this.trafficFurniture,
+    );
+    physics.onRailingHit = (rail, car, subshape, impulse) =>
+      this.colliders.roadFurniture.contact(rail, car, subshape, impulse);
     this.hud = new Hud(this.world);
     this.soundPlaces = data.soundPlaces;
     this.particles.weirs = data.soundPlaces.map(([x, z]) => [x, this.world.heightAt(x, z), z]);
@@ -233,19 +275,42 @@ export class Game {
     this.fullscreenEnabled = true;
     this.player = new Player(this.scene, this.world, physics, this.colliders);
     // vrtulníky: heliporty z mapy (FN Lochotín, pivovar, Bory) a jeden na náměstí Republiky
-    this.helis = [[106, -1596], [984, -396], [-266, 1314], [48, 52]].map(([x, z], i) => {
+    this.helis = [
+      [106, -1596],
+      [984, -396],
+      [-266, 1314],
+      [48, 52],
+    ].map(([x, z], i) => {
       const p = this._heliSpot(x, z);
       return new Heli(this.scene, this.world, p.x, p.z, i * 1.3);
     });
-    this.mode = 'foot'; this.car = null; this.heli = null; this.ride = null;
+    this.mode = 'foot';
+    this.car = null;
+    this.heli = null;
+    this.ride = null;
     this.focus = this.player;
-    this.money = 500; this.wanted = 0; this.cool = 0; this.bust = 0;
+    this.money = 500;
+    this.wanted = 0;
+    this.cool = 0;
+    this.bust = 0;
     this.pursuitOffence = null;
     this.stats = {};
-    this.time = 0; this.envTimer = 0; this.placeTimer = 0; this.promptTimer = 0; this.saveTimer = 20;
-    this.camYaw = 2.4; this.camPitch = 0.3; this.zoom = 1; this.camDist = 6; this.lookIdle = 9; this.camMode = 0;
-    this.shake = 0; this.crashCool = 0; this.wantedCool = 0;
-    this.paused = true; this.mapOpen = false;
+    this.time = 0;
+    this.envTimer = 0;
+    this.placeTimer = 0;
+    this.promptTimer = 0;
+    this.saveTimer = 20;
+    this.camYaw = 2.4;
+    this.camPitch = 0.3;
+    this.zoom = 1;
+    this.camDist = 6;
+    this.lookIdle = 9;
+    this.camMode = 0;
+    this.shake = 0;
+    this.crashCool = 0;
+    this.wantedCool = 0;
+    this.paused = true;
+    this.mapOpen = false;
     this.graphics = { ...SAVED_GRAPHICS };
     this.graphicsOverride = QUALITY_OVERRIDE;
     this.graphicsBusy = false;
@@ -269,7 +334,9 @@ export class Game {
     if (DEBUG) window.__game = this;
   }
 
-  get hour() { return this.clock.hour; }
+  get hour() {
+    return this.clock.hour;
+  }
 
   stepWater(vehicle, dt) {
     if (!this.water.step(vehicle, this.world, dt)) return;
@@ -336,7 +403,7 @@ export class Game {
     snowDepth.value = this.weather.snow;
     weatherFog.value = this.weather.fog;
     const variable = this.weather.mode !== 'clear';
-    cloudCover.value = variable ? this.weather.cloud : .41;
+    cloudCover.value = variable ? this.weather.cloud : 0.41;
     if (this.env.clouds) this.env.clouds.enabled.value = variable;
     env.wetPaving.value = PARAMS.get('wet') === '1' ? 1 : this.weather.wet;
   }
@@ -367,22 +434,26 @@ export class Game {
 
   updateDepartures() {
     if (this.mode !== 'foot') return this.hud.departures(null);
-    const {x,z} = this.player, {timetable,active} = this.transit;
-    const board = this.world.transitStops.nearest(x,z);
-    const stop = board >= 0 ? board : timetable.nearest(x,z);
-    this.hud.departures(stop >= 0 ? timetable.departuresAt(stop,this.clock,undefined,active) : null);
+    const { x, z } = this.player,
+      { timetable, active } = this.transit;
+    const board = this.world.transitStops.nearest(x, z);
+    const stop = board >= 0 ? board : timetable.nearest(x, z);
+    this.hud.departures(stop >= 0 ? timetable.departuresAt(stop, this.clock, undefined, active) : null);
   }
 
   // ----------------------------------------------------------- ukládání ----
   _load() {
     const s = readSave();
-    let x = START.x, z = START.z, activityReturn;
+    let x = START.x,
+      z = START.z,
+      activityReturn;
     if (s) {
       if (s.pursuit) {
         this.wanted = s.pursuit.stars;
         this.pursuitOffence = { reason: s.pursuit.reason, serious: s.pursuit.serious };
       }
-      this.money = s.money ?? 500; this.stats = s.stats || {};
+      this.money = s.money ?? 500;
+      this.stats = s.stats || {};
       const day = s.clockMode === 'manual' ? parseDay(s.date) : null;
       if (day !== null && Number.isFinite(s.hour) && s.hour >= 0 && s.hour < 24) this.clock.set(day, s.hour);
       this.clockVisible = s.v === 1 || s.clockVisible !== false;
@@ -395,8 +466,14 @@ export class Game {
       this.orthophotoEnabled = s.orthophotoEnabled !== false;
       this.audio.setMuted(s.soundEnabled === false);
       const w = this.world;
-      if (Number.isFinite(s.x) && Number.isFinite(s.z)
-          && s.x >= w.playMinX && s.x <= w.playMaxX && s.z >= w.playMinZ && s.z <= w.playMaxZ) {
+      if (
+        Number.isFinite(s.x) &&
+        Number.isFinite(s.z) &&
+        s.x >= w.playMinX &&
+        s.x <= w.playMaxX &&
+        s.z >= w.playMinZ &&
+        s.z <= w.playMaxZ
+      ) {
         x = clamp(s.x, w.playMinX + 20, w.playMaxX - 20);
         z = clamp(s.z, w.playMinZ + 20, w.playMaxZ - 20);
       }
@@ -420,9 +497,16 @@ export class Game {
 
   _restoreCar(saved) {
     const w = this.world;
-    if (!saved || !Object.hasOwn(CAR_TYPES, saved.model)
-        || ![saved.x, saved.z, saved.y, saved.yaw].every(Number.isFinite)
-        || saved.x < w.playMinX || saved.x > w.playMaxX || saved.z < w.playMinZ || saved.z > w.playMaxZ) return;
+    if (
+      !saved ||
+      !Object.hasOwn(CAR_TYPES, saved.model) ||
+      ![saved.x, saved.z, saved.y, saved.yaw].every(Number.isFinite) ||
+      saved.x < w.playMinX ||
+      saved.x > w.playMaxX ||
+      saved.z < w.playMinZ ||
+      saved.z > w.playMaxZ
+    )
+      return;
     const owned = saved.owned === true ? this.garage.owned : null;
     if (saved.owned === true && owned?.model !== saved.model) return;
     const car = new Car(saved.model, Number.isInteger(saved.color) ? saved.color : 0xc8922e);
@@ -442,36 +526,82 @@ export class Game {
     try {
       const f = this.cabin?.platform ?? this.focus;
       const tube = this.world.tunnelAt(f.x, f.z, f.y);
-      const safe = tube?.inside ? tube.tunnel.portals.map((p) => p.outside)
-        .reduce((a, b) => Math.hypot(a.x - f.x, a.z - f.z) < Math.hypot(b.x - f.x, b.z - f.z) ? a : b) : f;
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
-        v: 2, money: this.money, date: formatDay(this.clock.day), hour: this.hour, clockVisible: this.clockVisible,
-        clockMode: this.clock.followsPrague ? 'prague' : 'manual',
-        freeLook: this.freeLook,
-        soundEnabled: !this.audio.muted, orthophotoEnabled: this.orthophotoEnabled,
-        flareEnabled: this.flareEnabled, motionEnabled: this.motionEnabled, fullscreenEnabled: this.fullscreenEnabled, weatherMode: this.weather.mode, particlesEnabled: this.particles.enabled, fallsEnabled: this.falls.enabled, graphics: this.graphics, steering: this.steering, heliAssist: this.heliAssist,
-        car: this.mode === 'car' ? {
-          model: f.typeId, color: f.color, x: f.x, z: f.z, y: f.y, yaw: f.yaw,
-          health: f.health, dirt: f.dirt, owned: f === this.garage.active,
-        } : null,
-        pursuit: this.wanted && this.pursuitOffence ? { stars: this.wanted, ...this.pursuitOffence } : null,
-        stats: this.stats, x: this.cabin ? safe.x : Math.round(safe.x), z: this.cabin ? safe.z : Math.round(safe.z),
-        found: this.jobs.landmarks.filter((l) => l.found).map((l) => l.name),
-        garage: this.garage.snapshot(), job: this.jobs.snapshot(), shift: this.shifts.snapshot(),
-        activity: this.activities.snapshot(), bikeShare: this.bikes.snapshot(),
-        ...changes,
-      }));
+      const safe = tube?.inside
+        ? tube.tunnel.portals
+            .map((p) => p.outside)
+            .reduce((a, b) => (Math.hypot(a.x - f.x, a.z - f.z) < Math.hypot(b.x - f.x, b.z - f.z) ? a : b))
+        : f;
+      localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify({
+          v: 2,
+          money: this.money,
+          date: formatDay(this.clock.day),
+          hour: this.hour,
+          clockVisible: this.clockVisible,
+          clockMode: this.clock.followsPrague ? 'prague' : 'manual',
+          freeLook: this.freeLook,
+          soundEnabled: !this.audio.muted,
+          orthophotoEnabled: this.orthophotoEnabled,
+          flareEnabled: this.flareEnabled,
+          motionEnabled: this.motionEnabled,
+          fullscreenEnabled: this.fullscreenEnabled,
+          weatherMode: this.weather.mode,
+          particlesEnabled: this.particles.enabled,
+          fallsEnabled: this.falls.enabled,
+          graphics: this.graphics,
+          steering: this.steering,
+          heliAssist: this.heliAssist,
+          car:
+            this.mode === 'car'
+              ? {
+                  model: f.typeId,
+                  color: f.color,
+                  x: f.x,
+                  z: f.z,
+                  y: f.y,
+                  yaw: f.yaw,
+                  health: f.health,
+                  dirt: f.dirt,
+                  owned: f === this.garage.active,
+                }
+              : null,
+          pursuit: this.wanted && this.pursuitOffence ? { stars: this.wanted, ...this.pursuitOffence } : null,
+          stats: this.stats,
+          x: this.cabin ? safe.x : Math.round(safe.x),
+          z: this.cabin ? safe.z : Math.round(safe.z),
+          found: this.jobs.landmarks.filter((l) => l.found).map((l) => l.name),
+          garage: this.garage.snapshot(),
+          job: this.jobs.snapshot(),
+          shift: this.shifts.snapshot(),
+          activity: this.activities.snapshot(),
+          bikeShare: this.bikes.snapshot(),
+          ...changes,
+        }),
+      );
       return true;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
-  save() { return this._writeSave(); }
+  save() {
+    return this._writeSave();
+  }
 
-  get saveError() { return 'Uložení selhalo. Uvolni místo v úložišti prohlížeče a zkus to znovu.'; }
+  get saveError() {
+    return 'Uložení selhalo. Uvolni místo v úložišti prohlížeče a zkus to znovu.';
+  }
 
   /** Peníze, statistiky a související stav patří do jednoho uloženého záznamu. */
-  commitAccount({ money = this.money, stats = this.stats, garage = this.garage.snapshot(),
-    job = this.jobs.snapshot(), shift = this.shifts.snapshot(), activity = this.activities.snapshot() }) {
+  commitAccount({
+    money = this.money,
+    stats = this.stats,
+    garage = this.garage.snapshot(),
+    job = this.jobs.snapshot(),
+    shift = this.shifts.snapshot(),
+    activity = this.activities.snapshot(),
+  }) {
     if (!this._writeSave({ money, stats, garage, job, shift, activity })) return false;
     this.money = money;
     this.stats = stats;
@@ -486,7 +616,9 @@ export class Game {
       localStorage.removeItem(SAVE_KEY);
       this.saveEnabled = false;
       return true;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   /** Najde poblíž volné místo (mimo budovy a vodu). */
@@ -494,7 +626,8 @@ export class Game {
     const w = this.world;
     for (let ring = 0; ring < 14; ring++) {
       for (let a = 0; a < (ring ? 8 : 1); a++) {
-        const px = x + Math.cos(a * 0.785) * ring * 4, pz = z + Math.sin(a * 0.785) * ring * 4;
+        const px = x + Math.cos(a * 0.785) * ring * 4,
+          pz = z + Math.sin(a * 0.785) * ring * 4;
         if (w.buildingAt(px, pz) < 0 && !w.blocked(px, pz, r + 0.4) && !w.isWater(px, pz)) return { x: px, z: pz };
       }
     }
@@ -508,7 +641,8 @@ export class Game {
     if (w.buildingAt(x, z) >= 0) return { x, z };
     for (let ring = 0; ring < 10; ring++) {
       for (let a = 0; a < (ring ? 8 : 1); a++) {
-        const px = x + Math.cos(a * 0.785) * ring * 6, pz = z + Math.sin(a * 0.785) * ring * 6;
+        const px = x + Math.cos(a * 0.785) * ring * 6,
+          pz = z + Math.sin(a * 0.785) * ring * 6;
         const r = w.nearestRoad(px, pz, 14, DRIVABLE_MAX, 0, _road);
         if (r && r.dist < w.r.w[r.road] / 2 + 5) continue;
         if (w.buildingAt(px, pz) < 0 && !w.blocked(px, pz, 6, 0.2, 3) && !w.isWater(px, pz)) return { x: px, z: pz };
@@ -518,11 +652,14 @@ export class Game {
   }
 
   _spawnStarterCar() {
-    const w = this.world, p = this.player;
+    const w = this.world,
+      p = this.player;
     const r = w.nearestRoad(p.x, p.z, 120, RC.LIVING, RC.TERTIARY, {});
     if (!r) return;
     const type = CAR_TYPES.hatch;
-    const owner = w.chunkIndex(r.x, r.z), col = owner % w.cols, row = Math.floor(owner / w.cols);
+    const owner = w.chunkIndex(r.x, r.z),
+      col = owner % w.cols,
+      row = Math.floor(owner / w.cols);
     const lamps = [];
     // Vůz se parkuje dřív, než se do scény načtou stožáry z okolních dlaždic.
     for (let j = Math.max(0, row - 1); j <= Math.min(w.rows - 1, row + 1); j++) {
@@ -534,16 +671,22 @@ export class Game {
     for (const shift of [0, 6, -6, 12, -12, 18, -18]) {
       const at = shift ? w.nearestRoad(r.x + r.dx * shift, r.z + r.dz * shift, 5, RC.LIVING, RC.TERTIARY, {}) : r;
       if (!at || at.road !== r.road) continue;
-      const x = at.x - at.dz * off, z = at.z + at.dx * off;
+      const x = at.x - at.dz * off,
+        z = at.z + at.dx * off;
       if (w.blocked(x, z, 2.2, 0.3, 1.5) || w.isWater(x, z)) continue;
       const y = w.heightAt(x, z);
       // Před nárazníkem nech místo, aby řidič mohl od obrubníku vyjet.
-      const lampInPath = lamps.some(lamp => {
-        const dx = lamp.x - x, dz = lamp.z - z;
+      const lampInPath = lamps.some((lamp) => {
+        const dx = lamp.x - x,
+          dz = lamp.z - z;
         const along = dx * at.dx + dz * at.dz;
-        return lamp.y < y + type.h && lamp.y + lamp.height > y &&
-          along > -type.len / 2 - 0.15 && along < type.len / 2 + 8 &&
-          Math.abs(dx * at.dz - dz * at.dx) < type.wid / 2 + 0.35;
+        return (
+          lamp.y < y + type.h &&
+          lamp.y + lamp.height > y &&
+          along > -type.len / 2 - 0.15 &&
+          along < type.len / 2 + 8 &&
+          Math.abs(dx * at.dz - dz * at.dx) < type.wid / 2 + 0.35
+        );
       });
       if (lampInPath) continue;
       const car = this.vehicles.add(new Car('hatch', 0xc8922e));
@@ -555,7 +698,10 @@ export class Game {
   }
 
   // -------------------------------------------------------------- akce ----
-  addMoney(n) { this.money = Math.max(0, this.money + n); this.hud.money(this.money); }
+  addMoney(n) {
+    this.money = Math.max(0, this.money + n);
+    this.hud.money(this.money);
+  }
 
   addWanted(n, reason, { separateEvent = false, serious = false } = {}) {
     // Srážka s chodcem se do důvodu zatčení započítá i během prodlevy mezi hvězdami.
@@ -571,32 +717,60 @@ export class Game {
   _enterCar(car) {
     const p = this.player;
     if (car.mode === 'ai' || car.mode === 'police') {
-      const lx = Math.cos(car.yaw), lz = -Math.sin(car.yaw);
-      this.peds.spawnAt(car.x + lx * (car.type.wid / 2 + 0.7), car.z + lz * (car.type.wid / 2 + 0.7), car.yaw + Math.PI / 2);
+      const lx = Math.cos(car.yaw),
+        lz = -Math.sin(car.yaw);
+      this.peds.spawnAt(
+        car.x + lx * (car.type.wid / 2 + 0.7),
+        car.z + lz * (car.type.wid / 2 + 0.7),
+        car.yaw + Math.PI / 2,
+      );
       this.hud.toast(car.typeId === 'police' ? 'Ukrást policejní auto? Odvážné.' : '„Hej! To je moje auto!“');
       if (car.typeId === 'police') this.addWanted(2, 'Krádež policejního vozu');
       else if (simulationRandom() < 0.6) this.addWanted(1, 'Krádež auta');
-      car.vx = Math.sin(car.yaw) * car.speed; car.vz = Math.cos(car.yaw) * car.speed;
+      car.vx = Math.sin(car.yaw) * car.speed;
+      car.vz = Math.cos(car.yaw) * car.speed;
     }
-    car.mode = 'player'; car.wasAI = false; car.noDriver = true;
-    this.car = car; this.mode = 'car'; this.focus = car;
-    p.setWalking(false); p.mesh.visible = false; p.lastCar = car;
+    car.mode = 'player';
+    car.wasAI = false;
+    car.noDriver = true;
+    this.car = car;
+    this.mode = 'car';
+    this.focus = car;
+    p.setWalking(false);
+    p.mesh.visible = false;
+    p.lastCar = car;
     this.lookIdle = 9;
     this.audio.door(car);
   }
 
   _exitCar() {
-    const car = this.car, p = this.player, w = this.world;
-    if (!car.floodTime && Math.abs(car.speed) > 5) { this.hud.toast('Nejdřív zpomal.'); return; }
-    const lx = Math.cos(car.yaw), lz = -Math.sin(car.yaw);
-    const off = car.type.wid / 2 + 0.75;
-    let x = car.x + lx * off, z = car.z + lz * off;
-    if (w.collideCircle(x, z, 0.4, car.y + 0.2, car.y + 1.7)) {
-      x = car.x - lx * off; z = car.z - lz * off;
-      if (w.collideCircle(x, z, 0.4, car.y + 0.2, car.y + 1.7)) { x = w.hit.x; z = w.hit.z; }
+    const car = this.car,
+      p = this.player,
+      w = this.world;
+    if (!car.floodTime && Math.abs(car.speed) > 5) {
+      this.hud.toast('Nejdřív zpomal.');
+      return;
     }
-    car.mode = 'loose'; car.rest = 0; car.noDriver = true; car.wasAI = false;
-    this.car = null; this.mode = 'foot'; this.focus = p;
+    const lx = Math.cos(car.yaw),
+      lz = -Math.sin(car.yaw);
+    const off = car.type.wid / 2 + 0.75;
+    let x = car.x + lx * off,
+      z = car.z + lz * off;
+    if (w.collideCircle(x, z, 0.4, car.y + 0.2, car.y + 1.7)) {
+      x = car.x - lx * off;
+      z = car.z - lz * off;
+      if (w.collideCircle(x, z, 0.4, car.y + 0.2, car.y + 1.7)) {
+        x = w.hit.x;
+        z = w.hit.z;
+      }
+    }
+    car.mode = 'loose';
+    car.rest = 0;
+    car.noDriver = true;
+    car.wasAI = false;
+    this.car = null;
+    this.mode = 'foot';
+    this.focus = p;
     p.yaw = car.yaw;
     if (car.floodTime && w.isWater(x, z)) {
       p.place(x, z, waterLevelAt(w, x, z, w.heightAt(x, z)));
@@ -616,20 +790,36 @@ export class Game {
         h.physical = null;
       }
     }
-    h.occupied = true; this.heli = h; this.mode = 'heli'; this.focus = h;
+    h.occupied = true;
+    this.heli = h;
+    this.mode = 'heli';
+    this.focus = h;
     this.player.setWalking(false);
     this.player.mesh.visible = false;
     this.lookIdle = 9;
     this.audio.door(h);
-    this.hud.toast(IS_TOUCH ? 'Vrtulník: páčka = let, ▲ nahoru, ▼ dolů.' : 'Vrtulník: mezerník = nahoru, Shift = dolů, W/S = vpřed/vzad, A/D = otáčení.', '', 6000);
+    this.hud.toast(
+      IS_TOUCH
+        ? 'Vrtulník: páčka = let, ▲ nahoru, ▼ dolů.'
+        : 'Vrtulník: mezerník = nahoru, Shift = dolů, W/S = vpřed/vzad, A/D = otáčení.',
+      '',
+      6000,
+    );
   }
 
   _exitHeli() {
-    const h = this.heli, p = this.player;
-    if (!h.landed || h.speed > 2) { this.hud.toast('Vystoupit jde až po přistání.'); return; }
+    const h = this.heli,
+      p = this.player;
+    if (!h.landed || h.speed > 2) {
+      this.hud.toast('Vystoupit jde až po přistání.');
+      return;
+    }
     h.occupied = false;
-    const lx = Math.cos(h.yaw), lz = -Math.sin(h.yaw);
-    this.heli = null; this.mode = 'foot'; this.focus = p;
+    const lx = Math.cos(h.yaw),
+      lz = -Math.sin(h.yaw);
+    this.heli = null;
+    this.mode = 'foot';
+    this.focus = p;
     p.leaveVehicle(h.x + lx * 2.2, h.z + lz * 2.2, h.y);
     this.audio.door(h);
   }
@@ -639,11 +829,22 @@ export class Game {
     if (this.jobs.job || this.shifts.active || this.activities.active || this.mode === 'bike') {
       return 'Pro nástup nejdřív ukonči rozjetou aktivitu nebo vrať kolo.';
     }
-    const table = this.transit.timetable, date = '2026-11-09', day = parseDay(date);
-    const service = CABIN_SERVICES.find(item => item.trip === trip);
-    const event = service && table.events(day).find(e => e.day === day && e.trip.id === trip &&
-      e.trip.route.type === service.type && e.trip.route.ref === service.ref);
-    const index = event?.trip.stops.findIndex(s => table.stops[s.stop][3] === service.stop);
+    const table = this.transit.timetable,
+      date = '2026-11-09',
+      day = parseDay(date);
+    const service = CABIN_SERVICES.find((item) => item.trip === trip);
+    const event =
+      service &&
+      table
+        .events(day)
+        .find(
+          (e) =>
+            e.day === day &&
+            e.trip.id === trip &&
+            e.trip.route.type === service.type &&
+            e.trip.route.ref === service.ref,
+        );
+    const index = event?.trip.stops.findIndex((s) => table.stops[s.stop][3] === service.stop);
     if (index == null || index < 0) return 'Průchozí spoj nemá v jízdním řádu zvolené nástupiště.';
 
     const [, x, z] = table.stops[event.trip.stops[index].stop];
@@ -660,16 +861,18 @@ export class Game {
 
   _board(v) {
     if (!this.shifts.active) {
-      const p = this.player, door = v.cabinDoorAt(p.x, p.z, p.y);
+      const p = this.player,
+        door = v.cabinDoorAt(p.x, p.z, p.y);
       if (door === null) return;
-      this.cabin = new TramCabin(door.door, { x: p.x, y: p.y, z: p.z },
-        v.sections, door.index);
+      this.cabin = new TramCabin(door.door, { x: p.x, y: p.y, z: p.z }, v.sections, door.index);
       this.transit.setPassengerView(v, true);
       this.cabin.stop = v.stopIndex;
       this.camera.near = 0.06;
       this.camera.updateProjectionMatrix();
     }
-    this.ride = v; this.mode = 'transit'; this.focus = v;
+    this.ride = v;
+    this.mode = 'transit';
+    this.focus = v;
     this.player.setWalking(false);
     this.player.mesh.visible = false;
     this.lookIdle = 9;
@@ -696,27 +899,32 @@ export class Game {
       c.seat = c.nearbySeat();
       if (c.seat) {
         c.standingYaw = c.yaw;
-        c.yaw = Math.sign(c.seat.x) * Math.PI / 5;
+        c.yaw = (Math.sign(c.seat.x) * Math.PI) / 5;
       }
     }
     this.promptTimer = 0;
   }
 
   _alight(force = false) {
-    const v = this.ride, p = this.player;
-    if (!force && (!v.canAlight || this.cabin && (v.doorFraction < 0.85 || this.cabin.door === null))) {
+    const v = this.ride,
+      p = this.player;
+    if (!force && (!v.canAlight || (this.cabin && (v.doorFraction < 0.85 || this.cabin.door === null)))) {
       this.hud.toast('Vystoupit jde v zastávce po otevření dveří.');
       return;
     }
-    const o = this.cabin && force ? this.cabin.platform
-      : this.transit.exitPoint(v, {}, this.cabin?.door ?? undefined, this.cabin?.section);
+    const o =
+      this.cabin && force
+        ? this.cabin.platform
+        : this.transit.exitPoint(v, {}, this.cabin?.door ?? undefined, this.cabin?.section);
     if (this.cabin && !force && !this._platformClear(o)) {
       this.hud.toast('U těchto dveří je překážka. Zkus jiné dveře.');
       return;
     }
     const c = this.cabin ? o : this._clearSpot(o.x, o.z, 0.4);
     this._leaveCabin();
-    this.ride = null; this.mode = 'foot'; this.focus = p;
+    this.ride = null;
+    this.mode = 'foot';
+    this.focus = p;
     p.leaveVehicle(c.x, c.z, c.y ?? v.y);
     this.jobs.onAlight(v);
     this.updateDepartures();
@@ -757,13 +965,18 @@ export class Game {
     if (h) return { label: 'Nasednout do vrtulníku', run: () => this._enterHeli(h) };
     const v = this.transit.boardable(p.x, p.z, p.y);
     if (v) {
-      return { label: `Nastoupit · průchozí vůz · ${TRANSIT_NAME[v.route.type]} ${v.route.ref} → ${v.destination}`, run: () => this._board(v) };
+      return {
+        label: `Nastoupit · průchozí vůz · ${TRANSIT_NAME[v.route.type]} ${v.route.ref} → ${v.destination}`,
+        run: () => this._board(v),
+      };
     }
     const car = this.vehicles.nearestEnterable(p.x, p.z, p.y);
-    return car ? {
-      label: `${car.mode === 'parked' || car.mode === 'loose' ? 'Nastoupit' : 'Sebrat auto'} · ${car.type.name}`,
-      run: () => this._enterCar(car),
-    } : null;
+    return car
+      ? {
+          label: `${car.mode === 'parked' || car.mode === 'loose' ? 'Nastoupit' : 'Sebrat auto'} · ${car.type.name}`,
+          run: () => this._enterCar(car),
+        }
+      : null;
   }
 
   /** Klávesa R: vrátí hráče (i s autem) na nejbližší silnici. */
@@ -771,24 +984,41 @@ export class Game {
     if (this.activities.playingGolf || this.activities.playingBowling) return this.activities.end('cancelled');
     if (this.mode === 'bike') return this.bikes.recover();
     if (this.falls.active.has(this.player) || this.player.stun > 0) return;
-    const f = this.focus, w = this.world;
+    const f = this.focus,
+      w = this.world;
     if (this.mode === 'transit' || this.mode === 'heli') return;
     let r = w.nearestRoad(f.x, f.z, 400, RC.LIVING, 0, _road, f.y);
     if (!r) return;
     if (this.mode === 'car') {
       const first = r;
-      const occupied = (obstacle, road) => obstacle !== f && Math.abs(obstacle.y - f.y) < 3
-        && Math.hypot(obstacle.x - road.x, obstacle.z - road.z) < f.halfLen + obstacle.halfLen + 1;
-      const free = (road) => !this.vehicles.cars.some((other) => occupied(other, road))
-        && !this.transit.obstacles.some((other) => occupied(other, road));
+      const occupied = (obstacle, road) =>
+        obstacle !== f &&
+        Math.abs(obstacle.y - f.y) < 3 &&
+        Math.hypot(obstacle.x - road.x, obstacle.z - road.z) < f.halfLen + obstacle.halfLen + 1;
+      const free = (road) =>
+        !this.vehicles.cars.some((other) => occupied(other, road)) &&
+        !this.transit.obstacles.some((other) => occupied(other, road));
       if (!free(first)) {
         r = null;
         for (const shift of [8, -8, 16, -16, 24, -24, 32, -32]) {
-          const candidate = w.nearestRoad(first.x + first.dx * shift, first.z + first.dz * shift,
-            6, RC.LIVING, 0, {}, f.y);
-          if (candidate && free(candidate)) { r = candidate; break; }
+          const candidate = w.nearestRoad(
+            first.x + first.dx * shift,
+            first.z + first.dz * shift,
+            6,
+            RC.LIVING,
+            0,
+            {},
+            f.y,
+          );
+          if (candidate && free(candidate)) {
+            r = candidate;
+            break;
+          }
         }
-        if (!r) { this.hud.toast('Silnice je obsazená. Zkus to za chvíli.'); return; }
+        if (!r) {
+          this.hud.toast('Silnice je obsazená. Zkus to za chvíli.');
+          return;
+        }
       }
     }
     const tube = w.tunnelAt(r.x, r.z, f.y);
@@ -796,8 +1026,7 @@ export class Game {
     if (this.mode === 'car') {
       this.car.place(r.x, r.z, Math.atan2(r.dx, r.dz), y);
       if (this.car !== this.garage.active) this.car.health = Math.max(this.car.health, 40);
-    }
-    else {
+    } else {
       this.player.place(r.x, r.z, y);
       this.activities.end('cancelled');
     }
@@ -821,7 +1050,10 @@ export class Game {
     if (o && o.typeId === 'police') this.addWanted(1, 'Náraz do policejního vozu');
     else if (o && o.wasAI && impact > 6) {
       this.vehicles.crashPoints++;
-      if (this.vehicles.crashPoints >= 3) { this.vehicles.crashPoints = 0; this.addWanted(1, 'Nebezpečná jízda'); }
+      if (this.vehicles.crashPoints >= 3) {
+        this.vehicles.crashPoints = 0;
+        this.addWanted(1, 'Nebezpečná jízda');
+      }
     }
     if (this.car && this.car.health <= 0 && !this.car.deadToast) {
       this.car.deadToast = true;
@@ -830,7 +1062,9 @@ export class Game {
   }
 
   queuePedHit(ped, car, velocity) {
-    const vx = velocity.GetX(), vz = velocity.GetZ(), speed = Math.hypot(vx, vz);
+    const vx = velocity.GetX(),
+      vz = velocity.GetZ(),
+      speed = Math.hypot(vx, vz);
     if (ped.state === 'down' || ped.stun > 0 || speed < 0.1) return;
     if ((this.pedHits.get(ped)?.speed ?? 0) < speed) this.pedHits.set(ped, { car, vx, vz, speed });
   }
@@ -840,22 +1074,28 @@ export class Game {
       if ((this.mode !== 'foot' && this.mode !== 'bike') || speed <= 4) return;
       if (this.mode === 'bike') this.bikes.leave(this.bikes.leavePoint() ?? this.bikes.lastDry);
       ped.stun = 2;
-      ped.vx = vx * 0.5; ped.vz = vz * 0.5;
-      this.audio.crash(speed, car); this.shake = 0.6;
+      ped.vx = vx * 0.5;
+      ped.vz = vz * 0.5;
+      this.audio.crash(speed, car);
+      this.shake = 0.6;
       this.falls.start(ped, vx * 0.9, Math.min(3, speed * 0.16), vz * 0.9);
       this._hurt(speed * 2.4);
       return;
     }
     if (speed <= 4) {
-      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+      const fx = Math.sin(car.yaw),
+        fz = Math.cos(car.yaw);
       const side = (ped.x - car.x) * fz - (ped.z - car.z) * fx >= 0 ? 1 : -1;
-      ped.x += fz * side * 0.08; ped.z -= fx * side * 0.08;
+      ped.x += fz * side * 0.08;
+      ped.z -= fx * side * 0.08;
       return;
     }
     this.world.traffic.leaveCrossing(ped);
     ped.crossing = null;
-    ped.state = 'down'; ped.timer = 7;
-    ped.vx = vx * 0.9; ped.vz = vz * 0.9;
+    ped.state = 'down';
+    ped.timer = 7;
+    ped.vx = vx * 0.9;
+    ped.vz = vz * 0.9;
     this.falls.start(ped, ped.vx, Math.min(3, speed * 0.16), ped.vz);
     this.onPedHit(ped, car, speed);
   }
@@ -876,11 +1116,15 @@ export class Game {
 
   _serviceNear(kind) {
     const f = this.focus;
-    let best = null, bd = 1e18;
+    let best = null,
+      bd = 1e18;
     for (const s of this.world.meta.services) {
       if (s[2] !== kind) continue;
       const d = (s[0] - f.x) ** 2 + (s[1] - f.z) ** 2;
-      if (d < bd) { bd = d; best = s; }
+      if (d < bd) {
+        bd = d;
+        best = s;
+      }
     }
     return best;
   }
@@ -890,11 +1134,20 @@ export class Game {
     this.activities.end('interrupted', false);
     this.falls.finish(this.player);
     this.player.stun = 0;
-    if (this.car) { this.car.mode = 'loose'; this.car.noDriver = true; this.car.wasAI = false; this.car = null; }
-    if (this.heli) { this.heli.occupied = false; this.heli = null; }
+    if (this.car) {
+      this.car.mode = 'loose';
+      this.car.noDriver = true;
+      this.car.wasAI = false;
+      this.car = null;
+    }
+    if (this.heli) {
+      this.heli.occupied = false;
+      this.heli = null;
+    }
     this._leaveCabin();
     this.ride = null;
-    this.mode = 'foot'; this.focus = this.player;
+    this.mode = 'foot';
+    this.focus = this.player;
     const c = this._clearSpot(x, z, 0.5);
     this.player.place(c.x, c.z);
     this.player.mesh.visible = true;
@@ -916,7 +1169,7 @@ export class Game {
   _busted() {
     const offence = this.pursuitOffence;
     const destination = arrestDestination(this.focus, offence?.serious);
-    const fine = Math.min(this.money, Math.max(200, Math.round(this.money * 0.1 / 10) * 10));
+    const fine = Math.min(this.money, Math.max(200, Math.round((this.money * 0.1) / 10) * 10));
     this.addMoney(-fine);
     this.shifts.end('interrupted', `Zatčení a pokuta ${fine} Kč`, false);
     this._toFoot(destination.x, destination.z);
@@ -943,12 +1196,18 @@ export class Game {
   _updateWanted(dt) {
     const f = this.focus;
     let near = 1e9;
-    for (const c of this.vehicles.cars) if (c.mode === 'police') near = Math.min(near, Math.hypot(c.x - f.x, c.z - f.z));
+    for (const c of this.vehicles.cars)
+      if (c.mode === 'police') near = Math.min(near, Math.hypot(c.x - f.x, c.z - f.z));
     if (this.wanted > 0) {
-      if (near > 125) this.cool += dt; else this.cool = 0;
+      if (near > 125) this.cool += dt;
+      else this.cool = 0;
       if (this.cool > 11 + 3 * this.wanted) {
-        this.wanted--; this.cool = 0;
-        if (this.wanted === 0) { this._endPursuit(); this.hud.toast('Policie tě ztratila.'); }
+        this.wanted--;
+        this.cool = 0;
+        if (this.wanted === 0) {
+          this._endPursuit();
+          this.hud.toast('Policie tě ztratila.');
+        }
       }
       const speed = Math.hypot(f.vx || 0, f.vz || 0);
       if (near < 9 && speed < 2.2 && (this.mode === 'foot' || this.mode === 'car')) this.bust += dt;
@@ -960,13 +1219,19 @@ export class Game {
   // ------------------------------------------------------------- kamera ----
   _platformClear(point) {
     const w = this.world;
-    return w.inBounds(point.x, point.z, 0) && w.buildingAt(point.x, point.z) < 0 &&
-      !w.blocked(point.x, point.z, 0.65) && !w.isWater(point.x, point.z) &&
-      !this.vehicles.cars.some(car => car.blocksPassenger(point, this.player.radius));
+    return (
+      w.inBounds(point.x, point.z, 0) &&
+      w.buildingAt(point.x, point.z) < 0 &&
+      !w.blocked(point.x, point.z, 0.65) &&
+      !w.isWater(point.x, point.z) &&
+      !this.vehicles.cars.some((car) => car.blocksPassenger(point, this.player.radius))
+    );
   }
 
   _cabinCamera() {
-    const c = this.cabin, mesh = this.ride.meshes[c.section], cam = this.camera;
+    const c = this.cabin,
+      mesh = this.ride.meshes[c.section],
+      cam = this.camera;
     c.yaw = wrapAngle(c.yaw - input.lookDX * 0.0052);
     c.pitch = clamp(c.pitch + input.lookDY * 0.004, -1.25, 1.25);
     const pos = c.seat ?? c;
@@ -979,7 +1244,7 @@ export class Game {
     const distance = section.length / 2 - Math.abs(pos.z);
     if (!this.ride.isTatra && c.layout[neighbour] && distance < 0.75) {
       const other = this.ride.meshes[neighbour];
-      const z = pos.z - Math.sign(pos.z) * (section.length + c.layout[neighbour].length) / 2;
+      const z = pos.z - (Math.sign(pos.z) * (section.length + c.layout[neighbour].length)) / 2;
       _v.set(pos.x, eye, z).applyQuaternion(other.quaternion).add(other.position);
       const mix = (0.75 - distance) / 1.5;
       cam.position.lerp(_v, mix);
@@ -1002,19 +1267,33 @@ export class Game {
     this.camYaw -= input.lookDX * 0.0052;
     this.camPitch = clamp(this.camPitch + input.lookDY * 0.004, this.mode === 'foot' ? -Math.PI / 2 : 0.04, 1.35);
     if (input.zoom) this.zoom = clamp(this.zoom * (input.zoom > 0 ? 1.12 : 0.89), 0.55, 3.2);
-    if (input.lookDX || input.lookDY) this.lookIdle = 0; else this.lookIdle += dt;
+    if (input.lookDX || input.lookDY) this.lookIdle = 0;
+    else this.lookIdle += dt;
 
-    let height = 1.5, base = 5.2, follow = null;
+    let height = 1.5,
+      base = 5.2,
+      follow = null;
     if (this.mode === 'car') {
-      height = 1.25; base = 7.2 + Math.min(4.5, Math.abs(this.car.speed) * 0.075);
+      height = 1.25;
+      base = 7.2 + Math.min(4.5, Math.abs(this.car.speed) * 0.075);
       if (Math.abs(this.car.speed) > 1.5) {
         follow = carMesh?.rotation.y ?? this.car.yaw;
         if (this.car.speed < -1.5 && this.car.reverseTime > 0.8) follow += Math.PI;
       }
-    } else if (this.mode === 'bike') { height = 1.15; base = 4.6; follow = f.yaw; }
-    else if (this.mode === 'heli') { height = 2; base = 15; if (this.heli.speed > 3 || !this.heli.landed) follow = this.heli.yaw; }
-    else if (this.mode === 'transit') { height = 2.6; base = this.ride.isTram ? 20 : 15; follow = this.ride.yaw; }
-    else if (!input.freeLooking && Math.hypot(this.player.vx, this.player.vz) > 1.2 && this.lookIdle > 1.6) follow = this.player.yaw;
+    } else if (this.mode === 'bike') {
+      height = 1.15;
+      base = 4.6;
+      follow = f.yaw;
+    } else if (this.mode === 'heli') {
+      height = 2;
+      base = 15;
+      if (this.heli.speed > 3 || !this.heli.landed) follow = this.heli.yaw;
+    } else if (this.mode === 'transit') {
+      height = 2.6;
+      base = this.ride.isTram ? 20 : 15;
+      follow = this.ride.yaw;
+    } else if (!input.freeLooking && Math.hypot(this.player.vx, this.player.vz) > 1.2 && this.lookIdle > 1.6)
+      follow = this.player.yaw;
     if (this.camMode === 1) base *= 1.9;
     if (follow !== null && this.lookIdle > (this.mode === 'foot' ? 1.6 : 0.9)) {
       const rate = this.mode === 'foot' ? 0.9 : 2.6;
@@ -1022,19 +1301,24 @@ export class Game {
     }
     this.camYaw = wrapAngle(this.camYaw);
 
-    const fx = Math.sin(this.camYaw), fz = Math.cos(this.camYaw);
+    const fx = Math.sin(this.camYaw),
+      fz = Math.cos(this.camYaw);
     // U vodorovného pohledu se zastaví oběh kolem postavy. Výš se otáčí už jen pohled.
     const orbitPitch = Math.max(0.04, this.camPitch);
-    const cp = Math.cos(orbitPitch), sp = Math.sin(orbitPitch);
+    const cp = Math.cos(orbitPitch),
+      sp = Math.sin(orbitPitch);
     const ty = (f.y || 0) + height;
     let dist = base * this.zoom;
-    const cx = f.x - fx * dist * cp, cz = f.z - fz * dist * cp, cy = ty + dist * sp;
+    const cx = f.x - fx * dist * cp,
+      cz = f.z - fz * dist * cp,
+      cy = ty + dist * sp;
     const t = w.raycast(f.x, f.z, cx, cz, (ty + cy) / 2 - 0.3);
     if (t < 1) dist = Math.max(1.3, dist * t - 0.5);
     this.camDist += (dist - this.camDist) * Math.min(1, dt * (dist < this.camDist ? 18 : 3.5));
     dist = this.camDist;
     const cam = this.camera;
-    let camX = f.x - fx * dist * cp, camZ = f.z - fz * dist * cp;
+    let camX = f.x - fx * dist * cp,
+      camZ = f.z - fz * dist * cp;
     let camY = ty + dist * sp;
     const tunnel = w.tunnelAt(f.x, f.z, f.y);
     const clearance = tunnel?.tunnel.clearance ?? TUNNEL_HEIGHT;
@@ -1043,13 +1327,20 @@ export class Game {
       if (tunnel?.inside) this.tunnelLight.position.set(f.x, tunnel.floor + clearance - 0.45, f.z);
     }
     if (tunnel) {
-      const tube = tunnel.tunnel, sampled = {};
+      const tube = tunnel.tunnel,
+        sampled = {};
       let floor = tunnel.floor;
-      camX = f.x; camZ = f.z; camY = ty + 0.5;
+      camX = f.x;
+      camZ = f.z;
+      camY = ty + 0.5;
       for (let d = 0.5; d <= dist; d += 0.5) {
-        const x = f.x - fx * d * cp, z = f.z - fz * d * cp;
+        const x = f.x - fx * d * cp,
+          z = f.z - fz * d * cp;
         if (!tube.position(x, z, tube.halfWidth - 0.3, sampled)) break;
-        camX = x; camZ = z; floor = sampled.floor; camY = ty + d * sp;
+        camX = x;
+        camZ = z;
+        floor = sampled.floor;
+        camY = ty + d * sp;
       }
       camY = clamp(camY, floor + 0.7, floor + clearance - 0.35);
     } else {
@@ -1062,14 +1353,14 @@ export class Game {
         if (over > 0) camY += over / u;
       }
     }
-    const rail = cameraRailFraction(w, f.x, ty-0.18, f.z, camX, camY-0.18, camZ);
+    const rail = cameraRailFraction(w, f.x, ty - 0.18, f.z, camX, camY - 0.18, camZ);
     if (rail < 1) {
-      const length = Math.hypot(camX-f.x, camY-ty, camZ-f.z);
-      const fraction = Math.max(0, rail - 0.18/length);
-      camX = f.x + (camX-f.x)*fraction;
-      camY = ty + (camY-ty)*fraction;
-      camZ = f.z + (camZ-f.z)*fraction;
-      this.camDist = Math.min(this.camDist, length*fraction);
+      const length = Math.hypot(camX - f.x, camY - ty, camZ - f.z);
+      const fraction = Math.max(0, rail - 0.18 / length);
+      camX = f.x + (camX - f.x) * fraction;
+      camY = ty + (camY - ty) * fraction;
+      camZ = f.z + (camZ - f.z) * fraction;
+      this.camDist = Math.min(this.camDist, length * fraction);
     }
     cam.position.set(camX, camY, camZ);
     if (this.shake > 0.01) {
@@ -1087,10 +1378,16 @@ export class Game {
     }
     const speed = Math.hypot(this.focus.vx || 0, this.focus.vz || 0);
     const fov = 60 + Math.min(14, speed * 0.3);
-    if (Math.abs(cam.fov - fov) > 0.1) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); }
+    if (Math.abs(cam.fov - fov) > 0.1) {
+      cam.fov += (fov - cam.fov) * Math.min(1, dt * 3);
+      cam.updateProjectionMatrix();
+    }
     this.camInfo = this.camInfo || {};
     // Provoz a chodci při výběru místa vycházejí z kamery bez vizuálního otřesu.
-    this.camInfo.x = camX; this.camInfo.z = camZ; this.camInfo.fx = fx; this.camInfo.fz = fz;
+    this.camInfo.x = camX;
+    this.camInfo.z = camZ;
+    this.camInfo.fx = fx;
+    this.camInfo.fz = fz;
   }
 
   // -------------------------------------------------------------- krok ----
@@ -1124,7 +1421,8 @@ export class Game {
 
       this.time += dt;
       this.postfx?.exposure?.update(dt);
-      this.crashCool -= dt; this.wantedCool -= dt;
+      this.crashCool -= dt;
+      this.wantedCool -= dt;
       const p = this.player;
       if (input.pressed.has('action')) this.doAction();
       if (this.activities.playingBowling || this.activities.playingTargets) return;
@@ -1134,9 +1432,11 @@ export class Game {
       if (input.pressed.has('beams') && this.mode === 'car') this.car.highBeam = !this.car.highBeam;
       if (input.pressed.has('horn') && this.mode === 'car') this.audio.horn(this.car);
       if (input.pressed.has('horn') && this.shifts.active) {
-        if (this.ride.isTram) this.audio.bell(this.ride); else this.audio.horn(this.ride);
+        if (this.ride.isTram) this.audio.bell(this.ride);
+        else this.audio.horn(this.ride);
       }
-      const previousDay = this.clock.day, previousTime = this.clock.now;
+      const previousDay = this.clock.day,
+        previousTime = this.clock.now;
       if (this.clock.followsPrague) this.clock.setPrague();
       else this.clock.tick(elapsed);
       const clockAdvance = this.clock.now - previousTime;
@@ -1164,10 +1464,13 @@ export class Game {
         this.driver = null;
       }
       this.colliders.update(this.focus.x, this.focus.z);
-      this.player.setWalking((this.mode === 'bike' || (this.mode === 'foot' && !this.activities.golf.ball)) &&
-        !this.falls.active.has(this.player));
+      this.player.setWalking(
+        (this.mode === 'bike' || (this.mode === 'foot' && !this.activities.golf.ball)) &&
+          !this.falls.active.has(this.player),
+      );
       if (this.activities.golf.ball) this.activities.golf.input(dt, input.moveX, input.moveY);
-      if (this.mode === 'car' && !this.driver) this.driver = this.trafficBodies.takeCar(this.car) ?? new PlayerVehicle(this.physics, this.car);
+      if (this.mode === 'car' && !this.driver)
+        this.driver = this.trafficBodies.takeCar(this.car) ?? new PlayerVehicle(this.physics, this.car);
       if (this.car?.physicsTeleport && this.driver) {
         this.driver.teleport();
         this.car.physicsTeleport = false;
@@ -1210,7 +1513,8 @@ export class Game {
       if (this.mode === 'foot') {
         if (this.fallDamage > 0) {
           this.falls.start(p, p.vx, -3, p.vz);
-          this.audio.crash(8, p); this._hurt(this.fallDamage);
+          this.audio.crash(8, p);
+          this._hurt(this.fallDamage);
         }
         if (p.health < 100) p.health = Math.min(100, p.health + dt * 0.8);
       } else if (this.mode === 'car') {
@@ -1229,8 +1533,12 @@ export class Game {
       for (const h of this.helis) {
         if (!h.landed) continue;
         obs.push(h);
-        const hx = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        heavy.push({ x: h.x + hx * 0.6, z: h.z + hz * 0.6, y: h.y, r: 1.5, vx: h.vx, vz: h.vz }, { x: h.x - hx * 2.6, z: h.z - hz * 2.6, y: h.y, r: 0.8, vx: h.vx, vz: h.vz });
+        const hx = Math.sin(h.yaw),
+          hz = Math.cos(h.yaw);
+        heavy.push(
+          { x: h.x + hx * 0.6, z: h.z + hz * 0.6, y: h.y, r: 1.5, vx: h.vx, vz: h.vz },
+          { x: h.x - hx * 2.6, z: h.z - hz * 2.6, y: h.y, r: 0.8, vx: h.vx, vz: h.vz },
+        );
       }
       this.vehicles.update(dt, this.focus, this.camInfo, heavy);
       this.driver?.render(this.physics.clock.alpha);
@@ -1254,20 +1562,34 @@ export class Game {
       this._updateHud(dt);
 
       this.saveTimer -= dt;
-      if (this.saveTimer <= 0) { this.saveTimer = 20; this.save(); }
+      if (this.saveTimer <= 0) {
+        this.saveTimer = 20;
+        this.save();
+      }
     } finally {
       endFrame();
     }
   }
 
   _updateHud(dt) {
-    const hud = this.hud, f = this.focus, w = this.world;
+    const hud = this.hud,
+      f = this.focus,
+      w = this.world;
     hud.wanted(this.wanted);
     hud.health(this.player.health);
-    if (this.mode === 'car') hud.speed(this.car.speed * 3.6, `${this.car === this.garage.active ? 'Vlastní · ' : ''}${this.car.type.name}${this.car.health < 40 ? ' · poškozené' : ''}`);
-    else if (this.mode === 'bike') hud.speed(this.bikes.speed * 3.6, this.bikes.rental?.courier ? 'Kurýrní kolo' : 'Sdílené elektrokolo');
+    if (this.mode === 'car')
+      hud.speed(
+        this.car.speed * 3.6,
+        `${this.car === this.garage.active ? 'Vlastní · ' : ''}${this.car.type.name}${this.car.health < 40 ? ' · poškozené' : ''}`,
+      );
+    else if (this.mode === 'bike')
+      hud.speed(this.bikes.speed * 3.6, this.bikes.rental?.courier ? 'Kurýrní kolo' : 'Sdílené elektrokolo');
     else if (this.mode === 'heli') hud.speed(this.heli.speed * 3.6, `Vrtulník · výška ${Math.round(this.heli.y)} m`);
-    else if (this.mode === 'transit') hud.speed(this.ride.v * 3.6, `${TRANSIT_NAME[this.ride.route.type]} ${this.ride.route.ref} → ${this.ride.destination}`);
+    else if (this.mode === 'transit')
+      hud.speed(
+        this.ride.v * 3.6,
+        `${TRANSIT_NAME[this.ride.route.type]} ${this.ride.route.ref} → ${this.ride.destination}`,
+      );
     else hud.speed(null);
 
     this.placeTimer -= dt;
@@ -1292,28 +1614,35 @@ export class Game {
     if (this.promptTimer <= 0) {
       this.promptTimer = 0.15;
       const key = 'F';
-      let html = '', actionLabel;
+      let html = '',
+        actionLabel;
       if (this.mode === 'foot') {
         actionLabel = this._footAction()?.label;
-        if (actionLabel) html = `<kbd>${key}</kbd>${plain(actionLabel)}`;
+        if (actionLabel) html = `<kbd>${key}</kbd>${escapeHtml(actionLabel)}`;
         else if (this.player.swimming) html = 'Plaveš…';
       } else if (this.mode === 'bike') {
         actionLabel = this.bikes.rideLabel();
-        html = `<kbd>${key}</kbd>${plain(actionLabel)}`;
+        html = `<kbd>${key}</kbd>${escapeHtml(actionLabel)}`;
       } else if (this.shifts.active) {
         html = IS_TOUCH ? '▲ Plyn · ▼ Brzda · F Dveře' : 'W Plyn · S Brzda · F Dveře';
       } else if (this.cabin) {
         actionLabel = this.cabin.action;
         const closed = actionLabel === 'Vystoupit' && (!this.ride.canAlight || this.ride.doorFraction < 0.85);
-        html = closed ? 'Dveře jsou zavřené' : actionLabel ? `<kbd>${key}</kbd>${actionLabel}` : 'Přejdi k sedadlu nebo ke dveřím';
+        html = closed
+          ? 'Dveře jsou zavřené'
+          : actionLabel
+            ? `<kbd>${key}</kbd>${escapeHtml(actionLabel)}`
+            : 'Přejdi k sedadlu nebo ke dveřím';
         const stop = this.ride.stops[this.ride.stopIndex];
-        if (stop) html += ` · ${plain(stop[1])}`;
-        if (this.ride.event.trip.exit && this.ride.stopIndex === this.ride.stops.length - 1) html += ' · poslední zastávka na mapě';
+        if (stop) html += ` · ${escapeHtml(stop[1])}`;
+        if (this.ride.event.trip.exit && this.ride.stopIndex === this.ride.stops.length - 1)
+          html += ' · poslední zastávka na mapě';
       } else if (this.mode === 'transit') {
-        const ride = this.ride, st = ride.stops[ride.stopIndex];
+        const ride = this.ride,
+          st = ride.stops[ride.stopIndex];
         const boundary = ride.event.trip.exit && ride.stopIndex === ride.stops.length - 1;
-        if (ride.canAlight) html = `<kbd>${key}</kbd>Vystoupit · ${plain(st[1])}`;
-        else if (st) html = `Příští zastávka · ${plain(st[1])}`;
+        if (ride.canAlight) html = `<kbd>${key}</kbd>Vystoupit · ${escapeHtml(st[1])}`;
+        else if (st) html = `Příští zastávka · ${escapeHtml(st[1])}`;
         if (boundary) html += ' · poslední zastávka na mapě';
       } else if (this.mode === 'heli' && this.heli.landed && this.heli.speed < 2) html = `<kbd>${key}</kbd>Vystoupit`;
       hud.prompt(html, actionLabel);
@@ -1330,15 +1659,34 @@ export class Game {
         markers.push({ x: station.x, z: station.z, color: BIKE_COLOR, size: 3.5, local: true });
       }
     }
-    for (const c of this.vehicles.cars) if (c.mode === 'police') markers.push({ x: c.x, z: c.z, color: Math.floor(this.time * 4) % 2 ? '#3d8bfd' : '#e2483d', size: 4.5, local: true });
-    for (const h of this.helis) if (h !== this.heli) markers.push({ x: h.x, z: h.z, color: '#7fd0ff', size: 4, local: true });
-    for (const lm of this.jobs.landmarks) if (!lm.found) markers.push({ x: lm.x, z: lm.z, color: '#aab3ba', size: 3.5, local: true });
+    for (const c of this.vehicles.cars)
+      if (c.mode === 'police')
+        markers.push({
+          x: c.x,
+          z: c.z,
+          color: Math.floor(this.time * 4) % 2 ? '#3d8bfd' : '#e2483d',
+          size: 4.5,
+          local: true,
+        });
+    for (const h of this.helis)
+      if (h !== this.heli) markers.push({ x: h.x, z: h.z, color: '#7fd0ff', size: 4, local: true });
+    for (const lm of this.jobs.landmarks)
+      if (!lm.found) markers.push({ x: lm.x, z: lm.z, color: '#aab3ba', size: 3.5, local: true });
     // naposledy použité auto, ať se dá znovu najít
     const lc = this.player.lastCar;
     if (this.mode === 'foot' && lc && this.vehicles.cars.includes(lc) && Math.hypot(lc.x - f.x, lc.z - f.z) < 500) {
       markers.push({ x: lc.x, z: lc.z, color: '#ffffff', size: 4.5 });
     }
-    hud.minimap(f.x, f.z, this.camYaw, f.yaw || 0, markers, this.shifts.active?.path ?? this.jobs.displayedRoad, this.jobs.displayedWalk, this.jobs.displayedBike);
+    hud.minimap(
+      f.x,
+      f.z,
+      this.camYaw,
+      f.yaw || 0,
+      markers,
+      this.shifts.active?.path ?? this.jobs.displayedRoad,
+      this.jobs.displayedWalk,
+      this.jobs.displayedBike,
+    );
   }
 
   toggleMap(force) {
@@ -1358,26 +1706,45 @@ export class Game {
     this.renderer.info.reset();
     if (this.activities.playingBowling) return this.activities.bowling.render(this.renderer, this.camera.aspect);
     const cam = this.camera.position;
-    this.precipitation.update(this.weather, QUALITY.particles, !this.particles.enabled ||
-      ((this.weather.rain || this.weather.flakes) && this.world.tunnelAt(cam.x, cam.z, cam.y)?.inside));
+    this.precipitation.update(
+      this.weather,
+      QUALITY.particles,
+      !this.particles.enabled ||
+        ((this.weather.rain || this.weather.flakes) && this.world.tunnelAt(cam.x, cam.z, cam.y)?.inside),
+    );
     if (this.postfx) this.postfx.motion.value = this.motionEnabled;
     this.env.clouds?.render(this.camera);
     this.env.updateSkyLight();
-    this.nightLights?.update(this.camera, this.chunks.chunks, this.vehicles.cars, this.env.night, this.mode === 'car' ? this.car : null);
+    this.nightLights?.update(
+      this.camera,
+      this.chunks.chunks,
+      this.vehicles.cars,
+      this.env.night,
+      this.mode === 'car' ? this.car : null,
+    );
     if (this.postfx) this.postfx.render();
     else this.renderer.render(this.scene, this.camera);
   }
 
   adapt(elapsed, measure) {
-    if (PARAMS.get('adapt') === '0' || this.graphicsBusy || this.mapOpen || this.activities.playingBowling || this.activities.playingTargets) return;
+    if (
+      PARAMS.get('adapt') === '0' ||
+      this.graphicsBusy ||
+      this.mapOpen ||
+      this.activities.playingBowling ||
+      this.activities.playingTargets
+    )
+      return;
     this.graphicsTime += elapsed;
     this.resolutionTime += elapsed;
-    const choosing = this.graphicsTime >= 10 && !this.graphicsOverride && this.graphics.choice === 'auto' && !this.graphics.automatic;
+    const choosing =
+      this.graphicsTime >= 10 && !this.graphicsOverride && this.graphics.choice === 'auto' && !this.graphics.automatic;
     if (this.resolutionTime < 2 && !choosing) return;
     this.resolutionTime = 0;
     const { workMs, gpuMs } = measure(choosing ? 10000 : 2000);
     if (!workMs) return;
-    const cpu = workMs.p95, gpu = gpuMs?.p95 ?? null;
+    const cpu = workMs.p95,
+      gpu = gpuMs?.p95 ?? null;
     if (choosing) {
       const profile = automaticQuality(IS_MOBILE, cpu, gpu);
       this.graphics.automatic = profile;
@@ -1401,7 +1768,7 @@ export class Game {
 
   async setGraphicsChoice(choice) {
     if (this.graphicsBusy || (choice !== 'auto' && !Object.hasOwn(PROFILES, choice))) return false;
-    if (!await this.changeGraphics(choice === 'auto' ? DEFAULT_QUALITY : choice)) return false;
+    if (!(await this.changeGraphics(choice === 'auto' ? DEFAULT_QUALITY : choice))) return false;
     this.graphicsOverride = null;
     this.graphics = { choice, automatic: null };
     this.graphicsTime = 0;
@@ -1419,8 +1786,11 @@ export class Game {
       return true;
     } catch (error) {
       console.warn('Předvolbu grafiky se nepodařilo použít.', error);
-      try { await this.rebuildGraphics(previous); }
-      catch (restoreError) { console.error('Původní grafiku se nepodařilo obnovit.', restoreError); }
+      try {
+        await this.rebuildGraphics(previous);
+      } catch (restoreError) {
+        console.error('Původní grafiku se nepodařilo obnovit.', restoreError);
+      }
       return false;
     } finally {
       this.graphicsBusy = false;
@@ -1433,7 +1803,9 @@ export class Game {
     this.env.dispose();
     this.nightLights?.dispose();
     applyQualityProfile(profile);
-    this.nightLights = QUALITY.pointLights ? new NightLights(this.renderer, this.scene, QUALITY.pointLights, QUALITY.headLights) : null;
+    this.nightLights = QUALITY.pointLights
+      ? new NightLights(this.renderer, this.scene, QUALITY.pointLights, QUALITY.headLights)
+      : null;
     this.falls.limit(QUALITY.ragdolls);
     this.renderer.shadowMap.enabled = QUALITY.shadows;
     this.camera.far = QUALITY.view * 1.35;

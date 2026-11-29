@@ -32,7 +32,7 @@ test('sloupek uvnitř vozovky dostane nejbližší místo mimo vozovku a budovy'
   const street = {
     groundY: () => 0,
     onCarriageway: (_x, z, _y, padding) => Math.abs(z) <= 2 + padding,
-    buildingAt: (_x, z) => z > 2 ? 0 : -1,
+    buildingAt: (_x, z) => (z > 2 ? 0 : -1),
     isWater: () => false,
     maxRoadHalfWidth: 4,
   };

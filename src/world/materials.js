@@ -1,9 +1,29 @@
-import { stationPaving } from './station-forecourt.js';
 // Materiály světa. Fasády domů, povrch země i voda se dokreslují přímo v shaderu.
+import { stationPaving } from './station-forecourt.js';
 import * as THREE from 'three/webgpu';
 import {
-  attribute, Discard, Fn, If, Loop, float, materialColor, materialReference, mix, normalViewGeometry, positionLocal, positionWorld, reflect, renderGroup,
-  smoothstep, struct, transformNormalToView, uniform, vec2, vec3, vec4, vertexColor,
+  attribute,
+  Discard,
+  Fn,
+  If,
+  Loop,
+  float,
+  materialColor,
+  materialReference,
+  mix,
+  normalViewGeometry,
+  positionLocal,
+  positionWorld,
+  reflect,
+  renderGroup,
+  smoothstep,
+  struct,
+  transformNormalToView,
+  uniform,
+  vec2,
+  vec3,
+  vec4,
+  vertexColor,
 } from 'three/tsl';
 import { snowColor } from './weather-surfaces.js';
 import { asphaltNodes } from './asphalt.js';
@@ -36,7 +56,10 @@ export function makeSurfaceMaterial(surface, opts = {}) {
 
 export function makeBatchedSurfaceMaterial(opts = {}) {
   return makeSurfaceMaterial(SURFACE.plaster, {
-    vertexColors: true, roughnessNode: surfaceProperties.x, metalnessNode: surfaceProperties.y, ...opts,
+    vertexColors: true,
+    roughnessNode: surfaceProperties.x,
+    metalnessNode: surfaceProperties.y,
+    ...opts,
   });
 }
 
@@ -46,7 +69,8 @@ export function makeBatchedSurfaceMaterial(opts = {}) {
  */
 export function makeBuildingMaterial({ textures = false, heritage = false, street = false } = {}) {
   const key = `${textures}/${heritage}/${street}`;
-  if (!facadeNodes.has(key)) facadeNodes.set(key, buildingNodes(env.night, env.windows, env.cam, env.sky, textures, heritage, street));
+  if (!facadeNodes.has(key))
+    facadeNodes.set(key, buildingNodes(env.night, env.windows, env.cam, env.sky, textures, heritage, street));
   const material = makeSurfaceMaterial(SURFACE.plaster, facadeNodes.get(key));
   facadeMaterials.add(material);
   material.addEventListener('dispose', () => facadeMaterials.delete(material));
@@ -83,15 +107,17 @@ const decalColor = Fn(() => {
 /** Ploché povrchy na zemi (silnice, plochy) se kreslí v pevném pořadí bez zápisu hloubky. */
 export function makeDecalMaterial(opts = {}, surface = SURFACE.asphalt) {
   return makeSurfaceMaterial(surface, {
-    vertexColors: true, depthWrite: false, ...opts,
+    vertexColors: true,
+    depthWrite: false,
+    ...opts,
     colorNode: decalColor,
     normalNode: transformNormalToView(vec3(0, 1, 0)),
   });
 }
 
 export function makeAsphaltMaterial(detail) {
-  const material = makeDecalMaterial({polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-6});
-  if (detail) Object.assign(material, asphaltNodes(decalColor,env.wetPaving,env.cam));
+  const material = makeDecalMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
+  if (detail) Object.assign(material, asphaltNodes(decalColor, env.wetPaving, env.cam));
   else material.colorNode = vec4(snowColor(decalColor.rgb), 1);
   return material;
 }
@@ -99,31 +125,52 @@ export function makeAsphaltMaterial(detail) {
 // Zrnitost slábne s velikostí promítnutého pixelu (buňky 0,38 m a 3 m, viz image-quality.js).
 export const GROUND_FINE_FADE = detailFadeRange(1 / 2.6, [0.15, 0.7]);
 export const GROUND_MID_FADE = detailFadeRange(1 / 0.33, [1.2, 5]);
-export const PAVING_FADE = (scale) => detailFadeRange(1 / Math.max(...scale), [0.033, 0.20]);
+export const PAVING_FADE = (scale) => detailFadeRange(1 / Math.max(...scale), [0.033, 0.2]);
 
 function groundNoise(point) {
   const px = point.x.fwidth().max(point.y.fwidth()).toVar();
-  const fine = float(0).toVar(), mid = float(0).toVar();
+  const fine = float(0).toVar(),
+    mid = float(0).toVar();
   // Pokud promítnutý pixel překročí celou šířku přechodu, váha vrstvy už je nula.
   If(px.lessThan(GROUND_FINE_FADE[1]), () => {
-    fine.assign(valueNoise(point.mul(2.6)).sub(0.5).mul(smoothstep(...GROUND_FINE_FADE, px).oneMinus()));
+    fine.assign(
+      valueNoise(point.mul(2.6))
+        .sub(0.5)
+        .mul(smoothstep(...GROUND_FINE_FADE, px).oneMinus()),
+    );
   });
   If(px.lessThan(GROUND_MID_FADE[1]), () => {
-    mid.assign(valueNoise(point.mul(0.33)).sub(0.5).mul(smoothstep(...GROUND_MID_FADE, px).oneMinus()));
+    mid.assign(
+      valueNoise(point.mul(0.33))
+        .sub(0.5)
+        .mul(smoothstep(...GROUND_MID_FADE, px).oneMinus()),
+    );
   });
   const big = valueNoise(point.mul(0.021)).sub(0.5).toVar();
-  return { px, mid, big, gain: fine.mul(0.13).add(mid.mul(0.10), big.mul(0.07), 1) };
+  return { px, mid, big, gain: fine.mul(0.13).add(mid.mul(0.1), big.mul(0.07), 1) };
 }
 
 const PAVING = {
   3: stationPaving,
   1: {
-    origin: [0, 0], axisX: [0.967, -0.255], axisZ: [0.255, 0.967],
-    center: [-0.6, 0.5], half: [55, 54.5], edge: 1.4, scale: [4.8, 7], color: [0.46, 0.423, 0.365],
+    origin: [0, 0],
+    axisX: [0.967, -0.255],
+    axisZ: [0.255, 0.967],
+    center: [-0.6, 0.5],
+    half: [55, 54.5],
+    edge: 1.4,
+    scale: [4.8, 7],
+    color: [0.46, 0.423, 0.365],
   },
   2: {
-    origin: [22660.55, 3099.7], axisX: [0.902, 0.432], axisZ: [-0.432, 0.902],
-    center: [-0.2, 20.4], half: [6.1, 4.1], edge: 0.85, scale: [3.6, 5.3], color: [0.37, 0.316, 0.233],
+    origin: [22660.55, 3099.7],
+    axisX: [0.902, 0.432],
+    axisZ: [-0.432, 0.902],
+    center: [-0.2, 20.4],
+    half: [6.1, 4.1],
+    edge: 0.85,
+    scale: [3.6, 5.3],
+    color: [0.37, 0.316, 0.233],
   },
 };
 
@@ -133,7 +180,10 @@ function pavingLocal(point, profile) {
 }
 
 function addPaving(landColor, profile, local, worldPosition, noise, detail) {
-  const border = local.sub(vec2(...profile.center)).abs().sub(vec2(...profile.half));
+  const border = local
+    .sub(vec2(...profile.center))
+    .abs()
+    .sub(vec2(...profile.half));
   const coverage = smoothstep(0, profile.edge, border.x.max(border.y)).oneMinus().toVar();
   If(coverage.greaterThan(0), () => {
     const tint = vec3(...profile.color).toVar();
@@ -176,17 +226,22 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
   const waterField = waterDetail || riverFlow ? materialReference('waterField', 'texture') : null;
   const field = waterDetail ? waterField : null;
   const optics = pilot && field ? waterOptics(positionWorld.xz, field, env) : null;
-  const wave = waterDetail ? Fn(() => {
-    const flow = field.rg.mul(255).sub(128).div(127).toVar();
-    const drift = flow.mul(env.time).toVar();
-    const point = positionWorld.xz;
-    const broad = point.sub(drift.mul(0.72)).dot(vec2(0.64, 1.48)).sin();
-    const fine = point.sub(drift.mul(0.44)).dot(vec2(-2.31, 1.16)).sin();
-    const fade = smoothstep(65, 360, env.cam.xz.sub(point).length()).oneMinus();
-    const strength = flow.length().min(1).mul(0.12).add(0.018).mul(fade);
-    return vec3(broad.mul(0.64).sub(fine.mul(0.49)).mul(strength), 1,
-      broad.add(fine.mul(0.31)).mul(strength)).normalize();
-  })() : null;
+  const wave = waterDetail
+    ? Fn(() => {
+        const flow = field.rg.mul(255).sub(128).div(127).toVar();
+        const drift = flow.mul(env.time).toVar();
+        const point = positionWorld.xz;
+        const broad = point.sub(drift.mul(0.72)).dot(vec2(0.64, 1.48)).sin();
+        const fine = point.sub(drift.mul(0.44)).dot(vec2(-2.31, 1.16)).sin();
+        const fade = smoothstep(65, 360, env.cam.xz.sub(point).length()).oneMinus();
+        const strength = flow.length().min(1).mul(0.12).add(0.018).mul(fade);
+        return vec3(
+          broad.mul(0.64).sub(fine.mul(0.49)).mul(strength),
+          1,
+          broad.add(fine.mul(0.31)).mul(strength),
+        ).normalize();
+      })()
+    : null;
   const surface = Fn(() => {
     const point = positionWorld.xz.toVar();
     const sample = vec4(map).toVar();
@@ -200,8 +255,8 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
       const coverage = addPaving(landColor, profile, pavingLocal(point, profile), positionWorld, noise, detail);
       roughness.assign(mix(roughness, mix(SURFACE.paving.roughness, 0.34, env.wetPaving), coverage));
     }
-    landColor.assign(snowColor(landColor.mul(env.wetPaving.mul(-.14).add(1))));
-    roughness.mulAssign(env.wetPaving.mul(-.38).add(1));
+    landColor.assign(snowColor(landColor.mul(env.wetPaving.mul(-0.14).add(1))));
+    roughness.mulAssign(env.wetPaving.mul(-0.38).add(1));
     const waterMask = smoothstep(0.35, 0.65, land).oneMinus().toVar();
     roughness.assign(mix(roughness, SURFACE.water.roughness, waterMask));
     const color = landColor.toVar();
@@ -211,7 +266,7 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
       const fade = smoothstep(60, 400, env.cam.xz.sub(point).length()).oneMinus().toVar();
       if (field) {
         const fresnel = view.dot(wave).saturate().oneMinus().pow(5);
-        const bed = mix(vec3(0.115, 0.24, 0.235), vec3(0.038, 0.13, 0.20), field.b);
+        const bed = mix(vec3(0.115, 0.24, 0.235), vec3(0.038, 0.13, 0.2), field.b);
         const ripple = valueNoise(point.mul(1.6).sub(env.time.mul(0.65)));
         const foam = smoothstep(0.12, 0.72, field.a).mul(smoothstep(0.28, 0.68, ripple));
         const tint = mix(mix(bed, env.sky, fresnel.mul(0.58)), vec3(0.67, 0.77, 0.78), foam);
@@ -227,15 +282,21 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
         roughness.assign(mix(roughness, mix(0.16, 0.62, foam), waterMask));
       } else {
         const p = point.mul(0.22);
-        const w1 = valueNoise(p.add(vec2(env.time.mul(0.22), env.time.mul(0.13)))).sub(0.5).toVar();
+        const w1 = valueNoise(p.add(vec2(env.time.mul(0.22), env.time.mul(0.13))))
+          .sub(0.5)
+          .toVar();
         const w2 = detail
-          ? valueNoise(p.mul(2.7).sub(vec2(env.time.mul(0.31), env.time.mul(0.19)))).sub(0.5).toVar()
+          ? valueNoise(p.mul(2.7).sub(vec2(env.time.mul(0.31), env.time.mul(0.19))))
+              .sub(0.5)
+              .toVar()
           : float(0);
         const normal = vec3(w1.add(w2.mul(0.6)).mul(0.55, fade), 1, w2.sub(w1.mul(0.6)).mul(0.55, fade))
-          .normalize().toVar();
+          .normalize()
+          .toVar();
         const fresnel = view.dot(normal).max(0).oneMinus().pow(3);
-        const water = mix(vec3(0.07, 0.19, 0.27), env.sky.mul(0.9), fresnel.mul(0.70).add(0.14))
-          .add(w1.add(w2).mul(0.03, fade));
+        const water = mix(vec3(0.07, 0.19, 0.27), env.sky.mul(0.9), fresnel.mul(0.7).add(0.14)).add(
+          w1.add(w2).mul(0.03, fade),
+        );
         if (detail) {
           const spec = reflect(view.negate(), normal).dot(env.sunDir).max(0).pow(220);
           sunGlint.assign(spec.mul(env.night.oneMinus(), fade, waterMask));
@@ -244,11 +305,11 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
       }
       if (riverFlow) {
         const streak = riverStreaks(point, waterField, env);
-        const weight = streak.mul(waterMask, mix(0.30, 0.12, env.night));
+        const weight = streak.mul(waterMask, mix(0.3, 0.12, env.night));
         color.assign(mix(color, vec3(0.58, 0.71, 0.74), weight));
         if (waterDetail) {
           const ring = waterImpactRings(point, waterField, env);
-          color.assign(mix(color, vec3(0.62, 0.73, 0.74), waterMask.mul(ring, 0.50)));
+          color.assign(mix(color, vec3(0.62, 0.73, 0.74), waterMask.mul(ring, 0.5)));
         }
       }
     });
@@ -265,30 +326,35 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
         const across = offset.dot(vec2(axis.w.negate(), axis.z)).abs();
         const bounds = vec3(portalBounds.element(i)).toVar();
         const below = positionWorld.y.lessThan(portal.x.add(along.mul(portal.y), bounds.z.abs()));
-        Discard(across.lessThan(portal.z)
-          .and(along.greaterThanEqual(bounds.x), along.lessThan(bounds.y))
-          .and(bounds.z.lessThan(0).and(along.lessThan(0)).or(below)));
+        Discard(
+          across
+            .lessThan(portal.z)
+            .and(along.greaterThanEqual(bounds.x), along.lessThan(bounds.y))
+            .and(bounds.z.lessThan(0).and(along.lessThan(0)).or(below)),
+        );
       });
     }
     return vec4(surface.get('color'), 1);
   })();
   const emissiveNode = Fn(() => {
-    const spec = detail ? vec3(1, 0.94, 0.80).mul(surface.get('glint'), 1.4) : vec3(0);
+    const spec = detail ? vec3(1, 0.94, 0.8).mul(surface.get('glint'), 1.4) : vec3(0);
     if (paving !== 2) return spec;
     const distance = pavingLocal(positionWorld.xz, profile).sub(vec2(-2.6, 18.25)).length();
     const lampGlow = smoothstep(0.4, 4.7, distance).oneMinus().mul(env.night);
-    return spec.add(vec3(0.27, 0.16, 0.080).mul(lampGlow));
+    return spec.add(vec3(0.27, 0.16, 0.08).mul(lampGlow));
   })();
   const nodes = { colorNode, emissiveNode, roughnessNode: surface.get('roughness') };
   if (wave) {
     const coverage = smoothstep(0.35, 0.65, map.a).oneMinus();
-    const normal = optics ? Fn(() => {
-      const result = wave.toVar();
-      If(coverage.mul(optics.weight).greaterThan(0.001), () => {
-        result.assign(mix(wave, optics.normal, optics.weight).normalize());
-      });
-      return result;
-    })() : wave;
+    const normal = optics
+      ? Fn(() => {
+          const result = wave.toVar();
+          If(coverage.mul(optics.weight).greaterThan(0.001), () => {
+            result.assign(mix(wave, optics.normal, optics.weight).normalize());
+          });
+          return result;
+        })()
+      : wave;
     nodes.normalNode = mix(close?.normal ?? normalViewGeometry, transformNormalToView(normal), coverage).normalize();
   } else if (close) nodes.normalNode = close.normal;
   terrainNodes.set(key, nodes);
@@ -301,12 +367,15 @@ export function makeMillraceMaterial(detail) {
     const local = positionLocal.xz;
     const current = vec2(local.x.mul(1.7), local.y.sub(env.time.mul(1.8)).mul(0.44)).toVar();
     const wave = detail
-      ? valueNoise(current).mul(0.72).add(valueNoise(current.mul(2.5)).mul(0.28)).toVar()
+      ? valueNoise(current)
+          .mul(0.72)
+          .add(valueNoise(current.mul(2.5)).mul(0.28))
+          .toVar()
       : current.y.mul(4).add(current.x).sin().mul(0.23).add(0.5).toVar();
     const glancing = env.cam.sub(positionWorld).normalize().y.abs().oneMinus();
     const ripple = smoothstep(0.58, 0.83, wave);
     const water = vertexColor().rgb.mul(wave.mul(0.27).add(0.88));
-    const reflection = glancing.pow2().mul(ripple.mul(0.20).add(0.28)).add(0.12);
+    const reflection = glancing.pow2().mul(ripple.mul(0.2).add(0.28)).add(0.12);
     return vec4(mix(water, env.sky, reflection), 1);
   })();
   return makeSurfaceMaterial(SURFACE.water, { colorNode });
@@ -314,15 +383,31 @@ export function makeMillraceMaterial(detail) {
 
 /** Materiál terénu jedné dlaždice (textura země s vodou v průhlednosti). */
 export function makeTerrainMaterial(tex, portals = [], paving = 0, detail = false, mask = null, water = null) {
-  const waterDetail = Boolean(water?.detail), riverFlow = Boolean(water?.riverFlow);
+  const waterDetail = Boolean(water?.detail),
+    riverFlow = Boolean(water?.riverFlow);
   const mat = makeSurfaceMaterial(SURFACE.grass, {
-    map: tex, ...getTerrainNodes(paving, detail, portals.length, Boolean(mask), waterDetail, Boolean(waterDetail && water.pilot), riverFlow),
+    map: tex,
+    ...getTerrainNodes(
+      paving,
+      detail,
+      portals.length,
+      Boolean(mask),
+      waterDetail,
+      Boolean(waterDetail && water.pilot),
+      riverFlow,
+    ),
   });
   if (mask) mat.terrainClasses = mask;
   if (water) mat.waterField = water.field;
   if (portals.length) {
-    mat.portalBounds = portals.map(p => new THREE.Vector3(p.start ?? -TUNNEL_PORTAL_CUT.approach,
-      p.end ?? TUNNEL_PORTAL_CUT.depth, p.clearance ?? -(TUNNEL_HEIGHT + 0.5)));
+    mat.portalBounds = portals.map(
+      (p) =>
+        new THREE.Vector3(
+          p.start ?? -TUNNEL_PORTAL_CUT.approach,
+          p.end ?? TUNNEL_PORTAL_CUT.depth,
+          p.clearance ?? -(TUNNEL_HEIGHT + 0.5),
+        ),
+    );
     mat.portalAxes = portals.map((p) => new THREE.Vector4(p.x, p.z, p.dx, p.dz));
     mat.portalProfiles = portals.map((p) => new THREE.Vector3(p.y, p.slope, p.width));
   }
@@ -342,12 +427,21 @@ export function getPoolMaterial() {
   gr.addColorStop(0.25, 'rgb(150,150,150)');
   gr.addColorStop(0.6, 'rgb(45,45,45)');
   gr.addColorStop(1, 'rgb(0,0,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.fillStyle = gr;
+  g.fillRect(0, 0, S, S);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   poolMat = new THREE.MeshBasicNodeMaterial({
-    map: tex, color: 0xffd6a0, transparent: true, opacityNode: env.night.mul(0.75), blending: THREE.AdditiveBlending,
-    depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -20,
+    map: tex,
+    color: 0xffd6a0,
+    transparent: true,
+    opacityNode: env.night.mul(0.75),
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -20,
   });
   poolMat.visible = false;
   return poolMat;

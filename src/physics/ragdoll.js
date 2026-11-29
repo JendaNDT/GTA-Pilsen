@@ -1,23 +1,85 @@
 import { layers } from './world.js';
 
-const radians = degrees => degrees * Math.PI / 180;
+const radians = (degrees) => (degrees * Math.PI) / 180;
 
 // Rozměry a středy odpovídají stojící postavě. Klouby jsou ve stejné místní soustavě.
 export const parts = [
-  { name: 'panev', parent: -1, x: 0, y: 0.91, size: [0.40, 0.18, 0.26], mass: 12, color: 'shirt' },
-  { name: 'hrudnik', parent: 0, x: 0, y: 1.225, size: [0.45, 0.45, 0.26], mass: 21, color: 'shirt', joint: [0, 1.0], cone: [25, 20, 25] },
-  { name: 'hlava', parent: 1, x: 0, y: 1.62, size: [0.24, 0.32, 0.24], mass: 5, color: 'skin', joint: [0, 1.46], cone: [45, 35, 60] },
+  { name: 'panev', parent: -1, x: 0, y: 0.91, size: [0.4, 0.18, 0.26], mass: 12, color: 'shirt' },
+  {
+    name: 'hrudnik',
+    parent: 0,
+    x: 0,
+    y: 1.225,
+    size: [0.45, 0.45, 0.26],
+    mass: 21,
+    color: 'shirt',
+    joint: [0, 1.0],
+    cone: [25, 20, 25],
+  },
+  {
+    name: 'hlava',
+    parent: 1,
+    x: 0,
+    y: 1.62,
+    size: [0.24, 0.32, 0.24],
+    mass: 5,
+    color: 'skin',
+    joint: [0, 1.46],
+    cone: [45, 35, 60],
+  },
 ];
 for (const side of [1, -1]) {
-  const arm = parts.length, x = 0.3 * side;
+  const arm = parts.length,
+    x = 0.3 * side;
   parts.push(
-    { name: 'paze' + side, parent: 1, x, y: 1.29, size: [0.12, 0.29, 0.14], mass: 2, color: 'shirt', joint: [x, 1.42], cone: [85, 90, 70] },
-    { name: 'predlokti' + side, parent: arm, x, y: 0.99, size: [0.115, 0.31, 0.13], mass: 1.6, color: 'shirt', joint: [x, 1.145], hinge: [-140, 2] },
+    {
+      name: 'paze' + side,
+      parent: 1,
+      x,
+      y: 1.29,
+      size: [0.12, 0.29, 0.14],
+      mass: 2,
+      color: 'shirt',
+      joint: [x, 1.42],
+      cone: [85, 90, 70],
+    },
+    {
+      name: 'predlokti' + side,
+      parent: arm,
+      x,
+      y: 0.99,
+      size: [0.115, 0.31, 0.13],
+      mass: 1.6,
+      color: 'shirt',
+      joint: [x, 1.145],
+      hinge: [-140, 2],
+    },
   );
-  const leg = parts.length, hip = 0.12 * side;
+  const leg = parts.length,
+    hip = 0.12 * side;
   parts.push(
-    { name: 'stehno' + side, parent: 0, x: hip, y: 0.64, size: [0.17, 0.40, 0.19], mass: 8, color: 'pants', joint: [hip, 0.84], cone: [60, 40, 35] },
-    { name: 'lytko' + side, parent: leg, x: hip, y: 0.235, size: [0.17, 0.41, 0.19], mass: 4, color: 'pants', joint: [hip, 0.44], hinge: [-2, 135] },
+    {
+      name: 'stehno' + side,
+      parent: 0,
+      x: hip,
+      y: 0.64,
+      size: [0.17, 0.4, 0.19],
+      mass: 8,
+      color: 'pants',
+      joint: [hip, 0.84],
+      cone: [60, 40, 35],
+    },
+    {
+      name: 'lytko' + side,
+      parent: leg,
+      x: hip,
+      y: 0.235,
+      size: [0.17, 0.41, 0.19],
+      mass: 4,
+      color: 'pants',
+      joint: [hip, 0.44],
+      hinge: [-2, 135],
+    },
   );
 }
 
@@ -25,19 +87,28 @@ function jointSettings(Jolt, part) {
   const [x, y] = part.joint;
   if (part.hinge) {
     const c = new Jolt.HingeConstraintSettings();
-    c.mPoint1.Set(x, y, 0); c.mPoint2.Set(x, y, 0);
-    c.mHingeAxis1.Set(1, 0, 0); c.mHingeAxis2.Set(1, 0, 0);
-    c.mNormalAxis1.Set(0, 0, 1); c.mNormalAxis2.Set(0, 0, 1);
-    c.mLimitsMin = radians(part.hinge[0]); c.mLimitsMax = radians(part.hinge[1]);
+    c.mPoint1.Set(x, y, 0);
+    c.mPoint2.Set(x, y, 0);
+    c.mHingeAxis1.Set(1, 0, 0);
+    c.mHingeAxis2.Set(1, 0, 0);
+    c.mNormalAxis1.Set(0, 0, 1);
+    c.mNormalAxis2.Set(0, 0, 1);
+    c.mLimitsMin = radians(part.hinge[0]);
+    c.mLimitsMax = radians(part.hinge[1]);
     c.mMaxFrictionTorque = 2;
     return c;
   }
   const c = new Jolt.SwingTwistConstraintSettings();
-  c.mPosition1.Set(x, y, 0); c.mPosition2.Set(x, y, 0);
-  c.mTwistAxis1.Set(0, 1, 0); c.mTwistAxis2.Set(0, 1, 0);
-  c.mPlaneAxis1.Set(0, 0, 1); c.mPlaneAxis2.Set(0, 0, 1);
-  c.mNormalHalfConeAngle = radians(part.cone[0]); c.mPlaneHalfConeAngle = radians(part.cone[1]);
-  c.mTwistMinAngle = -radians(part.cone[2]); c.mTwistMaxAngle = radians(part.cone[2]);
+  c.mPosition1.Set(x, y, 0);
+  c.mPosition2.Set(x, y, 0);
+  c.mTwistAxis1.Set(0, 1, 0);
+  c.mTwistAxis2.Set(0, 1, 0);
+  c.mPlaneAxis1.Set(0, 0, 1);
+  c.mPlaneAxis2.Set(0, 0, 1);
+  c.mNormalHalfConeAngle = radians(part.cone[0]);
+  c.mPlaneHalfConeAngle = radians(part.cone[1]);
+  c.mTwistMinAngle = -radians(part.cone[2]);
+  c.mTwistMaxAngle = radians(part.cone[2]);
   c.mMaxFrictionTorque = 3;
   return c;
 }
@@ -47,7 +118,8 @@ export class Ragdoll {
   constructor(physics, actor, vx, vy, vz, floor) {
     const { Jolt, bodies, system } = physics;
     this.physics = physics;
-    const settings = new Jolt.RagdollSettings(), skeleton = new Jolt.Skeleton();
+    const settings = new Jolt.RagdollSettings(),
+      skeleton = new Jolt.Skeleton();
     settings.mSkeleton = skeleton;
     settings.mParts.resize(parts.length);
     const half = new Jolt.Vec3();
@@ -72,15 +144,21 @@ export class Ragdoll {
     settings.DisableParentChildCollisions();
     // Ragdoll převezme nastavení se skeletem, tvary i klouby a uvolní je při zániku.
     this.doll = settings.CreateRagdoll(++group, 0, system);
-    const cos = Math.cos(actor.yaw), sin = Math.sin(actor.yaw);
-    const pos = new Jolt.RVec3(), rot = new Jolt.Quat(0, Math.sin(actor.yaw / 2), 0, Math.cos(actor.yaw / 2));
+    const cos = Math.cos(actor.yaw),
+      sin = Math.sin(actor.yaw);
+    const pos = new Jolt.RVec3(),
+      rot = new Jolt.Quat(0, Math.sin(actor.yaw / 2), 0, Math.cos(actor.yaw / 2));
     let base = actor.y;
     for (const p of parts) {
-      for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) {
-        const x = p.x + p.size[0] * sx, z = p.size[2] * sz;
-        base = Math.max(base, floor(actor.x + cos * x + sin * z, actor.z - sin * x + cos * z)
-          - p.y + p.size[1] / 2 + 0.02);
-      }
+      for (const sx of [-0.5, 0.5])
+        for (const sz of [-0.5, 0.5]) {
+          const x = p.x + p.size[0] * sx,
+            z = p.size[2] * sz;
+          base = Math.max(
+            base,
+            floor(actor.x + cos * x + sin * z, actor.z - sin * x + cos * z) - p.y + p.size[1] / 2 + 0.02,
+          );
+        }
     }
     this.links = parts.map((p, i) => {
       const id = this.doll.GetBodyID(i);
@@ -100,8 +178,10 @@ export class Ragdoll {
 
   update(dt) {
     this.age += dt;
-    const resting = this.links.every(body => !body.IsActive() ||
-      (body.GetLinearVelocity().LengthSq() < 0.04 && body.GetAngularVelocity().LengthSq() < 0.25));
+    const resting = this.links.every(
+      (body) =>
+        !body.IsActive() || (body.GetLinearVelocity().LengthSq() < 0.04 && body.GetAngularVelocity().LengthSq() < 0.25),
+    );
     this.rest = resting ? this.rest + dt : 0;
   }
 

@@ -3,21 +3,28 @@ export function soundListener(game) {
   const { focus, mode, camYaw, world } = game;
   const y = focus.y + (mode === 'heli' ? 1.8 : 1.5);
   return {
-    x: focus.x, y, z: focus.z, focus,
-    rightX: -Math.cos(camYaw), rightZ: Math.sin(camYaw),
+    x: focus.x,
+    y,
+    z: focus.z,
+    focus,
+    rightX: -Math.cos(camYaw),
+    rightZ: Math.sin(camYaw),
     tube: world.tunnelAt(focus.x, focus.z, focus.y)?.tunnel,
-    cabin: mode === 'car' || mode === 'heli' || mode === 'transit' && !focus.doorsOpen,
+    cabin: mode === 'car' || mode === 'heli' || (mode === 'transit' && !focus.doorsOpen),
   };
 }
 
 export function soundField(world, listener, source, range) {
-  const dx = source.x - listener.x, dz = source.z - listener.z;
-  const y = source.y + 0.85, dy = y - listener.y;
+  const dx = source.x - listener.x,
+    dz = source.z - listener.z;
+  const y = source.y + 0.85,
+    dy = y - listener.y;
   const distance = Math.hypot(dx, dy, dz);
   if (!Number.isFinite(distance) || distance >= range) return null;
   const own = source === listener.focus;
-  const pan = own ? 0 : Math.max(-1, Math.min(1,
-    (dx * listener.rightX + dz * listener.rightZ) / Math.max(3, Math.hypot(dx, dz))));
+  const pan = own
+    ? 0
+    : Math.max(-1, Math.min(1, (dx * listener.rightX + dz * listener.rightZ) / Math.max(3, Math.hypot(dx, dz))));
   const edge = Math.max(0, Math.min(1, (range - distance) / (range * 0.28)));
   let gain = own ? 0.86 : edge / (1 + (distance / 17) ** 1.45);
   let lowpass = 15_000;
@@ -59,7 +66,8 @@ export class WaterSound {
   }
 
   add(x, z, bx, bz, kind, weir) {
-    const dx = bx - x, dz = bz - z;
+    const dx = bx - x,
+      dz = bz - z;
     const segment = { x, z, dx, dz, length2: dx * dx + dz * dz, kind, weir };
     for (let u = Math.floor(Math.min(x, bx) / CELL); u <= Math.floor(Math.max(x, bx) / CELL); u++) {
       for (let v = Math.floor(Math.min(z, bz) / CELL); v <= Math.floor(Math.max(z, bz) / CELL); v++) {
@@ -72,21 +80,31 @@ export class WaterSound {
 
   nearby(listener, add) {
     const { x, y, z } = listener;
-    let flow = RANGE ** 2, fall = RANGE ** 2, flowStrength = 0;
+    let flow = RANGE ** 2,
+      fall = RANGE ** 2,
+      flowStrength = 0;
     for (let u = Math.floor((x - RANGE) / CELL); u <= Math.floor((x + RANGE) / CELL); u++) {
       for (let v = Math.floor((z - RANGE) / CELL); v <= Math.floor((z + RANGE) / CELL); v++) {
         for (const s of this.grid.get(`${u}:${v}`) ?? []) {
-          const projection = s.length2 ? Math.max(0, Math.min(1, ((x - s.x) * s.dx + (z - s.z) * s.dz) / s.length2)) : 0;
-          const sx = s.x + s.dx * projection, sz = s.z + s.dz * projection;
+          const projection = s.length2
+            ? Math.max(0, Math.min(1, ((x - s.x) * s.dx + (z - s.z) * s.dz) / s.length2))
+            : 0;
+          const sx = s.x + s.dx * projection,
+            sz = s.z + s.dz * projection;
           const d2 = (x - sx) ** 2 + (z - sz) ** 2;
           const strength = [1, 0.92, 0.69, 0.36][s.kind];
           if (s.weir ? d2 >= fall : d2 / strength >= flow) continue;
           const sy = this.world.heightAt(sx, sz);
           if (Math.abs(y - sy) >= 55) continue;
           const source = s.weir ? this.weir : this.flow;
-          source.x = sx; source.z = sz; source.y = sy;
+          source.x = sx;
+          source.z = sz;
+          source.y = sy;
           if (s.weir) fall = d2;
-          else { flow = d2 / strength; flowStrength = strength; }
+          else {
+            flow = d2 / strength;
+            flowStrength = strength;
+          }
         }
       }
     }

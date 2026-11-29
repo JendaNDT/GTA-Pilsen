@@ -22,7 +22,9 @@ export function createRandom(initialSeed) {
 
   reseed(initialSeed);
   return {
-    get seed() { return seed; },
+    get seed() {
+      return seed;
+    },
     reseed,
     simulationRandom() {
       simulation = next(simulation);

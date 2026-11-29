@@ -4,21 +4,27 @@ import { waitForGame } from './ready.js';
 
 const SAVE_KEY = 'plzen-naplno-v1';
 const SAVED_GAME = JSON.stringify({
-  v: 2, money: 4321, fullscreenEnabled: false, found: ['Katedrála sv. Bartoloměje'],
+  v: 2,
+  money: 4321,
+  fullscreenEnabled: false,
+  found: ['Katedrála sv. Bartoloměje'],
 });
 const SCREEN = '#crash';
 
 async function openGame(page, params = 'debug') {
-  await page.addInitScript(({ key, save }) => {
-    if (localStorage.getItem(key) === null) localStorage.setItem(key, save);
-  }, { key: SAVE_KEY, save: SAVED_GAME });
+  await page.addInitScript(
+    ({ key, save }) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, save);
+    },
+    { key: SAVE_KEY, save: SAVED_GAME },
+  );
   await page.goto(gameUrl(`/?${params}&quality=low&hour=10&adapt=0`));
   await waitForGame(page);
 }
 
 function consoleErrors(page, text) {
   const messages = [];
-  page.on('console', message => {
+  page.on('console', (message) => {
     if (message.type() === 'error' && message.text().includes(text)) messages.push(message.text());
   });
   return messages;
@@ -31,7 +37,10 @@ test('jednorázová chyba v prvním snímku nechá běžet simulaci i obraz', as
     const game = window.__game;
     const render = game.render.bind(game);
     window.renderedFrames = 0;
-    game.render = () => { render(); window.renderedFrames++; };
+    game.render = () => {
+      render();
+      window.renderedFrames++;
+    };
   });
   await page.locator('#btn-play').click();
   await expect.poll(() => errors.length).toBe(1);
@@ -52,7 +61,10 @@ test('po chybě po nastoupení se stejný stisk F znovu nepoužije', async ({ pa
     const updateJobs = game.jobs.update;
     window.actionCalls = 0;
     window.actionFrameTime = game.time;
-    game.doAction = () => { window.actionCalls++; doAction(); };
+    game.doAction = () => {
+      window.actionCalls++;
+      doAction();
+    };
     game.jobs.update = function (...args) {
       if (window.actionCalls === 0) return updateJobs.apply(this, args);
       this.update = updateJobs;
@@ -63,8 +75,10 @@ test('po chybě po nastoupení se stejný stisk F znovu nepoužije', async ({ pa
   });
   await expect.poll(() => errors.length).toBe(1);
   await page.waitForFunction(() => window.__game.time > window.actionFrameTime + 0.2);
-  expect(await page.evaluate(() => ({ calls: window.actionCalls, mode: window.__game.mode })))
-    .toEqual({ calls: 1, mode: 'car' });
+  expect(await page.evaluate(() => ({ calls: window.actionCalls, mode: window.__game.mode }))).toEqual({
+    calls: 1,
+    mode: 'car',
+  });
   await expect(page.locator(SCREEN)).toBeHidden();
 });
 
@@ -76,11 +90,18 @@ test('trvalá chyba zastaví snímky a po odchodu i načtení zachová postup', 
     const game = window.__game;
     const save = game.save.bind(game);
     window.saveCalls = 0;
-    game.save = () => { window.saveCalls++; return save(); };
+    game.save = () => {
+      window.saveCalls++;
+      return save();
+    };
     // Čas měř před přípravou kamery a zvuku v obsluze tlačítka Hrát.
-    document.querySelector('#btn-play').addEventListener('click', () => {
-      window.clickedPlayAt = performance.now();
-    }, { capture: true, once: true });
+    document.querySelector('#btn-play').addEventListener(
+      'click',
+      () => {
+        window.clickedPlayAt = performance.now();
+      },
+      { capture: true, once: true },
+    );
     const logError = console.error.bind(console);
     console.error = (...args) => {
       if (String(args[0]).includes('Zkušební trvalá chyba')) window.firstErrorAt ??= performance.now();
@@ -91,21 +112,27 @@ test('trvalá chyba zastaví snímky a po odchodu i načtení zachová postup', 
     }).observe(document.querySelector('#crash'), { attributeFilter: ['open'] });
   });
   await page.locator('#btn-play').click();
-  await page.evaluate(() => { window.__game.money = 8765; });
+  await page.evaluate(() => {
+    window.__game.money = 8765;
+  });
   const dialog = page.locator(SCREEN);
   // Přepínač čeká 3 s a k zastavení pak potřebuje tři chybné snímky.
   await expect(dialog).toBeVisible({ timeout: 6500 });
   expect(errors).toHaveLength(3);
-  const result = await page.evaluate(async key => {
+  const result = await page.evaluate(async (key) => {
     const game = window.__game;
     const time = game.time;
-    for (let i = 0; i < 5; i++) await new Promise(resolve => requestAnimationFrame(resolve));
+    for (let i = 0; i < 5; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
     dispatchEvent(new PageTransitionEvent('pagehide'));
     return {
       untilFirstError: window.firstErrorAt - window.clickedPlayAt,
       untilStop: window.crashOpenedAt - window.firstErrorAt,
-      time, later: game.time, pausedAudio: game.audio.paused,
-      savingEnabled: game.saveEnabled, saveCalls: window.saveCalls, raw: localStorage.getItem(key),
+      time,
+      later: game.time,
+      pausedAudio: game.audio.paused,
+      savingEnabled: game.saveEnabled,
+      saveCalls: window.saveCalls,
+      raw: localStorage.getItem(key),
     };
   }, SAVE_KEY);
   expect(result.untilFirstError).toBeGreaterThanOrEqual(2900);
@@ -172,7 +199,9 @@ test('trvalé chyby vykreslení ve fotorežimu také zastaví hru', async ({ pag
   await page.locator('#btn-photo').click();
   await expect(page.locator('#photo-controls')).toBeVisible();
   await page.evaluate(() => {
-    window.__game.render = () => { throw new Error('Zkušební chyba fotorežimu'); };
+    window.__game.render = () => {
+      throw new Error('Zkušební chyba fotorežimu');
+    };
   });
   await expect(page.locator(SCREEN)).toBeVisible();
   expect(errors).toHaveLength(3);
@@ -191,11 +220,13 @@ test('chyby mimo snímek se zapisují do konzole i podrobností a hra běží d�
     return window.__game.time;
   });
   await expect.poll(() => outsideErrors.length).toBe(4);
-  await page.waitForFunction(time => window.__game.time > time + 0.2, before, { timeout: 15000 });
+  await page.waitForFunction((time) => window.__game.time > time + 0.2, before, { timeout: 15000 });
   const dialog = page.locator(SCREEN);
   await expect(dialog).toBeHidden();
   await page.evaluate(() => {
-    window.__game.jobs.update = () => { throw new Error('Zkušební chyba snímku'); };
+    window.__game.jobs.update = () => {
+      throw new Error('Zkušební chyba snímku');
+    };
   });
   await expect(dialog).toBeVisible();
   await dialog.getByText('Podrobnosti', { exact: true }).click();
@@ -204,9 +235,11 @@ test('chyby mimo snímek se zapisují do konzole i podrobností a hra běží d�
 });
 
 test('neošetřená chyba při startu zůstane vidět na načítací obrazovce', async ({ page }) => {
-  await page.route('**/data/roads.bin', async route => {
+  await page.route('**/data/roads.bin', async (route) => {
     await page.evaluate(() => {
-      setTimeout(() => { throw new Error('Zkušební chyba při startu'); }, 0);
+      setTimeout(() => {
+        throw new Error('Zkušební chyba při startu');
+      }, 0);
     });
     await expect(page.locator('#loadtext')).toContainText('Zkušební chyba při startu');
     await route.continue();
@@ -235,16 +268,22 @@ test('bez ladění přepínač chyby nevyvolá a po skutečné chybě skryje pod
         return submit.apply(this, args);
       };
     }
-    document.querySelector('#btn-play').addEventListener('click', () => {
-      window.clickedPlayAt = performance.now();
-    }, { once: true });
+    document.querySelector('#btn-play').addEventListener(
+      'click',
+      () => {
+        window.clickedPlayAt = performance.now();
+      },
+      { once: true },
+    );
   });
   await page.locator('#btn-play').click();
   await page.waitForFunction(() => window.lastRenderAt - window.clickedPlayAt > 3500, null, { timeout: 15000 });
   const dialog = page.locator(SCREEN);
   await expect(dialog).toBeHidden();
   expect(await page.evaluate(() => window.__game)).toBeUndefined();
-  await page.evaluate(() => { window.failRender = true; });
+  await page.evaluate(() => {
+    window.failRender = true;
+  });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('Podrobnosti')).toBeHidden();
   await expect(dialog.getByRole('button', { name: 'Načíst znovu' })).toBeVisible();

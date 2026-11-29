@@ -8,18 +8,31 @@ import { layers } from './world.js';
 const ARCADE_SERVICE_BRAKE_BOOST = 1.6;
 
 export function vehicleSpec(type, upgrades = {}) {
-  const sport = type.id === 'sport', mass = 1200 * type.mass;
+  const sport = type.id === 'sport',
+    mass = 1200 * type.mass;
   const radius = type.id === 'suv' || type.id === 'pickup' ? 0.39 : type.id === 'van' ? 0.36 : 0.31;
   const rpm = sport ? 7200 : 6200;
   const finalRatio = 3.7;
-  const lastGear = rpm * Math.PI * radius / (30 * type.maxSpeed * finalRatio);
-  const driven = ['suv', 'pickup', 'police'].includes(type.id) ? [0, 2]
-    : ['sport', 'van'].includes(type.id) ? [2] : [0];
-  return { mass, radius, rpm, driven, finalRatio, wheelbase: type.len * 0.64, track: type.wid * 0.84,
+  const lastGear = (rpm * Math.PI * radius) / (30 * type.maxSpeed * finalRatio);
+  const driven = ['suv', 'pickup', 'police'].includes(type.id)
+    ? [0, 2]
+    : ['sport', 'van'].includes(type.id)
+      ? [2]
+      : [0];
+  return {
+    mass,
+    radius,
+    rpm,
+    driven,
+    finalRatio,
+    wheelbase: type.len * 0.64,
+    track: type.wid * 0.84,
     gears: [3.95, 2.45, 1.75, 1.32, 1].map((v) => v * lastGear),
-    torque: mass * (sport ? 0.38 : 0.153) * type.accel / (sport ? 10.5 : 6.2),
-    brake: mass * (upgrades.brakes ? 1.18 : 1), grip: upgrades.tires ? 1.08 : 1,
-    frequency: 1.65 - (type.ride ?? 0) * 2, height: type.h * 0.43,
+    torque: (mass * (sport ? 0.38 : 0.153) * type.accel) / (sport ? 10.5 : 6.2),
+    brake: mass * (upgrades.brakes ? 1.18 : 1),
+    grip: upgrades.tires ? 1.08 : 1,
+    frequency: 1.65 - (type.ride ?? 0) * 2,
+    height: type.h * 0.43,
   };
 }
 
@@ -29,8 +42,11 @@ function buildConstraint(physics, body, spec) {
   settings.mMaxPitchRollAngle = Math.PI;
   for (let i = 0; i < 4; i++) {
     const w = new Jolt.WheelSettingsWV();
-    w.mPosition.Set((i % 2 ? -1 : 1) * spec.track / 2,
-      spec.radius + 0.28 - spec.height, (i < 2 ? 1 : -1) * spec.wheelbase / 2);
+    w.mPosition.Set(
+      ((i % 2 ? -1 : 1) * spec.track) / 2,
+      spec.radius + 0.28 - spec.height,
+      ((i < 2 ? 1 : -1) * spec.wheelbase) / 2,
+    );
     w.mRadius = spec.radius;
     w.mWidth = 0.21;
     w.mSuspensionMinLength = 0.1;
@@ -58,7 +74,13 @@ function buildConstraint(physics, body, spec) {
   drive.mEngine.mMaxTorque = spec.torque;
   drive.mEngine.mMaxRPM = spec.rpm;
   drive.mEngine.mNormalizedTorque.Clear();
-  for (const [rpm, torque] of [[0, 0.55], [0.35, 0.95], [0.68, 1], [1, 0.78]]) drive.mEngine.mNormalizedTorque.AddPoint(rpm, torque);
+  for (const [rpm, torque] of [
+    [0, 0.55],
+    [0.35, 0.95],
+    [0.68, 1],
+    [1, 0.78],
+  ])
+    drive.mEngine.mNormalizedTorque.AddPoint(rpm, torque);
   drive.mTransmission.mGearRatios.clear();
   for (const gear of spec.gears) drive.mTransmission.mGearRatios.push_back(gear);
   drive.mTransmission.mShiftUpRPM = spec.rpm * 0.91;
@@ -96,7 +118,13 @@ export class PlayerVehicle {
     const offset = new Jolt.Vec3(0, -car.type.h * 0.18, 0);
     const shape = new Jolt.OffsetCenterOfMassShapeSettings(offset, new Jolt.BoxShapeSettings(half));
     const result = shape.Create();
-    const settings = new Jolt.BodyCreationSettings(result.Get(), this.pos, this.quat, Jolt.EMotionType_Dynamic, layers.VEHICLE);
+    const settings = new Jolt.BodyCreationSettings(
+      result.Get(),
+      this.pos,
+      this.quat,
+      Jolt.EMotionType_Dynamic,
+      layers.VEHICLE,
+    );
     settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
     settings.mMassPropertiesOverride.mMass = s.mass;
     settings.mLinearDamping = 0.006;
@@ -109,7 +137,7 @@ export class PlayerVehicle {
     this.controller = Jolt.castObject(this.constraint.GetController(), Jolt.WheeledVehicleController);
     this.listener = new Jolt.VehicleConstraintStepListener(this.constraint);
     physics.system.AddStepListener(this.listener);
-    this.wheels = Array.from({length: 4}, (_, i) => Jolt.castObject(this.constraint.GetWheel(i), Jolt.WheelWV));
+    this.wheels = Array.from({ length: 4 }, (_, i) => Jolt.castObject(this.constraint.GetWheel(i), Jolt.WheelWV));
     this.arcade = false;
     this.friction = 1;
     this.brakeGrip = 1;
@@ -152,7 +180,8 @@ export class PlayerVehicle {
 
   recordImpact(first, second, impulse, manifold) {
     const bodyID = this.body.GetID().GetIndexAndSequenceNumber();
-    const a = first.GetID().GetIndexAndSequenceNumber(), b = second.GetID().GetIndexAndSequenceNumber();
+    const a = first.GetID().GetIndexAndSequenceNumber(),
+      b = second.GetID().GetIndexAndSequenceNumber();
     if (a !== bodyID && b !== bodyID) return;
     const speed = impulse / this.spec.mass;
     if (speed <= 3 || speed <= this.impactSpeed) return;
@@ -161,7 +190,9 @@ export class PlayerVehicle {
     const points = a === bodyID ? manifold?.mRelativeContactPointsOn1 : manifold?.mRelativeContactPointsOn2;
     this.hasImpactPoint = !!points?.size();
     if (!this.hasImpactPoint) return;
-    const origin = manifold.mBaseOffset, p = this.body.GetPosition(), q = this.body.GetRotation();
+    const origin = manifold.mBaseOffset,
+      p = this.body.GetPosition(),
+      q = this.body.GetRotation();
     const rotation = this.rotation.set(q.GetX(), q.GetY(), q.GetZ(), q.GetW()).invert();
     // Střed kontaktní plochy omezuje náhodný výběr levého nebo pravého rohu.
     this.impactPoint.set(0, 0, 0);
@@ -177,13 +208,17 @@ export class PlayerVehicle {
     this.impactPoint.z += origin.GetZ() - p.GetZ();
     this.impactPoint.applyQuaternion(rotation).y += this.spec.height;
     const n = manifold.mWorldSpaceNormal;
-    this.impactNormal.set(n.GetX(), n.GetY(), n.GetZ()).applyQuaternion(rotation).multiplyScalar(a === bodyID ? -1 : 1);
+    this.impactNormal
+      .set(n.GetX(), n.GetY(), n.GetZ())
+      .applyQuaternion(rotation)
+      .multiplyScalar(a === bodyID ? -1 : 1);
   }
 
   applyImpact() {
     const speed = this.impactSpeed;
     if (speed <= 3) return 0;
-    if (this.hasImpactPoint) dentCar(this.car, speed, this.impactPoint, this.impactNormal, this.physics.onCarFragment && this.spawnFragment);
+    if (this.hasImpactPoint)
+      dentCar(this.car, speed, this.impactPoint, this.impactNormal, this.physics.onCarFragment && this.spawnFragment);
     this.car.health = Math.max(0, this.car.health - (speed - 3) * 1.5);
     this.impactSpeed = 0;
     this.impactBody = null;
@@ -196,7 +231,8 @@ export class PlayerVehicle {
     this.brakeGrip = 1;
     this.controller.GetEngine().mMaxTorque = this.spec.torque * (enabled ? 1.35 : 1);
     for (let i = 0; i < this.wheels.length; i++) {
-      this.wheels[i].GetSettings().mMaxBrakeTorque = this.spec.brake * (i < 2 ? 1.4 : 0.94) * (enabled ? 1.35 * ARCADE_SERVICE_BRAKE_BOOST : 1);
+      this.wheels[i].GetSettings().mMaxBrakeTorque =
+        this.spec.brake * (i < 2 ? 1.4 : 0.94) * (enabled ? 1.35 * ARCADE_SERVICE_BRAKE_BOOST : 1);
     }
     this.friction = this.surface * this.spec.grip;
     this.surfaceTimer = 0;
@@ -215,7 +251,10 @@ export class PlayerVehicle {
     const braking = throttle * speed < 0 && Math.abs(speed) > (arcade ? 0.12 : 0.65);
     this.brakeGrip = arcade && braking ? 1.65 : 1;
     car.brakeLights = braking || handbrake;
-    const slip = this.wheels.reduce((max, w) => w.HasContact() ? Math.max(max, Math.abs(w.mLongitudinalSlip)) : max, 0);
+    const slip = this.wheels.reduce(
+      (max, w) => (w.HasContact() ? Math.max(max, Math.abs(w.mLongitudinalSlip)) : max),
+      0,
+    );
     const abs = arcade && Math.abs(speed) > 3 && slip > 0.18;
     const traction = arcade && Math.abs(speed) > 1 && slip > 0.22 ? 0.83 : 1;
     const steeringRange = arcade ? 60 : 32;
@@ -223,11 +262,11 @@ export class PlayerVehicle {
     const steeringRate = arcade ? (steer ? 12 : 16) : 8;
     // Mírné brzdění motorem po puštění plynu postupně slábne při dojezdu.
     const coastBrake = arcade && !throttle ? Math.min(0.09, Math.abs(speed) * 0.012) / ARCADE_SERVICE_BRAKE_BOOST : 0;
-    car.steer += (Math.max(-1, Math.min(1, steer + steeringPull(car))) * limit - car.steer) * Math.min(1, dt * steeringRate);
+    car.steer +=
+      (Math.max(-1, Math.min(1, steer + steeringPull(car))) * limit - car.steer) * Math.min(1, dt * steeringRate);
     const driveInput = braking ? 0 : throttle * traction * enginePower(car);
     car.engineLoad = Math.min(1, Math.abs(driveInput));
-    this.controller.SetDriverInput(driveInput,
-      car.steer, braking ? (abs ? 0.8 : 1) : coastBrake, handbrake ? 1 : 0);
+    this.controller.SetDriverInput(driveInput, car.steer, braking ? (abs ? 0.8 : 1) : coastBrake, handbrake ? 1 : 0);
     if (throttle || handbrake || steer) this.physics.bodies.ActivateBody(this.body.GetID());
     if (arcade && !handbrake && !steer && Math.abs(speed) > 4) {
       const omega = this.body.GetAngularVelocity();
@@ -250,8 +289,14 @@ export class PlayerVehicle {
     if (input.throttle) this.physics.bodies.ActivateBody(this.body.GetID());
     // Na příčném svahu zabrzděné pneumatiky v klidu drží. Náraz nebo rozjezd
     // spící dynamické auto opět probudí stejně jako zaparkovaný vůz.
-    if (holding && this.body.IsActive() && !this.touchedVehicle && Math.abs(c.roll) < 0.45 &&
-        this.wheels.filter(wheel => wheel.HasContact()).length >= 3) this.physics.bodies.DeactivateBody(this.body.GetID());
+    if (
+      holding &&
+      this.body.IsActive() &&
+      !this.touchedVehicle &&
+      Math.abs(c.roll) < 0.45 &&
+      this.wheels.filter((wheel) => wheel.HasContact()).length >= 3
+    )
+      this.physics.bodies.DeactivateBody(this.body.GetID());
   }
 
   read() {
@@ -259,14 +304,21 @@ export class PlayerVehicle {
     this.pose.read(this.body);
     const { position: p, rotation: q } = this.pose;
     this.euler.setFromQuaternion(q, 'YXZ');
-    car.x = p.x; car.y = p.y - this.spec.height; car.z = p.z;
-    car.yaw = this.euler.y; car.pitch = this.euler.x; car.roll = this.euler.z;
-    car.gPitch = 0; car.gRoll = 0;
+    car.x = p.x;
+    car.y = p.y - this.spec.height;
+    car.z = p.z;
+    car.yaw = this.euler.y;
+    car.pitch = this.euler.x;
+    car.roll = this.euler.z;
+    car.gPitch = 0;
+    car.gRoll = 0;
     const v = this.body.GetLinearVelocity();
-    car.vx = v.GetX(); car.vy = v.GetY(); car.vz = v.GetZ();
+    car.vx = v.GetX();
+    car.vy = v.GetY();
+    car.vz = v.GetZ();
     car.speed = car.vx * Math.sin(car.yaw) + car.vz * Math.cos(car.yaw);
     car.air = this.wheels.every((w) => !w.HasContact());
-    car.skid = Math.min(1, Math.max(...this.wheels.map((w) => w.HasContact() ? Math.abs(w.mLateralSlip) : 0)));
+    car.skid = Math.min(1, Math.max(...this.wheels.map((w) => (w.HasContact() ? Math.abs(w.mLateralSlip) : 0))));
     car.rpm = this.controller.GetEngine().GetCurrentRPM();
     car.gear = this.controller.GetTransmission().GetCurrentGear();
   }

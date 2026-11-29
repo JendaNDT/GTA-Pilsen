@@ -1,7 +1,7 @@
+// Zakázky (rozvoz jídla), objevování památek, navigace k cíli.
 import { simulationRandom } from './random.js';
 import { makePizzaBox } from '../entities/bike-model.js';
 import { ACTIVITY_COLOR } from './activity-sites.js';
-// Zakázky (rozvoz jídla), objevování památek, navigace k cíli.
 import { WalkingGuide } from './walking-guide.js';
 import { PIZZERIAS, pizzaOrder } from './pizza-offers.js';
 import { atPizzaDoor, pizzaResult } from './pizza.js';
@@ -11,12 +11,18 @@ import { makeBeacon, makePedMesh } from '../entities/models.js';
 import { LANDMARK_INFO } from './landmarks.js';
 import { curbStop, DEMO_ADDRESS, DEMO_DRIVE, DEMO_DROP, DEMO_FOOT, DEMO_NAME, DEMO_STOPS } from './work-sites.js';
 import { atTaxiStop, scoreTaxiMotion, TAXI_RIDES, taxiBonus, taxiOffers, taxiRoadPosition, taxiRoute } from './taxi.js';
+import { escapeHtml } from '../util/html.js';
 
 const _road = {};
 const FOOD_KIND = ['restaurace', 'rychlé občerstvení', 'kavárna', 'hospoda'];
-export const JOB_NAMES = { pizza: 'Rozvoz pizzy na kole', food: 'Rozvoz jídla', taxi: 'Taxi', car: DEMO_NAME, transit: DEMO_NAME };
+export const JOB_NAMES = {
+  pizza: 'Rozvoz pizzy na kole',
+  food: 'Rozvoz jídla',
+  taxi: 'Taxi',
+  car: DEMO_NAME,
+  transit: DEMO_NAME,
+};
 const RESULT = { paid: 'Dokončeno', cancelled: 'Zrušeno', interrupted: 'Přerušeno', expired: 'Vypršel čas' };
-const plain = (value) => String(value).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const clock = (seconds) => {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -33,11 +39,19 @@ export function jobTitle(job) {
 
 function taxiResult(job) {
   const amount = taxiBonus(job);
-  const detail = job.id === 'train'
-    ? ` + ${amount} Kč časový bonus (${job.time < 0 ? 'po termínu' : 'včas'})`
-    : job.id === 'quiet' ? ` + ${amount} Kč za plynulost (prudké brzdění ${job.hardBrakes}×, nárazy ${job.impacts}×)` : '';
-  return { type: 'taxi', state: 'paid', amount: job.reward + amount, variant: taxiName(job),
-    note: `${job.reward} Kč jízdné${detail}` };
+  const detail =
+    job.id === 'train'
+      ? ` + ${amount} Kč časový bonus (${job.time < 0 ? 'po termínu' : 'včas'})`
+      : job.id === 'quiet'
+        ? ` + ${amount} Kč za plynulost (prudké brzdění ${job.hardBrakes}×, nárazy ${job.impacts}×)`
+        : '';
+  return {
+    type: 'taxi',
+    state: 'paid',
+    amount: job.reward + amount,
+    variant: taxiName(job),
+    note: `${job.reward} Kč jízdné${detail}`,
+  };
 }
 
 export function resultText(result) {
@@ -55,7 +69,7 @@ export class Jobs {
     this.job = null;
     this.last = null;
     this.waypoint = null;
-    this.route = null;          // navigační trasa pro minimapu [x, z, x, z, …]
+    this.route = null; // navigační trasa pro minimapu [x, z, x, z, …]
     this.routeTimer = 0;
     this.beacon = makeBeacon(0xf2b632);
     this.beacon.visible = false;
@@ -76,7 +90,9 @@ export class Jobs {
     }
   }
 
-  snapshot() { return { active: this.job?.type ?? null, last: this.last }; }
+  snapshot() {
+    return { active: this.job?.type ?? null, last: this.last };
+  }
 
   _snap(x, z) {
     const r = this.world.nearestRoad(x, z, 60, DRIVABLE_MAX, 0, _road, undefined, true);
@@ -126,8 +142,17 @@ export class Jobs {
     if (type === 'taxi') {
       const unavailable = this.taxiUnavailable();
       if (unavailable) return unavailable;
-      if (!offer || !Object.hasOwn(TAXI_RIDES, offer.id)) return 'V okolí teď není dostupná jízda. Zkus to v jiné ulici.';
-      task = { ...offer, car: g.car, comfort: TAXI_RIDES[offer.id].bonus, speed: 0, braking: 0, hardBrakes: 0, impacts: 0 };
+      if (!offer || !Object.hasOwn(TAXI_RIDES, offer.id))
+        return 'V okolí teď není dostupná jízda. Zkus to v jiné ulici.';
+      task = {
+        ...offer,
+        car: g.car,
+        comfort: TAXI_RIDES[offer.id].bonus,
+        speed: 0,
+        braking: 0,
+        hardBrakes: 0,
+        impacts: 0,
+      };
     }
     if (type === 'car' || type === 'transit') task = this._demo(type);
     if (!task) return type === 'food' ? 'V okolí není dostupný rozvoz.' : 'Trasu teď nelze najít.';
@@ -173,9 +198,14 @@ export class Jobs {
     const drop = this._snap(addr[0], addr[1]);
     const len = this._routeLength(pick.x, pick.z, drop.x, drop.z);
     return {
-      name: f[3], kind: FOOD_KIND[f[2]] || 'podnik',
-      pick, drop, label: `${meta.roadNames[addr[2]]} ${addr[3]}`,
-      len, limit: Math.round(len / 8.5 + 40), reward: five(90 + len * 0.11),
+      name: f[3],
+      kind: FOOD_KIND[f[2]] || 'podnik',
+      pick,
+      drop,
+      label: `${meta.roadNames[addr[2]]} ${addr[3]}`,
+      len,
+      limit: Math.round(len / 8.5 + 40),
+      reward: five(90 + len * 0.11),
     };
   }
 
@@ -185,7 +215,9 @@ export class Jobs {
     const task = { pick, name: 'Dhaba Beas · Dřevěná', label: DEMO_ADDRESS, limit: 1440, reward: 625 };
     if (type === 'car') {
       const park = curbStop(this.world, DEMO_DROP.x, DEMO_DROP.z);
-      return park && { ...task, steps: [...DEMO_DRIVE, { ...park, label: 'Zastav u adresy U Velkého rybníka' }], index: 0 };
+      return (
+        park && { ...task, steps: [...DEMO_DRIVE, { ...park, label: 'Zastav u adresy U Velkého rybníka' }], index: 0 }
+      );
     }
     const timetable = this.game.transit.timetable;
     const point = (code) => {
@@ -199,21 +231,25 @@ export class Jobs {
   }
 
   pizzaChoice() {
-    const g = this.game, j = this.job;
+    const g = this.game,
+      j = this.job;
     if (g.mode !== 'foot' || g.activities.active || g.shifts.active || j?.pending) return null;
-    const shop = !j && PIZZERIAS.find(site => atPizzaDoor(g.player, site.pick, this.world));
-    if (shop || j?.type === 'pizza' && j.phase === 'pickup' && atPizzaDoor(g.player, j.pick, this.world)) {
-      return { label: shop ? 'Vyzvednout pizzu · ' + shop.orders[0].label : 'Vyzvednout pizzu', run: () => {
-        if (!this.job) {
-          const error = this.start('pizza', pizzaOrder(shop, shop.orders[0]));
-          if (error) return g.hud.toast(error, 'bad');
-        }
-        this.job.phase = 'cycle';
-        this.job.time = this.job.limit;
-        g.bikes.prepareCourier();
-        this.routeTimer = 0;
-        g.hud.toast(`Pizza je zabalená. Nasedni na kolo · cíl ${this.job.label}.`);
-      } };
+    const shop = !j && PIZZERIAS.find((site) => atPizzaDoor(g.player, site.pick, this.world));
+    if (shop || (j?.type === 'pizza' && j.phase === 'pickup' && atPizzaDoor(g.player, j.pick, this.world))) {
+      return {
+        label: shop ? 'Vyzvednout pizzu · ' + shop.orders[0].label : 'Vyzvednout pizzu',
+        run: () => {
+          if (!this.job) {
+            const error = this.start('pizza', pizzaOrder(shop, shop.orders[0]));
+            if (error) return g.hud.toast(error, 'bad');
+          }
+          this.job.phase = 'cycle';
+          this.job.time = this.job.limit;
+          g.bikes.prepareCourier();
+          this.routeTimer = 0;
+          g.hud.toast(`Pizza je zabalená. Nasedni na kolo · cíl ${this.job.label}.`);
+        },
+      };
     }
     if (j?.type === 'pizza' && j.phase === 'door' && atPizzaDoor(g.player, j.drop, this.world)) {
       return { label: 'Předat pizzu', run: () => this._complete() };
@@ -223,9 +259,13 @@ export class Jobs {
 
   atPizzaParking(point) {
     const j = this.job;
-    return j?.type === 'pizza' && j.phase === 'cycle' && j.ridden >= 30 &&
+    return (
+      j?.type === 'pizza' &&
+      j.phase === 'cycle' &&
+      j.ridden >= 30 &&
       Math.hypot(point.x - j.park.x, point.z - j.park.z) < 16 &&
-      Math.abs(point.y - this.world.groundY(j.park.x, j.park.z)) < 1.5;
+      Math.abs(point.y - this.world.groundY(j.park.x, j.park.z)) < 1.5
+    );
   }
 
   onBikeDismount(point) {
@@ -242,7 +282,7 @@ export class Jobs {
     this.box ??= makePizzaBox();
     if (this.box.parent !== parent) {
       parent.add(this.box);
-      this.box.position.set(riding ? 0 : .22, riding ? .738 : .96, riding ? -.56 : .27);
+      this.box.position.set(riding ? 0 : 0.22, riding ? 0.738 : 0.96, riding ? -0.56 : 0.27);
     }
   }
 
@@ -276,7 +316,9 @@ export class Jobs {
     }
   }
 
-  interrupt(reason, save = true) { this.end('interrupted', reason, save); }
+  interrupt(reason, save = true) {
+    this.end('interrupted', reason, save);
+  }
 
   onExitCar(car) {
     if (this.job?.type === 'taxi' && this.job.car === car && !this.job.pending) this.interrupt('Vystoupil jsi z auta');
@@ -293,10 +335,18 @@ export class Jobs {
   onBoard(vehicle) {
     const j = this.job;
     if (j?.type !== 'transit' || j.phase !== 'board') return;
-    const leg = j.legs[j.index], { trip } = vehicle.event, at = vehicle.stopIndex;
-    if (vehicle.route.type !== leg.type || vehicle.route.ref !== leg.line
-        || trip.stops[at]?.stop !== leg.from.i || !vehicle.canBoard
-        || !trip.stops.some(({ stop }, i) => i > at && stop === leg.to.i && (trip.times[i * 2] >= 0 || i === trip.stops.length - 1))) {
+    const leg = j.legs[j.index],
+      { trip } = vehicle.event,
+      at = vehicle.stopIndex;
+    if (
+      vehicle.route.type !== leg.type ||
+      vehicle.route.ref !== leg.line ||
+      trip.stops[at]?.stop !== leg.from.i ||
+      !vehicle.canBoard ||
+      !trip.stops.some(
+        ({ stop }, i) => i > at && stop === leg.to.i && (trip.times[i * 2] >= 0 || i === trip.stops.length - 1),
+      )
+    ) {
       this.game.hud.toast(`Potřebuješ linku ${leg.line} ${leg.direction} ze zastávky ${leg.from.label}.`, 'bad');
       return;
     }
@@ -325,15 +375,20 @@ export class Jobs {
     if (j.type === 'pizza') j.pending = pizzaResult(j);
     else if (j.type === 'taxi') j.pending = taxiResult(j);
     else {
-      const tip = five(Math.max(0, j.time) / j.limit * (j.type === 'car' || j.type === 'transit' ? 100 : 80));
-      j.pending = { type: j.type, state: 'paid', amount: j.reward + tip,
-        note: tip ? `${j.reward} Kč odměna + ${tip} Kč spropitné` : '' };
+      const tip = five((Math.max(0, j.time) / j.limit) * (j.type === 'car' || j.type === 'transit' ? 100 : 80));
+      j.pending = {
+        type: j.type,
+        state: 'paid',
+        amount: j.reward + tip,
+        note: tip ? `${j.reward} Kč odměna + ${tip} Kč spropitné` : '',
+      };
     }
     this.pay();
   }
 
   pay() {
-    const g = this.game, result = this.job?.pending;
+    const g = this.game,
+      result = this.job?.pending;
     if (!result) return null;
     const key = result.type === 'taxi' ? 'taxiRides' : 'deliveries';
     const stats = { ...g.stats, [key]: (g.stats[key] || 0) + 1 };
@@ -347,7 +402,7 @@ export class Jobs {
       this.arrivedPassenger = this.passenger;
       this.passenger = null;
       this.arrivedPassenger.position.set(waiting.x, g.world.walkY(waiting.x, waiting.z), waiting.z);
-      this.arrivedPassenger.rotation.y = Math.atan2(tx,tz);
+      this.arrivedPassenger.rotation.y = Math.atan2(tx, tz);
       this.arrivedPassenger.visible = true;
       this.arrivalTime = 7;
     }
@@ -361,27 +416,41 @@ export class Jobs {
 
   setWaypoint(x, z, name, stop = false, approach, bikeStation) {
     const walk = approach === undefined ? this.world.meta.walkingApproaches?.[name] : approach;
-    const rx = walk?.[0] ?? x, rz = walk?.[1] ?? z;
+    const rx = walk?.[0] ?? x,
+      rz = walk?.[1] ?? z;
     const road = this.world.nearestRoad(rx, rz, 180, DRIVABLE_MAX, 0, _road, this.world.groundY(rx, rz), true);
     this.arrivalRoad = null;
     if (road) {
-      const w = this.world, edge = w.edgeOfPt[road.seg];
+      const w = this.world,
+        edge = w.edgeOfPt[road.seg];
       if (edge >= 0) {
         let along = Math.hypot(road.x - w.rpx[road.seg], road.z - w.rpz[road.seg]);
-        for (let k = w.eA[edge]; k < road.seg; k++) along += Math.hypot(w.rpx[k+1]-w.rpx[k], w.rpz[k+1]-w.rpz[k]);
-        this.arrivalRoad = { x: road.x, z: road.z, y: w.roadSurfaceY(road.road,road.seg,road.t,road.x,road.z), edge, along };
+        for (let k = w.eA[edge]; k < road.seg; k++)
+          along += Math.hypot(w.rpx[k + 1] - w.rpx[k], w.rpz[k + 1] - w.rpz[k]);
+        this.arrivalRoad = {
+          x: road.x,
+          z: road.z,
+          y: w.roadSurfaceY(road.road, road.seg, road.t, road.x, road.z),
+          edge,
+          along,
+        };
       }
     }
     this.waypoint = { x, z, name: name || 'Vybrané místo' };
     if (walk) this.waypoint.walk = walk;
     if (bikeStation) {
       this.waypoint.bikeStation = bikeStation;
-      this.waypoint.y = this.game.bikes.stations.find(station => station.id === bikeStation)?.y;
+      this.waypoint.y = this.game.bikes.stations.find((station) => station.id === bikeStation)?.y;
     }
     this.roadStatus = null;
     this.routeTimer = 0;
-    this.game.hud.toast(this.game.mode === 'bike' ? 'Cíl nastaven. Hledám cyklistickou trasu…' :
-      walk ? 'Cíl nastaven. Modré tečky vedou poslední úsek pěšky.' : 'Cíl nastaven – trasa je na minimapě.');
+    this.game.hud.toast(
+      this.game.mode === 'bike'
+        ? 'Cíl nastaven. Hledám cyklistickou trasu…'
+        : walk
+          ? 'Cíl nastaven. Modré tečky vedou poslední úsek pěšky.'
+          : 'Cíl nastaven – trasa je na minimapě.',
+    );
   }
 
   get displayedRoad() {
@@ -398,7 +467,7 @@ export class Jobs {
     if (this.game.mode === 'bike') return null;
     if (this.job?.type === 'pizza' && this.game.mode === 'foot') return this.walking.path;
     if (!this.waypoint || this.job) return this.walkRoute;
-    return this.game.mode === 'foot' ? this.walking.path : this.walkRoute ?? this.walking.path;
+    return this.game.mode === 'foot' ? this.walking.path : (this.walkRoute ?? this.walking.path);
   }
 
   get walkRoute() {
@@ -413,7 +482,7 @@ export class Jobs {
     const j = this.job;
     if (!j) return this.waypoint;
     if (j.phase === 'cycle') {
-      return this.game.mode === 'bike' ? j.park : this.game.bikes.rental ?? j.bike;
+      return this.game.mode === 'bike' ? j.park : (this.game.bikes.rental ?? j.bike);
     }
     if (j.phase === 'pickup') return j.pick;
     if (j.phase === 'drive') return j.steps[j.index];
@@ -424,8 +493,10 @@ export class Jobs {
   }
 
   _updateJob(dt, speed) {
-    const g = this.game, p = g.focus, j = this.job;
-    const title = jobTitle(j);
+    const g = this.game,
+      p = g.focus,
+      j = this.job;
+    const title = escapeHtml(jobTitle(j));
     if (j.pending) {
       g.hud.mission(`<b>${title}</b><br>Cíl splněn. V nabídce Zakázky můžeš zkusit výplatu uložit znovu.`);
       return;
@@ -436,16 +507,22 @@ export class Jobs {
     }
     if (j.time !== null) {
       j.time -= dt;
-      if (j.type !== 'pizza' && j.time <= 0 && (j.type !== 'taxi' || j.phase === 'pickup')) { this.end('expired', 'Bez odměny'); return; }
+      if (j.type !== 'pizza' && j.time <= 0 && (j.type !== 'taxi' || j.phase === 'pickup')) {
+        this.end('expired', 'Bez odměny');
+        return;
+      }
     }
     if (j.type === 'pizza' && j.phase !== 'pickup') {
       this._carryPizza();
       if (j.phase === 'cycle' && !g.bikes.rental) g.bikes.prepareCourier();
     }
-    const t = this.target(), d = Math.hypot(t.x - p.x, t.z - p.z);
-    const ground = (j.type === 'food' || j.type === 'taxi') && Number.isFinite(t.y) ? t.y : this.world.groundY(t.x, t.z);
+    const t = this.target(),
+      d = Math.hypot(t.x - p.x, t.z - p.z);
+    const ground =
+      (j.type === 'food' || j.type === 'taxi') && Number.isFinite(t.y) ? t.y : this.world.groundY(t.x, t.z);
     const at = (radius) => d < radius && Math.abs(p.y - ground) < 4.5;
-    const foot = g.mode === 'foot', driver = g.mode === 'car' && g.car.health > 0;
+    const foot = g.mode === 'foot',
+      driver = g.mode === 'car' && g.car.health > 0;
     const foodAt = () => (foot || driver) && at(11) && speed < 7;
     const taxiAt = () => atTaxiStop(p, t, speed);
     const walk = () => foot && at(8) && speed < 5.5;
@@ -459,11 +536,13 @@ export class Jobs {
     switch (j.phase) {
       case 'pickup':
         if (j.type === 'pizza') {
-          instruction = `Přijď pěšky k výdeji · <b>${plain(j.name)}</b><br>Čas na bonus od převzetí · ${clock(j.limit)}`;
+          instruction = `Přijď pěšky k výdeji · <b>${escapeHtml(j.name)}</b><br>Čas na bonus od převzetí · ${clock(j.limit)}`;
           break;
         }
-        instruction = j.type === 'taxi' ? `Zastav u zákazníka u pravého kraje · <b>${plain(j.name)}</b>`
-          : `Vyzvedni jídlo · <b>${plain(j.name)}</b>${j.kind ? ` (${j.kind})` : ''}`;
+        instruction =
+          j.type === 'taxi'
+            ? `Zastav u zákazníka u pravého kraje · <b>${escapeHtml(j.name)}</b>`
+            : `Vyzvedni jídlo · <b>${escapeHtml(j.name)}</b>${j.kind ? ` (${escapeHtml(j.kind)})` : ''}`;
         if (j.type === 'taxi' ? taxiAt() : j.type === 'food' ? foodAt() : (foot || driver) && at(10) && speed < 4) {
           j.time = j.type === 'taxi' && j.id !== 'train' ? null : j.limit;
           advance(j.type === 'car' ? 'drive' : j.type === 'transit' ? 'board' : 'drop');
@@ -475,47 +554,59 @@ export class Jobs {
       case 'drop':
         if (j.type === 'taxi') {
           if (j.id === 'quiet') scoreTaxiMotion(j, dt, speed);
-          const bonus = j.id === 'quiet' ? ` · za plynulost ${taxiBonus(j)} Kč`
-            : j.id === 'train' ? ` · za čas ${taxiBonus(j)} Kč` : '';
-          instruction = `Zastav u cíle u pravého kraje · <b>${plain(j.label)}</b>${bonus}`;
-        } else instruction = `Doruč na adresu <b>${plain(j.label)}</b>`;
+          const bonus =
+            j.id === 'quiet'
+              ? ` · za plynulost ${taxiBonus(j)} Kč`
+              : j.id === 'train'
+                ? ` · za čas ${taxiBonus(j)} Kč`
+                : '';
+          instruction = `Zastav u cíle u pravého kraje · <b>${escapeHtml(j.label)}</b>${bonus}`;
+        } else instruction = `Doruč na adresu <b>${escapeHtml(j.label)}</b>`;
         if (j.type === 'taxi' ? taxiAt() : foodAt()) this._complete();
         break;
       case 'cycle':
-        instruction = g.mode === 'bike' ? `Dojeď k domu · <b>${plain(j.label)}</b>` : 'Nasedni na kolo u značky';
+        instruction = g.mode === 'bike' ? `Dojeď k domu · <b>${escapeHtml(j.label)}</b>` : 'Nasedni na kolo u značky';
         if (g.mode === 'bike' && at(8)) instruction = 'Zastav u značky a sesedni na chodník';
         break;
       case 'door':
-        instruction = g.mode === 'bike' ? 'Zastav a sesedni u domu' : `Předej pizzu pěšky u vchodu · <b>${plain(j.label)}</b>`;
+        instruction =
+          g.mode === 'bike' ? 'Zastav a sesedni u domu' : `Předej pizzu pěšky u vchodu · <b>${escapeHtml(j.label)}</b>`;
         break;
       case 'drive': {
         const park = j.index === j.steps.length - 1;
-        instruction = park ? t.label : `Projeď autem · <b>${t.label}</b>`;
+        const label = escapeHtml(t.label);
+        instruction = park ? label : `Projeď autem · <b>${label}</b>`;
         if (driver && at(park ? 9 : 43) && (!park || speed < 1.6)) {
           if (park) advance('walk');
-          else { j.index++; this.routeTimer = 0; }
+          else {
+            j.index++;
+            this.routeTimer = 0;
+          }
         }
         break;
       }
       case 'board': {
         const leg = j.legs[j.index];
-        instruction = `Nastup na zastávce <b>${leg.from.label}</b> · stanoviště ${leg.from.platform}<br>`
-          + `${leg.type === 'tram' ? 'Tramvaj' : 'Autobus'} ${leg.line} ${leg.direction}`;
+        instruction =
+          `Nastup na zastávce <b>${escapeHtml(leg.from.label)}</b> · stanoviště ${escapeHtml(leg.from.platform)}<br>` +
+          `${leg.type === 'tram' ? 'Tramvaj' : 'Autobus'} ${escapeHtml(leg.line)} ${escapeHtml(leg.direction)}`;
         break;
       }
       case 'ride':
-        instruction = `Vystup na zastávce <b>${t.label}</b>`;
+        instruction = `Vystup na zastávce <b>${escapeHtml(t.label)}</b>`;
         break;
       case 'walk':
-        instruction = `${g.mode === 'car' ? 'Vystup a předej' : 'Pěšky předej'} jídlo · <b>${DEMO_ADDRESS}</b>`;
+        instruction = `${g.mode === 'car' ? 'Vystup a předej' : 'Pěšky předej'} jídlo · <b>${escapeHtml(DEMO_ADDRESS)}</b>`;
         if (walk()) this._complete();
         break;
     }
     if (this.job === j && !j.pending) {
-      const pay = j.type === 'pizza'
-        ? `${j.reward} Kč + ${j.time !== null && j.time < 0 ? 0 : j.bonus} Kč za čas`
-        : `odměna od ${j.reward} Kč`;
-      const time = j.time === null ? '' : j.time <= 0 ? ' · po termínu' : ` · <span class="timer">${clock(j.time)}</span>`;
+      const pay =
+        j.type === 'pizza'
+          ? `${j.reward} Kč + ${j.time !== null && j.time < 0 ? 0 : j.bonus} Kč za čas`
+          : `odměna od ${j.reward} Kč`;
+      const time =
+        j.time === null ? '' : j.time <= 0 ? ' · po termínu' : ` · <span class="timer">${clock(j.time)}</span>`;
       g.hud.mission(`<b>${title}</b><br>${instruction}<br>${Math.round(d)} m${time} · ${pay}`);
     }
   }
@@ -532,7 +623,9 @@ export class Jobs {
       this.arrivalTime -= dt;
       if (this.arrivalTime <= 0) this.removeArrivedPassenger();
     }
-    const g = this.game, p = g.focus, hud = g.hud;
+    const g = this.game,
+      p = g.focus,
+      hud = g.hud;
     const activity = g.activities?.active;
     const speed = Math.hypot(p.vx || 0, p.vz || 0);
     if (this.job) this._updateJob(dt, speed);
@@ -548,15 +641,25 @@ export class Jobs {
     this.cycling.update(pizzaTarget ?? (ridingToTarget ? this.waypoint : null), p);
     if (this.waypoint && !activity && !pizza) {
       this.wpBeacon.visible = !this.job;
-      this.wpBeacon.position.set(this.waypoint.x, this.waypoint.y ?? this.world.groundY(this.waypoint.x, this.waypoint.z), this.waypoint.z);
+      this.wpBeacon.position.set(
+        this.waypoint.x,
+        this.waypoint.y ?? this.world.groundY(this.waypoint.x, this.waypoint.z),
+        this.waypoint.z,
+      );
       const walk = this.waypoint.walk;
       const distance = Math.hypot(this.waypoint.x - p.x, this.waypoint.z - p.z);
-      const arrived = g.mode === 'bike' ? !this.waypoint.bikeStation && distance < 6
-        : (!walk || g.mode === 'foot') && distance < (walk || g.mode === 'foot' ? 7 : 12);
+      const arrived =
+        g.mode === 'bike'
+          ? !this.waypoint.bikeStation && distance < 6
+          : (!walk || g.mode === 'foot') && distance < (walk || g.mode === 'foot' ? 7 : 12);
       if (arrived && Math.abs(this.wpBeacon.position.y - p.y) < 4.5) {
-        this.waypoint = null; this.wpBeacon.visible = false;
+        this.waypoint = null;
+        this.wpBeacon.visible = false;
         this.cycling.clear();
-        if (!this.job) { this.route = null; hud.toast('Jsi v cíli.'); }
+        if (!this.job) {
+          this.route = null;
+          hud.toast('Jsi v cíli.');
+        }
       }
     } else this.wpBeacon.visible = false;
     const pulse = 1 + Math.sin(performance.now() / 300) * 0.12;
@@ -576,10 +679,13 @@ export class Jobs {
       const useWalkApproach = walk && arrival === tgt;
       const dx = useWalkApproach ? walk[0] : arrival.x;
       const dz = useWalkApproach ? walk[1] : arrival.z;
-      const atApproach = walk && (Math.hypot(p.x - dx, p.z - dz) < 25
-        || (g.mode === 'foot' && Math.hypot(p.x - tgt.x, p.z - tgt.z) < 84));
+      const atApproach =
+        walk &&
+        (Math.hypot(p.x - dx, p.z - dz) < 25 || (g.mode === 'foot' && Math.hypot(p.x - tgt.x, p.z - tgt.z) < 84));
       const taxiStart = this.job?.type === 'taxi' && g.mode === 'car' ? taxiRoadPosition(w, p) : null;
-      let start = taxiStart?.node ?? w.nearestNode(p.x, p.z, 250, p.y), incoming = -1, sameEdge = false;
+      let start = taxiStart?.node ?? w.nearestNode(p.x, p.z, 250, p.y),
+        incoming = -1,
+        sameEdge = false;
       if (g.mode === 'car' && !taxiStart) {
         const position = w.nearestRoad(p.x, p.z, 10, DRIVABLE_MAX, 0, _road, p.y, true);
         if (position) {
@@ -618,8 +724,13 @@ export class Jobs {
           }
         }
         for (const e of path) {
-          const A = w.eA[e], B = w.eB[e], step = A < B ? 1 : -1;
-          for (let k = A; ; k += step) { pts.push(w.rpx[k], w.rpz[k]); if (k === B) break; }
+          const A = w.eA[e],
+            B = w.eB[e],
+            step = A < B ? 1 : -1;
+          for (let k = A; ; k += step) {
+            pts.push(w.rpx[k], w.rpz[k]);
+            if (k === B) break;
+          }
         }
         if (arrival.edge !== undefined && !sameEdge) {
           for (let s = 0; s < arrival.along; s += 8) {

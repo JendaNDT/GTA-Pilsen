@@ -1,6 +1,17 @@
 import { Euler, Vector3 } from 'three/webgpu';
 
-const moveKeys = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE']);
+const moveKeys = new Set([
+  'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'KeyQ',
+  'KeyE',
+]);
 
 export class PhotoMode {
   constructor(game, canvas, exit) {
@@ -10,7 +21,7 @@ export class PhotoMode {
     this.keys = new Set();
     this.anchor = new Vector3();
     this.step = new Vector3();
-    this.angles = new Euler(0,0,0,'YXZ');
+    this.angles = new Euler(0, 0, 0, 'YXZ');
     this.toolbar = document.getElementById('photo-controls');
     this.focus = document.getElementById('photo-focus');
     this.focus.addEventListener('input', () => {
@@ -18,32 +29,47 @@ export class PhotoMode {
     });
     document.getElementById('photo-exit').addEventListener('click', exit);
     document.getElementById('photo-save').addEventListener('click', () => this.save());
-    for (const [id, key] of [['photo-forward','KeyW'], ['photo-back','KeyS']]) {
+    for (const [id, key] of [
+      ['photo-forward', 'KeyW'],
+      ['photo-back', 'KeyS'],
+    ]) {
       const el = document.getElementById(id);
-      el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); this.keys.add(key); });
+      el.addEventListener('pointerdown', (e) => {
+        el.setPointerCapture(e.pointerId);
+        this.keys.add(key);
+      });
       el.addEventListener('lostpointercapture', () => this.keys.delete(key));
     }
-    document.addEventListener('keydown', e => {
+    document.addEventListener('keydown', (e) => {
       if (!this.active) return;
-      if (['Escape','KeyO'].includes(e.code) && !e.repeat) { e.preventDefault(); e.stopPropagation(); exit(); return; }
+      if (['Escape', 'KeyO'].includes(e.code) && !e.repeat) {
+        e.preventDefault();
+        e.stopPropagation();
+        exit();
+        return;
+      }
       if (moveKeys.has(e.code) && document.activeElement !== this.focus) {
-        e.preventDefault(); this.keys.add(e.code);
+        e.preventDefault();
+        this.keys.add(e.code);
       }
     });
-    document.addEventListener('keyup', e => this.keys.delete(e.code));
+    document.addEventListener('keyup', (e) => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
-    canvas.addEventListener('pointerdown', e => {
+    canvas.addEventListener('pointerdown', (e) => {
       if (!this.active) return;
       canvas.setPointerCapture(e.pointerId);
-      this.pointer = [e.pointerId,e.clientX,e.clientY];
+      this.pointer = [e.pointerId, e.clientX, e.clientY];
     });
-    canvas.addEventListener('pointermove', e => {
+    canvas.addEventListener('pointermove', (e) => {
       if (!this.active || e.pointerId !== this.pointer?.[0]) return;
-      this.angles.y -= (e.clientX - this.pointer[1]) * .004;
-      this.angles.x = Math.min(1.45, Math.max(-1.45, this.angles.x - (e.clientY - this.pointer[2]) * .004));
-      this.pointer[1] = e.clientX; this.pointer[2] = e.clientY;
+      this.angles.y -= (e.clientX - this.pointer[1]) * 0.004;
+      this.angles.x = Math.min(1.45, Math.max(-1.45, this.angles.x - (e.clientY - this.pointer[2]) * 0.004));
+      this.pointer[1] = e.clientX;
+      this.pointer[2] = e.clientY;
     });
-    canvas.addEventListener('lostpointercapture', () => { this.pointer = null; });
+    canvas.addEventListener('lostpointercapture', () => {
+      this.pointer = null;
+    });
   }
 
   open() {
@@ -70,24 +96,33 @@ export class PhotoMode {
 
   update(dt) {
     const { camera } = this.game;
-    const held = (a,b) => Number(this.keys.has(a) || this.keys.has(b));
+    const held = (a, b) => Number(this.keys.has(a) || this.keys.has(b));
     camera.quaternion.setFromEuler(this.angles);
-    this.step.set(held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'), 0,
-      held('KeyS','ArrowDown')-held('KeyW','ArrowUp')).applyQuaternion(camera.quaternion);
+    this.step
+      .set(
+        held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
+        0,
+        held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp'),
+      )
+      .applyQuaternion(camera.quaternion);
     this.step.y += Number(this.keys.has('KeyE')) - Number(this.keys.has('KeyQ'));
-    camera.position.addScaledVector(this.step.clampLength(0,1), dt * 16);
-    camera.position.sub(this.anchor).clampLength(0,100).add(this.anchor);
+    camera.position.addScaledVector(this.step.clampLength(0, 1), dt * 16);
+    camera.position.sub(this.anchor).clampLength(0, 100).add(this.anchor);
     this.game.env.update(camera);
     this.game.render();
   }
 
   save() {
     this.game.render();
-    this.canvas.toBlob(blob => {
+    this.canvas.toBlob((blob) => {
       if (!blob) return;
-      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      const url = URL.createObjectURL(blob),
+        a = document.createElement('a');
       a.href = url;
-      a.download = 'plzen-' + new Date(this.game.clock.now * 1000).toISOString().slice(0,16).replace('T','-').replace(':','-') + '.png';
+      a.download =
+        'plzen-' +
+        new Date(this.game.clock.now * 1000).toISOString().slice(0, 16).replace('T', '-').replace(':', '-') +
+        '.png';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     }, 'image/png');

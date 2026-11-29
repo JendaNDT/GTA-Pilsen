@@ -9,17 +9,27 @@ export const TAXI_RIDES = {
 
 const STATION = { name: 'Hlavní nádraží · u spodního vstupu', x: 699.4, z: 497.4 };
 const REFERENCE = {
-  regular: [['Husova 301/4', -388.7, 226.8], ['Papírnická 14', 596.7, 1125.9]],
+  regular: [
+    ['Husova 301/4', -388.7, 226.8],
+    ['Papírnická 14', 596.7, 1125.9],
+  ],
   train: [['Prokopova 21', 124.2, 555.1]],
-  quiet: [['Štruncovy sady 3', 484, -261.4], ['Husova 56', -951.5, 160.4]],
+  quiet: [
+    ['Štruncovy sady 3', 484, -261.4],
+    ['Husova 56', -951.5, 160.4],
+  ],
 };
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const five = (amount) => Math.round(amount / 5) * 5;
 
 export function taxiStop(world, place, acceptsWaiting) {
   const station = place === STATION;
-  const access = station && world.nearestRoad(place.x, place.z, 6, DRIVABLE_MAX, 0, {},
-    world.groundY(place.x, place.z), true, { tx: 0, tz: -1 });
+  const access =
+    station &&
+    world.nearestRoad(place.x, place.z, 6, DRIVABLE_MAX, 0, {}, world.groundY(place.x, place.z), true, {
+      tx: 0,
+      tz: -1,
+    });
   const stop = curbStop(world, place.x, place.z, station ? 6 : 58, {
     serviceEdge: access ? world.edgeOfPt[access.seg] : undefined,
     minWidth: station ? 3.5 : 4,
@@ -27,9 +37,12 @@ export function taxiStop(world, place, acceptsWaiting) {
       const { x, z, tx, tz, waiting } = stop;
       const ground = world.groundY(x, z);
       const door = { x: (x + waiting.x) / 2, z: (z + waiting.z) / 2 };
-      return (!acceptsWaiting || acceptsWaiting(stop)) && Math.abs(ground - world.groundY(waiting.x, waiting.z)) < 0.55
-        && !world.blocked(door.x, door.z, 0.4)
-        && !world.blocksTramTrack(x, z, ground, Math.atan2(tx, tz), 5, 2);
+      return (
+        (!acceptsWaiting || acceptsWaiting(stop)) &&
+        Math.abs(ground - world.groundY(waiting.x, waiting.z)) < 0.55 &&
+        !world.blocked(door.x, door.z, 0.4) &&
+        !world.blocksTramTrack(x, z, ground, Math.atan2(tx, tz), 5, 2)
+      );
     },
   });
   if (!stop) return null;
@@ -56,10 +69,12 @@ export function taxiRoadPosition(world, car) {
 
 export function taxiRoute(world, from, to, maxExpand = 9000) {
   const sameEdge = from.edge === to.edge && from.along <= to.along;
-  const path = sameEdge ? [] : world.findPath(from.node ?? world.eTo[from.edge], world.eFrom[to.edge],
-    maxExpand, from.edge, 0, to.edge);
+  const path = sameEdge
+    ? []
+    : world.findPath(from.node ?? world.eTo[from.edge], world.eFrom[to.edge], maxExpand, from.edge, 0, to.edge);
   if (!path) return null;
-  let len = 0, seconds = 0;
+  let len = 0,
+    seconds = 0;
   const add = (edge, length) => {
     const speed = world.roadSpeed(world.eRoad[edge], world.eA[edge] < world.eB[edge]);
     len += length;
@@ -75,15 +90,24 @@ export function taxiRoute(world, from, to, maxExpand = 9000) {
 }
 
 export function taxiFare(id, pick, drop, firstLeg, trip) {
-  return { id, pick, drop, name: pick.label, label: drop.label, len: trip.len,
+  return {
+    id,
+    pick,
+    drop,
+    name: pick.label,
+    label: drop.label,
+    len: trip.len,
     pickupTime: Math.max(180, Math.ceil(firstLeg.seconds * 1.5 + 70)),
-    limit: Math.ceil(trip.seconds * 1.5 + 70), reward: five(125 + trip.len * 0.15) };
+    limit: Math.ceil(trip.seconds * 1.5 + 70),
+    reward: five(125 + trip.len * 0.15),
+  };
 }
 
 export function taxiOffers(world, car) {
   const start = taxiRoadPosition(world, car);
   if (start.node < 0) return [];
-  const stops = new Map(), approach = new Map();
+  const stops = new Map(),
+    approach = new Map();
   const stopFor = (place) => {
     const key = place.x + ',' + place.z;
     if (!stops.has(key)) stops.set(key, taxiStop(world, place));
@@ -97,7 +121,8 @@ export function taxiOffers(world, car) {
     return route && route.len <= 2200 ? { pick, route } : null;
   };
   const makeOffer = (id, origin, address) => {
-    const access = reach(origin), drop = address && stopFor(address);
+    const access = reach(origin),
+      drop = address && stopFor(address);
     if (!access || !drop || distance(access.pick, drop) < 280) return null;
     const { pick, route: firstLeg } = access;
     const trip = taxiRoute(world, pick, drop);
@@ -114,7 +139,8 @@ export function taxiOffers(world, car) {
   }
   if (offers.size === Object.keys(TAXI_RIDES).length) return [...offers.values()];
 
-  const near = [], far = [];
+  const near = [],
+    far = [];
   const stationNearby = distance(car, STATION) < 3200;
   for (const [x, z, street, number] of world.meta.addresses) {
     const d = distance(car, { x, z });
@@ -133,7 +159,8 @@ export function taxiOffers(world, car) {
     }
     return choices;
   };
-  const origins = diverse(near, 12, 75), addresses = diverse(far, 14, 170);
+  const origins = diverse(near, 12, 75),
+    addresses = diverse(far, 14, 170);
   const used = [...offers.values()];
   for (const id of Object.keys(TAXI_RIDES)) {
     if (offers.has(id) || (id === 'train' && !stationNearby)) continue;
@@ -141,7 +168,11 @@ export function taxiOffers(world, car) {
       if (!reach(origin)) continue;
       for (const destination of id === 'train' ? [STATION] : addresses) {
         const offer = makeOffer(id, origin, destination);
-        if (!offer || used.some((other) => distance(other.pick, offer.pick) < 55 && distance(other.drop, offer.drop) < 55)) continue;
+        if (
+          !offer ||
+          used.some((other) => distance(other.pick, offer.pick) < 55 && distance(other.drop, offer.drop) < 55)
+        )
+          continue;
         offers.set(id, offer);
         used.push(offer);
         break findOffer;
@@ -152,11 +183,17 @@ export function taxiOffers(world, car) {
 }
 
 export function atTaxiStop(car, stop, speed) {
-  const dx = car.x - stop.x, dz = car.z - stop.z;
+  const dx = car.x - stop.x,
+    dz = car.z - stop.z;
   const along = dx * stop.tx + dz * stop.tz;
   const across = dz * stop.tx - dx * stop.tz;
-  return speed < 1.6 && Math.abs(car.y - stop.y) < 1.35 && Math.abs(along) < 4.5 && Math.abs(across) < 1
-    && Math.sin(car.yaw) * stop.tx + Math.cos(car.yaw) * stop.tz > 0.8;
+  return (
+    speed < 1.6 &&
+    Math.abs(car.y - stop.y) < 1.35 &&
+    Math.abs(along) < 4.5 &&
+    Math.abs(across) < 1 &&
+    Math.sin(car.yaw) * stop.tx + Math.cos(car.yaw) * stop.tz > 0.8
+  );
 }
 
 export function taxiBonus(job) {

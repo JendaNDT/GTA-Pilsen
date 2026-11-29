@@ -2,7 +2,9 @@
 import { Box3, BufferAttribute, BufferGeometry, Mesh, Vector3 } from 'three/webgpu';
 
 const names = ['hood', 'frontBumper', 'rearBumper', 'leftDoor', 'rightDoor'];
-const vertex = new Vector3(), delta = new Vector3(), center = new Vector3();
+const vertex = new Vector3(),
+  delta = new Vector3(),
+  center = new Vector3();
 const bounds = new Box3();
 
 export function panelLevels(saved) {
@@ -13,7 +15,7 @@ export function panelLevels(saved) {
   return levels;
 }
 
-export const enginePower = car => Math.min(1, Math.max(0, (car.health ?? 100) / 60));
+export const enginePower = (car) => Math.min(1, Math.max(0, (car.health ?? 100) / 60));
 export function steeringPull(car) {
   const side = (car.damage?.leftDoor ?? 0) - (car.damage?.rightDoor ?? 0);
   return side * 0.35 * Math.max(0, 1 - (car.health ?? 100) / 40);
@@ -42,12 +44,15 @@ function panelBox(batches, range) {
 
 function deform(car, name, point, normal, amount, spawn) {
   const { panels, batches } = car.mesh.userData;
-  const range = panels[name], mesh = batches[range.batch];
+  const range = panels[name],
+    mesh = batches[range.batch];
   for (const [batch, target] of Object.entries(batches)) {
-    const geom = writable(target), positions = geom.attributes.position;
+    const geom = writable(target),
+      positions = geom.attributes.position;
     const original = source(target).attributes.position;
-    const hidden = Object.entries(panels).filter(([key, part]) =>
-      part.batch === batch && car.damage[key] === 1 && key !== name);
+    const hidden = Object.entries(panels).filter(
+      ([key, part]) => part.batch === batch && car.damage[key] === 1 && key !== name,
+    );
     // Drobné vybavení za nárazníky má pevný tvar.
     const end = batch === 'detail' ? panels.rearBumper.start + panels.rearBumper.count : positions.count;
     for (let i = 0; i < end; i++) {
@@ -55,7 +60,10 @@ function deform(car, name, point, normal, amount, spawn) {
       vertex.fromBufferAttribute(original, i);
       const falloff = 1 - point.distanceTo(vertex) / 2.1;
       if (falloff <= 0) continue;
-      delta.fromBufferAttribute(positions, i).sub(vertex).addScaledVector(normal, amount * falloff);
+      delta
+        .fromBufferAttribute(positions, i)
+        .sub(vertex)
+        .addScaledVector(normal, amount * falloff);
       vertex.add(delta.clampLength(0, 0.25));
       if (geom.attributes.aScratch) geom.attributes.aScratch.setX(i, Math.min(1, delta.length() * 5));
       positions.setXYZ(i, vertex.x, vertex.y, vertex.z);
@@ -65,12 +73,14 @@ function deform(car, name, point, normal, amount, spawn) {
     geom.computeVertexNormals();
     geom.computeBoundingSphere();
   }
-  const geom = mesh.geometry, positions = geom.attributes.position;
+  const geom = mesh.geometry,
+    positions = geom.attributes.position;
   if (car.damage[name] === 1) {
     if (spawn) {
       const loose = new BufferGeometry();
       for (const [key, attr] of Object.entries(geom.attributes)) {
-        const start = range.start * attr.itemSize, end = (range.start + range.count) * attr.itemSize;
+        const start = range.start * attr.itemSize,
+          end = (range.start + range.count) * attr.itemSize;
         loose.setAttribute(key, new BufferAttribute(attr.array.slice(start, end), attr.itemSize, attr.normalized));
       }
       loose.computeBoundingBox();
@@ -88,11 +98,15 @@ function deform(car, name, point, normal, amount, spawn) {
 export function dentCar(car, speed, point, normal, spawn) {
   if (!car.mesh?.userData.panels || speed <= 3) return;
   const { panels, batches } = car.mesh.userData;
-  let nearest, distance = Infinity;
+  let nearest,
+    distance = Infinity;
   for (const [name, part] of Object.entries(panels)) {
     if (car.damage?.[name] === 1) continue;
     const d = panelBox(batches, part).distanceToPoint(point);
-    if (d < distance) { nearest = name; distance = d; }
+    if (d < distance) {
+      nearest = name;
+      distance = d;
+    }
   }
   if (!nearest || distance > 1.25) return;
   car.damage ??= {};

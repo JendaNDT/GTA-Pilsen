@@ -17,10 +17,13 @@ export function carPaint(hex) {
   const scratch = stripe.mul(attribute('aScratch', 'float'));
   const metalness = [0xf2f2ef, 0xdfe3e6, 0xe0b020, 0xc8922e].includes(hex) ? 0.16 : 0.69;
   const mat = new MeshPhysicalNodeMaterial({
-    color: hex, clearcoat: 1, clearcoatRoughness: 0.14,
+    color: hex,
+    clearcoat: 1,
+    clearcoatRoughness: 0.14,
     colorNode: mix(mix(materialColor.rgb, vec3(0.29, 0.3, 0.3), scratch), vec3(0.16, 0.105, 0.06), mud),
-    metalnessNode: mud.oneMinus().mul(metalness), roughnessNode: mud.mul(0.62).add(0.24),
-    clearcoatNode: mud.oneMinus().mul(scratch.oneMinus())
+    metalnessNode: mud.oneMinus().mul(metalness),
+    roughnessNode: mud.mul(0.62).add(0.24),
+    clearcoatNode: mud.oneMinus().mul(scratch.oneMinus()),
   });
   paint.set(hex, mat);
   return mat;
@@ -43,8 +46,14 @@ export function trackCarDirt(car, world) {
   if (distance < 1) return;
   car.dirtX = car.x;
   car.dirtZ = car.z;
-  if (distance < 30 && !car.air && car.dirt < 1 && world.isSoft(car.x, car.z) &&
-      !world.onRoad(car.x, car.z, 1) && !world.isWater(car.x, car.z)) {
+  if (
+    distance < 30 &&
+    !car.air &&
+    car.dirt < 1 &&
+    world.isSoft(car.x, car.z) &&
+    !world.onRoad(car.x, car.z, 1) &&
+    !world.isWater(car.x, car.z)
+  ) {
     car.dirt = dirtLevel(car.dirt + distance / 850);
   }
 }

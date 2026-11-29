@@ -9,13 +9,27 @@ function monitorScenario() {
   const head = { id: 3, directedHead: true, group: {}, x: 0, z: 0, edge: 1 };
   const traffic = { controls: [head], light: () => 'green', enterJunction() {}, time: 0 };
   const transit = { route: { type: 'tram', ref: '1' }, footprints: [{}] };
-  const game = { vehicles: { cars: [] }, transit: { vehicles: [transit] }, world: { traffic }, player: { x: 0, z: 0 }, onCrash() {} };
-  return { game, head, traffic, transit, waits: createTrafficWaits(game), monitor: window.observeTraffic(game) };
+  const game = {
+    vehicles: { cars: [] },
+    transit: { vehicles: [transit] },
+    world: { traffic },
+    player: { x: 0, z: 0 },
+    onCrash() {},
+  };
+  return {
+    game,
+    head,
+    traffic,
+    transit,
+    waits: createTrafficWaits(game),
+    monitor: globalThis.window.observeTraffic(game),
+  };
 }
 
 test('pozorovatel sleduje řadu přes články MHD, pozná cyklus i nástup cestujících', () => {
   const { game, transit, waits } = monitorScenario();
-  const a = { mode: 'ai', speed: 0, blocked: 62 }, b = { mode: 'ai', speed: 0, blocked: 40 };
+  const a = { mode: 'ai', speed: 0, blocked: 62 },
+    b = { mode: 'ai', speed: 0, blocked: 40 };
   game.vehicles.cars.push(a, b);
   game.vehicles.onObstacle(a, b);
   game.vehicles.onObstacle(b, transit.footprints[0]);
@@ -27,7 +41,10 @@ test('pozorovatel sleduje řadu přes články MHD, pozná cyklus i nástup cest
   assert.equal(cycle[2].line, '1');
   transit.doorsOpen = true;
   assert.equal(waits.chain(a).at(-1).reason, 'pobyt na zastávce');
-  assert.deepEqual(waits.queues().map(row => row.seconds), [62]);
+  assert.deepEqual(
+    waits.queues().map((row) => row.seconds),
+    [62],
+  );
   game.world.traffic.time += 1;
   assert.equal(waits.chain(a)[0].reason, 'příčina nezjištěna');
   waits.setEnabled(false);
@@ -36,7 +53,8 @@ test('pozorovatel sleduje řadu přes články MHD, pozná cyklus i nástup cest
 
 test('průjezd na zelenou a oboustranné hlášení stejného nárazu se počítají jednou', () => {
   const { game, monitor, traffic, head } = monitorScenario();
-  const a = { mode: 'ai', x: 0, z: 0 }, b = { ...a };
+  const a = { mode: 'ai', x: 0, z: 0 },
+    b = { ...a };
   monitor.lights();
   traffic.enterJunction(a, head);
   traffic.enterJunction(a, head);

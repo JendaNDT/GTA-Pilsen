@@ -3,7 +3,12 @@ import test from 'node:test';
 import { pathClearance } from '../src/game/ai-turn.js';
 
 test('Řidič před zatáčkou brzdí před autem ve výjezdovém pruhu', () => {
-  const path = [{ x: 0, z: 4 }, { x: 3, z: 7 }, { x: 7, z: 7 }, { x: 11, z: 7 }];
+  const path = [
+    { x: 0, z: 4 },
+    { x: 3, z: 7 },
+    { x: 7, z: 7 },
+    { x: 11, z: 7 },
+  ];
   const parked = { x: 7, z: 7, yaw: Math.PI / 2, halfLen: 2, radius: 0.9 };
   const gap = pathClearance(0, 0, 0, 2, 0.9, parked, path);
   assert.ok(Math.abs(gap - (4 + Math.hypot(3, 3))) < 0.001);
@@ -13,8 +18,13 @@ test('Řidič před zatáčkou brzdí před autem ve výjezdovém pruhu', () => 
 
 test('Dodávka na Americké může zatočit podél zaparkovaného auta mimo jízdní pruh', () => {
   const path = [
-    [-157.84, 446.84], [-153.95, 447.78], [-150.04, 447.50], [-147.22, 444.78],
-    [-146.49, 440.87], [-146.14, 436.89], [-145.79, 432.90],
+    [-157.84, 446.84],
+    [-153.95, 447.78],
+    [-150.04, 447.5],
+    [-147.22, 444.78],
+    [-146.49, 440.87],
+    [-146.14, 436.89],
+    [-145.79, 432.9],
   ].map(([x, z]) => ({ x, z }));
   const parked = { x: -155.9, z: 450.5, yaw: 1.333, halfLen: 2.175, radius: 1.042 };
   const gap = pathClearance(-161.7, 445.8, 1.316, 2.65, 1, parked, path);
@@ -26,10 +36,15 @@ test('Dodávka na Americké může zatočit podél zaparkovaného auta mimo jíz
 test('v zaobleném rohu odbočuje auto vpravo po oblouku soustředném s obrubníkem', async () => {
   const { laneTurn } = await import('../src/game/ai-turn.js');
   // hrana 0 na východ do křižovatky (0, 0), hrana 1 z ní na jih; obě silnice 6 m široké
-  const edges = [{ x: -50, z: 0, tx: 1, tz: 0 }, { x: 0, z: 0, tx: 0, tz: 1 }];
+  const edges = [
+    { x: -50, z: 0, tx: 1, tz: 0 },
+    { x: 0, z: 0, tx: 0, tz: 1 },
+  ];
   const corner = { node: [0, 0], radius: 7.8, center: [-10.8, 10.8], a: { dx: -1, dz: 0 }, b: { dx: 0, dz: 1 } };
   const world = {
-    eLen: [50, 50], eRoad: [0, 1], r: { w: [6, 6] },
+    eLen: [50, 50],
+    eRoad: [0, 1],
+    r: { w: [6, 6] },
     edgePoint(e, d, side, out) {
       const { x, z, tx, tz } = edges[e];
       return Object.assign(out, { x: x + tx * d - tz * side, z: z + tz * d + tx * side, tx, tz });

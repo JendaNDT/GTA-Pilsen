@@ -3,8 +3,10 @@ const WINDOW_MS = 60_000;
 export function readRenderStats(renderer) {
   const { render, memory } = renderer.info;
   return {
-    calls: render.drawCalls, triangles: render.triangles,
-    geometries: memory.geometries, textures: memory.textures,
+    calls: render.drawCalls,
+    triangles: render.triangles,
+    geometries: memory.geometries,
+    textures: memory.textures,
   };
 }
 
@@ -20,16 +22,20 @@ function gpuFrameTimer(device) {
   const queries = device.createQuerySet({ type: 'timestamp', count: 2 });
   const timestamps = device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
   const result = device.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-  const view = device.createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT }).createView();
+  const view = device
+    .createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT })
+    .createView();
 
   // Změř interval ve frontě od prvního do posledního průchodu. Časy
   // vnořených průchodů ze three.js se přes sebe mohou překrývat.
   const marker = (index) => {
     const encoder = device.createCommandEncoder();
-    encoder.beginRenderPass({
-      colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [index, 0, 0, 1] }],
-      timestampWrites: { querySet: queries, endOfPassWriteIndex: index },
-    }).end();
+    encoder
+      .beginRenderPass({
+        colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: [index, 0, 0, 1] }],
+        timestampWrites: { querySet: queries, endOfPassWriteIndex: index },
+      })
+      .end();
     if (index === 1) {
       encoder.resolveQuerySet(queries, 0, 2, timestamps, 0);
       encoder.copyBufferToBuffer(timestamps, 0, result, 0, 16);
@@ -65,7 +71,7 @@ function webglFrameTimer(gl, extension) {
       gl.endQuery(extension.TIME_ELAPSED_EXT);
       try {
         for (;;) {
-          await new Promise(resolve => requestAnimationFrame(resolve));
+          await new Promise((resolve) => requestAnimationFrame(resolve));
           if (gl.isContextLost() || gl.getParameter(extension.GPU_DISJOINT_EXT)) return null;
           if (gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
             return gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6;
@@ -81,13 +87,13 @@ function webglFrameTimer(gl, extension) {
 export function createFrameProfiler(game, { sampleEvery = 1 } = {}) {
   const { renderer } = game;
   const { backend } = renderer;
-  let timer = backend.isWebGPUBackend
-    ? gpuFrameTimer(backend.device)
-    : webglFrameTimer(backend.gl, backend.disjoint);
+  let timer = backend.isWebGPUBackend ? gpuFrameTimer(backend.device) : webglFrameTimer(backend.gl, backend.disjoint);
   backend.trackTimestamp = false;
   let resolving = false;
   let frameNumber = 0;
-  let samples = [], first = 0, startedAt = null;
+  let samples = [],
+    first = 0,
+    startedAt = null;
 
   async function measureGpu(sample) {
     resolving = true;
@@ -113,8 +119,13 @@ export function createFrameProfiler(game, { sampleEvery = 1 } = {}) {
     game.render();
     const renderMs = performance.now() - renderStart;
     const sample = {
-      at, updateMs: updatedAt - at, renderMs, logicMs: game.logicMs, physicsMs: game.physicsMs,
-      gpuMs: null, ...readRenderStats(renderer),
+      at,
+      updateMs: updatedAt - at,
+      renderMs,
+      logicMs: game.logicMs,
+      physicsMs: game.physicsMs,
+      gpuMs: null,
+      ...readRenderStats(renderer),
     };
     if (timed) void measureGpu(sample);
     samples.push(sample);
@@ -128,12 +139,15 @@ export function createFrameProfiler(game, { sampleEvery = 1 } = {}) {
   function summary(windowMs = WINDOW_MS) {
     const last = samples.at(-1);
     const frames = samples.slice(first).filter((frame) => last.at - frame.at <= windowMs);
-    const gpu = frames.flatMap((frame) => frame.gpuMs === null ? [] : [frame.gpuMs]);
-    const logic = frames.map(f => f.logicMs).filter(Number.isFinite);
-    const physics = frames.map(f => f.physicsMs).filter(Number.isFinite);
+    const gpu = frames.flatMap((frame) => (frame.gpuMs === null ? [] : [frame.gpuMs]));
+    const logic = frames.map((f) => f.logicMs).filter(Number.isFinite);
+    const physics = frames.map((f) => f.physicsMs).filter(Number.isFinite);
     return {
-      logicMs: percentiles(logic), logicSamples: logic.length,
-      physicsMs: percentiles(physics), physicsSamples: physics.length, renderSamples: frames.length,
+      logicMs: percentiles(logic),
+      logicSamples: logic.length,
+      physicsMs: percentiles(physics),
+      physicsSamples: physics.length,
+      renderSamples: frames.length,
       durationMs: last ? Math.min(WINDOW_MS, last.at - startedAt) : 0,
       frames: frames.length,
       updateMs: percentiles(frames.map((f) => f.updateMs)),

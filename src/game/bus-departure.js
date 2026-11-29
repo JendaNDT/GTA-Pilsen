@@ -6,7 +6,8 @@ export function stopBerth(vehicle, timetable) {
   const stop = vehicle.event.trip.stops[index];
   const platform = stop && timetable.stops[stop.stop];
   if (!platform || !bayPlatforms.has(platform[3])) return null;
-  const s = stop.target[0], point = vehicle.route.posAt(s, 0, {});
+  const s = stop.target[0],
+    point = vehicle.route.posAt(s, 0, {});
   const lateral = (platform[2] - point.z) * point.tx - (platform[1] - point.x) * point.tz;
   const extra = Math.min(3.2, lateral - 1.5 - vehicle.lane);
   if (extra < 1.4) return null;
@@ -28,7 +29,8 @@ export function nextLaneOffset(side, lane, berth, s, dt) {
 // Mezera je za zádí autobusu. Záporná hodnota znamená, že auto už jede vedle.
 export function pulloutGap(bus, lane, car) {
   if (!lane || Math.abs(car.y - bus.y) > 3 || car.mode === 'parked') return Infinity;
-  const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+  const fx = Math.sin(car.yaw),
+    fz = Math.cos(car.yaw);
   if (fx * lane.tx + fz * lane.tz < 0.88) return Infinity;
   const side = (car.z - lane.z) * lane.tx - (car.x - lane.x) * lane.tz;
   if (Math.abs(side) > 1.65) return Infinity;

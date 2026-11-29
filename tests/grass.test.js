@@ -1,10 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-globalThis.window = {};
-globalThis.location = { search: '' };
-globalThis.matchMedia = () => ({ matches: false });
-const { grassPatch, grassGreenness } = await import('../src/world/grass.js');
-const { LC } = await import('../src/config.js');
+import { grassPatch, grassGreenness } from '../src/world/grass.js';
+import { LC } from '../src/config.js';
+
 test('trsy se při návratu nemění a vynechají okraj louky, cestu, vodu i dům', () => {
   const w = {
     l: { cls: [LC.MEADOW] },
@@ -16,7 +14,7 @@ test('trsy se při návratu nemění a vynechají okraj louky, cestu, vodu i dů
     onCarriageway: (x, z, y, pad, maxClass) => {
       assert.equal(maxClass, 99);
       return z < 3;
-    }
+    },
   };
   const manager = { world: w, landIndex: { polys: [[0]] } };
   const sample = () => grassPatch(manager, 0, 0, () => null);

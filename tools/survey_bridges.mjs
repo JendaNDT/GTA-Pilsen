@@ -19,7 +19,7 @@ async function elevatedRoutes(world) {
         id: i,
         type: world.r.cls[i] > DRIVABLE_MAX ? 'lávka' : 'silnice',
         width: 2 * world.deckHalfWidth(i),
-        path
+        path,
       });
     }
   for (const [i, r] of world.rails.entries())
@@ -37,7 +37,7 @@ export function deckSection(surface, x, y, z, dx, dz) {
     const pts = [tri.a, tri.b, tri.c].map((p) => [
       (p.x - x) * dx + (p.z - z) * dz,
       (p.z - z) * dx - (p.x - x) * dz,
-      p.y
+      p.y,
     ]);
     const cut = [];
     for (let i = 0; i < 3; i++) {
@@ -63,7 +63,7 @@ export function deckSection(surface, x, y, z, dx, dz) {
     top = Math.max(
       ...spans
         .filter(([l, r]) => l[0] <= 0 && r[0] >= 0)
-        .map(([l, r]) => l[1] + ((r[1] - l[1]) * l[0]) / (l[0] - r[0]))
+        .map(([l, r]) => l[1] + ((r[1] - l[1]) * l[0]) / (l[0] - r[0])),
     );
   if (!Number.isFinite(top)) return;
   return { width: hi - lo, offset: (hi + lo) / 2, lift: top - y };
@@ -122,14 +122,14 @@ function compare(route, faces, points, cx, cz) {
       u: rounded(a + (b - a) * [0.2, 0.35, 0.5, 0.65, 0.8][i]),
       width: rounded(s.width),
       offset: rounded(s.offset),
-      lift: rounded(s.lift)
+      lift: rounded(s.lift),
     })),
     width: rounded(median(values('width'))),
     offset: rounded(median(values('offset'))),
     lift: rounded(median(values('lift'))),
     shiftX: rounded(-sampleDirection.dz * median(values('offset'))),
     shiftZ: rounded(sampleDirection.dx * median(values('offset'))),
-    maxLiftDeviation: rounded(Math.max(...values('lift').map((l) => Math.abs(l - median(values('lift'))))))
+    maxLiftDeviation: rounded(Math.max(...values('lift').map((l) => Math.abs(l - median(values('lift')))))),
   };
 }
 
@@ -175,8 +175,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       'herní šířka (m)',
       'posun osy (m)',
       'výška vůči profilu (m)',
-      'možných tras'
-    ]
+      'možných tras',
+    ],
   ];
   for (const row of rows) {
     if (!row.matches.length) table.push([row.id, 'bez pěti společných řezů', '', '', '', '', '', 0]);
@@ -199,12 +199,7 @@ function sameDeck(world, road, walkway, m) {
     const t = (x * dx + z * dz) / (length * length);
     const offset = (z * dx - x * dz) / length - m.offset;
     const y = world.rpy[a] + t * (world.rpy[b] - world.rpy[a]);
-    if (
-      t < 0 ||
-      t > 1 ||
-      Math.abs(offset) + world.r.w[walkway] / 2 > m.width / 2 ||
-      Math.abs(world.rpy[k] - y) > 0.1
-    )
+    if (t < 0 || t > 1 || Math.abs(offset) + world.r.w[walkway] / 2 > m.width / 2 || Math.abs(world.rpy[k] - y) > 0.1)
       return false;
   }
   return true;
@@ -255,9 +250,7 @@ export async function checkPlanEdges(models, directory, railDecks, world) {
   });
   if (!shells.length) return;
   const { reports } = await audit(shells, directory, models, railDecks);
-  const blocked = reports
-    .filter((r) => r.categories.length)
-    .map((r) => r.id + ' (' + r.categories.join(', ') + ')');
+  const blocked = reports.filter((r) => r.categories.length).map((r) => r.id + ' (' + r.categories.join(', ') + ')');
   if (blocked.length) throw Error('Posunuté okraje kříží herní trasy: ' + blocked.join(', '));
 }
 

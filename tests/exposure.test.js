@@ -6,7 +6,7 @@ test('tmavší scéna zvýší expozici ve vymezeném rozsahu', () => {
   assert.equal(exposureTarget(0), 1.72);
   assert.equal(exposureTarget(2), 0.66);
   assert.equal(exposureTarget(0.29), 1);
-  assert.ok(exposureTarget(0.15) > exposureTarget(0.30));
+  assert.ok(exposureTarget(0.15) > exposureTarget(0.3));
 });
 
 test('oko se přizpůsobí plynule a při oslnění zareaguje rychleji', () => {

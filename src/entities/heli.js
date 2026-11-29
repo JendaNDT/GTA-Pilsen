@@ -6,12 +6,22 @@ export class Heli {
     this.world = world;
     this.mesh = makeHeliMesh();
     scene.add(this.mesh);
-    this.x = x; this.z = z; this.yaw = yaw;
+    this.x = x;
+    this.z = z;
+    this.yaw = yaw;
     this.y = world.surfaceAt(x, z, 1e9);
-    this.speed = 0; this.vx = 0; this.vy = 0; this.vz = 0;
-    this.rotor = 0; this.spin = 0; this.pitch = 0; this.roll = 0;
-    this.occupied = false; this.landed = true;
-    this.radius = 2.2; this.halfLen = 3;
+    this.speed = 0;
+    this.vx = 0;
+    this.vy = 0;
+    this.vz = 0;
+    this.rotor = 0;
+    this.spin = 0;
+    this.pitch = 0;
+    this.roll = 0;
+    this.occupied = false;
+    this.landed = true;
+    this.radius = 2.2;
+    this.halfLen = 3;
     this.sync();
   }
 

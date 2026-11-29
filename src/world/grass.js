@@ -12,7 +12,7 @@ const CELL = 16,
 const density = new Map([
   [LC.MEADOW, 1],
   [LC.GRASS, 0.74],
-  [LC.PARK, 0.48]
+  [LC.PARK, 0.48],
 ]);
 const pixels = new WeakMap();
 
@@ -42,11 +42,11 @@ export function grassPatch(manager, cx, cz, bitmap) {
       const x = x0 + ((i + 0.15 + 0.7 * hash(key, 1)) * CELL) / SIDE,
         z = z0 + ((j + 0.15 + 0.7 * hash(key, 2)) * CELL) / SIDE;
       const ci = w.chunkIndex(x, z);
-      if (ci < 0 || (w.sady && inParkFountain(x,z))) continue;
+      if (ci < 0 || (w.sady && inParkFountain(x, z))) continue;
       if (!vegetation.has(ci))
         vegetation.set(
           ci,
-          (manager.landIndex.polys[ci] ?? []).filter((id) => density.has(w.l.cls[id]))
+          (manager.landIndex.polys[ci] ?? []).filter((id) => density.has(w.l.cls[id])),
         );
       const area = vegetation.get(ci).findLast((id) => w.landContains(id, x, z));
       if (area === undefined || w.isWater(x, z) || w.buildingAt(x, z) >= 0) continue;
@@ -82,17 +82,15 @@ export class Grass {
       'position',
       new THREE.Float32BufferAttribute(
         [
-          -0.15, 0, -0.05, -0.09, 0, -0.08, -0.23, 0.32, -0.13, 0.08, 0, 0.02, 0.14, 0, -0.01, 0.18, 0.26, 0.07,
-          0, 0, 0.13, 0.05, 0, 0.14, 0.01, 0.38, 0.22, -0.02, 0, -0.14, 0.03, 0, -0.15, 0.05, 0.25, -0.23
+          -0.15, 0, -0.05, -0.09, 0, -0.08, -0.23, 0.32, -0.13, 0.08, 0, 0.02, 0.14, 0, -0.01, 0.18, 0.26, 0.07, 0, 0,
+          0.13, 0.05, 0, 0.14, 0.01, 0.38, 0.22, -0.02, 0, -0.14, 0.03, 0, -0.15, 0.05, 0.25, -0.23,
         ],
-        3
-      )
+        3,
+      ),
     );
     geo.computeVertexNormals();
     const capacity = (2 * Math.ceil(radius / CELL) + 3) ** 2 * SIDE ** 2;
-    this.roots = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(
-      THREE.DynamicDrawUsage
-    );
+    this.roots = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('grassRoot', this.roots);
     geo.instanceCount = 0;
     const root = attribute('grassRoot', 'vec4'),
@@ -107,7 +105,11 @@ export class Grass {
     const material = makeSurfaceMaterial(SURFACE.grass, {
       side: THREE.DoubleSide,
       positionNode: root.xyz.add(pos.add(vec3(wave, 0, wave.mul(0.27))).mul(root.w, fade)),
-      colorNode: mix(mix(vec3(0.055, 0.103, 0.023), vec3(0.25, 0.38, 0.095), tip.mul(2.3).min(1)), vec3(.76,.82,.87), snowDepth.mul(tip))
+      colorNode: mix(
+        mix(vec3(0.055, 0.103, 0.023), vec3(0.25, 0.38, 0.095), tip.mul(2.3).min(1)),
+        vec3(0.76, 0.82, 0.87),
+        snowDepth.mul(tip),
+      ),
     });
     this.mesh = new THREE.Mesh(geo, material);
     this.mesh.frustumCulled = false;
@@ -135,9 +137,7 @@ export class Grass {
         for (let a = cx - range; a <= cx + range; a++) {
           const dx = a - cx,
             dz = b - cz;
-          if (
-            Math.hypot(Math.max(0, Math.abs(dx) - 1) * CELL, Math.max(0, Math.abs(dz) - 1) * CELL) > this.radius
-          )
+          if (Math.hypot(Math.max(0, Math.abs(dx) - 1) * CELL, Math.max(0, Math.abs(dz) - 1) * CELL) > this.radius)
             continue;
           const key = a + ',' + b;
           wanted.add(key);
@@ -159,7 +159,7 @@ export class Grass {
       const cell = this.queue.shift();
       this.cells.set(cell.key, {
         photos: cell.photos,
-        data: grassPatch(manager, cell.a, cell.b, (px, pz) => this.photo(px, pz))
+        data: grassPatch(manager, cell.a, cell.b, (px, pz) => this.photo(px, pz)),
       });
       changed = true;
     }
@@ -179,9 +179,8 @@ export class Grass {
       w = m.world;
     if (!m.orthophotoEnabled) return null;
     return (
-      m.orthophoto?.cache.get(
-        Math.floor((x - w.minX) / (4 * CHUNK)) + '_' + Math.floor((z - w.minZ) / (4 * CHUNK))
-      ) ?? null
+      m.orthophoto?.cache.get(Math.floor((x - w.minX) / (4 * CHUNK)) + '_' + Math.floor((z - w.minZ) / (4 * CHUNK))) ??
+      null
     );
   }
   dispose() {

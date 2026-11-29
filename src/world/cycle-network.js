@@ -1,14 +1,15 @@
 import { TurnRules } from './turns.js';
+import { clamp } from '../util/math.js';
 
 const CELL = 80;
 const SNAP = 30;
 const START_COST = 4;
-const clamp = (value, max = 1) => Math.max(0, Math.min(value, max));
 const cellKey = (col, row) => col * 65536 + row;
 const costFactor = [2.8, 2.8, 2.3, 2.3, 2, 2, 1.65, 1.65, 1.4, 1.4, 1.23, 1.18, 1.12, 1.2, 1.12, 1.45, 1.12, 1.35, 1];
 
 function insert(queue, entry) {
-  let low = 0, high = queue.length;
+  let low = 0,
+    high = queue.length;
   while (low < high) {
     const mid = (low + high) >>> 1;
     if (queue[mid].estimate > entry.estimate) low = mid + 1;
@@ -24,8 +25,8 @@ export class CycleNetwork {
 
   *prepare() {
     const { pack: p } = this;
-    this.nodeX = Float32Array.from(p.x, value => value / 10);
-    this.nodeZ = Float32Array.from(p.z, value => value / 10);
+    this.nodeX = Float32Array.from(p.x, (value) => value / 10);
+    this.nodeZ = Float32Array.from(p.z, (value) => value / 10);
     const capacity = p.a.length * 2;
     this.eFrom = new Uint32Array(capacity);
     this.eTo = new Uint32Array(capacity);
@@ -45,10 +46,15 @@ export class CycleNetwork {
     };
     for (let i = 0; i < p.a.length; i++) {
       if (i % 512 === 0) yield;
-      const a = p.a[i], b = p.b[i], way = p.way[i];
-      const ax = this.nodeX[a], az = this.nodeZ[a], bx = this.nodeX[b], bz = this.nodeZ[b];
+      const a = p.a[i],
+        b = p.b[i],
+        way = p.way[i];
+      const ax = this.nodeX[a],
+        az = this.nodeZ[a],
+        bx = this.nodeX[b],
+        bz = this.nodeZ[b];
       const length = Math.hypot(bx - ax, bz - az);
-      if (length < .05) continue;
+      if (length < 0.05) continue;
       const cost = length * costFactor[p.kind[way]];
       if (p.direction[way] & 1) this.forward[i] = edge(a, b, way, cost);
       if (p.direction[way] & 2) this.reverse[i] = edge(b, a, way, cost);
@@ -68,24 +74,32 @@ export class CycleNetwork {
   }
 
   candidates(point, connect) {
-    const { x, z } = point, seen = new Set(), found = [];
+    const { x, z } = point,
+      seen = new Set(),
+      found = [];
     for (let col = Math.floor((x - SNAP) / CELL); col <= Math.floor((x + SNAP) / CELL); col++) {
       for (let row = Math.floor((z - SNAP) / CELL); row <= Math.floor((z + SNAP) / CELL); row++) {
         for (const segment of this.grid.get(cellKey(col, row)) ?? []) {
           if (seen.has(segment)) continue;
           seen.add(segment);
-          const a = this.pack.a[segment], b = this.pack.b[segment], way = this.pack.way[segment];
-          const ax = this.nodeX[a], az = this.nodeZ[a];
-          const dx = this.nodeX[b] - ax, dz = this.nodeZ[b] - az;
-          const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz));
-          const sx = ax + dx * t, sz = az + dz * t;
+          const a = this.pack.a[segment],
+            b = this.pack.b[segment],
+            way = this.pack.way[segment];
+          const ax = this.nodeX[a],
+            az = this.nodeZ[a];
+          const dx = this.nodeX[b] - ax,
+            dz = this.nodeZ[b] - az;
+          const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+          const sx = ax + dx * t,
+            sz = az + dz * t;
           const distance = Math.hypot(sx - x, sz - z);
           if (distance <= SNAP) found.push({ segment, t, x: sx, z: sz, distance, way });
         }
       }
     }
     found.sort((a, b) => a.distance - b.distance);
-    const selected = [], ways = new Set();
+    const selected = [],
+      ways = new Set();
     for (const candidate of found) {
       if (selected.length >= 7) break;
       const { way } = candidate;
@@ -97,20 +111,26 @@ export class CycleNetwork {
   }
 
   *route(from, to, connect = () => true) {
-    const goal = new Map(), best = new Map(), queue = [];
-    const heuristic = node => Math.hypot(this.nodeX[node] - to.x, this.nodeZ[node] - to.z);
+    const goal = new Map(),
+      best = new Map(),
+      queue = [];
+    const heuristic = (node) => Math.hypot(this.nodeX[node] - to.x, this.nodeZ[node] - to.z);
     const arrivals = this.candidates(to, connect);
     const starts = this.candidates(from, connect);
     if (!starts.length || !arrivals.length) return null;
 
-    let result = null, resultCost = Infinity;
+    let result = null,
+      resultCost = Infinity;
     const accept = (cost, start, end, parent) => {
       if (cost >= resultCost) return;
       resultCost = cost;
       result = { start, end, parent };
     };
     for (const end of arrivals) {
-      for (const [edge, fraction] of [[this.forward[end.segment], end.t], [this.reverse[end.segment], 1 - end.t]]) {
+      for (const [edge, fraction] of [
+        [this.forward[end.segment], end.t],
+        [this.reverse[end.segment], 1 - end.t],
+      ]) {
         if (edge < 0) continue;
         const node = this.eFrom[edge];
         if (!goal.has(node)) goal.set(node, []);
@@ -128,12 +148,16 @@ export class CycleNetwork {
     for (const start of starts) {
       const { segment } = start;
       const offset = start.distance * START_COST;
-      for (const [edge, sign] of [[this.forward[segment], 1], [this.reverse[segment], -1]]) {
+      for (const [edge, sign] of [
+        [this.forward[segment], 1],
+        [this.reverse[segment], -1],
+      ]) {
         if (edge < 0) continue;
         const length = this.eCost[edge];
         for (const end of arrivals) {
           const fraction = (end.t - start.t) * sign;
-          if (end.segment === segment && fraction >= 0) accept(offset + fraction * length + end.distance * START_COST, start, end, null);
+          if (end.segment === segment && fraction >= 0)
+            accept(offset + fraction * length + end.distance * START_COST, start, end, null);
         }
         const remaining = sign === 1 ? 1 - start.t : start.t;
         visit(this.eTo[edge], edge, 0, offset + remaining * length, start, null);
@@ -165,7 +189,7 @@ export class CycleNetwork {
     for (let step = result.parent; step; step = step.previous) nodes.push(step.node);
     const points = [];
     const append = (x, z) => {
-      if (points.length && Math.hypot(x - points.at(-2), z - points.at(-1)) < .01) return;
+      if (points.length && Math.hypot(x - points.at(-2), z - points.at(-1)) < 0.01) return;
       points.push(x, z);
     };
     append(from.x, from.z);

@@ -49,7 +49,7 @@ export function daylight({ elevation, day, dusk, overcast }, look = 'novy') {
       environment: 0.22 * day,
       facadeEnvironment: null,
       groundRadiance: { color: [0x000000], scale: 0 },
-      shadow: 0.43 + 0.48 * day * (1 - dusk * 0.50),
+      shadow: 0.43 + 0.48 * day * (1 - dusk * 0.5),
     };
   }
   // Při zatažení slábne slunce a světlo oblohy přebírá jeho podíl, aby den nezešedl.
@@ -67,6 +67,6 @@ export function daylight({ elevation, day, dusk, overcast }, look = 'novy') {
     facadeEnvironment: 0.012 * day,
     // Jas země pod obzorem v mapě odrazů, zhruba osmina jasu obzoru za jasného dne.
     groundRadiance: { color: [0x8a7f6c, [0x6f6a62, cloudy]], scale: 2.4 * day },
-    shadow: 0.43 + 0.57 * day * (1 - dusk * 0.40),
+    shadow: 0.43 + 0.57 * day * (1 - dusk * 0.4),
   };
 }

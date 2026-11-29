@@ -3,16 +3,15 @@ import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';
 
 // Pravděpodobnost rozsvíceného okna se mezi celými hodinami mění plynule.
 const home = [
-  0.15, 0.09, 0.07, 0.06, 0.08, 0.16, 0.28, 0.27, 0.14, 0.1, 0.09, 0.1, 0.12, 0.11, 0.12, 0.16, 0.28, 0.43, 0.6,
-  0.72, 0.78, 0.72, 0.56, 0.34
+  0.15, 0.09, 0.07, 0.06, 0.08, 0.16, 0.28, 0.27, 0.14, 0.1, 0.09, 0.1, 0.12, 0.11, 0.12, 0.16, 0.28, 0.43, 0.6, 0.72,
+  0.78, 0.72, 0.56, 0.34,
 ];
 export function windowSchedule(hour) {
   const h = ((hour % 24) + 24) % 24,
     i = Math.floor(h),
     frac = h - i;
   const house = home[i] + frac * (home[(i + 1) % 24] - home[i]);
-  const office =
-    h < 6 ? 0.05 : h < 8 ? 0.05 + (h - 6) * 0.36 : h < 17 ? 0.77 : h < 20 ? 0.77 - (h - 17) * 0.22 : 0.06;
+  const office = h < 6 ? 0.05 : h < 8 ? 0.05 + (h - 6) * 0.36 : h < 17 ? 0.77 : h < 20 ? 0.77 - (h - 17) * 0.22 : 0.06;
   return [house, office, h >= 7 && h < 20 ? 0.87 : 0];
 }
 
@@ -72,8 +71,7 @@ export class NightLights {
     if (now - this.last >= 240 || Math.hypot(point.x - this.lastX, point.z - this.lastZ) > 8) {
       const candidates = [];
       for (const ch of chunks.values()) {
-        if (ch.lamps && Math.hypot(ch.cx - point.x, ch.cz - point.z) < 600)
-          candidates.push(...ch.lamps.entries);
+        if (ch.lamps && Math.hypot(ch.cx - point.x, ch.cz - point.z) < 600) candidates.push(...ch.lamps.entries);
       }
       this.selected = nearestLights(candidates, point, this.lamps.length, 440);
       this.last = now;
@@ -93,7 +91,7 @@ export class NightLights {
           cars.filter((c) => c !== playerCar && c.mode !== 'parked' && !c.noLights && c.mesh.visible),
           point,
           this.cars.length,
-          145
+          145,
         )
       : [];
     for (let i = 0; i < this.cars.length; i++) {

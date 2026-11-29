@@ -6,7 +6,17 @@ const VEHICLES = {
 };
 
 export const effectRange = {
-  horn: 150, bell: 110, open: 39, close: 39, door: 31, crash: 83, metal: 83, glass: 65, stone: 76, splash: 66, speech: 41,
+  horn: 150,
+  bell: 110,
+  open: 39,
+  close: 39,
+  door: 31,
+  crash: 83,
+  metal: 83,
+  glass: 65,
+  stone: 76,
+  splash: 66,
+  speech: 41,
 };
 
 export function soundChannel(ctx, target) {
@@ -16,7 +26,9 @@ export function soundChannel(ctx, target) {
   const gain = ctx.createGain();
   filter.connect(panner).connect(gain).connect(target);
   return {
-    input: filter, panner, gain,
+    input: filter,
+    panner,
+    gain,
     apply(field, t, smooth) {
       if (smooth) {
         panner.pan.setTargetAtTime(field.pan, t, 0.045);
@@ -28,7 +40,11 @@ export function soundChannel(ctx, target) {
         gain.gain.value = field.gain;
       }
     },
-    disconnect() { filter.disconnect(); panner.disconnect(); gain.disconnect(); },
+    disconnect() {
+      filter.disconnect();
+      panner.disconnect();
+      gain.disconnect();
+    },
   };
 }
 
@@ -47,25 +63,31 @@ export function soundBuffers(ctx) {
   const tau = Math.PI * 2;
   return {
     // Vlastní průběhy sdílí všechny vozy v jednom zvukovém kontextu.
-    carWave: ctx.createPeriodicWave(new Float32Array(11),
-      Float32Array.of(0, 0.70, 1, 0.27, 0.48, 0.09, 0.27, 0.05, 0.16, 0.04, 0.07)),
-    busWave: ctx.createPeriodicWave(new Float32Array(11),
-      Float32Array.of(0, 1, 0.42, 0.77, 0.12, 0.38, 0.09, 0.21, 0.04, 0.10, 0.04)),
-    hornWave: ctx.createPeriodicWave(new Float32Array(7),
-      Float32Array.of(0, 0.77, 1, 0.46, 0.17, 0.12, 0.04)),
+    carWave: ctx.createPeriodicWave(
+      new Float32Array(11),
+      Float32Array.of(0, 0.7, 1, 0.27, 0.48, 0.09, 0.27, 0.05, 0.16, 0.04, 0.07),
+    ),
+    busWave: ctx.createPeriodicWave(
+      new Float32Array(11),
+      Float32Array.of(0, 1, 0.42, 0.77, 0.12, 0.38, 0.09, 0.21, 0.04, 0.1, 0.04),
+    ),
+    hornWave: ctx.createPeriodicWave(new Float32Array(7), Float32Array.of(0, 0.77, 1, 0.46, 0.17, 0.12, 0.04)),
     noise: make(2, random),
     rotor: make(2, (t) => {
       const phase = (t * 24) % 1;
       const pulse = Math.exp(-phase * 11) * (1 - Math.exp(-phase * 90));
-      return pulse * (0.55 * Math.sin(tau * 78 * t) + random() * 0.35)
-        + 0.12 * Math.sin(tau * 48 * t);
+      return pulse * (0.55 * Math.sin(tau * 78 * t) + random() * 0.35) + 0.12 * Math.sin(tau * 48 * t);
     }),
     forge: make(4, (t) => {
-      const phase = (t + 0.2) % 1.25, knock = Math.exp(-phase * 18);
+      const phase = (t + 0.2) % 1.25,
+        knock = Math.exp(-phase * 18);
       const gear = t % 0.31;
       const end = Math.min(1, t * 25, (4 - t) * 25);
-      return end * (knock * (Math.sin(tau * 87 * t) * 0.64 + Math.sin(tau * 283 * t) * 0.21
-        + Math.sin(tau * 489 * t) * 0.11) + Math.exp(-gear * 36) * random() * 0.18);
+      return (
+        end *
+        (knock * (Math.sin(tau * 87 * t) * 0.64 + Math.sin(tau * 283 * t) * 0.21 + Math.sin(tau * 489 * t) * 0.11) +
+          Math.exp(-gear * 36) * random() * 0.18)
+      );
     }),
   };
 }
@@ -95,7 +117,10 @@ export class LoopVoice {
     gain.gain.value = 0;
     const source = typeof material === 'string' ? ctx.createOscillator() : ctx.createBufferSource();
     if (typeof material === 'string') source.type = material;
-    else { source.buffer = material; source.loop = true; }
+    else {
+      source.buffer = material;
+      source.loop = true;
+    }
     this.sources.push(source);
     this.nodes.push(source, filter, gain);
     source.connect(filter).connect(gain).connect(this.channel.input);
@@ -110,20 +135,27 @@ export class LoopVoice {
     const { speed = 0, power = 0, road, engine, siren, skid = 0 } = state;
     if (this.profile) {
       const p = this.profile;
-      const rate = Number.isFinite(state.rpm) ? Math.min(1, state.rpm / 6500) : Math.min(1, speed / (this.kind === 'car' ? 27 : 14));
+      const rate = Number.isFinite(state.rpm)
+        ? Math.min(1, state.rpm / 6500)
+        : Math.min(1, speed / (this.kind === 'car' ? 27 : 14));
       const electric = this.kind === 'tram' || this.kind === 'trolleybus';
-      const motorPitch = electric ? p.tone + p.rise * rate + power * 18
-        : p.tone + p.rise * rate;
+      const motorPitch = electric ? p.tone + p.rise * rate + power * 18 : p.tone + p.rise * rate;
       target(this.motor.source.frequency, motorPitch);
       target(this.motor.filter.frequency, electric ? 260 + rate * 1150 + power * 510 : 220 + rate * 820 + power * 1380);
-      target(this.motor.gain.gain, engine ? p.level * (electric ? 0.13 + rate * 0.48 + power * 0.45 : 0.42 + rate * 0.36 + power * 0.65) : 0);
+      target(
+        this.motor.gain.gain,
+        engine ? p.level * (electric ? 0.13 + rate * 0.48 + power * 0.45 : 0.42 + rate * 0.36 + power * 0.65) : 0,
+      );
       const rough = road === 'loose';
       const rollingRate = Math.min(1, speed / 27);
-      const rolling = this.kind === 'tram' ? 510 + rate * 1000
-        : rough ? 480 + rollingRate * 460 : 650 + rollingRate * 1450;
+      const rolling =
+        this.kind === 'tram' ? 510 + rate * 1000 : rough ? 480 + rollingRate * 460 : 650 + rollingRate * 1450;
       target(this.rolling.filter.frequency, skid > 0.1 ? 1750 : rolling);
       target(this.rolling.filter.Q, this.kind === 'tram' ? 1.15 : rough ? 0.85 : 0.58);
-      target(this.rolling.gain.gain, p.noise * (this.kind === 'tram' ? rate : rollingRate) * (rough ? 1.65 : 1) + skid * 0.106);
+      target(
+        this.rolling.gain.gain,
+        p.noise * (this.kind === 'tram' ? rate : rollingRate) * (rough ? 1.65 : 1) + skid * 0.106,
+      );
       if (siren && !this.siren) this.siren = this.layer(ctx, 'lowpass', 'triangle');
       if (this.siren) {
         target(this.siren.source.frequency, 665 + 185 * Math.sin(t * 5.8));
@@ -170,7 +202,11 @@ function envelope(ctx, source, out, time, duration, volume, filter, hold = 0) {
   gain.connect(out);
   source.start(time);
   source.stop(time + duration + 0.01);
-  source.onended = () => { source.disconnect(); filter?.disconnect(); gain.disconnect(); };
+  source.onended = () => {
+    source.disconnect();
+    filter?.disconnect();
+    gain.disconnect();
+  };
   return source;
 }
 

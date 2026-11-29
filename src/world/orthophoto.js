@@ -1,13 +1,16 @@
-import { fetchGraphicResponse } from './graphic-asset.js';
 // Mapové bloky se slaďují se stejným počátkem a stejnými podklady jako terén.
+import { fetchGraphicResponse } from './graphic-asset.js';
+
 const CHUNKS_PER_BLOCK = 4;
 const METERS_PER_PIXEL = 2;
 const REQUEST_LIMIT = 2;
 const SHA256 = /^[a-f0-9]{64}$/;
 
 export function orthophotoTile(index, cols, chunk) {
-  const x = index % cols, z = Math.floor(index / cols);
-  const bx = Math.floor(x / CHUNKS_PER_BLOCK), bz = Math.floor(z / CHUNKS_PER_BLOCK);
+  const x = index % cols,
+    z = Math.floor(index / cols);
+  const bx = Math.floor(x / CHUNKS_PER_BLOCK),
+    bz = Math.floor(z / CHUNKS_PER_BLOCK);
   const pixels = chunk / METERS_PER_PIXEL;
   return {
     key: `${bx}_${bz}`,
@@ -19,36 +22,56 @@ export function orthophotoTile(index, cols, chunk) {
 
 export function orthophotoBlocks(manifest, { origin, chunk, cols, rows, fingerprints }) {
   const { version, crs, metersPerPixel, blockMeters, sources, blocks } = manifest ?? {};
-  if (version !== 1 || crs !== 'EPSG:5514' || metersPerPixel !== METERS_PER_PIXEL ||
-      blockMeters !== chunk * CHUNKS_PER_BLOCK || !Array.isArray(manifest.origin) ||
-      manifest.origin.length !== 2 || !origin.every((value, i) => value === manifest.origin[i]) ||
-      !['terrain', 'land'].every((name) => fingerprints[name] && fingerprints[name] === sources?.[name]) ||
-      !blocks || typeof blocks !== 'object' || Array.isArray(blocks)) return null;
+  if (
+    version !== 1 ||
+    crs !== 'EPSG:5514' ||
+    metersPerPixel !== METERS_PER_PIXEL ||
+    blockMeters !== chunk * CHUNKS_PER_BLOCK ||
+    !Array.isArray(manifest.origin) ||
+    manifest.origin.length !== 2 ||
+    !origin.every((value, i) => value === manifest.origin[i]) ||
+    !['terrain', 'land'].every((name) => fingerprints[name] && fingerprints[name] === sources?.[name]) ||
+    !blocks ||
+    typeof blocks !== 'object' ||
+    Array.isArray(blocks)
+  )
+    return null;
   const result = new Map();
   for (const [key, info] of Object.entries(blocks)) {
     const [bx, bz] = key.split('_').map(Number);
-    if (!/^\d+_\d+$/.test(key) || bx * CHUNKS_PER_BLOCK >= cols || bz * CHUNKS_PER_BLOCK >= rows ||
-        info?.file !== `${key}.webp` || !SHA256.test(info.sha256) || !Number.isSafeInteger(info.bytes) ||
-        info.bytes <= 0) return null;
+    if (
+      !/^\d+_\d+$/.test(key) ||
+      bx * CHUNKS_PER_BLOCK >= cols ||
+      bz * CHUNKS_PER_BLOCK >= rows ||
+      info?.file !== `${key}.webp` ||
+      !SHA256.test(info.sha256) ||
+      !Number.isSafeInteger(info.bytes) ||
+      info.bytes <= 0
+    )
+      return null;
     result.set(key, info.file);
   }
   return result;
 }
 
 export class Orthophoto {
-  constructor(grid, capacity, {
-    base = `${import.meta.env?.BASE_URL || '/'}detail/orthophoto/`,
-    fetchFile = (url, options) => fetchGraphicResponse('detail/orthophoto/' + url.slice(base.length), url, options),
-    decode = (blob) => createImageBitmap(blob),
-    availableRequests = () => REQUEST_LIMIT,
-  } = {}) {
+  constructor(
+    grid,
+    capacity,
+    {
+      base = `${import.meta.env?.BASE_URL || '/'}detail/orthophoto/`,
+      fetchFile = (url, options) => fetchGraphicResponse('detail/orthophoto/' + url.slice(base.length), url, options),
+      decode = (blob) => createImageBitmap(blob),
+      availableRequests = () => REQUEST_LIMIT,
+    } = {},
+  ) {
     this.grid = grid;
     this.capacity = capacity;
     this.base = base;
     this.fetchFile = fetchFile;
     this.decode = decode;
     this.availableRequests = availableRequests;
-    this.dimension = grid.chunk * CHUNKS_PER_BLOCK / METERS_PER_PIXEL;
+    this.dimension = (grid.chunk * CHUNKS_PER_BLOCK) / METERS_PER_PIXEL;
     this.blocks = undefined;
     this.cache = new Map();
     this.pending = new Set();
@@ -69,7 +92,8 @@ export class Orthophoto {
     this.loading = true;
     try {
       const response = await this.fetchFile(`${this.base}index.json`, {
-        signal: AbortSignal.timeout(8000), cache: 'no-cache',
+        signal: AbortSignal.timeout(8000),
+        cache: 'no-cache',
       });
       if (response.ok) this.blocks = orthophotoBlocks(await response.json(), this.grid);
     } catch {

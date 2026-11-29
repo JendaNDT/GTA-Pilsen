@@ -27,22 +27,35 @@ test('budova, oddělený tunel a zavřená kabina tlumí vnější zvuk', () => 
   const wall = soundField({ ...world, raycast: () => 0.5 }, soundListener(game), car, 110);
   assert.ok(wall.gain < clear.gain * 0.5 && wall.lowpass < 1400);
   const tunnel = { tunnel: {} };
-  const tunnelWorld = { ...world, tunnelAt: (x) => x > -1 ? tunnel : null };
+  const tunnelWorld = { ...world, tunnelAt: (x) => (x > -1 ? tunnel : null) };
   const portal = soundField(tunnelWorld, soundListener({ ...game, world: tunnelWorld }), car, 110);
   assert.ok(portal.gain < wall.gain && portal.lowpass < wall.lowpass);
-  const open = soundField(world, soundListener({ ...game, mode: 'transit', focus: { ...focus, doorsOpen: true } }), car, 110);
+  const open = soundField(
+    world,
+    soundListener({ ...game, mode: 'transit', focus: { ...focus, doorsOpen: true } }),
+    car,
+    110,
+  );
   const closed = soundField(world, soundListener({ ...game, mode: 'transit' }), car, 110);
   assert.ok(closed.lowpass < open.lowpass && closed.gain < open.gain);
   assert.equal(soundField(world, soundListener({ ...game, mode: 'car' }), focus, 110).pan, 0);
 });
 
 test('řeka a jez sledují mapovou geometrii a nad vysokým břehem či z dálky utichnou', () => {
-  const land = { header: { lineCount: 2 }, lStart: [0, 2, 4],
-    lCls: [0, 9], lx: [0, 1000, 500, 500], lz: [0, 0, 200, 250] };
+  const land = {
+    header: { lineCount: 2 },
+    lStart: [0, 2, 4],
+    lCls: [0, 9],
+    lx: [0, 1000, 500, 500],
+    lz: [0, 0, 200, 250],
+  };
   const sound = new WaterSound({ ...world, l: land }, null, [[50, 0]]);
   const near = [];
   sound.nearby(source(55, 14, 1.5), (position, kind) => near.push([Math.round(position.x), position.z, kind]));
-  assert.deepEqual(near, [[55, 0, 'water'], [50, 0, 'weir']]);
+  assert.deepEqual(near, [
+    [55, 0, 'water'],
+    [50, 0, 'weir'],
+  ]);
   const far = [];
   sound.nearby(source(55, 170, 1), (_, kind) => far.push(kind));
   sound.nearby(source(55, 2, 80), (_, kind) => far.push(kind));

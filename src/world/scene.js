@@ -1,6 +1,6 @@
+// Obloha, světla, stíny a denní doba. (Terén a povrch země kreslí chunks.js.)
 import { windowSchedule } from './night-lights.js';
 import { updateTreeSeason } from './vegetation.js';
-// Obloha, světla, stíny a denní doba. (Terén a povrch země kreslí chunks.js.)
 import { makeSunFlare } from './sun-flare.js';
 import { CloudLayer, cloudShadow } from './cloud-layer.js';
 import { cloudCover, weatherFog } from './weather-surfaces.js';
@@ -8,7 +8,19 @@ import * as THREE from 'three/webgpu';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
 import {
-  Fn, If, float, Loop, mix, positionLocal, renderGroup, screenUV, smoothstep, step, uniform, vec2, vec4,
+  Fn,
+  If,
+  float,
+  Loop,
+  mix,
+  positionLocal,
+  renderGroup,
+  screenUV,
+  smoothstep,
+  step,
+  uniform,
+  vec2,
+  vec4,
 } from 'three/tsl';
 import { QUALITY, PARAMS } from '../config.js';
 import { env, getPoolMaterial, makeSurfaceMaterial, setFacadeEnvironment } from './materials.js';
@@ -50,7 +62,7 @@ function makeSky(colors, atmosphere, volume) {
     const glow = sunlight.pow(700).mul(5).add(sunlight.pow(14).mul(0.22), sunlight.pow(3).mul(0.06));
     const gradient = mix(env.sky, colors.top, t).add(colors.sun.mul(glow));
     const sky = atmosphere
-      ? mix(gradient, scattering.rgb.mul(0.82), colors.atmosphere.mul(smoothstep(-0.10, 0.10, d.y)))
+      ? mix(gradient, scattering.rgb.mul(0.82), colors.atmosphere.mul(smoothstep(-0.1, 0.1, d.y)))
       : gradient;
 
     const starCell = d.xz.div(d.y.abs().add(0.4)).mul(180).floor();
@@ -60,9 +72,13 @@ function makeSky(colors, atmosphere, volume) {
     const color = sky.add(star, moon).toVar();
     const procedural = () => {
       // Pod horizontem má procedurální vrstva nulové krytí i při zatažené obloze.
-      If(d.y.greaterThan(.02), () => {
+      If(d.y.greaterThan(0.02), () => {
         // Vrstva mraků se promítá podle směru pohledu.
-        const p = d.xz.div(d.y.add(0.16)).mul(1.15).add(vec2(env.time.mul(0.004), env.time.mul(0.0015))).toVar();
+        const p = d.xz
+          .div(d.y.add(0.16))
+          .mul(1.15)
+          .add(vec2(env.time.mul(0.004), env.time.mul(0.0015)))
+          .toVar();
         const weight = float(0.5).toVar();
         const cloud = float(0).toVar();
         Loop(QUALITY.clouds, () => {
@@ -70,7 +86,10 @@ function makeSky(colors, atmosphere, volume) {
           p.assign(p.mul(2.03).add(17));
           weight.mulAssign(0.5);
         });
-        const cover = smoothstep(0.50, 0.74, cloud.add(cloudCover.sub(.41).mul(.58))).mul(smoothstep(0.02, 0.22, d.y), 0.92);
+        const cover = smoothstep(0.5, 0.74, cloud.add(cloudCover.sub(0.41).mul(0.58))).mul(
+          smoothstep(0.02, 0.22, d.y),
+          0.92,
+        );
         const thick = smoothstep(0.55, 0.9, cloud).mul(0.75);
         const cloudColor = mix(colors.cloud, colors.shade, thick).add(colors.sun.mul(sunlight.pow(6), 0.25));
         color.assign(mix(color, cloudColor, cover));
@@ -122,9 +141,15 @@ export class Environment {
       const sh = this.sun.shadow;
       this.sun.castShadow = true;
       sh.mapSize.set(QUALITY.shadowSize, QUALITY.shadowSize);
-      sh.camera.near = 1; sh.camera.far = QUALITY.shadowFar + 250;
-      sh.bias = -0.00025; sh.normalBias = 0.16;
-      this.csm = new CSMShadowNode(this.sun, { cascades: QUALITY.shadowCascades, maxFar: QUALITY.shadowFar, lightMargin: 170 });
+      sh.camera.near = 1;
+      sh.camera.far = QUALITY.shadowFar + 250;
+      sh.bias = -0.00025;
+      sh.normalBias = 0.16;
+      this.csm = new CSMShadowNode(this.sun, {
+        cascades: QUALITY.shadowCascades,
+        maxFar: QUALITY.shadowFar,
+        lightMargin: 170,
+      });
       this.csm.fade = true;
       sh.shadowNode = this.clouds ? cloudShadow(this.csm, this.clouds.enabled) : this.csm;
     }
@@ -161,21 +186,32 @@ export class Environment {
     env.colorGrade.value.fromArray(lutWeights(elev));
     env.morningFog.value = THREE.MathUtils.smoothstep(h, 4, 7) * (1 - THREE.MathUtils.smoothstep(h, 8, 10.5));
 
-    const hor = new THREE.Color(0xc3dcee).lerp(new THREE.Color(0xf0a060), dusk * 0.85).lerp(new THREE.Color(0x121a2c), 1 - day);
+    const hor = new THREE.Color(0xc3dcee)
+      .lerp(new THREE.Color(0xf0a060), dusk * 0.85)
+      .lerp(new THREE.Color(0x121a2c), 1 - day);
     const { top, sun, cloud, shade } = this.skyColors;
     this.sky.sunPosition.value.copy(dir).multiplyScalar(450000);
     this.sky.showSunDisc.value = elev > -0.015 ? 1 : 0;
     this.skyColors.atmosphere.value = THREE.MathUtils.smoothstep(elev, -0.13, 0.02) * 0.58;
     top.value.setHex(0x3a7fd0).lerp(new THREE.Color(0x050915), 1 - day);
-    sun.value.setHex(0xfff4e0).lerp(new THREE.Color(0xff9a4a), dusk).multiplyScalar(elev > -0.05 ? 1 : 0.22);
-    cloud.value.setHex(0xffffff).lerp(new THREE.Color(0xffc089), dusk * 0.8).lerp(new THREE.Color(0x1b2338), 1 - day);
-    shade.value.setHex(0xaab6c6).lerp(new THREE.Color(0x8f6f6a), dusk * 0.7).lerp(new THREE.Color(0x0c1120), 1 - day);
-    const overcast = Math.max(0, cloudCover.value - .41);
-    hor.lerp(new THREE.Color(day > .5 ? 0x9babb3 : 0x202733), overcast * .72);
+    sun.value
+      .setHex(0xfff4e0)
+      .lerp(new THREE.Color(0xff9a4a), dusk)
+      .multiplyScalar(elev > -0.05 ? 1 : 0.22);
+    cloud.value
+      .setHex(0xffffff)
+      .lerp(new THREE.Color(0xffc089), dusk * 0.8)
+      .lerp(new THREE.Color(0x1b2338), 1 - day);
+    shade.value
+      .setHex(0xaab6c6)
+      .lerp(new THREE.Color(0x8f6f6a), dusk * 0.7)
+      .lerp(new THREE.Color(0x0c1120), 1 - day);
+    const overcast = Math.max(0, cloudCover.value - 0.41);
+    hor.lerp(new THREE.Color(day > 0.5 ? 0x9babb3 : 0x202733), overcast * 0.72);
     if (this.scene.fog) {
       this.scene.fog.color.copy(hor);
-      this.scene.fog.near = QUALITY.view * .4 * (1 - .96 * weatherFog.value);
-      this.scene.fog.far = QUALITY.view * (1 - .83 * weatherFog.value);
+      this.scene.fog.near = QUALITY.view * 0.4 * (1 - 0.96 * weatherFog.value);
+      this.scene.fog.far = QUALITY.view * (1 - 0.83 * weatherFog.value);
     }
     env.sky.value.copy(hor);
     env.sunDir.value.copy(dir);
@@ -195,7 +231,8 @@ export class Environment {
     this.hemi.intensity = light.hemi;
     this.scene.environmentIntensity = light.environment;
     this.facadeEnvironment = light.facadeEnvironment;
-    if (this.skyLight?.ground) blendStops(this.skyLight.ground.value, light.groundRadiance.color).multiplyScalar(light.groundRadiance.scale);
+    if (this.skyLight?.ground)
+      blendStops(this.skyLight.ground.value, light.groundRadiance.color).multiplyScalar(light.groundRadiance.scale);
 
     // světla lamp nejsou osvětlená scénou – sílí s nocí
     this.poolMat.visible = night > 0.03;
@@ -232,13 +269,13 @@ export class Environment {
       this.scene.add(this.flare);
     }
     this.showFlare = enabled;
-    if (this.flare) this.flare.visible = enabled && this.sunDir.y > .02;
+    if (this.flare) this.flare.visible = enabled && this.sunDir.y > 0.02;
   }
 
   update(cam) {
     if (this.flare) {
-      this.flare.visible = this.showFlare && this.sunDir.y > .02;
-      this.flare.position.copy(cam.position).addScaledVector(this.sunDir, cam.far * .85);
+      this.flare.visible = this.showFlare && this.sunDir.y > 0.02;
+      this.flare.position.copy(cam.position).addScaledVector(this.sunDir, cam.far * 0.85);
     }
     this.sky.position.copy(cam.position);
     this.sky.scale.setScalar(cam.far * 0.9);

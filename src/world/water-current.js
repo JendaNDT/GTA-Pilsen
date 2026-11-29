@@ -11,15 +11,33 @@ export function indexWaterCurrents(land) {
     const speed = speedByKind[kinds[i]];
     if (!speed) continue;
     for (let j = land.lStart[i] + 1; j < land.lStart[i + 1]; j++) {
-      const ax = land.lx[j - 1] * 0.1, az = land.lz[j - 1] * 0.1;
-      const bx = land.lx[j] * 0.1, bz = land.lz[j] * 0.1;
-      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      const ax = land.lx[j - 1] * 0.1,
+        az = land.lz[j - 1] * 0.1;
+      const bx = land.lx[j] * 0.1,
+        bz = land.lz[j] * 0.1;
+      const dx = bx - ax,
+        dz = bz - az,
+        length = Math.hypot(dx, dz);
       if (length < 0.01) continue;
-      const segment = { ax, az, dx, dz, length2: length * length, vx: speed * dx / length, vz: speed * dz / length };
-      for (let z = Math.floor((Math.min(az, bz) - WATER_CURRENT_REACH) / CELL);
-        z <= Math.floor((Math.max(az, bz) + WATER_CURRENT_REACH) / CELL); z++) {
-        for (let x = Math.floor((Math.min(ax, bx) - WATER_CURRENT_REACH) / CELL);
-          x <= Math.floor((Math.max(ax, bx) + WATER_CURRENT_REACH) / CELL); x++) {
+      const segment = {
+        ax,
+        az,
+        dx,
+        dz,
+        length2: length * length,
+        vx: (speed * dx) / length,
+        vz: (speed * dz) / length,
+      };
+      for (
+        let z = Math.floor((Math.min(az, bz) - WATER_CURRENT_REACH) / CELL);
+        z <= Math.floor((Math.max(az, bz) + WATER_CURRENT_REACH) / CELL);
+        z++
+      ) {
+        for (
+          let x = Math.floor((Math.min(ax, bx) - WATER_CURRENT_REACH) / CELL);
+          x <= Math.floor((Math.max(ax, bx) + WATER_CURRENT_REACH) / CELL);
+          x++
+        ) {
           const cell = key(x, z);
           if (!cells.has(cell)) cells.set(cell, []);
           cells.get(cell).push(segment);
@@ -35,11 +53,13 @@ export function mapWaterCurrent(world, area, x, z, shore, out) {
   if (!(area >= 0)) return;
   const segments = world.waterCurrents?.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
   if (!segments) return;
-  let nearest, distance2 = WATER_CURRENT_REACH ** 2;
+  let nearest,
+    distance2 = WATER_CURRENT_REACH ** 2;
   for (const s of segments) {
     const along = ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.length2;
     const t = Math.max(0, Math.min(1, along));
-    const sx = s.ax + s.dx * t, sz = s.az + s.dz * t;
+    const sx = s.ax + s.dx * t,
+      sz = s.az + s.dz * t;
     const d2 = (x - sx) ** 2 + (z - sz) ** 2;
     // Blízká osa za hrází patří jinému polygonu a nemá rozhýbat rybník.
     if (d2 >= distance2 || !world.landContains(area, sx, sz)) continue;

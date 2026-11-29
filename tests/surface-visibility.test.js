@@ -4,7 +4,9 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, PerspectiveCamera } from 
 import { trimSurfaceToCamera } from '../src/world/surface-visibility.js';
 
 test('povrch při otáčení kamery zachová pořadí viditelných trojúhelníků a vrátí skryté bloky', () => {
-  const geometry = new BufferGeometry(), positions = [], indices = [];
+  const geometry = new BufferGeometry(),
+    positions = [],
+    indices = [];
   for (const x of [-10, 50, 10]) {
     const start = positions.length / 3;
     positions.push(x - 1, 0, -20, x, 1, -20, x + 1, 0, -20);
@@ -12,7 +14,8 @@ test('povrch při otáčení kamery zachová pořadí viditelných trojúhelník
   }
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
-  const mesh = new Mesh(geometry), camera = new PerspectiveCamera(80, 1, 0.1, 100);
+  const mesh = new Mesh(geometry),
+    camera = new PerspectiveCamera(80, 1, 0.1, 100);
   trimSurfaceToCamera(mesh);
   function visible(x) {
     camera.position.x = x;

@@ -1,13 +1,20 @@
-import { effectsRandom } from '../game/random.js';
 // Všechny efekty používají společné místo v jedné instancované geometrii.
-import { Color, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry,
-  Mesh, MeshBasicNodeMaterial, OctahedronGeometry } from 'three/webgpu';
+import { effectsRandom } from '../game/random.js';
+import {
+  Color,
+  DynamicDrawUsage,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  MeshBasicNodeMaterial,
+  OctahedronGeometry,
+} from 'three/webgpu';
 import { Fn, attribute, instanceIndex, instancedArray, positionGeometry, uniform, vec3, vec4 } from 'three/tsl';
 
 const effects = {
   sparks: { color: 0xffbc43, gravity: -10, size: 0.055, time: 0.45, spread: 4.0 },
   glass: { color: 0x9bdde9, gravity: -9.8, size: 0.09, time: 0.75, spread: 3.0 },
-  dust: { color: 0xbaaa91, drift: 0.60, gravity: 0.2, size: 0.23, time: 0.9, spread: 1.4 },
+  dust: { color: 0xbaaa91, drift: 0.6, gravity: 0.2, size: 0.23, time: 0.9, spread: 1.4 },
   spray: { color: 0xc2dce2, drift: 0.16, gravity: -7, size: 0.075, time: 0.68, spread: 1.7 },
   smoke: { color: 0x5d6063, gravity: 0.5, size: 0.21, time: 1.55, spread: 0.55 },
 };
@@ -46,7 +53,9 @@ export class Particles {
       this.output = instancedArray(capacity, 'vec4');
       this.clock = uniform(0);
       this.compute = Fn(() => {
-        const s = start.element(instanceIndex), v = speed.element(instanceIndex), p = shape.element(instanceIndex);
+        const s = start.element(instanceIndex),
+          v = speed.element(instanceIndex),
+          p = shape.element(instanceIndex);
         const age = this.clock.sub(s.w).max(0);
         const radius = p.x.mul(p.y.sub(age).div(p.y.max(0.001)).clamp(0, 1));
         const center = s.xyz.add(v.xyz.mul(age)).add(vec3(p.z, v.w.mul(0.5), p.z.mul(0.25)).mul(age.pow2()));
@@ -68,14 +77,24 @@ export class Particles {
 
   emit(kind, x, y, z, count) {
     if (!this.enabled) return;
-    const limit = Math.min(this.capacity, this.limit()), effect = effects[kind], color = colors[kind];
+    const limit = Math.min(this.capacity, this.limit()),
+      effect = effects[kind],
+      color = colors[kind];
     if (!limit || !effect) return;
     for (let n = 0; n < Math.min(count, limit); n++) {
-      const index = this.cursor++ % limit, i = index * 4;
+      const index = this.cursor++ % limit,
+        i = index * 4;
       const life = effect.time * (0.75 + effectsRandom() * 0.5);
       this.origin.set([x, y, z, this.time], i);
-      this.velocity.set([(effectsRandom() - 0.5) * effect.spread * 2,
-        (0.3 + effectsRandom()) * effect.spread, (effectsRandom() - 0.5) * effect.spread * 2, effect.gravity], i);
+      this.velocity.set(
+        [
+          (effectsRandom() - 0.5) * effect.spread * 2,
+          (0.3 + effectsRandom()) * effect.spread,
+          (effectsRandom() - 0.5) * effect.spread * 2,
+          effect.gravity,
+        ],
+        i,
+      );
       this.shape.set([effect.size * (0.7 + effectsRandom() * 0.6), life, effect.drift ?? 0, 0], i);
       this.tint.setXYZ(index, color.r, color.g, color.b);
       this.last = Math.max(this.last, this.time + life);
@@ -93,16 +112,18 @@ export class Particles {
     for (let k = 0; k < cars.length && left > 0; k++) {
       const car = cars[(this.firstCar + k) % cars.length];
       const speed = Math.abs(car.speed);
-      if (car.air || speed < 2.5 || (car.x-focus.x)**2 + (car.z-focus.z)**2 > 75**2) continue;
-      const dx = Math.sin(car.yaw), dz = Math.cos(car.yaw);
+      if (car.air || speed < 2.5 || (car.x - focus.x) ** 2 + (car.z - focus.z) ** 2 > 75 ** 2) continue;
+      const dx = Math.sin(car.yaw),
+        dz = Math.cos(car.yaw);
       const rear = car.type.len * 0.32;
       for (const sign of [-1, 1]) {
         const lateral = car.type.wid * 0.41 * sign;
-        const x = car.x - dx*rear + dz*lateral, z = car.z - dz*rear - dx*lateral;
+        const x = car.x - dx * rear + dz * lateral,
+          z = car.z - dz * rear - dx * lateral;
         const kind = this.wheelSurface(x, z, car.y);
         if (!kind || left <= 0) continue;
-        const count = Math.min(left, 3, Math.max(1, Math.round(speed*elapsed)));
-        this.emit(kind, x, car.y+0.09, z, count);
+        const count = Math.min(left, 3, Math.max(1, Math.round(speed * elapsed)));
+        this.emit(kind, x, car.y + 0.09, z, count);
         left -= count;
       }
     }
@@ -116,8 +137,13 @@ export class Particles {
       for (const car of cars) {
         if (car.health >= 20 || Math.hypot(car.x - focus.x, car.z - focus.z) > 90) continue;
         const hood = car.type.len * 0.32;
-        this.emit('smoke', car.x + Math.sin(car.yaw) * hood, car.y + car.type.h * 0.72,
-          car.z + Math.cos(car.yaw) * hood, 2);
+        this.emit(
+          'smoke',
+          car.x + Math.sin(car.yaw) * hood,
+          car.y + car.type.h * 0.72,
+          car.z + Math.cos(car.yaw) * hood,
+          2,
+        );
       }
     }
     if (this.enabled && waterDetail && this.wheelSurface) this.wheelTrails(dt, cars, focus);
@@ -141,12 +167,18 @@ export class Particles {
       return;
     }
     for (let i = 0; i < count; i++) {
-      const j = i * 4, age = this.time - this.origin[j + 3], life = this.shape[j + 1];
+      const j = i * 4,
+        age = this.time - this.origin[j + 3],
+        life = this.shape[j + 1];
       const radius = life > age ? this.shape[j] * (1 - age / life) : 0;
       const drift = this.shape[j + 2] * age * age;
-      this.state.setXYZW(i, this.origin[j] + this.velocity[j] * age + drift,
+      this.state.setXYZW(
+        i,
+        this.origin[j] + this.velocity[j] * age + drift,
         this.origin[j + 1] + this.velocity[j + 1] * age + 0.5 * this.velocity[j + 3] * age * age,
-        this.origin[j + 2] + this.velocity[j + 2] * age + drift * 0.25, radius);
+        this.origin[j + 2] + this.velocity[j + 2] * age + drift * 0.25,
+        radius,
+      );
     }
     this.state.needsUpdate = true;
   }

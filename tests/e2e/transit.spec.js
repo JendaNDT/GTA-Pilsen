@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { action, approach, boot } from './transit-steps.js';
 
 test('E08 – přestup z tramvaje na autobus po skutečné jízdě a výstupu', async ({ page }, info) => {
-  test.setTimeout(Math.max(test.info().timeout,150_000));
+  test.setTimeout(Math.max(test.info().timeout, 150_000));
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await boot(page);
@@ -11,7 +11,9 @@ test('E08 – přestup z tramvaje na autobus po skutečné jízdě a výstupu', 
   await action(page);
   await expect(page.locator('#vehname')).toContainText('tramvaj 4');
   const ride = await page.evaluate(() => {
-    const g = window.__game, v = g.ride, start = v.s;
+    const g = window.__game,
+      v = g.ride,
+      start = v.s;
     let moving = false;
     for (let tick = 0; tick < 3000 && (v.s <= start + 10 || !v.canAlight || v.doorFraction < 0.85); tick++) {
       window.__advanceTransit();
@@ -33,9 +35,10 @@ test('E08 – přestup z tramvaje na autobus po skutečné jízdě a výstupu', 
   await expect(platform).toBeVisible();
   await platform.click();
   await expect(page.locator('#map-name')).toHaveText('Náměstí Republiky · stanoviště 4');
-  await page.getByRole('button',{ name:'Navigovat sem' }).click();
+  await page.getByRole('button', { name: 'Navigovat sem' }).click();
   const transfer = await page.evaluate(() => {
-    const g = window.__game, table = g.transit.timetable;
+    const g = window.__game,
+      table = g.transit.timetable;
     const station = table.stops.findIndex(([name, , , code]) => name === 'Náměstí Republiky' && code === '54717/4');
     const [, x, z] = table.stops[station];
     const waypoint = g.jobs.waypoint;
@@ -53,8 +56,14 @@ test('E08 – přestup z tramvaje na autobus po skutečné jízdě a výstupu', 
     let bus;
     while (g.clock.now < expectedArrival) {
       window.__advanceTransit();
-      bus = g.transit.vehicles.find((v) => v.route.type === 'bus' && v.visible && v.canBoard
-        && v.event.trip.stops[v.stopIndex].stop === station && v.doorFraction >= 0.85);
+      bus = g.transit.vehicles.find(
+        (v) =>
+          v.route.type === 'bus' &&
+          v.visible &&
+          v.canBoard &&
+          v.event.trip.stops[v.stopIndex].stop === station &&
+          v.doorFraction >= 0.85,
+      );
       if (bus) break;
     }
     if (!bus) return { distance, walked, found: false };
@@ -64,15 +73,25 @@ test('E08 – přestup z tramvaje na autobus po skutečné jízdě a výstupu', 
     g.promptTimer = 0;
     window.__step(1 / 60);
     const display = bus.display?.map.image;
-    return { found: true, id: bus.event.trip.id, ref: bus.route.ref, distance, walked, exact: waypoint.x === x && waypoint.z === z,
-      boarding: liveBoard.rows.some((row) => row.ref === bus.route.ref && row.boarding), display: display?.width,
-      boardable: g.transit.boardable(door.x, door.z, bus.y) === bus };
+    return {
+      found: true,
+      id: bus.event.trip.id,
+      ref: bus.route.ref,
+      distance,
+      walked,
+      exact: waypoint.x === x && waypoint.z === z,
+      boarding: liveBoard.rows.some((row) => row.ref === bus.route.ref && row.boarding),
+      display: display?.width,
+      boardable: g.transit.boardable(door.x, door.z, bus.y) === bus,
+    };
   });
   await info.attach('návaznost na stanovišti 4', { body: JSON.stringify(transfer), contentType: 'application/json' });
   expect(transfer.found).toBe(true);
   expect(transfer.id).toBe('688856');
   expect(transfer.distance).toBeLessThan(90);
-  expect(transfer.exact && transfer.walked && transfer.boarding && transfer.boardable, JSON.stringify(transfer)).toBe(true);
+  expect(transfer.exact && transfer.walked && transfer.boarding && transfer.boardable, JSON.stringify(transfer)).toBe(
+    true,
+  );
   expect(transfer.display).toBe(512);
   await action(page);
   await expect(page.locator('#vehname')).toContainText(`autobus ${transfer.ref}`);
@@ -80,21 +99,22 @@ test('E08 – přestup z tramvaje na autobus po skutečné jízdě a výstupu', 
   expect(errors).toEqual([]);
 });
 
-test('E08 – trolejbus 49, výstup v zastávce a použití jízdního řádu', {tag:'@webgpu'}, async ({ page }) => {
+test('E08 – trolejbus 49, výstup v zastávce a použití jízdního řádu', { tag: '@webgpu' }, async ({ page }) => {
   await boot(page);
   await page.evaluate(async () => {
     const g = window.__game;
     g.player.place(710, 341);
-    while (![...g.chunks.heritage.streetSections.keys()].some(key => key.startsWith('nadrazi/'))) {
+    while (![...g.chunks.heritage.streetSections.keys()].some((key) => key.startsWith('nadrazi/'))) {
       g.chunks.update(710, 341, 340, 40, g.player.y);
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 10));
     }
   });
   expect(await approach(page, '692183', 'Hlavní nádraží')).toEqual({ ref: '49', doorOpen: true, boardable: true });
   await action(page);
   await expect(page.locator('#vehname')).toContainText('trolejbus 49 → Areál FN');
   const left = await page.evaluate(() => {
-    const g = window.__game, v = g.ride;
+    const g = window.__game,
+      v = g.ride;
     for (let tick = 0; tick < 340 && v.v < 2; tick++) window.__advanceTransit();
     window.__step(0);
     return { moving: v.v >= 2, open: v.canAlight };
@@ -103,7 +123,8 @@ test('E08 – trolejbus 49, výstup v zastávce a použití jízdního řádu', 
   await action(page);
   expect(await page.evaluate(() => window.__game.mode)).toBe('transit');
   const stop = await page.evaluate(() => {
-    const g = window.__game, v = g.ride;
+    const g = window.__game,
+      v = g.ride;
     for (let tick = 0; tick < 2200 && (!v.canAlight || v.doorFraction < 0.85); tick++) window.__advanceTransit();
     g.promptTimer = 0;
     window.__step(0);
@@ -116,9 +137,13 @@ test('E08 – trolejbus 49, výstup v zastávce a použití jízdního řádu', 
 });
 
 test('E08 – víkendový noční autobus N12 s výstupem před hranicí mapy', async ({ page }, info) => {
-  test.setTimeout(Math.max(test.info().timeout,110_000));
+  test.setTimeout(Math.max(test.info().timeout, 110_000));
   await boot(page);
-  expect(await approach(page, '689753', 'Mrakodrap', '2026-11-14')).toEqual({ ref: 'N12', doorOpen: true, boardable: true });
+  expect(await approach(page, '689753', 'Mrakodrap', '2026-11-14')).toEqual({
+    ref: 'N12',
+    doorOpen: true,
+    boardable: true,
+  });
   await expect(page.locator('#stop-departures')).toContainText('Stod');
   await expect(page.locator('#stop-departures')).toContainText('Na mapě do Líně');
   await action(page);
@@ -126,7 +151,10 @@ test('E08 – víkendový noční autobus N12 s výstupem před hranicí mapy', 
 
   // Přesun zkušebního vozu i hodin těsně před konečnou v Líních.
   const edge = await page.evaluate(() => {
-    const g = window.__game, v = g.ride, trip = v.event.trip, route = v.route;
+    const g = window.__game,
+      v = g.ride,
+      trip = v.event.trip,
+      route = v.route;
     v.stopIndex = trip.stops.length - 1;
     const arrival = trip.times[v.stopIndex * 2];
     g.clock.setTime(v.event.start - trip.start + (arrival >= 0 ? arrival : -arrival - 1) - 5);
@@ -148,10 +176,17 @@ test('E08 – víkendový noční autobus N12 s výstupem před hranicí mapy', 
   expect(edge.end).toBe('Líně');
   await expect(page.locator('#prompt')).toContainText('poslední zastávka na mapě');
   const after = await page.evaluate(() => {
-    const g = window.__game, v = g.ride, last = v.s;
+    const g = window.__game,
+      v = g.ride,
+      last = v.s;
     for (let tick = 0; tick < 1200 && g.transit.active.has(v.event.key); tick++) window.__advanceTransit();
-    return { mode: g.mode, exited: !g.transit.active.has(v.event.key), endTravel: v.s - last,
-      insideMap: g.world.inBounds(g.player.x, g.player.z, 0), separation: Math.abs(g.player.x - v.x) };
+    return {
+      mode: g.mode,
+      exited: !g.transit.active.has(v.event.key),
+      endTravel: v.s - last,
+      insideMap: g.world.inBounds(g.player.x, g.player.z, 0),
+      separation: Math.abs(g.player.x - v.x),
+    };
   });
   await info.attach('hraniční výstup v Líních', { body: JSON.stringify(after), contentType: 'application/json' });
   expect(after.mode).toBe('foot');

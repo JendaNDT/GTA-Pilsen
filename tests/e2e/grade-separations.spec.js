@@ -10,29 +10,49 @@ test('v Bolevci i u Wenzigovy drží auto správnou úroveň křížení', async
 
   const result = await page.evaluate(() => {
     window.__freeze(true);
-    const game = window.__game, world = game.world, car = game.player.lastCar;
+    const game = window.__game,
+      world = game.world,
+      car = game.player.lastCar;
     game._enterCar(car);
     for (const other of [...game.vehicles.cars]) if (other !== car) game.vehicles.remove(other);
 
     function drive({ x, z, road, bridgeKind, upper, lead, tail }) {
-      const point = world.nearestRoad(x, z, 4, 13, 0, {},
-        upper ? world.deckAt(x, z, Infinity, bridgeKind) : world.heightAt(x, z), true);
+      const point = world.nearestRoad(
+        x,
+        z,
+        4,
+        13,
+        0,
+        {},
+        upper ? world.deckAt(x, z, Infinity, bridgeKind) : world.heightAt(x, z),
+        true,
+      );
       const start = [point.x - lead * point.dx, point.z - lead * point.dz];
       const yaw = Math.atan2(point.dx, point.dz);
       const deck = world.deckAt(x, z, Infinity, bridgeKind);
       car.place(...start, yaw, upper ? Infinity : world.heightAt(...start));
-      let closest = Infinity, height, largestStep = 0;
+      let closest = Infinity,
+        height,
+        largestStep = 0;
       for (let tick = 0; tick < 900; tick++) {
         const previousY = car.y;
         game.vehicles.stepDynamic(car, 1 / 60, car.speed < 5 ? 0.38 : 0, 0, false);
         largestStep = Math.max(largestStep, Math.abs(car.y - previousY));
         const distance = Math.hypot(car.x - x, car.z - z);
-        if (distance < closest) { closest = distance; height = car.y; }
+        if (distance < closest) {
+          closest = distance;
+          height = car.y;
+        }
         if ((car.x - x) * point.dx + (car.z - z) * point.dz > tail) break;
       }
-      return { road: world.roadNames[world.r.name[point.road]], expectedRoad: road,
-        closest, largestStep, deckGap: deck - height,
-        progress: (car.x - x) * point.dx + (car.z - z) * point.dz };
+      return {
+        road: world.roadNames[world.r.name[point.road]],
+        expectedRoad: road,
+        closest,
+        largestStep,
+        deckGap: deck - height,
+        progress: (car.x - x) * point.dx + (car.z - z) * point.dz,
+      };
     }
 
     const passes = [
@@ -63,12 +83,15 @@ test('D5 navazuje u Šlovic a má volný prostor pod mosty v Černicích, Ejpovi
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   const result = await page.evaluate(() => {
     window.__freeze(true);
-    const game = window.__game, world = game.world, car = game.player.lastCar;
+    const game = window.__game,
+      world = game.world,
+      car = game.player.lastCar;
     game._enterCar(car);
     for (const other of [...game.vehicles.cars]) if (other !== car) game.vehicles.remove(other);
 
     function approachGrade(from, to) {
-      let previousY, maxGrade = 0;
+      let previousY,
+        maxGrade = 0;
       for (let distance = -24; distance <= 32; distance++) {
         const edge = distance < 0 ? from : to;
         const d = distance < 0 ? world.eLen[from] + distance : distance;
@@ -84,10 +107,12 @@ test('D5 navazuje u Šlovic a má volný prostor pod mosty v Černicích, Ejpovi
     const [portal] = [...world.trackUnderpasses.values()].flat();
     const [x, z, endX, endZ, , clearance] = portal;
     const length = Math.hypot(endX - x, endZ - z);
-    const dx = (endX - x) / length, dz = (endZ - z) / length;
+    const dx = (endX - x) / length,
+      dz = (endZ - z) / length;
     const start = [x - dx * 8, z - dz * 8];
     car.place(...start, Math.atan2(dx, dz), world.heightAt(...start));
-    let travelled = 0, airTicks = 0;
+    let travelled = 0,
+      airTicks = 0;
     for (let tick = 0; tick < 1300 && travelled < length + 5; tick++) {
       game.vehicles.stepDynamic(car, 1 / 60, car.speed < 5 ? 0.38 : 0, 0, false);
       travelled = (car.x - x) * dx + (car.z - z) * dz;
@@ -98,10 +123,13 @@ test('D5 navazuje u Šlovic a má volný prostor pod mosty v Černicích, Ejpovi
     }
     return {
       grades: [approachGrade(8011, 8012), approachGrade(27406, 8010)],
-      cernice: [deckGap(4261.28, 4545.70), deckGap(4273.03, 4550.68)],
+      cernice: [deckGap(4261.28, 4545.7), deckGap(4273.03, 4550.68)],
       ejpovice: [deckGap(9496.03, 1290.33), deckGap(9485.69, 1282.94)],
       litice: [deckGap(-1152.25, 6925.86), deckGap(-1145.4, 6948.32)],
-      clearance, airTicks, beyondPortal: travelled - length, health: car.health,
+      clearance,
+      airTicks,
+      beyondPortal: travelled - length,
+      health: car.health,
     };
   });
 

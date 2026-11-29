@@ -11,7 +11,7 @@ export function initMapSearch(world, selectPlace, stops, sites, focus) {
     .filter(([x, z]) => x >= world.playMinX && x <= world.playMaxX && z >= world.playMinZ && z <= world.playMaxZ)
     .map(([x, z, name]) => ({ x, z, name, key: normalize(name) }));
   for (const site of sites) {
-    if (site.activity || site.bike || !places.some(place => place.name === site.name)) {
+    if (site.activity || site.bike || !places.some((place) => place.name === site.name)) {
       places.push({ ...site, key: normalize(site.name), aliasKeys: site.aliases?.map(normalize) });
     }
   }
@@ -27,19 +27,27 @@ export function initMapSearch(world, selectPlace, stops, sites, focus) {
     const words = query.split(' ');
     if (bikeKeys.has(query)) {
       const { x, z } = focus();
-      const distance = place => (place.x - x) ** 2 + (place.z - z) ** 2;
-      return places.filter(place => place.bike).sort((a, b) => distance(a) - distance(b)).slice(0, 6);
+      const distance = (place) => (place.x - x) ** 2 + (place.z - z) ** 2;
+      return places
+        .filter((place) => place.bike)
+        .sort((a, b) => distance(a) - distance(b))
+        .slice(0, 6);
     }
-    return places.filter(place => {
-      if (place.police) return words.every(word => ('sluzebna ' + place.key).includes(word));
-      if (place.bike) return words.every(word => `${place.key} ${place.aliasKeys.join(' ')}`.includes(word));
-      return place.key.includes(query) || place.aliasKeys?.some(alias => alias.includes(query));
-    })
-      .sort((a, b) => Number(b.key === query || b.aliasKeys?.includes(query) || false)
-        - Number(a.key === query || a.aliasKeys?.includes(query) || false)
-        || Number(b.key.startsWith(query)) - Number(a.key.startsWith(query))
-        || Number(Boolean(a.stop)) - Number(Boolean(b.stop))
-        || (a.title ?? a.name).localeCompare(b.title ?? b.name, 'cs', { numeric: true })).slice(0, 6);
+    return places
+      .filter((place) => {
+        if (place.police) return words.every((word) => ('sluzebna ' + place.key).includes(word));
+        if (place.bike) return words.every((word) => `${place.key} ${place.aliasKeys.join(' ')}`.includes(word));
+        return place.key.includes(query) || place.aliasKeys?.some((alias) => alias.includes(query));
+      })
+      .sort(
+        (a, b) =>
+          Number(b.key === query || b.aliasKeys?.includes(query) || false) -
+            Number(a.key === query || a.aliasKeys?.includes(query) || false) ||
+          Number(b.key.startsWith(query)) - Number(a.key.startsWith(query)) ||
+          Number(Boolean(a.stop)) - Number(Boolean(b.stop)) ||
+          (a.title ?? a.name).localeCompare(b.title ?? b.name, 'cs', { numeric: true }),
+      )
+      .slice(0, 6);
   };
   const choose = (place) => {
     input.value = '';
@@ -61,7 +69,8 @@ export function initMapSearch(world, selectPlace, stops, sites, focus) {
     for (const place of matches()) {
       const item = document.createElement('li');
       const button = document.createElement('button');
-      button.type = 'button'; button.textContent = place.title ?? place.name;
+      button.type = 'button';
+      button.textContent = place.title ?? place.name;
       button.addEventListener('click', () => choose(place));
       item.append(button);
       list.append(item);

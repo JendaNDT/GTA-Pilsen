@@ -10,15 +10,16 @@ function runScenario(particles) {
   const game = window.__game;
   const starter = game.player.lastCar;
   const dt = 1 / 60;
-  const millimetres = value => Math.round(value * 1000) || 0;
-  const position = object => [object.x, object.y, object.z].map(millimetres);
+  const millimetres = (value) => Math.round(value * 1000) || 0;
+  const position = (object) => [object.x, object.y, object.z].map(millimetres);
   const snapshots = [];
 
   game.fullscreenEnabled = false;
   game.particles.enabled = particles;
   window.__play();
   window.__freeze(true);
-  const alongX = Math.sin(starter.yaw), alongZ = Math.cos(starter.yaw);
+  const alongX = Math.sin(starter.yaw),
+    alongZ = Math.cos(starter.yaw);
   // Začni na stejné straně ulice jako vůz, před pevně dlouhou chůzí k jeho dveřím.
   game.player.place(starter.x + alongZ * 2 - alongX * 15.5, starter.z - alongX * 2 - alongZ * 15.5);
   game.camYaw = starter.yaw;
@@ -34,12 +35,19 @@ function runScenario(particles) {
       player: { position: position(game.player), mode: game.mode, money: game.money },
       car: position(starter),
       // Správce aut přidává vozidla na konec a při odebrání pořadí ostatních zachovává.
-      traffic: game.vehicles.cars.filter(car => car.mode === 'ai').slice(0, 20).map(car => ({
-        position: position(car), speed: millimetres(car.speed),
-      })),
-      transit: game.transit.vehicles.filter(vehicle => vehicle.visible).map(vehicle => ({
-        trip: vehicle.event.trip.id, position: position(vehicle),
-      })),
+      traffic: game.vehicles.cars
+        .filter((car) => car.mode === 'ai')
+        .slice(0, 20)
+        .map((car) => ({
+          position: position(car),
+          speed: millimetres(car.speed),
+        })),
+      transit: game.transit.vehicles
+        .filter((vehicle) => vehicle.visible)
+        .map((vehicle) => ({
+          trip: vehicle.event.trip.id,
+          position: position(vehicle),
+        })),
       pedestrians: game.peds.peds.length,
     };
   }

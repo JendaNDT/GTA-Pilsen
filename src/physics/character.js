@@ -29,7 +29,8 @@ export class WalkingCharacter {
     this.filters = [
       new Jolt.DefaultBroadPhaseLayerFilter(engine.GetObjectVsBroadPhaseLayerFilter(), layers.CHARACTER),
       new Jolt.DefaultObjectLayerFilter(engine.GetObjectLayerPairFilter(), layers.CHARACTER),
-      new Jolt.BodyFilter(), new Jolt.ShapeFilter(),
+      new Jolt.BodyFilter(),
+      new Jolt.ShapeFilter(),
     ];
     this.allocator = engine.GetTempAllocator();
   }
@@ -57,7 +58,10 @@ export class WalkingCharacter {
       }
     }
     if (player.swimming) {
-      vertical = Math.max(-2, Math.min(2, ((player.water?.level ?? player.world.heightAt(player.x, player.z)) - player.y) * 8));
+      vertical = Math.max(
+        -2,
+        Math.min(2, ((player.water?.level ?? player.world.heightAt(player.x, player.z)) - player.y) * 8),
+      );
     }
     this.settings.mStickToFloorStepDown.Set(0, player.swimming ? 0 : -0.35, 0);
     velocity.Set(player.vx, vertical, player.vz);
@@ -66,7 +70,10 @@ export class WalkingCharacter {
     let stepHeight = curbHeight;
     for (let i = 0; i < contacts.size(); i++) {
       const hit = contacts.at(i);
-      if (hit.mUserData === layers.RAILING || hit.mUserData === layers.FOOT_RAIL) { stepHeight = 0; break; }
+      if (hit.mUserData === layers.RAILING || hit.mUserData === layers.FOOT_RAIL) {
+        stepHeight = 0;
+        break;
+      }
     }
     this.settings.mWalkStairsStepUp.Set(0, stepHeight, 0);
     character.ExtendedUpdate(dt, physics.system.GetGravity(), this.settings, ...this.filters, this.allocator);

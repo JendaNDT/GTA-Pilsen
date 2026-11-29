@@ -3,7 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { createRandom, effectsRandom, getRandomSeed, parseSeed, randomDebug, simulationRandom } from '../src/game/random.js';
+import {
+  createRandom,
+  effectsRandom,
+  getRandomSeed,
+  parseSeed,
+  randomDebug,
+  simulationRandom,
+} from '../src/game/random.js';
 
 const samples = (random) => Array.from({ length: 5 }, random);
 
@@ -12,7 +19,7 @@ test('stejné semínko dává posloupnost dosavadního generátoru', () => {
   const second = createRandom(1);
   assert.deepEqual(
     [first.simulationRandom(), first.simulationRandom(), first.simulationRandom()],
-    [1015568748, 1586005467, 2165703038].map(value => value / 2 ** 32),
+    [1015568748, 1586005467, 2165703038].map((value) => value / 2 ** 32),
   );
   first.reseed(1);
   assert.deepEqual(samples(first.simulationRandom), samples(second.simulationRandom));
@@ -29,7 +36,8 @@ test('různá semínka dávají různé posloupnosti', () => {
 test('odběr náhody pro efekty nemění simulaci a naopak', () => {
   const reference = createRandom(12);
   const mixed = createRandom(12);
-  const simulation = [], effects = [];
+  const simulation = [],
+    effects = [];
   for (let i = 0; i < 5; i++) {
     effects.push(mixed.effectsRandom());
     simulation.push(mixed.simulationRandom());
@@ -65,9 +73,9 @@ test('ladicí náhrada mění jen simulaci a obnova naváže na původní poslou
 function randomUses(directory, search) {
   const source = fileURLToPath(new URL(`../${directory}/`, import.meta.url));
   return readdirSync(source, { recursive: true })
-    .filter(file => /\.m?js$/.test(file))
-    .filter(file => search.test(readFileSync(join(source, file), 'utf8')))
-    .map(file => join(directory, file));
+    .filter((file) => /\.m?js$/.test(file))
+    .filter((file) => search.test(readFileSync(join(source, file), 'utf8')))
+    .map((file) => join(directory, file));
 }
 
 test('herní moduly nepoužívají společný generátor prohlížeče', () => {
@@ -76,6 +84,6 @@ test('herní moduly nepoužívají společný generátor prohlížeče', () => {
 
 test('testy a nástroje nemění společný generátor prohlížeče', () => {
   const assignment = /\bMath\s*\.\s*random\s*=(?!=)/;
-  const offenders = ['tests', 'tools'].flatMap(directory => randomUses(directory, assignment));
+  const offenders = ['tests', 'tools'].flatMap((directory) => randomUses(directory, assignment));
   assert.deepEqual(offenders, []);
 });

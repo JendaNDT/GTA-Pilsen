@@ -1,3 +1,131 @@
+# E87 · Úklid kódu a pravidla stylu
+
+Větev `etapa/E87` navazuje na opravu Americké `c5090f9` a otisk simulace E86.
+V kroku 1 přibyl nástroj pro měření kódu a výchozí výpis z revize auditu `3d79342`.
+Výpis se při opakování shodoval po bajtech. Potvrdil 32 funkcí delších než
+100 řádků a 27 funkcí s více než 50 rozhodovacími větvemi.
+[Zadání](E87.md) · [Srovnání s auditem a postup měření](../E87/mereni-kodu.md)
+
+Prošlo čisté nainstalování závislostí, 461 zkoušek JavaScriptu, produkční
+sestavení a 34 zkoušek Pythonu s jednou přeskočenou. Minutový otisk simulace
+a čitelnost nabídek včetně O hře prošly ve WebGL 2 i WebGPU.
+
+Krok 2 umožňuje načíst nastavení přímo v Node. Nástroj metrik našel po úpravě
+0 rychlých zkoušek s přepisem `globalThis.matchMedia` oproti původním 25.
+Zkoušky závislé na konkrétní adrese použijí společnou přípravu parametru.
+Všech 461 rychlých zkoušek i produkční sestavení prošly.
+Prošlo i 16 zkoušek v Chromiu ve WebGL 2 a WebGPU, včetně minutového otisku,
+dotykového ovládání a uložení předvolby. Před úpravou a po ní vyšlo shodně šest
+kontrol konfigurace ve WebGL 2. Pokryly počítač, emulovaný telefon a tablet,
+starší uloženou hru, uloženou automatiku a přednost hodnot z adresy.
+
+Krok 3 přidal společné funkce `clamp`, `clamp01` a `escapeHtml` do `src/util/`.
+Čtyři nové zkoušky pokrývají číselné meze, převod hodnoty na text a ošetření
+pěti zvláštních znaků HTML. Prošlo všech 465 zkoušek JavaScriptu. Všech
+835 souborů produkčního sestavení se shoduje po bajtech s krokem 2.
+
+První skupina kroku 4 převedla mapu, počasí, vodu, cyklistickou síť, postavy,
+fasády a trénink kulečníku na společnou funkci. Malé oblasti na mapě mají
+ověřený stejný strop přiblížení při zvětšování i změně velikosti okna.
+Prošlo 466 zkoušek JavaScriptu, produkční sestavení a šest zkoušek v Chromiu.
+Otisk simulace odpovídal referenci ve WebGL 2 i WebGPU.
+
+Druhá skupina převedla vozidla, pohyb hráče, kameru, řízení provozu a směny MHD.
+V herním kódu zůstala jedna definice `clamp` a jedna `clamp01`. Porovnání řízení
+vozidel před a po úpravě dalo shodný výsledek pro všech 500 zkoušených kombinací.
+Prošlo všech 466 zkoušek JavaScriptu, produkční sestavení a všech 18 závěrečných
+zkoušek v Chromiu. Minutový otisk odpovídal původní referenci ve WebGL 2 i WebGPU.
+V obou režimech prošla i zkouška přednosti linky 20 při odbočení z Americké.
+
+Krok 5 sjednotil ošetření textu v pokynech k zakázkám, směnám MHD a aktivitám
+i v nápovědě u tlačítka F. Nová zkouška v původní verzi ukázala, že prohlížeč
+vyložil část názvu zastávky v lomených závorkách jako značku HTML. Po úpravě
+je při nástupu i výstupu vidět celý název. Samostatná zkouška pokrývá také
+číslo linky, název zastávky a stanoviště ve směně. Měření kódu teď eviduje
+jednu funkci pro ošetření textu v HTML. Prošlo všech 467 zkoušek JavaScriptu
+a produkční sestavení. Ve WebGL 2 a WebGPU prošlo celkem 20 zkoušek, včetně
+minutového otisku, celého rozvozu s přestupem a celé směny tramvaje.
+
+Krok 6 přidal `npm run lint` do pracovního postupu i do kontroly `rychle` na
+GitHubu. ESLint rozlišuje prohlížeč a Node a kontroluje herní kód, testy
+i nástroje. Odstraněno bylo devět nepoužitých proměnných, včetně dvou ve
+vývozním nástroji Godotu. Zkouška záměrně chybného vstupu ověřila hlášení
+nepoužité i neznámé proměnné. Prošlo čisté nainstalování závislostí, kontrola
+kódu, všech 467 zkoušek JavaScriptu a produkční sestavení. V Pythonu prošlo
+34 zkoušek a jedna se přeskočila. Prošlo také 16 zkoušek v Chromiu ve WebGL 2
+a WebGPU, včetně minutového otisku a čitelnosti nabídky O hře. Měřicí nástroj
+ve WebGPU rozbil všech deset zkušebních lamp.
+
+Použitý ESLint 9.39.5 prošel i na nejnižší podporované verzi řady Node.js 22
+(22.12.0). ESLint 10 v této řadě vyžaduje nejméně 22.13.0 a řada 9 už je mimo
+podporu. [Požadavky ESLintu 10](https://eslint.org/docs/latest/use/migrate-to-10.0.0) ·
+[Přehled podpory verzí](https://eslint.org/version-support/)
+
+Krok 7 sjednotil zápis 444 souborů pomocí Prettieru 3.10.1. Příkaz
+`npm run format` upraví zdroje, testy a nástroje. Příkaz `npm run format:check`
+ověří zápis i při každém spuštění rychlých kontrol na GitHubu. Mapová data,
+referenční JSON a SVG jsou z formátování vyloučené.
+
+Při srovnání se stejnou konfigurací měl hlavní soubor JavaScriptu před úpravou
+SHA-256 `74b0d322885ed402209607b5c33e06400397d8f378021e706912b80ac7ccb6a1`
+a po úpravě `5208aa902e8cebd57dc9feb2a4b416d62c4cb0bf127be8c624788f001ce56eb7`.
+Liší se v něm jen jméno odkazovaného souboru fyziky. Ve stylu velké mapy přibyla
+po čárce v každém ze čtyř výrazů pro odsazení okrajů jedna mezera.
+Ve vstupním HTML, manifestu a třech souborech JavaScriptu se změnila jména
+sestavených souborů v odkazech. Po zohlednění těchto odkazů a čtyř mezer bylo
+všech 21 položek vytvořených sestavovacím nástrojem shodných po bajtech.
+
+Při druhém spuštění formátovače se všech 474 kontrolovaných souborů shodovalo.
+Doplňková kontrola Prettieru `--debug-check` prošla u 473 původních souborů.
+U zkoušky měření snímku narazil její výpis na hodnotu `BigInt`. Předchozí
+i upravený zápis této zkoušky dal při nezávislém porovnání pomocí Acornu
+stejný syntaktický strom. Prošla instalace z uzamčených verzí, ESLint,
+kontrola formátu, všech 467 zkoušek JavaScriptu i sestavení. V Pythonu prošlo
+34 zkoušek a jedna se přeskočila.
+
+V Chromiu prošlo 14 zkoušek na závěrečném sestavení. Ve WebGL 2 i WebGPU
+prošel rozpočet nízké předvolby, chůze a jízda, dotykové ovládání, nabídky
+i minutový otisk simulace podle reference E86. Samostatný formátovací commit
+[`50d43be`](https://github.com/JendaNDT/GTA-Pilsen/commit/50d43bec675c785b8844ed7ed94bed0c3d308ab5)
+je uvedený v `.git-blame-ignore-revs`.
+
+Krok 8 přesunul popisy 28 modulů před první import. Číslo 76 ze zadání se při
+kontrole zdrojů nepotvrdilo. Na revizi auditu `3d79342` mělo 42 souborů
+komentář mezi prvním importem a první deklarací vlastního kódu, na výchozí
+revizi tohoto kroku `de29d34` jich bylo 46. Historie Gitu doložila 20 dřívějších
+záhlaví. Dalších osm komentářů vysvětluje celý modul, například společnou
+geometrii kašen pro kolize a výškové dotazy. Zbylých 18 poznámek patří
+ke konkrétním deklaracím, například k hodnotě zesílení brzdy nebo kresbě
+kulečníkového sukna. Ty zůstaly u příslušného kódu.
+
+Osm míst, která vyhazují chybu při načtení nebo ověření dat, používá
+`throw new Error(…)`. Porovnání pomocí Acornu ověřilo zachování všech textů
+komentářů i pořadí částí programu kromě osmi přidaných `new`.
+Sestavení před a po úpravě měla všech 835 souborů shodných po bajtech.
+SHA-256 hlavního JavaScriptu v obou případech byl
+`5208aa902e8cebd57dc9feb2a4b416d62c4cb0bf127be8c624788f001ce56eb7`.
+
+Prošly kontroly ESLintu a Prettieru a všech 467 zkoušek JavaScriptu.
+V Chromiu prošlo všech 14 zkoušek ve WebGL 2 a WebGPU, včetně spuštění hry
+s poškozenými či nedostupnými podklady, návratu k pomalu načítané ulici
+a porovnání minutové simulace s referencí E86.
+
+Krok 9 uzavřel E87 aktualizací Vite na 8.4.0. Všechny nástroje pro kontrolu
+a formátování mají uvedené licence v README i v nabídce O hře. Příkazy jsou
+v pokynech pro přispěvatele a rychlé kontroly na GitHubu vypisují metriky kódu.
+
+Prošlo čisté nainstalování, ESLint, Prettier, všech 467 zkoušek JavaScriptu
+a produkční sestavení. Na Node.js 22.12.0 i 24.22.3 bylo všech 835 souborů
+po bajtech stejných. V Pythonu prošlo 34 zkoušek a jedna se přeskočila.
+V Chromiu prošlo všech 12 základních zkoušek a 44 průchodů sadou pro nabídky,
+zakázky, směny MHD, pizzu a taxi. Oba grafické režimy zopakovaly minutu E86.
+Jízda i let na nízké předvolbě splnily všechny čtyři časové rozpočty.
+
+Počet definic `clamp` klesl ze 14 na jednu, ošetření HTML ze tří na jedno
+a rychlých testů nahrazujících `matchMedia` z 25 na nulu. Všech devět kroků
+E87 je hotových. Následuje E88, uspořádání repozitáře a podkladů pro vývoj.
+[Protokol, snímky a měření](../E87.md) · [Konečné metriky](../E87/metriky.json)
+
 # Oprava kolony na Americké
 
 Na větvi `codex/oprava-kolony-americka` z revize E86 `803325e` dá auto před

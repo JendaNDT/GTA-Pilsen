@@ -5,7 +5,7 @@ import { gameUrl } from './game-url.js';
 test('E20 – při odbočení linky 41 z Klatovské do Husovy zůstává dráha v pruhu spojitá', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const jump = await page.evaluate(() => {
-    const route = __game.transit.routes.find(r => {
+    const route = __game.transit.routes.find((r) => {
       if (r.ref !== '41') return false;
       const p = r.posAt(4123, 2.5, {});
       return Math.hypot(p.x + 365, p.z - 259) < 5;
@@ -35,7 +35,8 @@ async function start(page, options = '&date=2026-11-09&hour=10') {
 test('E20 – po vystoupení z převráceného auta zůstane vůz na střeše', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const g = __game, car = g.player.lastCar;
+    const g = __game,
+      car = g.player.lastCar;
     g._enterCar(car);
     g.update(1 / 60);
     const driver = g.driver;
@@ -44,8 +45,11 @@ test('E20 – po vystoupení z převráceného auta zůstane vůz na střeše', 
     driver.read();
     g._exitCar();
     g.update(1 / 60);
-    return { onFoot: g.mode === 'foot', sameBody: car.physical === driver,
-      inverted: Math.cos(car.pitch) * Math.cos(car.roll) < -0.9 };
+    return {
+      onFoot: g.mode === 'foot',
+      sameBody: car.physical === driver,
+      inverted: Math.cos(car.pitch) * Math.cos(car.roll) < -0.9,
+    };
   });
   expect(result).toEqual({ onFoot: true, sameBody: true, inverted: true });
 });
@@ -53,14 +57,17 @@ test('E20 – po vystoupení z převráceného auta zůstane vůz na střeše', 
 test('E20 – kombi projede kolem odbočující linky 41 na Husově bez střetu', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const g = __game, { world, transit, vehicles } = g;
-    const bus = transit.vehicles.find(v => {
+    const g = __game,
+      { world, transit, vehicles } = g;
+    const bus = transit.vehicles.find((v) => {
       const p = v.route.posAt(4107, 2.5, {});
       return v.route.ref === '41' && Math.hypot(p.x + 360, p.z - 248) < 5;
     });
     const Car = g.player.lastCar.constructor;
     for (const c of [...vehicles.cars]) vehicles.remove(c);
-    const edge = 28439, lane = vehicles._laneFor(edge, -1), s = 26.14;
+    const edge = 28439,
+      lane = vehicles._laneFor(edge, -1),
+      s = 26.14;
     const p = world.edgePoint(edge, s, lane, {});
     const car = vehicles.add(new Car('kombi', 0x778899));
     car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
@@ -75,28 +82,35 @@ test('E20 – kombi projede kolem odbočující linky 41 na Husově bez střetu'
     g.player.place(-380, 242);
     for (let i = 0; i < 25; i++) g.colliders.update(g.player.x, g.player.z);
     g.trafficBodies.selectCars(g);
-    const head = world.traffic.controls.find(c => c.id === 3073913700);
+    const head = world.traffic.controls.find((c) => c.id === 3073913700);
     while (world.traffic.light(head) !== 'green') world.traffic.tick(0.1);
     transit.vehicles = [bus];
     transit._show(bus, true);
-    bus.followSchedule({ s: 4107, index: bus.stops.findIndex(stop => stop[0] >= 4107), wait: 0 });
+    bus.followSchedule({ s: 4107, index: bus.stops.findIndex((stop) => stop[0] >= 4107), wait: 0 });
     bus.side = bus.lane = 2.5;
     bus.v = 4.1;
     world.traffic.enterJunction(bus, head);
-    let closest = Infinity, carPassed = false, busPassed = false;
+    let closest = Infinity,
+      carPassed = false,
+      busPassed = false;
     for (let i = 0; i < 1800; i++) {
       world.traffic.tick(1 / 60);
       vehicles.obstacles = transit.obstacles;
       g.physics.step(1 / 60);
       const body = bus.footprints[0];
-      const gap = axis => {
-        const extent = (object, width) => object.halfLen * Math.abs(Math.cos(object.yaw - axis)) +
-          width * Math.abs(Math.sin(object.yaw - axis));
-        return Math.abs((body.x - car.x) * Math.sin(axis) + (body.z - car.z) * Math.cos(axis)) -
-          extent(car, car.type.wid / 2) - extent(body, 1.25);
+      const gap = (axis) => {
+        const extent = (object, width) =>
+          object.halfLen * Math.abs(Math.cos(object.yaw - axis)) + width * Math.abs(Math.sin(object.yaw - axis));
+        return (
+          Math.abs((body.x - car.x) * Math.sin(axis) + (body.z - car.z) * Math.cos(axis)) -
+          extent(car, car.type.wid / 2) -
+          extent(body, 1.25)
+        );
       };
-      closest = Math.min(closest, Math.max(gap(car.yaw), gap(car.yaw + Math.PI / 2),
-        gap(body.yaw), gap(body.yaw + Math.PI / 2)));
+      closest = Math.min(
+        closest,
+        Math.max(gap(car.yaw), gap(car.yaw + Math.PI / 2), gap(body.yaw), gap(body.yaw + Math.PI / 2)),
+      );
       carPassed ||= car.edge === 12147 && car.s > 5;
       busPassed ||= bus.s > 4140;
       if (carPassed && busPassed) break;
@@ -110,20 +124,34 @@ test('E20 – kombi projede kolem odbočující linky 41 na Husově bez střetu'
 test('E20 – fyzikální auto zastaví na Doudlevecké a po přednosti pokračuje', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const g = __game, w = g.world, traffic = w.traffic, manager = g.vehicles;
+    const g = __game,
+      w = g.world,
+      traffic = w.traffic,
+      manager = g.vehicles;
     const car = g.player.lastCar;
     for (const other of [...manager.cars]) if (other !== car) manager.remove(other);
     manager.obstacles.length = 0;
     const rule = traffic.controls.find((c) => c.kind === 'stop' && c.id === 11969048194 && c.mark === 4248);
-    const lane = w.r.w[rule.road] / 4, start = rule.s - 17;
+    const lane = w.r.w[rule.road] / 4,
+      start = rule.s - 17;
     const p = w.edgePoint(rule.edge, start, lane, {});
     car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
-    Object.assign(car, { mode: 'ai', edge: rule.edge, lane, s: start, temper: 1, speed: 8, vx: p.tx * 8, vz: p.tz * 8 });
+    Object.assign(car, {
+      mode: 'ai',
+      edge: rule.edge,
+      lane,
+      s: start,
+      temper: 1,
+      speed: 8,
+      vx: p.tx * 8,
+      vz: p.tz * 8,
+    });
     manager._pickNext(car);
     g.player.place(car.x + 10, car.z + 10);
     for (let i = 0; i < 20; i++) g.colliders.update(g.player.x, g.player.z);
     g.trafficBodies.update(g, 1 / 60);
-    let stopped = 0, front = null;
+    let stopped = 0,
+      front = null;
     for (let tick = 0; tick < 1500; tick++) {
       traffic.tick(1 / 60);
       g.physics.step(1 / 60);
@@ -146,7 +174,8 @@ test('E20 – zaparkované auto spí a po střetu s jedoucím autem se rozjede',
   await start(page);
   await prepareCollisionLab(page);
   const sample = await page.evaluate(() => {
-    const g = __game, car = g.player.lastCar;
+    const g = __game,
+      car = g.player.lastCar;
     for (const c of [...g.vehicles.cars]) if (c !== car) g.vehicles.remove(c);
     car.place(-42, 20, 0);
     g._enterCar(car);
@@ -159,11 +188,16 @@ test('E20 – zaparkované auto spí a po střetu s jedoucím autem se rozjede',
     const asleep = parked.physical.body.IsDynamic() && !parked.physical.body.IsActive();
     car.vz = car.speed = 15;
     g.driver.teleport();
-    let peak = 0, before = 0, after = 0;
+    let peak = 0,
+      before = 0,
+      after = 0;
     for (let i = 0; i < 160; i++) {
       const previous = car.speed;
       g.physics.step(1 / 60);
-      if (!before && parked.speed > 1) { before = previous; after = car.speed; }
+      if (!before && parked.speed > 1) {
+        before = previous;
+        after = car.speed;
+      }
       peak = Math.max(peak, parked.speed);
     }
     return { asleep, moved: parked.z - 35, peak, before, after, damage: 100 - parked.health };
@@ -178,7 +212,8 @@ test('E20 – zaparkované auto spí a po střetu s jedoucím autem se rozjede',
 test('E20 – fyzikální policejní vůz dojede k chodci a zastaví před ním', async ({ page }) => {
   await start(page);
   const sample = await page.evaluate(() => {
-    const g = __game, Car = g.player.lastCar.constructor;
+    const g = __game,
+      Car = g.player.lastCar.constructor;
     for (const c of [...g.vehicles.cars]) g.vehicles.remove(c);
     const patrol = g.vehicles.add(new Car('police', 0xffffff));
     g.player.place(-42, 52);
@@ -188,7 +223,8 @@ test('E20 – fyzikální policejní vůz dojede k chodci a zastaví před ním'
     g.vehicles.obstacles.length = 0;
     for (let i = 0; i < 20; i++) g.colliders.update(g.player.x, g.player.z);
     g.trafficBodies.update(g, 1 / 60);
-    let peak = 0, closest = Infinity;
+    let peak = 0,
+      closest = Infinity;
     for (let i = 0; i < 900; i++) {
       g.physics.step(1 / 60);
       peak = Math.max(peak, patrol.speed);
@@ -204,17 +240,28 @@ test('E20 – fyzikální policejní vůz dojede k chodci a zastaví před ním'
 });
 
 test('E20 – tramvaj brzdí a při náhlé překážce odstrčí auto na kolejích', async ({ page }) => {
-  await start(page, "&hour=10");
+  await start(page, '&hour=10');
   // Třída vozidla má stejnou fyziku i na vlastní přímé koleji.
   const vehicleType = await page.evaluateHandle(() => __game.transit.vehicles[0].constructor);
   await prepareCollisionLab(page);
-  const result = await page.evaluate(TransitVehicle => {
-    const g = __game, { transit, transitBodies, physics } = g;
+  const result = await page.evaluate((TransitVehicle) => {
+    const g = __game,
+      { transit, transitBodies, physics } = g;
     const Route = transit.routes[0].constructor;
-    const route = new Route({type:'tram', ref:'Z', from:'Zkušebna', to:'Konec', path:[[0,-100],[0,100]], stops:[]});
-    const trip = {id:1, route, destination:'Konec', stops:[], times:[], endS:route.length};
+    const route = new Route({
+      type: 'tram',
+      ref: 'Z',
+      from: 'Zkušebna',
+      to: 'Konec',
+      path: [
+        [0, -100],
+        [0, 100],
+      ],
+      stops: [],
+    });
+    const trip = { id: 1, route, destination: 'Konec', stops: [], times: [], endS: route.length };
     const start = 90;
-    const tram = new TransitVehicle({trip, end:Infinity}, {s:start, index:0, wait:0});
+    const tram = new TransitVehicle({ trip, end: Infinity }, { s: start, index: 0, wait: 0 });
     g.world.traffic.transitLimit = (_car, _front, _ahead, _dt, speed) => speed;
     const car = g.player.lastCar;
     for (const c of [...g.vehicles.cars]) if (c !== car) g.vehicles.remove(c);
@@ -229,7 +276,9 @@ test('E20 – tramvaj brzdí a při náhlé překážce odstrčí auto na kolej�
     transit._pose(tram, 0);
     transitBodies.update([tram], g.focus, 1 / 60);
     const sections = transitBodies.sections.size;
-    let peak = 0, braked = false, firstMovement = Infinity;
+    let peak = 0,
+      braked = false,
+      firstMovement = Infinity;
     for (let i = 0; i < 120; i++) {
       transit.update(1 / 60, g.focus, [car], true);
       transitBodies.update([tram], g.focus, 1 / 60);
@@ -242,14 +291,23 @@ test('E20 – tramvaj brzdí a při náhlé překážce odstrčí auto na kolej�
     }
     const distance = Math.hypot(car.x - p.x, car.z - p.z);
     // Skok v jízdním řádu přemístí těleso bez průjezdu celou vynechanou ulicí.
-    const mesh = tram.meshes[0], oldId = transitBodies.sections.get(mesh).body.GetID().GetIndexAndSequenceNumber();
+    const mesh = tram.meshes[0],
+      oldId = transitBodies.sections.get(mesh).body.GetID().GetIndexAndSequenceNumber();
     mesh.position.x += 30;
     transitBodies.update([tram], g.focus, 1 / 60);
     const body = transitBodies.sections.get(mesh).body;
     const reset = body.GetID().GetIndexAndSequenceNumber() !== oldId && body.GetLinearVelocity().Length() < 0.1;
     transitBodies.update([], g.focus, 1 / 60);
-    return { sections, expected: tram.sections.length, reset, removed: !transitBodies.sections.size,
-      peak, distance, braked, advance: tram.s - start };
+    return {
+      sections,
+      expected: tram.sections.length,
+      reset,
+      removed: !transitBodies.sections.size,
+      peak,
+      distance,
+      braked,
+      advance: tram.s - start,
+    };
   }, vehicleType);
   await vehicleType.dispose();
   expect(result.sections).toBe(result.expected);
@@ -264,14 +322,27 @@ test('E20 – tramvaj brzdí a při náhlé překážce odstrčí auto na kolej�
 test('E20 – fyzikální auto odbočí z Kardinála Berana do Husovy a pokračuje svým pruhem', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const g = __game, w = g.world, car = g.player.lastCar;
+    const g = __game,
+      w = g.world,
+      car = g.player.lastCar;
     for (const other of [...g.vehicles.cars]) if (other !== car) g.vehicles.remove(other);
-    const edge = 36764, next = 34497;
+    const edge = 36764,
+      next = 34497;
     const p = w.edgePoint(edge, w.eLen[edge] - 15, 0, {});
     car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
     const lane = w.r.w[w.eRoad[next]] / 4;
-    Object.assign(car, { mode: 'ai', edge, s: w.eLen[edge] - 15, lane: 0, next, nextLane: lane,
-      turnSlow: 3.8, speed: 5, vx: 5 * p.tx, vz: 5 * p.tz });
+    Object.assign(car, {
+      mode: 'ai',
+      edge,
+      s: w.eLen[edge] - 15,
+      lane: 0,
+      next,
+      nextLane: lane,
+      turnSlow: 3.8,
+      speed: 5,
+      vx: 5 * p.tx,
+      vz: 5 * p.tz,
+    });
     g.player.place(car.x - 8, car.z);
     for (let i = 0; i < 25; i++) g.colliders.update(car.x, car.z);
     g.trafficBodies.update(g, 1 / 60);
@@ -293,16 +364,23 @@ test('E20 – fyzikální auto odbočí z Kardinála Berana do Husovy a pokraču
 test('E20 – dodávka udrží vozovku při ostrém odbočení na Americkou i na Železniční', async ({ page }) => {
   await start(page);
   const runs = await page.evaluate(() => {
-    const g = __game, w = g.world, vm = g.vehicles, Car = g.player.lastCar.constructor;
+    const g = __game,
+      w = g.world,
+      vm = g.vehicles,
+      Car = g.player.lastCar.constructor;
     for (const other of [...vm.cars]) vm.remove(other);
     // V této jízdě krokujeme jen dodávku. MHD a chodci z úvodní scény
     // by po zastavení jejich simulace mohli trvale blokovat výjezd nebo přechod.
     vm.obstacles.length = 0;
     w.traffic.users.clear();
     const results = [];
-    for (const [edge, next] of [[28371, 19522], [28768, 20738]]) {
+    for (const [edge, next] of [
+      [28371, 19522],
+      [28768, 20738],
+    ]) {
       const car = vm.add(new Car('van', 0x557799));
-      const start = Math.max(0, w.eLen[edge] - 38), lane = w.r.w[w.eRoad[edge]] / 4;
+      const start = Math.max(0, w.eLen[edge] - 38),
+        lane = w.r.w[w.eRoad[edge]] / 4;
       const p = w.edgePoint(edge, start, lane, {});
       car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
       Object.assign(car, { mode: 'ai', edge, s: start, lane, speed: 8, vx: p.tx * 8, vz: p.tz * 8 });
@@ -311,7 +389,8 @@ test('E20 – dodávka udrží vozovku při ostrém odbočení na Americkou i na
       g.player.place(p.x + p.tz * 12, p.z - p.tx * 12);
       for (let i = 0; i < 25; i++) g.colliders.update(car.x, car.z);
       g.trafficBodies.selectCars(g);
-      let departed = false, arrived = false;
+      let departed = false,
+        arrived = false;
       for (let i = 0; i < 90 * 60 && !arrived; i++) {
         w.traffic.tick(1 / 60);
         vm.stepAI(car, 1 / 60, car.physical);
@@ -320,9 +399,19 @@ test('E20 – dodávka udrží vozovku při ostrém odbočení na Americkou i na
         departed ||= !w.onCarriageway(car.x, car.z, car.y);
         arrived = car.edge === next && car.s >= 16;
       }
-      results.push({ edge, arrived, departed, lastEdge: car.edge, distance: car.s,
-        x: car.x, z: car.z, speed: car.speed, targetSpeed: car.physical.input?.targetSpeed,
-        rule: car.trafficStop?.rule.id, next: car.next });
+      results.push({
+        edge,
+        arrived,
+        departed,
+        lastEdge: car.edge,
+        distance: car.s,
+        x: car.x,
+        z: car.z,
+        speed: car.speed,
+        targetSpeed: car.physical.input?.targetSpeed,
+        rule: car.trafficStop?.rule.id,
+        next: car.next,
+      });
       vm.remove(car);
     }
     return results;
@@ -337,7 +426,9 @@ test('E20 – náraz do jedoucího auta provozu změní rychlost obou aut', asyn
   await start(page);
   await prepareCollisionLab(page);
   const result = await page.evaluate(() => {
-    const g = __game, w = g.world, car = g.player.lastCar;
+    const g = __game,
+      w = g.world,
+      car = g.player.lastCar;
     for (const other of [...g.vehicles.cars]) if (other !== car) g.vehicles.remove(other);
     // Jeden přímý pruh uvnitř zkušebny, s vlastním povrchem a bez křižovatek.
     const edge = 0;
@@ -345,7 +436,7 @@ test('E20 – náraz do jedoucího auta provozu změní rychlost obou aut', asyn
     w.eRoad = w.eA = [0];
     w.eB = [1];
     w.roadSpeed = () => 40;
-    w.edgePoint = (_edge, distance, lane, out) => Object.assign(out, {x:lane, z:distance-80, tx:0, tz:1});
+    w.edgePoint = (_edge, distance, lane, out) => Object.assign(out, { x: lane, z: distance - 80, tx: 0, tz: 1 });
     w.traffic.drivingLimit = (_car, _dt, limit) => limit;
     const put = (c, distance, speed) => {
       const p = w.edgePoint(edge, distance, 0, {});
@@ -369,7 +460,7 @@ test('E20 – náraz do jedoucího auta provozu změní rychlost obou aut', asyn
         break;
       }
     }
-    return {contact, positions: [car, lead].map(c => [c.x, c.y, c.z, c.speed, c.mode, !!c.physical])};
+    return { contact, positions: [car, lead].map((c) => [c.x, c.y, c.z, c.speed, c.mode, !!c.physical]) };
   });
   expect(result.contact, JSON.stringify(result.positions)).toBeTruthy();
   expect(result.contact.before[1]).toBeGreaterThan(2);
@@ -382,7 +473,9 @@ test('E20 – náraz do jedoucího auta provozu změní rychlost obou aut', asyn
 test('E20 – hra odklidí stojící cizí vrak až po minutě mimo záběr a zachová oba hráčovy vozy', async ({ page }) => {
   await start(page);
   const states = await page.evaluate(() => {
-    const g = __game, vm = g.vehicles, last = g.player.lastCar;
+    const g = __game,
+      vm = g.vehicles,
+      last = g.player.lastCar;
     for (const c of [...vm.cars]) if (c !== last) vm.remove(c);
     const create = (x) => {
       const car = vm.add(new last.constructor('sedan', 0x888888));
@@ -391,7 +484,8 @@ test('E20 – hra odklidí stojící cizí vrak až po minutě mimo záběr a za
       car.crashed = true;
       return car;
     };
-    const wreck = create(-30), owned = create(-20);
+    const wreck = create(-30),
+      owned = create(-20);
     g.garage.active = owned;
     last.crashed = true;
     vm.spawnTimer = Infinity;
@@ -408,7 +502,13 @@ test('E20 – hra odklidí stojící cizí vrak až po minutě mimo záběr a za
     const visible = vm.cars.includes(wreck);
     view(85);
     tick();
-    return { before, visible, cleared: !vm.cars.includes(wreck), last: vm.cars.includes(last), garage: vm.cars.includes(owned) };
+    return {
+      before,
+      visible,
+      cleared: !vm.cars.includes(wreck),
+      last: vm.cars.includes(last),
+      garage: vm.cars.includes(owned),
+    };
   });
   expect(states).toEqual({ before: true, visible: true, cleared: true, last: true, garage: true });
 });
@@ -416,39 +516,51 @@ test('E20 – hra odklidí stojící cizí vrak až po minutě mimo záběr a za
 test('E20 – provoz vybírá průjezdnou ulici a při parkování nechá vozovku volnou', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const g = __game, w = g.world, vm = g.vehicles;
+    const g = __game,
+      w = g.world,
+      vm = g.vehicles;
     const end = w.edgePoint(990, w.eLen[990], 0, {});
     const through = w.edgePoint(34497, 15, 0, {});
     const samples = [];
     for (let i = 0; i < 1000 && samples.length < 15; i++) {
       const car = vm.spawnParked(through.x, through.z, null);
       if (!car) continue;
-      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+      const fx = Math.sin(car.yaw),
+        fz = Math.cos(car.yaw);
       let overlaps = w.blocksTramTrack(car.x, car.z, car.y, car.yaw, car.type.len, car.type.wid);
-      for (const along of [-car.halfLen, 0, car.halfLen]) for (const side of [-1, 1]) {
-        const offset = side * car.type.wid / 2;
-        overlaps ||= w.onCarriageway(car.x + along * fx + offset * fz, car.z + along * fz - offset * fx, car.y);
-      }
+      for (const along of [-car.halfLen, 0, car.halfLen])
+        for (const side of [-1, 1]) {
+          const offset = (side * car.type.wid) / 2;
+          overlaps ||= w.onCarriageway(car.x + along * fx + offset * fz, car.z + along * fz - offset * fx, car.y);
+        }
       samples.push(overlaps);
     }
     const besideTram = w.blocksTramTrack(-377.7, 361.7, w.heightAt(-377.7, 361.7), 1.3, 4.4, 1.8);
     const onCorner = w.blocksStreetCorner(56968, -153.5, 451, 1.333, 4, 1.8);
-    return { through: vm._throughRoad(34497, 0), blind: vm._throughRoad(990, 0), samples, besideTram, onCorner,
-      endpoints: [end, through].every(p => w.onCarriageway(p.x, p.z, w.heightAt(p.x, p.z))) };
+    return {
+      through: vm._throughRoad(34497, 0),
+      blind: vm._throughRoad(990, 0),
+      samples,
+      besideTram,
+      onCorner,
+      endpoints: [end, through].every((p) => w.onCarriageway(p.x, p.z, w.heightAt(p.x, p.z))),
+    };
   });
   expect(result.through && result.endpoints).toBe(true);
   expect(result.blind).toBe(false);
   expect(result.besideTram).toBe(true);
   expect(result.onCorner).toBe(true);
   expect(result.samples).toHaveLength(15);
-  expect(result.samples.every(overlap => !overlap)).toBe(true);
+  expect(result.samples.every((overlap) => !overlap)).toBe(true);
 });
 
 test('E20 – tramvaj počká se zařazením na trasu, dokud její místo zabírá auto', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const g = __game, t = g.transit, car = g.player.lastCar;
-    const tram = t.vehicles.find(v => v.route.ref === '4' && v.route.from === 'Univerzita');
+    const g = __game,
+      t = g.transit,
+      car = g.player.lastCar;
+    const tram = t.vehicles.find((v) => v.route.ref === '4' && v.route.from === 'Univerzita');
     t._show(tram, false);
     t.vehicles = [tram];
     tram.s = 3430;
@@ -467,9 +579,12 @@ test('E20 – protijedoucí trolejbusy 12 a 16 se v Tylově minou ve svých pruz
   const result = await page.evaluate(() => {
     const { transit, world } = __game;
     const observer = { x: -382, z: 365 };
-    const approaches = [['16', 'Doubravka', 4840.4], ['12', 'Nová Hospoda', 4980.9]];
+    const approaches = [
+      ['16', 'Doubravka', 4840.4],
+      ['12', 'Nová Hospoda', 4980.9],
+    ];
     const vehicles = approaches.map(([ref, from, crossing]) => {
-      const v = transit.vehicles.find(v => {
+      const v = transit.vehicles.find((v) => {
         if (v.route.ref !== ref || v.route.from !== from) return false;
         const p = v.route.posAt(crossing, 0, {});
         return Math.hypot(p.x + 382, p.z - 356) < 4;
@@ -495,10 +610,12 @@ test('E20 – protijedoucí trolejbusy 12 a 16 se v Tylově minou ve svých pruz
 test('E20 – tramvaj 4 na středovém pásu Klatovské zastaví před Americkou', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const { world, transit } = __game, traffic = world.traffic;
-    const signal = traffic.controls.find(c => c.id === 10274015040 && c.kind === 'signal');
-    const entry = 4697, approach = entry - 18;
-    const tram = transit.vehicles.find(v => {
+    const { world, transit } = __game,
+      traffic = world.traffic;
+    const signal = traffic.controls.find((c) => c.id === 10274015040 && c.kind === 'signal');
+    const entry = 4697,
+      approach = entry - 18;
+    const tram = transit.vehicles.find((v) => {
       const p = v.route.posAt(entry, 0, {});
       return v.route.ref === '4' && v.route.from === 'Košutka' && Math.hypot(p.x - signal.x, p.z - signal.z) < 7;
     });
@@ -527,17 +644,22 @@ test('E20 – tramvaj 4 na středovém pásu Klatovské zastaví před Americkou
 test('E20 – tramvaj po vjezdu na zelenou uvolní Husovu i při změně světel', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const { transit, world } = __game, traffic = world.traffic;
-    const entry = traffic.controls.find(c => c.id === 3073913700 && c.directedHead);
-    const tram = transit.vehicles.find(v => v.route.ref === '4' && v.route.from === 'Košutka' &&
-      Math.abs(v.route.posAt(4630, 0, {}).z - 275) < 3);
+    const { transit, world } = __game,
+      traffic = world.traffic;
+    const entry = traffic.controls.find((c) => c.id === 3073913700 && c.directedHead);
+    const tram = transit.vehicles.find(
+      (v) => v.route.ref === '4' && v.route.from === 'Košutka' && Math.abs(v.route.posAt(4630, 0, {}).z - 275) < 3,
+    );
     const approach = 4576;
     const p = tram.route.posAt(approach, 0, {});
     Object.assign(tram, { s: approach, v: 7, wait: 0, doorsOpen: false, stopTarget: null });
     transit.vehicles = [tram];
     const setLight = (axis) => {
       for (let t = 0; t < 180; t += 0.25) {
-        if (traffic.phase(entry.group, t) === 'green' + axis) { traffic.time = t; return; }
+        if (traffic.phase(entry.group, t) === 'green' + axis) {
+          traffic.time = t;
+          return;
+        }
       }
       throw new Error('Na křižovatce Husovy chybí zelená.');
     };
@@ -553,7 +675,7 @@ test('E20 – tramvaj po vjezdu na zelenou uvolní Husovu i při změně světel
     for (let i = 0; i < 900 && tram.s < 4601; i++) run(1);
     const entered = tram.s >= 4601;
     setLight(1 - entry.axis);
-    const crossing = entry.group.crossings.find(c => c.id === 10274015043);
+    const crossing = entry.group.crossings.find((c) => c.id === 10274015043);
     const pedestrian = {};
     traffic.users.set(pedestrian, crossing);
     run(720);
@@ -579,10 +701,14 @@ test('E20 – tramvaj po vjezdu na zelenou uvolní Husovu i při změně světel
 test('E20 – levé odbočení přes protisměr na Klatovské nechá projet auto z Husovy', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const g = __game, w = g.world, manager = g.vehicles, Car = g.player.lastCar.constructor;
+    const g = __game,
+      w = g.world,
+      manager = g.vehicles,
+      Car = g.player.lastCar.constructor;
     for (const other of [...manager.cars]) manager.remove(other);
     const place = (edge, s, exits) => {
-      const c = manager.add(new Car('sedan', 0x666666)), lane = w.r.w[w.eRoad[edge]] / 4;
+      const c = manager.add(new Car('sedan', 0x666666)),
+        lane = w.r.w[w.eRoad[edge]] / 4;
       const p = w.edgePoint(edge, s, lane, {});
       c.place(p.x, p.z, Math.atan2(p.tx, p.tz));
       Object.assign(c, { edge, s, lane, mode: 'ai', temper: 1 });
@@ -599,7 +725,10 @@ test('E20 – levé odbočení přes protisměr na Klatovské nechá projet auto
     g.player.place(-395, 249);
     for (let i = 0; i < 25; i++) g.colliders.update(through.x, through.z);
     g.trafficBodies.selectCars(g);
-    let passed = false, completed = false, waited = false, impact = 0;
+    let passed = false,
+      completed = false,
+      waited = false,
+      impact = 0;
     for (let i = 0; i < 18 * 60; i++) {
       w.traffic.tick(1 / 60);
       for (const c of [through, turning]) manager.stepAI(c, 1 / 60, c.physical);
@@ -621,15 +750,22 @@ test('E20 – levé odbočení přes protisměr na Klatovské nechá projet auto
 test('E20 – dodávka na příčném svahu Železniční udrží pruh při stání i rozjezdu', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const runs = await page.evaluate(() => {
-    const g = __game, w = g.world, manager = g.vehicles, Car = g.player.lastCar.constructor;
+    const g = __game,
+      w = g.world,
+      manager = g.vehicles,
+      Car = g.player.lastCar.constructor;
     for (const other of [...manager.cars]) manager.remove(other);
-    const edge = 1181, next = 33897, lane = manager._laneFor(edge, 1);
-    const signal = w.traffic.byEdge.get(edge).find(c => c.id === 10132233548);
+    const edge = 1181,
+      next = 33897,
+      lane = manager._laneFor(edge, 1);
+    const signal = w.traffic.byEdge.get(edge).find((c) => c.id === 10132233548);
     const phase = (axis) => {
       for (let t = 0; t < 180; t += 0.25) if (w.traffic.phase(signal.group, t) === 'green' + axis) return t;
       throw new Error('Na Železniční chybí zelená.');
     };
-    const red = phase(1 - signal.axis), green = phase(signal.axis), results = [];
+    const red = phase(1 - signal.axis),
+      green = phase(signal.axis),
+      results = [];
     for (const startLane of [lane, lane + 0.825]) {
       const p = w.edgePoint(edge, 0, startLane, {});
       const c = manager.add(new Car('van', 0x727272));
@@ -640,7 +776,9 @@ test('E20 – dodávka na příčném svahu Železniční udrží pruh při stá
       g.player.place(p.x + 15, p.z + 15);
       for (let i = 0; i < 25; i++) g.colliders.update(p.x, p.z);
       g.trafficBodies.selectCars(g);
-      let outside = false, held = false, arrived = false;
+      let outside = false,
+        held = false,
+        arrived = false;
       for (let tick = 0; tick < 75 * 60 && !arrived; tick++) {
         w.traffic.time = tick < 50 * 60 ? red : green;
         manager.stepAI(c, 1 / 60, c.physical);
@@ -664,12 +802,21 @@ test('E20 – dodávka na příčném svahu Železniční udrží pruh při stá
 test('E20 – v Barrandově se při odbočení do úzké ulice minou sedan, kombi a linka 12', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const g = __game, w = g.world, vm = g.vehicles, t = g.transit, Car = g.player.lastCar.constructor;
-    const bus = t.vehicles.find(v => v.route.ref === '12' && v.route.from === 'Božkov' &&
-      Math.hypot(v.route.posAt(3098, 1.5, {}).x - 818.5, v.route.posAt(3098, 1.5, {}).z - 694.6) < 2);
+    const g = __game,
+      w = g.world,
+      vm = g.vehicles,
+      t = g.transit,
+      Car = g.player.lastCar.constructor;
+    const bus = t.vehicles.find(
+      (v) =>
+        v.route.ref === '12' &&
+        v.route.from === 'Božkov' &&
+        Math.hypot(v.route.posAt(3098, 1.5, {}).x - 818.5, v.route.posAt(3098, 1.5, {}).z - 694.6) < 2,
+    );
     for (const car of [...vm.cars]) vm.remove(car);
     const place = (type, edge, s, speed, exits) => {
-      const car = vm.add(new Car(type, 0x777777)), lane = vm._laneFor(edge, 1);
+      const car = vm.add(new Car(type, 0x777777)),
+        lane = vm._laneFor(edge, 1);
       const p = w.edgePoint(edge, s, lane, {});
       car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
       Object.assign(car, { mode: 'ai', edge, s, lane, speed, vx: speed * p.tx, vz: speed * p.tz, temper: 1 });
@@ -691,7 +838,10 @@ test('E20 – v Barrandově se při odbočení do úzké ulice minou sedan, komb
     bus.followSchedule({ s: 3078, index: 0, wait: 0 });
     bus.side = bus.lane = 1.5;
     bus.v = 3;
-    let sedanPassed = false, kombiPassed = false, busPassed = false, closest = Infinity;
+    let sedanPassed = false,
+      kombiPassed = false,
+      busPassed = false,
+      closest = Infinity;
     for (let tick = 0; tick < 40 * 60; tick++) {
       w.traffic.tick(1 / 60);
       t.update(1 / 60, g.player, vm.cars, false);
@@ -702,13 +852,16 @@ test('E20 – v Barrandově se při odbočení do úzké ulice minou sedan, komb
       sedan.physical.read();
       // Kladná mezera alespoň na jedné z os obou karoserií vylučuje průnik.
       const gap = (angle) => {
-        const tx = Math.sin(angle), tz = Math.cos(angle);
-        const extent = c => c.halfLen * Math.abs(Math.cos(c.yaw - angle)) +
-          c.type.wid / 2 * Math.abs(Math.sin(c.yaw - angle));
+        const tx = Math.sin(angle),
+          tz = Math.cos(angle);
+        const extent = (c) =>
+          c.halfLen * Math.abs(Math.cos(c.yaw - angle)) + (c.type.wid / 2) * Math.abs(Math.sin(c.yaw - angle));
         return Math.abs((kombi.x - sedan.x) * tx + (kombi.z - sedan.z) * tz) - extent(sedan) - extent(kombi);
       };
-      closest = Math.min(closest, Math.max(gap(sedan.yaw), gap(sedan.yaw + Math.PI / 2),
-        gap(kombi.yaw), gap(kombi.yaw + Math.PI / 2)));
+      closest = Math.min(
+        closest,
+        Math.max(gap(sedan.yaw), gap(sedan.yaw + Math.PI / 2), gap(kombi.yaw), gap(kombi.yaw + Math.PI / 2)),
+      );
       sedanPassed ||= sedan.edge === 1178;
       kombiPassed ||= kombi.edge === 1245 && kombi.s > 10;
       busPassed ||= bus.s > 3120;
@@ -723,16 +876,20 @@ test('E20 – v Barrandově se při odbočení do úzké ulice minou sedan, komb
 test('E20 – trolejbus 12 respektuje vlastní semafor v Tylově a uvolní výjezd do Americké', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=7.5');
   const result = await page.evaluate(() => {
-    const { transit, world } = __game, t = world.traffic;
-    const signal = t.controls.find(c => c.id === 10274015037 && c.transitOnly);
-    const bus = transit.vehicles.find(v => {
+    const { transit, world } = __game,
+      t = world.traffic;
+    const signal = t.controls.find((c) => c.id === 10274015037 && c.transitOnly);
+    const bus = transit.vehicles.find((v) => {
       const p = v.route.posAt(5008, 2, {});
       return v.route.ref === '12' && v.route.from === 'Nová Hospoda' && Math.hypot(p.x + 358, p.z - 366) < 5;
     });
     const p = bus.route.posAt(4955, 1.5, {});
-    const light = axis => {
+    const light = (axis) => {
       for (let time = 0; time < 180; time += 0.25) {
-        if (t.phase(signal.group, time) === 'green' + axis) { t.time = time; return; }
+        if (t.phase(signal.group, time) === 'green' + axis) {
+          t.time = time;
+          return;
+        }
       }
       throw new Error('V Tylově chybí zelená.');
     };
@@ -751,7 +908,13 @@ test('E20 – trolejbus 12 respektuje vlastní semafor v Tylově a uvolní výje
     const entered = bus.enteredSignal === signal;
     light(1 - signal.axis);
     for (let i = 0; i < 960; i++) tick();
-    return { stopped, entered, rear: bus.s - bus.len, mark: signal.mark, carRule: t.byEdge.get(signal.edge)?.includes(signal) ?? false };
+    return {
+      stopped,
+      entered,
+      rear: bus.s - bus.len,
+      mark: signal.mark,
+      carRule: t.byEdge.get(signal.edge)?.includes(signal) ?? false,
+    };
   });
   expect(result).toMatchObject({ stopped: true, entered: true, mark: 3843, carRule: false });
   expect(result.rear).toBeGreaterThan(5009);
@@ -760,15 +923,19 @@ test('E20 – trolejbus 12 respektuje vlastní semafor v Tylově a uvolní výje
 test('E21 – dvě auta z Klatovské se za Tylovou zařadí do jediného pruhu bez dotyku', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const g = __game, { world, vehicles } = g, traffic = world.traffic;
+    const g = __game,
+      { world, vehicles } = g,
+      traffic = world.traffic;
     const Car = g.player.lastCar.constructor;
     for (const car of [...vehicles.cars]) vehicles.remove(car);
     vehicles.obstacles.length = 0;
-    const entry = 19355, exit = 19410;
-    const rule = traffic.byEdge.get(entry).find(c => c.directedHead && c.id === 10274015040);
-    const pair = [-1, 1].map(side => {
+    const entry = 19355,
+      exit = 19410;
+    const rule = traffic.byEdge.get(entry).find((c) => c.directedHead && c.id === 10274015040);
+    const pair = [-1, 1].map((side) => {
       const car = vehicles.add(new Car(side < 0 ? 'suv' : 'hatch', 0x557788));
-      const lane = vehicles._laneFor(entry, side), s = rule.s - car.halfLen - 8;
+      const lane = vehicles._laneFor(entry, side),
+        s = rule.s - car.halfLen - 8;
       const p = world.edgePoint(entry, s, lane, {});
       car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
       Object.assign(car, { mode: 'ai', edge: entry, s, lane, temper: 1, speed: 6, vx: 6 * p.tx, vz: 6 * p.tz });
@@ -782,21 +949,22 @@ test('E21 – dvě auta z Klatovské se za Tylovou zařadí do jediného pruhu b
     const green = 'green' + rule.axis;
     while (traffic.phase(rule.group) === green) traffic.tick(0.25);
     while (traffic.phase(rule.group) !== green) traffic.tick(0.25);
-    let closest = Infinity, passed = false;
+    let closest = Infinity,
+      passed = false;
     const [a, b] = pair;
     for (let i = 0; i < 6000; i++) {
       traffic.tick(1 / 60);
       g.physics.step(1 / 60);
-      const gap = axis => {
-        const extent = c => c.halfLen * Math.abs(Math.cos(c.yaw - axis)) +
-          c.type.wid / 2 * Math.abs(Math.sin(c.yaw - axis));
+      const gap = (axis) => {
+        const extent = (c) =>
+          c.halfLen * Math.abs(Math.cos(c.yaw - axis)) + (c.type.wid / 2) * Math.abs(Math.sin(c.yaw - axis));
         return Math.abs((b.x - a.x) * Math.sin(axis) + (b.z - a.z) * Math.cos(axis)) - extent(a) - extent(b);
       };
       closest = Math.min(closest, Math.max(gap(a.yaw), gap(a.yaw + Math.PI / 2), gap(b.yaw), gap(b.yaw + Math.PI / 2)));
-      passed = pair.every(car => car.edge === exit && car.s > 7);
-      if (passed || pair.some(car => car.crashed)) break;
+      passed = pair.every((car) => car.edge === exit && car.s > 7);
+      if (passed || pair.some((car) => car.crashed)) break;
     }
-    return { closest, passed, crashed: pair.some(car => car.crashed) };
+    return { closest, passed, crashed: pair.some((car) => car.crashed) };
   });
   expect(result, JSON.stringify(result)).toMatchObject({ passed: true, crashed: false });
   expect(result.closest).toBeGreaterThan(0);
@@ -805,26 +973,36 @@ test('E21 – dvě auta z Klatovské se za Tylovou zařadí do jediného pruhu b
 test('E21 – pickup zpomalí před prudkým sjezdem od nádraží a dojede dolů bez nárazu', async ({ page }) => {
   await start(page, '&date=2026-11-09&hour=3');
   const result = await page.evaluate(() => {
-    const g = __game, { world, vehicles, trafficBodies } = g, traffic = world.traffic;
-    const Car = g.player.lastCar.constructor, car = vehicles.add(new Car('pickup', 0x8899aa));
+    const g = __game,
+      { world, vehicles, trafficBodies } = g,
+      traffic = world.traffic;
+    const Car = g.player.lastCar.constructor,
+      car = vehicles.add(new Car('pickup', 0x8899aa));
     for (const other of [...vehicles.cars]) if (other !== car) vehicles.remove(other);
-    const edge = 519, exit = 517, s = 19, point = world.edgePoint(edge, s, 0, {});
+    const edge = 519,
+      exit = 517,
+      s = 19,
+      point = world.edgePoint(edge, s, 0, {});
     car.place(point.x, point.z, Math.atan2(point.tx, point.tz));
     Object.assign(car, { mode: 'ai', edge, s, lane: 0, temper: 1, speed: 10, vx: 10 * point.tx, vz: 10 * point.tz });
     car.exitPlan.push({ from: edge, to: exit, lane: vehicles._laneFor(exit), slow: 6 });
     vehicles._pickNext(car);
-    const signal = traffic.byEdge.get(edge).find(c => c.kind === 'signal');
+    const signal = traffic.byEdge.get(edge).find((c) => c.kind === 'signal');
     while (traffic.light(signal) !== 'green') traffic.tick(0.25);
     g.player.place(663, 596);
     for (let i = 0; i < 28; i++) g.colliders.update(g.player.x, g.player.z);
     while (g.trafficFurniture.pending.size) g.trafficFurniture.step(g.clock.now);
     while (g.lampBodies.pending.size) g.lampBodies.step(g.clock.now);
     trafficBodies.selectCars(g);
-    let speed = 100, passed = false;
+    let speed = 100,
+      passed = false;
     for (let i = 0; i < 900; i++) {
       g.physics.step(1 / 60);
       if (car.x >= 634 && car.x <= 636) speed = Math.min(speed, car.speed);
-      if (car.edge === exit) { passed = true; break; }
+      if (car.edge === exit) {
+        passed = true;
+        break;
+      }
       if (car.crashed) break;
     }
     return { passed, crashed: !!car.crashed, speed };
@@ -837,15 +1015,21 @@ test('E21 – pickup zpomalí před prudkým sjezdem od nádraží a dojede dol�
 test('Smetanovy sady – na zelenou počká před čárou na vůz odbočující z Husovy', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const g = __game, { world, vehicles } = g, traffic = world.traffic;
+    const g = __game,
+      { world, vehicles } = g,
+      traffic = world.traffic;
     const car = g.player.lastCar;
     for (const other of [...vehicles.cars]) if (other !== car) vehicles.remove(other);
     vehicles.obstacles.length = 0;
-    const edge = 11883, approach = 11884, exit = 19355;
-    const light = traffic.byEdge.get(approach).find(c => c.directedHead);
-    const opposite = traffic.byEdge.get(34501).find(c => c.directedHead);
+    const edge = 11883,
+      approach = 11884,
+      exit = 19355;
+    const light = traffic.byEdge.get(approach).find((c) => c.directedHead);
+    const opposite = traffic.byEdge.get(34501).find((c) => c.directedHead);
     while (traffic.light(light) !== 'green') traffic.tick(0.25);
-    const lane = vehicles._laneFor(edge), s = 1, p = world.edgePoint(edge, s, lane, {});
+    const lane = vehicles._laneFor(edge),
+      s = 1,
+      p = world.edgePoint(edge, s, lane, {});
     car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
     Object.assign(car, { mode: 'ai', edge, s, lane, speed: 8, vx: 8 * p.tx, vz: 8 * p.tz, temper: 1 });
     let from = edge;
@@ -858,9 +1042,19 @@ test('Smetanovy sady – na zelenou počká před čárou na vůz odbočující 
     for (let i = 0; i < 25; i++) g.colliders.update(p.x, p.z);
     g.trafficBodies.selectCars(g);
     // Kombi už vjelo z protisměru do křižovatky a čeká, až se mu uvolní levé odbočení.
-    const kombi = { ...world.edgePoint(1421, 1, vehicles._laneFor(1421), {}), y: car.y,
-      mode: 'ai', edge: 1421, s: 1, yaw: Math.PI / 2, halfLen: 2.3, radius: 1, speed: 0, blocked: 0,
-      junctionMovement: { control: opposite, edge: 12147, left: true } };
+    const kombi = {
+      ...world.edgePoint(1421, 1, vehicles._laneFor(1421), {}),
+      y: car.y,
+      mode: 'ai',
+      edge: 1421,
+      s: 1,
+      yaw: Math.PI / 2,
+      halfLen: 2.3,
+      radius: 1,
+      speed: 0,
+      blocked: 0,
+      junctionMovement: { control: opposite, edge: 12147, left: true },
+    };
     vehicles.cars.push(kombi);
     const step = () => {
       vehicles.stepAI(car, 1 / 60, car.physical);
@@ -887,7 +1081,8 @@ test('Smetanovy sady – na zelenou počká před čárou na vůz odbočující 
 test('Husova – při zablokovaném odbočení do Skrétovy se oba směry znovu rozjedou', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const { vehicles, world, player } = __game, Car = player.lastCar.constructor;
+    const { vehicles, world, player } = __game,
+      Car = player.lastCar.constructor;
     for (const car of [...vehicles.cars]) vehicles.remove(car);
     vehicles.obstacles.length = 0;
     // Polohy a směry dvou prvních aut ze záznamu špičky. Obě už stojí.
@@ -906,9 +1101,14 @@ test('Husova – při zablokovaném odbočení do Skrétovy se oba směry znovu 
       world.traffic.tick(1 / 60);
       for (const car of [taxi, hatch]) vehicles.stepAI(car, 1 / 60);
       const axes = [taxi.yaw, taxi.yaw + Math.PI / 2, hatch.yaw, hatch.yaw + Math.PI / 2];
-      const gap = angle => {
-        const extent = c => c.halfLen * Math.abs(Math.cos(c.yaw - angle)) + c.type.wid / 2 * Math.abs(Math.sin(c.yaw - angle));
-        return Math.abs((taxi.x - hatch.x) * Math.sin(angle) + (taxi.z - hatch.z) * Math.cos(angle)) - extent(taxi) - extent(hatch);
+      const gap = (angle) => {
+        const extent = (c) =>
+          c.halfLen * Math.abs(Math.cos(c.yaw - angle)) + (c.type.wid / 2) * Math.abs(Math.sin(c.yaw - angle));
+        return (
+          Math.abs((taxi.x - hatch.x) * Math.sin(angle) + (taxi.z - hatch.z) * Math.cos(angle)) -
+          extent(taxi) -
+          extent(hatch)
+        );
       };
       separation = Math.min(separation, Math.max(...axes.map(gap)));
       if (taxi.edge !== 19271 && hatch.edge !== 19268 && hatch.s > 10 && taxi.s > 10) break;
@@ -920,16 +1120,21 @@ test('Husova – při zablokovaném odbočení do Skrétovy se oba směry znovu 
   expect(result.separation).toBeGreaterThan(0);
 });
 
-test('Smetanovy sady – při dlouhém čekání na levé odbočení může řidič na zelenou pokračovat rovně', async ({ page }) => {
+test('Smetanovy sady – při dlouhém čekání na levé odbočení může řidič na zelenou pokračovat rovně', async ({
+  page,
+}) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const { world, vehicles, player } = __game, traffic = world.traffic;
-    const car = player.lastCar, edge = 11884;
+    const { world, vehicles, player } = __game,
+      traffic = world.traffic;
+    const car = player.lastCar,
+      edge = 11884;
     for (const other of [...vehicles.cars]) if (other !== car) vehicles.remove(other);
     vehicles.obstacles.length = 0;
-    const rule = traffic.byEdge.get(edge).find(c => c.directedHead);
-    const opposite = traffic.byEdge.get(34501).find(c => c.directedHead);
-    const lane = vehicles._laneFor(edge, -1), s = rule.s - car.halfLen - 0.7;
+    const rule = traffic.byEdge.get(edge).find((c) => c.directedHead);
+    const opposite = traffic.byEdge.get(34501).find((c) => c.directedHead);
+    const lane = vehicles._laneFor(edge, -1),
+      s = rule.s - car.halfLen - 0.7;
     const p = world.edgePoint(edge, s, lane, {});
     car.place(p.x, p.z, Math.atan2(p.tx, p.tz));
     Object.assign(car, { mode: 'ai', edge, lane, s, exitPlan: [], blocked: 25 });
@@ -940,9 +1145,16 @@ test('Smetanovy sady – při dlouhém čekání na levé odbočení může řid
     }
     vehicles._pickNext(car);
     // Protijedoucí vůz se rozjíždí ve svém pruhu přímo přes křižovatku.
-    const incoming = { mode: 'ai', edge: opposite.edge, s: opposite.s - 3, y: car.y,
-      halfLen: 2, radius: 1, yaw: Math.atan2(opposite.tx, opposite.tz),
-      trafficStop: { entering: true, movement: { control: opposite, left: false, edge: 11885 } } };
+    const incoming = {
+      mode: 'ai',
+      edge: opposite.edge,
+      s: opposite.s - 3,
+      y: car.y,
+      halfLen: 2,
+      radius: 1,
+      yaw: Math.atan2(opposite.tx, opposite.tz),
+      trafficStop: { entering: true, movement: { control: opposite, left: false, edge: 11885 } },
+    };
     Object.assign(incoming, world.edgePoint(incoming.edge, incoming.s, vehicles._laneFor(incoming.edge, 1), {}));
     vehicles.cars.push(incoming);
     while (traffic.light(rule) === 'green') traffic.tick(0.25);
@@ -957,11 +1169,22 @@ test('Smetanovy sady – při dlouhém čekání na levé odbočení může řid
       traffic.drivingRule(car, rule, 0.25, 1 / 60, 4, [incoming], [], null, true);
     }
     car.blocked += 6;
-    const waiting = { color: traffic.light(rule), seconds: car.trafficStop.turnWait, speed: car.speed, blocked: car.blocked, lane };
+    const waiting = {
+      color: traffic.light(rule),
+      seconds: car.trafficStop.turnWait,
+      speed: car.speed,
+      blocked: car.blocked,
+      lane,
+    };
     vehicles._detourAroundBlockage(car);
     const after = traffic.junctionMovement(car, rule);
-    return { waiting, yielding: !!yieldingTo, before: before.edge, after: after.edge,
-      free: !traffic.exitBlocked(car, rule, [incoming], []) && !traffic.turnInProgress(car, after, [incoming]) };
+    return {
+      waiting,
+      yielding: !!yieldingTo,
+      before: before.edge,
+      after: after.edge,
+      free: !traffic.exitBlocked(car, rule, [incoming], []) && !traffic.turnInProgress(car, after, [incoming]),
+    };
   });
   expect(result.waiting.color).toBe('green');
   expect(result.waiting.seconds, JSON.stringify(result.waiting)).toBeGreaterThan(5);
@@ -971,12 +1194,14 @@ test('Smetanovy sady – při dlouhém čekání na levé odbočení může řid
 test('Barrandova u Guldenerovy – tři zablokovaná auta si postupně uvolní průjezd', async ({ page }) => {
   await start(page);
   const result = await page.evaluate(() => {
-    const { world, vehicles, player } = __game, Car = player.lastCar.constructor;
+    const { world, vehicles, player } = __game,
+      Car = player.lastCar.constructor;
     for (const car of [...vehicles.cars]) vehicles.remove(car);
     vehicles.obstacles.length = 0;
     // Čela fronty při měření od nádraží. Taxi má fyziku a obě další auta jedou po trase.
     const place = (type, edge, next, s, x, z, yaw) => {
-      const car = vehicles.add(new Car(type, 0x555555)), lane = vehicles._laneFor(edge, 1);
+      const car = vehicles.add(new Car(type, 0x555555)),
+        lane = vehicles._laneFor(edge, 1);
       car.place(x, z, yaw);
       Object.assign(car, { mode: 'ai', edge, s, lane, speed: 0 });
       car.exitPlan = [{ from: edge, to: next, lane: vehicles._laneFor(next, 1), slow: 6 }];
@@ -987,14 +1212,19 @@ test('Barrandova u Guldenerovy – tři zablokovaná auta si postupně uvolní p
     player.place(taxi.x + 5, taxi.z + 5);
     for (let i = 0; i < 25; i++) __game.colliders.update(taxi.x, taxi.z);
     __game.trafficBodies.selectCars(__game);
-    const kombi = place('kombi', 6375, 1172, 43.56, 988.50, 525.25, -2.0568);
+    const kombi = place('kombi', 6375, 1172, 43.56, 988.5, 525.25, -2.0568);
     const hatch = place('hatch', 1172, 1170, 4.53, 982.98, 525.97, -1.1475);
-    const cars = [taxi, kombi, hatch], starts = cars.map(c => [c.x, c.z]);
+    const cars = [taxi, kombi, hatch],
+      starts = cars.map((c) => [c.x, c.z]);
     const distance = () => Math.min(...cars.map((c, i) => Math.hypot(c.x - starts[i][0], c.z - starts[i][1])));
-    const gap = (a, b) => Math.max(...[a.yaw, b.yaw, a.yaw + Math.PI / 2, b.yaw + Math.PI / 2].map(axis => {
-      const extent = c => c.halfLen * Math.abs(Math.cos(c.yaw - axis)) + c.type.wid / 2 * Math.abs(Math.sin(c.yaw - axis));
-      return Math.abs((a.x - b.x) * Math.sin(axis) + (a.z - b.z) * Math.cos(axis)) - extent(a) - extent(b);
-    }));
+    const gap = (a, b) =>
+      Math.max(
+        ...[a.yaw, b.yaw, a.yaw + Math.PI / 2, b.yaw + Math.PI / 2].map((axis) => {
+          const extent = (c) =>
+            c.halfLen * Math.abs(Math.cos(c.yaw - axis)) + (c.type.wid / 2) * Math.abs(Math.sin(c.yaw - axis));
+          return Math.abs((a.x - b.x) * Math.sin(axis) + (a.z - b.z) * Math.cos(axis)) - extent(a) - extent(b);
+        }),
+      );
     let clearance = Infinity;
     for (let i = 0; i < 30 * 60 && distance() < 16; i++) {
       world.traffic.tick(1 / 60);

@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ARTICULATED_CABIN, BUS_CABIN, TATRA_CABIN, boardingDoor, CABIN_DOORS, TramCabin } from '../src/game/tram-cabin.js';
+import {
+  ARTICULATED_CABIN,
+  BUS_CABIN,
+  TATRA_CABIN,
+  boardingDoor,
+  CABIN_DOORS,
+  TramCabin,
+} from '../src/game/tram-cabin.js';
 
 test('nástup připouští jen pravou stranu a otvor konkrétních dveří', () => {
   for (const z of CABIN_DOORS) {

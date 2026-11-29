@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GOLF_HOLES, GolfRound, GolfScore, MINIGOLF_RADIUS, golfBallResult, golfWorldPoint } from '../src/game/minigolf-rules.js';
+import {
+  GOLF_HOLES,
+  GolfRound,
+  GolfScore,
+  MINIGOLF_RADIUS,
+  golfBallResult,
+  golfWorldPoint,
+} from '../src/game/minigolf-rules.js';
 import { parseSave } from '../src/game/save-data.js';
 import { GolfBall } from '../src/physics/golf-ball.js';
 import { loadJolt } from '../src/physics/jolt.js';
@@ -36,7 +43,9 @@ test('Jolt odrazí šikmý úder od lišty, vrátí odpálený míček a umožn�
   const world = new PhysicsWorld(await loadJolt());
   const golf = new GolfBall(world, FIRST_HOLE, 5.3);
   let hit = false;
-  world.onImpact = () => { hit = true; };
+  world.onImpact = () => {
+    hit = true;
+  };
   const settle = () => {
     let edge = 0;
     for (let i = 0; i < 360 && golf.score.phase === 'rolling'; i++) {
@@ -80,7 +89,6 @@ test('Jolt odrazí šikmý úder od lišty, vrátí odpálený míček a umožn�
   }
 });
 
-
 test('rekord vznikne jen po úplné trojici a nepřepíše lepší nebo shodný výsledek', () => {
   const round = new GolfRound();
   const score = new GolfScore();
@@ -122,12 +130,24 @@ test('druhá jamka má průjezdný odraz od mantinelu a třetí má dvě řešen
   try {
     for (const [hole, strategy] of [
       [SECOND_HOLE, [[-25, 84]]],
-      [THIRD_HOLE, [[-36, 95], [16, 30]]],
-      [THIRD_HOLE, [[24, 90], [-22, 30]]],
+      [
+        THIRD_HOLE,
+        [
+          [-36, 95],
+          [16, 30],
+        ],
+      ],
+      [
+        THIRD_HOLE,
+        [
+          [24, 90],
+          [-22, 30],
+        ],
+      ],
     ]) {
       const golf = new GolfBall(world, hole, 5.4);
       const shoot = (angle, power) => {
-        golf.strike(angle * Math.PI / 180, power / 100);
+        golf.strike((angle * Math.PI) / 180, power / 100);
         let edge = 0;
         for (let i = 0; i < 360 && golf.score.phase === 'rolling'; i++) {
           world.step(STEP_SECONDS);

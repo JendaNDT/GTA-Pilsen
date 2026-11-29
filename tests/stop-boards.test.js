@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { installTransitStops } = await import('../src/world/transit-stops.js');
+import { installTransitStops } from '../src/world/transit-stops.js';
 
 test('Dva směry na shodných souřadnicích mají oddělené označníky i bez vrstvy OSM', () => {
   const world = {
@@ -17,21 +13,21 @@ test('Dva směry na shodných souřadnicích mají oddělené označníky i bez 
     terrainHeightAt: () => 10,
     walkY: () => 11,
     blocksTramTrack: () => false,
-    insideOtherCarriageway: (_road, _x, z) => Math.abs(z) <= 4
+    insideOtherCarriageway: (_road, _x, z) => Math.abs(z) <= 4,
   };
   const stops = [
     ['Sad', 0, 0, '123/1'],
-    ['Sad', 0, 0, '123/2']
+    ['Sad', 0, 0, '123/2'],
   ];
   const patterns = [
     [0, [[0, 0]]],
-    [1, [[1, 0]]]
+    [1, [[1, 0]]],
   ];
   const routes = [1, -1].map((tx) => ({
     type: 'bus',
     ref: '30',
     stops: [[0, 'Sad']],
-    posAt: () => ({ x: 0, z: 0, tx, tz: 0 })
+    posAt: () => ({ x: 0, z: 0, tx, tz: 0 }),
   }));
   const result = installTransitStops(world, { stops, patterns }, routes);
   assert.equal(result.signs.length, 2);

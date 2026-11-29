@@ -7,9 +7,13 @@ test('E17 – expozice reaguje na jas uvnitř a venku u Valíku', { tag: '@webgp
   page.on('pageerror', (error) => errors.push(error.message));
   // Referenční pohledy mají pevné datum a počasí podle něj, stejně jako snímky z tools/reference_views.mjs.
   await openReferenceGame(page, gameUrl(baseURL, { weather: null, seed: null }));
-  await renderReferenceView(page, reference.views.find(({ id }) => id === 'valik-zapad'));
+  await renderReferenceView(
+    page,
+    reference.views.find(({ id }) => id === 'valik-zapad'),
+  );
   const observed = await page.evaluate(async () => {
-    const game = window.__game, eye = game.postfx.exposure;
+    const game = window.__game,
+      eye = game.postfx.exposure;
     const backend = game.renderer.backend;
     const queue = backend.isWebGPUBackend ? backend.device.queue : null;
     const afterFrame = () => new Promise(requestAnimationFrame);
@@ -17,7 +21,7 @@ test('E17 – expozice reaguje na jas uvnitř a venku u Valíku', { tag: '@webgp
       // Odečet měří nový snímek až po dokončení předchozího pohledu a jeho stínů.
       await queue?.onSubmittedWorkDone();
       while (eye.pending) await afterFrame();
-      eye.update(0.20);
+      eye.update(0.2);
       game.render();
       if (!eye.pending) throw new Error('Odečet nového pohledu se nespustil.');
       while (eye.pending) await afterFrame();
@@ -25,10 +29,12 @@ test('E17 – expozice reaguje na jas uvnitř a venku u Valíku', { tag: '@webgp
       return eye.brightness;
     };
     const outside = await read();
-    const wide = game.camera.position.clone(), forward = game.camera.getWorldDirection(wide.clone());
+    const wide = game.camera.position.clone(),
+      forward = game.camera.getWorldDirection(wide.clone());
     const tube = game.world.tunnels[0];
     const middle = Math.floor(tube.points.length / 2);
-    const a = tube.points[middle], b = tube.points[middle + 1];
+    const a = tube.points[middle],
+      b = tube.points[middle + 1];
     game.tunnelLight.visible = true;
     game.tunnelLight.position.set(a.x, a.y + 4.2, a.z);
     window.__view(a.x, a.y + 1.65, a.z, b.x, b.y + 1.55, b.z);

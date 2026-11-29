@@ -1,0 +1,379 @@
+{
+  "largestFiles": [
+    {
+      "file": "src/world/world.js",
+      "lines": 3149
+    },
+    {
+      "file": "src/world/chunks.js",
+      "lines": 3067
+    },
+    {
+      "file": "src/game/game.js",
+      "lines": 1839
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "lines": 1788
+    },
+    {
+      "file": "src/game/traffic.js",
+      "lines": 1180
+    },
+    {
+      "file": "src/entities/transit-models.js",
+      "lines": 1091
+    },
+    {
+      "file": "src/entities/models.js",
+      "lines": 969
+    },
+    {
+      "file": "src/main.js",
+      "lines": 784
+    },
+    {
+      "file": "src/game/missions.js",
+      "lines": 780
+    },
+    {
+      "file": "src/entities/transit.js",
+      "lines": 719
+    },
+    {
+      "file": "src/world/road-grade.js",
+      "lines": 679
+    },
+    {
+      "file": "src/world/strouha-layout.js",
+      "lines": 606
+    },
+    {
+      "file": "src/world/plague-column.js",
+      "lines": 592
+    },
+    {
+      "file": "src/entities/player.js",
+      "lines": 579
+    },
+    {
+      "file": "src/game/hud.js",
+      "lines": 560
+    },
+    {
+      "file": "src/world/heritage.js",
+      "lines": 492
+    },
+    {
+      "file": "src/world/mill.js",
+      "lines": 491
+    },
+    {
+      "file": "src/world/sady-model.js",
+      "lines": 490
+    },
+    {
+      "file": "src/entities/fleet.js",
+      "lines": 476
+    },
+    {
+      "file": "src/world/cathedral.js",
+      "lines": 461
+    }
+  ],
+  "functionsOver100Lines": 65,
+  "functionsOver50Branches": 27,
+  "longestFunctions": [
+    {
+      "file": "src/main.js",
+      "name": "boot",
+      "line": 227,
+      "lines": 556,
+      "branches": 140
+    },
+    {
+      "file": "src/world/mill.js",
+      "name": "buildForge",
+      "line": 82,
+      "lines": 410,
+      "branches": 32
+    },
+    {
+      "file": "src/world/theatre.js",
+      "name": "theatreSurfaces",
+      "line": 29,
+      "lines": 373,
+      "branches": 71
+    },
+    {
+      "file": "src/world/cathedral.js",
+      "name": "cathedralGeometry",
+      "line": 45,
+      "lines": 364,
+      "branches": 41
+    },
+    {
+      "file": "src/world/road-grade.js",
+      "name": "buildRoadGrades",
+      "line": 388,
+      "lines": 292,
+      "branches": 120
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "buildBuildings",
+      "line": 479,
+      "lines": 272,
+      "branches": 58
+    },
+    {
+      "file": "src/game/work-ui.js",
+      "name": "initWorkUI",
+      "line": 9,
+      "lines": 263,
+      "branches": 72
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game.constructor",
+      "line": 76,
+      "lines": 260,
+      "branches": 52
+    },
+    {
+      "file": "src/world/town-hall.js",
+      "name": "townHallGeometry",
+      "line": 25,
+      "lines": 256,
+      "branches": 35
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "drawGround",
+      "line": 2001,
+      "lines": 246,
+      "branches": 89
+    },
+    {
+      "file": "src/game/map-drawing.js",
+      "name": "drawAreaMap",
+      "line": 72,
+      "lines": 244,
+      "branches": 105
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "buildRoads",
+      "line": 1426,
+      "lines": 229,
+      "branches": 95
+    },
+    {
+      "file": "src/world/bory.js",
+      "name": "boryGeometry",
+      "line": 88,
+      "lines": 225,
+      "branches": 28
+    },
+    {
+      "file": "src/world/museum.js",
+      "name": "museumGeometry",
+      "line": 17,
+      "lines": 221,
+      "branches": 35
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World._buildRoadTerrain",
+      "line": 2158,
+      "lines": 214,
+      "branches": 87
+    },
+    {
+      "file": "src/entities/transit-models.js",
+      "name": "cab",
+      "line": 337,
+      "lines": 206,
+      "branches": 42
+    },
+    {
+      "file": "src/world/heritage.js",
+      "name": "Heritage.build",
+      "line": 231,
+      "lines": 197,
+      "branches": 60
+    },
+    {
+      "file": "src/world/building-nodes.js",
+      "name": "facade",
+      "line": 47,
+      "lines": 196,
+      "branches": 2
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "ChunkManager.update",
+      "line": 2872,
+      "lines": 195,
+      "branches": 110
+    },
+    {
+      "file": "src/entities/character-shape.js",
+      "name": "stylizedPart",
+      "line": 143,
+      "lines": 189,
+      "branches": 22
+    }
+  ],
+  "mostBranches": [
+    {
+      "file": "src/main.js",
+      "name": "boot",
+      "line": 227,
+      "lines": 556,
+      "branches": 140
+    },
+    {
+      "file": "src/world/road-grade.js",
+      "name": "buildRoadGrades",
+      "line": 388,
+      "lines": 292,
+      "branches": 120
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "ChunkManager.update",
+      "line": 2872,
+      "lines": 195,
+      "branches": 110
+    },
+    {
+      "file": "src/game/map-drawing.js",
+      "name": "drawAreaMap",
+      "line": 72,
+      "lines": 244,
+      "branches": 105
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "buildRoads",
+      "line": 1426,
+      "lines": 229,
+      "branches": 95
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "name": "VehicleManager.update",
+      "line": 1629,
+      "lines": 141,
+      "branches": 93
+    },
+    {
+      "file": "src/game/missions.js",
+      "name": "Jobs.update",
+      "line": 621,
+      "lines": 149,
+      "branches": 92
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "drawGround",
+      "line": 2001,
+      "lines": 246,
+      "branches": 89
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World._buildRoadTerrain",
+      "line": 2158,
+      "lines": 214,
+      "branches": 87
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game.update",
+      "line": 1394,
+      "lines": 179,
+      "branches": 84
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "name": "VehicleManager.stepAI",
+      "line": 940,
+      "lines": 186,
+      "branches": 79
+    },
+    {
+      "file": "src/game/missions.js",
+      "name": "Jobs._updateJob",
+      "line": 495,
+      "lines": 118,
+      "branches": 73
+    },
+    {
+      "file": "src/game/work-ui.js",
+      "name": "initWorkUI",
+      "line": 9,
+      "lines": 263,
+      "branches": 72
+    },
+    {
+      "file": "src/world/theatre.js",
+      "name": "theatreSurfaces",
+      "line": 29,
+      "lines": 373,
+      "branches": 71
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "styleFor",
+      "line": 112,
+      "lines": 167,
+      "branches": 65
+    },
+    {
+      "file": "src/game/traffic.js",
+      "name": "Traffic.constructor",
+      "line": 149,
+      "lines": 145,
+      "branches": 63
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World.constructor",
+      "line": 89,
+      "lines": 183,
+      "branches": 61
+    },
+    {
+      "file": "src/entities/player.js",
+      "name": "PedManager.update",
+      "line": 394,
+      "lines": 185,
+      "branches": 60
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game._updateHud",
+      "line": 1574,
+      "lines": 117,
+      "branches": 60
+    },
+    {
+      "file": "src/world/heritage.js",
+      "name": "Heritage.build",
+      "line": 231,
+      "lines": 197,
+      "branches": 60
+    }
+  ],
+  "definitions": {
+    "clamp": 1,
+    "clamp01": 1,
+    "escapeHtml": 1
+  },
+  "randomCalls": 0,
+  "randomReplacementFiles": [],
+  "matchMediaTestFiles": [],
+  "statusFileBytes": 234460
+}

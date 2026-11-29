@@ -7,9 +7,7 @@ for (const quality of ['medium', 'ultra']) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
-      if (
-        /shader.*error|error.*shader|validation error|invalid shader module|is not a function/i.test(m.text())
-      )
+      if (/shader.*error|error.*shader|validation error|invalid shader module|is not a function/i.test(m.text()))
         errors.push(m.text());
     });
     // Pevné datum a hodina: noc, mlha a srážky podle dne mění, které efekty se vykreslí a jejichž chyby zkouška hlídá.
@@ -32,19 +30,20 @@ for (const quality of ['medium', 'ultra']) {
       let reflectivePixels = null;
       if (g.postfx?.waterReflection && g.renderer.backend.isWebGPUBackend) {
         const target = g.postfx.scenePass.renderTarget;
-        const index = target.textures.findIndex(t => t.name === 'velocity');
+        const index = target.textures.findIndex((t) => t.name === 'velocity');
         const bytes = await g.renderer.readRenderTargetPixelsAsync(target, 0, 0, target.width, target.height, index);
         const values = new Float16Array(bytes.buffer, bytes.byteOffset, bytes.length);
         reflectivePixels = 0;
         for (let i = 2; i < values.length; i += 4) if (values[i] > 0.5) reflectivePixels++;
       }
       return {
-        reflectivePixels, flow: field.some((v, i) => i % 4 < 2 && v !== 128),
+        reflectivePixels,
+        flow: field.some((v, i) => i % 4 < 2 && v !== 128),
         foam: field.some((v, i) => i % 4 === 3 && v > 0),
         spray: g.particles.cursor > before,
         sky: !!g.scene.environment,
         ssr: !!g.postfx?.waterReflection,
-        supportsMRT
+        supportsMRT,
       };
     });
     expect(result).toMatchObject({
@@ -52,7 +51,7 @@ for (const quality of ['medium', 'ultra']) {
       foam: true,
       spray: true,
       sky: true,
-      ssr: quality === 'ultra' && result.supportsMRT
+      ssr: quality === 'ultra' && result.supportsMRT,
     });
     if (result.reflectivePixels !== null) expect(result.reflectivePixels).toBeGreaterThan(20);
     expect(errors).toEqual([]);

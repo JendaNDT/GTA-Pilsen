@@ -2,7 +2,7 @@ import { smoothstep } from 'three/tsl';
 const waves = [
   [0.17, 0.22, 0.5],
   [0.36, -0.09, 0.32],
-  [0.067, 0.31, 0.18]
+  [0.067, 0.31, 0.18],
 ];
 // Stejné prohlubně se používají pro lesk vozovky i pro odstřik od kol.
 export function puddleAt(x, z, wet, grade = 0) {
@@ -15,12 +15,7 @@ export function puddleAt(x, z, wet, grade = 0) {
   return smooth(0.26, 0.56, wave) * smooth(0.3, 0.85, wet) * (1 - smooth(0.045, 0.12, grade));
 }
 export function puddleNode(point, wet, up) {
-  const wave = waves
-    .map(([a, b, w]) => point.x.mul(a).add(point.y.mul(b)).sin().mul(w))
-    .reduce((a, b) => a.add(b));
+  const wave = waves.map(([a, b, w]) => point.x.mul(a).add(point.y.mul(b)).sin().mul(w)).reduce((a, b) => a.add(b));
   const grade = up.abs().clamp(0.01, 1).acos().tan();
-  return smoothstep(0.26, 0.56, wave).mul(
-    smoothstep(0.3, 0.85, wet),
-    smoothstep(0.045, 0.12, grade).oneMinus()
-  );
+  return smoothstep(0.26, 0.56, wave).mul(smoothstep(0.3, 0.85, wet), smoothstep(0.045, 0.12, grade).oneMinus());
 }

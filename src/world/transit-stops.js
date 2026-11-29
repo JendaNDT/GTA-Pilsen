@@ -6,7 +6,7 @@ const terminal = new Map([
   ['53408/1', [706.31, 335.88, 1.16]],
   ['53408/2', [746.8, 336.9, 1.16]],
   ['53408/3', [609.6, 257.6, 0]],
-  ['53408/4', [595.1, 251.2, 0]]
+  ['53408/4', [595.1, 251.2, 0]],
 ]);
 
 function addToTile(tiles, tile, item) {
@@ -19,7 +19,7 @@ function platformServices(schedule, routes) {
     lines: new Set(),
     modes: new Set(),
     directions: new Set(),
-    distance: Infinity
+    distance: Infinity,
   }));
   for (const [ri, calls, destination] of schedule.patterns) {
     const route = routes[ri];
@@ -132,7 +132,7 @@ export function installTransitStops(world, schedule, routes, survey = {}) {
       number,
       lines: [...service.lines].sort((a, b) => a.localeCompare(b, 'cs', { numeric: true })),
       directions: [...service.directions].sort((a, b) => a.localeCompare(b, 'cs', { numeric: true })),
-      modes: [...service.modes]
+      modes: [...service.modes],
     };
     signs.push(sign);
     const tile = world.chunkIndex(sign.x, sign.z);
@@ -150,10 +150,9 @@ export function installTransitStops(world, schedule, routes, survey = {}) {
     const yaw = Math.atan2(-sign.nx, sign.nz);
     for (const [enabled, kind] of [
       [sampled[2], 'shelter'],
-      [sampled[3], 'bench']
+      [sampled[3], 'bench'],
     ]) {
-      if (enabled)
-        addToTile(tiles, world.chunkIndex(seat.x, seat.z), { ...seat, yaw, id: sign.id + '-' + kind, kind });
+      if (enabled) addToTile(tiles, world.chunkIndex(seat.x, seat.z), { ...seat, yaw, id: sign.id + '-' + kind, kind });
     }
   }
   return {
@@ -192,6 +191,6 @@ export function installTransitStops(world, schedule, routes, survey = {}) {
           }
         }
       return index;
-    }
+    },
   };
 }

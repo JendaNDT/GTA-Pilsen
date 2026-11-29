@@ -54,7 +54,8 @@ export class SkyLight {
     if (this.face < 6) {
       const renderer = this.renderer;
       const target = renderer.getRenderTarget();
-      const face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
+      const face = renderer.getActiveCubeFace(),
+        mip = renderer.getActiveMipmapLevel();
       try {
         renderer.setRenderTarget(this.source, this.face);
         renderer.render(this.capture, this.cameras.children[this.face]);

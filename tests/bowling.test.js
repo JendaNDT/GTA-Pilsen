@@ -6,7 +6,7 @@ import { loadJolt } from '../src/physics/jolt.js';
 import { STEP_SECONDS } from '../src/physics/step.js';
 import { parseSave } from '../src/game/save-data.js';
 
-const scores = (round, rolls) => rolls.forEach(pins => assert.equal(round.roll(pins), true));
+const scores = (round, rolls) => rolls.forEach((pins) => assert.equal(round.roll(pins), true));
 
 test('strike čeká na dva další hody a spare na jeden, otevřené kolo počítá hned', () => {
   const round = new BowlingRound();
@@ -37,14 +37,16 @@ test('desáté kolo rozdělí bonusové hody a zachová stojící kuželky', () 
 });
 
 test('dvanáct strike dává 300 a deset spare s pěti kuželkami dává 150', () => {
-  const perfect = new BowlingRound(), spares = new BowlingRound(), open = new BowlingRound();
+  const perfect = new BowlingRound(),
+    spares = new BowlingRound(),
+    open = new BowlingRound();
   scores(perfect, Array(12).fill(10));
   scores(spares, Array(21).fill(5));
   scores(open, Array(20).fill(0));
   assert.equal(perfect.total, 300);
   assert.equal(spares.total, 150);
   assert.equal(open.total, 0);
-  assert.ok([perfect, spares, open].every(round => round.complete));
+  assert.ok([perfect, spares, open].every((round) => round.complete));
   assert.ok(validBowlingRecord(0));
   assert.ok(validBowlingRecord(300));
   assert.ok(!validBowlingRecord(301) && !validBowlingRecord('200'));
@@ -60,22 +62,22 @@ test('koule v Jolt shodí celou sestavu, zvládne dohrávku i sklouzne do žláb
     return lane.result;
   };
   try {
-    assert.deepEqual(roll(-1, .75), { knocked: 10, gutter: false });
+    assert.deepEqual(roll(-1, 0.75), { knocked: 10, gutter: false });
     lane.prepare(true);
-    assert.deepEqual(roll(22, .75), { knocked: 0, gutter: true });
+    assert.deepEqual(roll(22, 0.75), { knocked: 0, gutter: true });
     lane.prepare(true);
-    assert.deepEqual(roll(3, .25), { knocked: 9, gutter: false });
+    assert.deepEqual(roll(3, 0.25), { knocked: 9, gutter: false });
     lane.prepare(false);
-    assert.equal(lane.pins.filter(pin => pin.standing).length, 1);
-    assert.equal(lane.pins.filter(pin => lane.world.bodies.IsAdded(pin.body.GetID())).length, 1);
-    assert.deepEqual(roll(-9, .85), { knocked: 1, gutter: false });
+    assert.equal(lane.pins.filter((pin) => pin.standing).length, 1);
+    assert.equal(lane.pins.filter((pin) => lane.world.bodies.IsAdded(pin.body.GetID())).length, 1);
+    assert.deepEqual(roll(-9, 0.85), { knocked: 1, gutter: false });
   } finally {
     lane.dispose();
   }
 });
 
 test('starší uložení zůstane čitelné a bowlingový rekord má rozsah 0 až 300', () => {
-  const get = stats => parseSave(JSON.stringify({ v: 2, stats })).stats;
+  const get = (stats) => parseSave(JSON.stringify({ v: 2, stats })).stats;
   assert.deepEqual(get({}), {});
   assert.deepEqual(get({ bowlingBest: 0, minigolfBest: 8 }), { bowlingBest: 0, minigolfBest: 8 });
   assert.deepEqual(get({ bowlingBest: 300 }), { bowlingBest: 300 });

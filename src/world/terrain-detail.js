@@ -12,16 +12,18 @@ import {
   texture,
   transformNormalToView,
   vec2,
-  vec3
+  vec3,
 } from 'three/tsl';
 
 const layers = 6;
 let atlases;
 function textures() {
   if (!atlases) {
-    const maps = layerAtlas({directory:'terrain',columns:3,rows:2,layers,sourceSide:512},
-      {barva:[128,128,128],normaly:[128,128,255]});
-    atlases = {color:maps.barva,normal:maps.normaly};
+    const maps = layerAtlas(
+      { directory: 'terrain', columns: 3, rows: 2, layers, sourceSide: 512 },
+      { barva: [128, 128, 128], normaly: [128, 128, 255] },
+    );
+    atlases = { color: maps.barva, normal: maps.normaly };
   }
   return atlases;
 }
@@ -60,15 +62,12 @@ export function terrainDetailNodes(camera) {
         const nx = plane(maps.normal, xUv).xy.mul(2).sub(1),
           nz = plane(maps.normal, zUv).xy.mul(2).sub(1);
         tint.assign(
-          cy.mul(weights.y).add(plane(maps.color, xUv).mul(weights.x), plane(maps.color, zUv).mul(weights.z))
+          cy.mul(weights.y).add(plane(maps.color, xUv).mul(weights.x), plane(maps.color, zUv).mul(weights.z)),
         );
         delta.assign(
           delta
             .mul(weights.y)
-            .add(
-              vec3(0, nx.y, nx.x.mul(sx.negate())).mul(weights.x),
-              vec3(nz.x.mul(sz), nz.y, 0).mul(weights.z)
-            )
+            .add(vec3(0, nx.y, nx.x.mul(sx.negate())).mul(weights.x), vec3(nz.x.mul(sz), nz.y, 0).mul(weights.z)),
         );
       });
       gain.assign(mix(vec3(1), tint.mul(2), fade.mul(0.85)));

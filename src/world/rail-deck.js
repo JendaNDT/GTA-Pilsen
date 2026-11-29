@@ -1,6 +1,6 @@
+// Měřené řezy mění půdorys konstrukce. Kolejnice i výška jízdní dráhy vycházejí z původních bodů.
 import { pathNormal } from './road-profile.js';
 
-// Měřené řezy mění půdorys konstrukce. Kolejnice i výška jízdní dráhy vycházejí z původních bodů.
 export function measuredRailDeck(rail, sections) {
   const stations = [0];
   for (let k = 2; k < rail.pts.length; k += 2) {
@@ -60,7 +60,7 @@ export function validRailSections(sections) {
         s.every(Number.isFinite) &&
         (!i || s[0] > sections[i - 1][0]) &&
         s[1] > 0 &&
-        Math.abs(s[2]) < s[1] / 2
+        Math.abs(s[2]) < s[1] / 2,
     )
   );
 }

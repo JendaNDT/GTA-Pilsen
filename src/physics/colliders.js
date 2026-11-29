@@ -14,14 +14,18 @@ function roof(emit, a, b, c) {
   else emit(a, c, b);
 }
 
-function building(world, i, measured, emit, wallTop=world.bTop[i]) {
+function building(world, i, measured, emit, wallTop = world.bTop[i]) {
   const { bRing, ringStart } = world.b;
-  const flat = [], holes = [], top = [], bottom = [];
+  const flat = [],
+    holes = [],
+    top = [],
+    bottom = [];
   for (let r = bRing[i]; r < bRing[i + 1]; r++) {
     const start = top.length;
     if (start) holes.push(start);
     for (let v = ringStart[r]; v < ringStart[r + 1]; v++) {
-      const x = world.bvx[v], z = world.bvz[v];
+      const x = world.bvx[v],
+        z = world.bvz[v];
       flat.push(x, z);
       top.push([x, wallTop, z]);
       bottom.push([x, world.bBase[i], z]);
@@ -46,7 +50,8 @@ export function staticMeshBody(physics, triangles, layer = layers.STATIC, triang
   const list = new Jolt.TriangleList();
   list.resize(Math.max(2, count));
   const address = (i) => Jolt.getPointer(list.at(i).get_mV(0)) / 4;
-  const offset = address(0), stride = address(1) - offset;
+  const offset = address(0),
+    stride = address(1) - offset;
   const heap = Jolt.HEAPF32;
   for (let i = 0; i < count; i++) heap.set(triangles.subarray(i * 9, i * 9 + 9), offset + stride * i);
   if (triangleIds) for (let i = 0; i < count; i++) list.at(i).mUserData = triangleIds[i];
@@ -60,7 +65,8 @@ export function staticMeshBody(physics, triangles, layer = layers.STATIC, triang
   const result = mesh.Create();
   try {
     if (result.HasError()) throw new Error('Nepodařilo se vytvořit kolizní síť: ' + result.GetError().c_str());
-    const origin = new Jolt.RVec3(0, 0, 0), rotation = new Jolt.Quat(0, 0, 0, 1);
+    const origin = new Jolt.RVec3(0, 0, 0),
+      rotation = new Jolt.Quat(0, 0, 0, 1);
     const bodySettings = new Jolt.BodyCreationSettings(result.Get(), origin, rotation, Jolt.EMotionType_Static, layer);
     bodySettings.mUserData = layer;
     const body = bodies.CreateBody(bodySettings);
@@ -101,12 +107,15 @@ export class TileColliders {
 
   build(ci) {
     const w = this.world;
-    const x = w.minX + (ci % w.cols) * CHUNK, z = w.minZ + Math.floor(ci / w.cols) * CHUNK;
+    const x = w.minX + (ci % w.cols) * CHUNK,
+      z = w.minZ + Math.floor(ci / w.cols) * CHUNK;
     const triangles = [];
     const emit = (a, b, c) => triangles.push(...a, ...b, ...c);
-    for (const {corners:[a,b,c,d]} of w.forecourtWalls.get(ci) ?? []) {
-      emit(a,b,c);
-      emit(a,c,d);
+    for (const {
+      corners: [a, b, c, d],
+    } of w.forecourtWalls.get(ci) ?? []) {
+      emit(a, b, c);
+      emit(a, c, d);
     }
     terrainTriangles(w, ci, x, z, CHUNK, emit);
     roadSurfaceTriangles(w, ci, emit);
@@ -119,18 +128,20 @@ export class TileColliders {
     for (const i of w.bChunks[ci] ?? []) {
       if (i === w.heritage.breweryGate?.building) triangles.push(...w.heritage.breweryGate.triangles);
       else if (i === w.pavilion?.building) pavilionCollision(w.pavilion, emit);
-      else if (i === w.bory?.drum) building(w,i,true,emit,w.bWall[i]);
+      else if (i === w.bory?.drum) building(w, i, true, emit, w.bWall[i]);
       else if (i === w.plagueColumn?.building) columnCollision(w.plagueColumn, emit);
-      else if (!theatre?.collisionSkip.has(i)) building(w, i, this.replaced.has(i) || i === w.heritage.forgeIndex, emit);
+      else if (!theatre?.collisionSkip.has(i))
+        building(w, i, this.replaced.has(i) || i === w.heritage.forgeIndex, emit);
     }
-    for (const [a,b,c] of w.bory?.collision.get(ci) ?? []) emit(a,b,c);
+    for (const [a, b, c] of w.bory?.collision.get(ci) ?? []) emit(a, b, c);
     if (theatre?.ci === ci) modernTheatreCollision(w, theatre, emit);
     if (ci === w.heritage.forgeChunk) forgeRoofFaces(w, w.heritage.forgeIndex, (a, b, c) => roof(emit, a, b, c));
     const tile = this.roofs.get(ci);
     if (tile) {
       const [cx, cz, points, indices] = tile;
       const vertex = (i) => [cx + points[3 * i] * 0.02, points[3 * i + 1] * 0.02, cz + points[3 * i + 2] * 0.02];
-      for (let k = 0; k < indices.length; k += 3) roof(emit, vertex(indices[k]), vertex(indices[k + 1]), vertex(indices[k + 2]));
+      for (let k = 0; k < indices.length; k += 3)
+        roof(emit, vertex(indices[k]), vertex(indices[k + 1]), vertex(indices[k + 2]));
     }
     this.structures.emit(ci, emit);
     const measured = w.structures?.positionsFor(ci);
@@ -158,8 +169,12 @@ export class TileColliders {
     ray.mDirection.Set(0, -1.7, 0);
     const hit = new Jolt.CastRayClosestHitCollisionCollector();
     const settings = new Jolt.RayCastSettings();
-    const filters = [new Jolt.BroadPhaseLayerFilter(), new Jolt.SpecifiedObjectLayerFilter(layers.STATIC),
-      new Jolt.BodyFilter(), new Jolt.ShapeFilter()];
+    const filters = [
+      new Jolt.BroadPhaseLayerFilter(),
+      new Jolt.SpecifiedObjectLayerFilter(layers.STATIC),
+      new Jolt.BodyFilter(),
+      new Jolt.ShapeFilter(),
+    ];
     try {
       system.GetNarrowPhaseQuery().CastRay(ray, settings, hit, ...filters);
       return hit.HadHit() ? y + 0.7 - 1.7 * hit.mHit.mFraction : y;
@@ -169,35 +184,43 @@ export class TileColliders {
   }
 
   update(x, z) {
-    const w = this.world, radius = 384;
-    const ix = Math.floor((x - w.minX) / CHUNK), iz = Math.floor((z - w.minZ) / CHUNK);
+    const w = this.world,
+      radius = 384;
+    const ix = Math.floor((x - w.minX) / CHUNK),
+      iz = Math.floor((z - w.minZ) / CHUNK);
     const nearby = new Set();
-    let next = -1, nearest = Infinity;
+    let next = -1,
+      nearest = Infinity;
     for (let j = Math.max(0, iz - 2); j <= Math.min(w.rows - 1, iz + 2); j++) {
       for (let i = Math.max(0, ix - 2); i <= Math.min(w.cols - 1, ix + 2); i++) {
         const dx = Math.abs(w.minX + (i + 0.5) * CHUNK - x);
         const dz = Math.abs(w.minZ + (j + 0.5) * CHUNK - z);
         if (Math.hypot(Math.max(0, dx - CHUNK / 2), Math.max(0, dz - CHUNK / 2)) > radius) continue;
-        const ci = j * w.cols + i, distance = i === ix && j === iz ? -1 : dx * dx + dz * dz;
+        const ci = j * w.cols + i,
+          distance = i === ix && j === iz ? -1 : dx * dx + dz * dz;
         nearby.add(ci);
-        if (!this.tiles.has(ci) && distance < nearest) { nearest = distance; next = ci; }
+        if (!this.tiles.has(ci) && distance < nearest) {
+          nearest = distance;
+          next = ci;
+        }
       }
     }
-    for (const [ci, bodies] of this.tiles) if (!nearby.has(ci)) {
-      for (const body of bodies) {
-        const id = body.GetID();
-        this.physics.bodies.RemoveBody(id);
-        this.physics.bodies.DestroyBody(id);
+    for (const [ci, bodies] of this.tiles)
+      if (!nearby.has(ci)) {
+        for (const body of bodies) {
+          const id = body.GetID();
+          this.physics.bodies.RemoveBody(id);
+          this.physics.bodies.DestroyBody(id);
+        }
+        if (this.lamps) {
+          this.lamps.unload(this.lampTiles.get(ci));
+          this.lampTiles.delete(ci);
+        }
+        this.trafficFurniture?.unload(ci);
+        this.roadFurniture.unload(ci);
+        this.tiles.delete(ci);
+        this.debug?.remove(ci);
       }
-      if (this.lamps) {
-        this.lamps.unload(this.lampTiles.get(ci));
-        this.lampTiles.delete(ci);
-      }
-      this.trafficFurniture?.unload(ci);
-      this.roadFurniture.unload(ci);
-      this.tiles.delete(ci);
-      this.debug?.remove(ci);
-    }
     if (next >= 0) this.build(next);
   }
 }

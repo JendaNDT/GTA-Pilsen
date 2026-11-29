@@ -6,16 +6,18 @@ import { Orthophoto, orthophotoBlocks, orthophotoTile } from '../src/world/ortho
 const grid = { origin: [-256, -512], chunk: 256, cols: 12, rows: 8, fingerprints: { terrain: 'abc', land: 'def' } };
 const keys = ['0_0', '1_0', '2_0', '0_1'];
 const manifest = {
-  version: 1, crs: 'EPSG:5514', origin: grid.origin, metersPerPixel: 2, blockMeters: 1024,
+  version: 1,
+  crs: 'EPSG:5514',
+  origin: grid.origin,
+  metersPerPixel: 2,
+  blockMeters: 1024,
   sources: grid.fingerprints,
   blocks: Object.fromEntries(keys.map((key) => [key, { file: `${key}.webp`, bytes: 256, sha256: '0'.repeat(64) }])),
 };
 
 test('výřezy snímků odpovídají společnému počátku a krajům dlaždic', () => {
-  assert.deepEqual(orthophotoTile(3 + 7 * grid.cols, grid.cols, 256),
-    { key: '0_1', left: 384, top: 384, pixels: 128 });
-  assert.deepEqual(orthophotoTile(4 + 4 * grid.cols, grid.cols, 256),
-    { key: '1_1', left: 0, top: 0, pixels: 128 });
+  assert.deepEqual(orthophotoTile(3 + 7 * grid.cols, grid.cols, 256), { key: '0_1', left: 384, top: 384, pixels: 128 });
+  assert.deepEqual(orthophotoTile(4 + 4 * grid.cols, grid.cols, 256), { key: '1_1', left: 0, top: 0, pixels: 128 });
 });
 
 test('chybný katalog nebo rozdílné podklady vypnou letecké snímky', () => {
@@ -33,9 +35,12 @@ test('počet požadavků i bitmap je omezený a vzdálené bitmapy se uvolní', 
   const ortho = new Orthophoto(grid, 2, {
     base: '',
     availableRequests: () => slots,
-    fetchFile: (file) => file === 'index.json' ? { ok: true, json: () => manifest } : new Promise((resolve) => {
-      transfers.set(file, (ok = true) => resolve({ ok, blob: () => file }));
-    }),
+    fetchFile: (file) =>
+      file === 'index.json'
+        ? { ok: true, json: () => manifest }
+        : new Promise((resolve) => {
+            transfers.set(file, (ok = true) => resolve({ ok, blob: () => file }));
+          }),
     decode: (file) => ({ width: 512, height: 512, close: () => closed.push(file) }),
   });
   await ortho.load();
@@ -67,27 +72,27 @@ test('počet požadavků i bitmap je omezený a vzdálené bitmapy se uvolní', 
 
 test('časově vypršený přenos se zkusí znovu jednou, další chyba uvolní místo ostatním', async () => {
   const attempts = new Map();
-  const ortho = new Orthophoto(grid,2,{
-    base:'',
-    fetchFile:async file => {
-      if (file === 'index.json') return {ok:true,json:()=>manifest};
-      const count = (attempts.get(file) ?? 0)+1;
-      attempts.set(file,count);
-      if (file === '0_0.webp' || count === 1) throw new DOMException('Přenos vypršel','TimeoutError');
-      return {ok:true,blob:()=>file};
+  const ortho = new Orthophoto(grid, 2, {
+    base: '',
+    fetchFile: async (file) => {
+      if (file === 'index.json') return { ok: true, json: () => manifest };
+      const count = (attempts.get(file) ?? 0) + 1;
+      attempts.set(file, count);
+      if (file === '0_0.webp' || count === 1) throw new DOMException('Přenos vypršel', 'TimeoutError');
+      return { ok: true, blob: () => file };
     },
-    decode:async () => ({width:512,height:512,close() {}})
+    decode: async () => ({ width: 512, height: 512, close() {} }),
   });
   await ortho.load();
-  ortho.prefetch(keys.slice(0,2));
+  ortho.prefetch(keys.slice(0, 2));
   await setImmediate();
-  assert.equal(attempts.get('0_0.webp'),2);
-  assert.equal(attempts.get('1_0.webp'),2);
-  assert.equal(ortho.requests,0);
-  assert.equal(ortho.get('0_0'),null);
+  assert.equal(attempts.get('0_0.webp'), 2);
+  assert.equal(attempts.get('1_0.webp'), 2);
+  assert.equal(ortho.requests, 0);
+  assert.equal(ortho.get('0_0'), null);
   assert.ok(ortho.get('1_0'));
   ortho.prefetch([]);
   ortho.prefetch(['0_0']);
   await setImmediate();
-  assert.equal(attempts.get('0_0.webp'),4);
+  assert.equal(attempts.get('0_0.webp'), 4);
 });

@@ -24,14 +24,18 @@ for (const quality of ['ultra', 'high', 'medium', 'low']) {
       await test.step(view.name, async () => {
         const { calls, triangles } = await renderReferenceView(page, view);
         measured[id] = { calls, triangles };
-        for (const [field, label] of [['calls', 'volání'], ['triangles', 'trojúhelníky']]) {
+        for (const [field, label] of [
+          ['calls', 'volání'],
+          ['triangles', 'trojúhelníky'],
+        ]) {
           const count = measured[id][field];
           expect(count, `${view.name}: ${label}`).toBeGreaterThan(0);
           if (update) continue;
           const budget = baseline?.[id]?.[field];
           expect(budget, `${view.name}: chybí rozpočet pro ${label}`).toBeGreaterThan(0);
-          expect(count, `${view.name}: ${label} proti rozpočtu ${budget} (+10 %)`)
-            .toBeLessThanOrEqual(Math.floor(budget * 1.1));
+          expect(count, `${view.name}: ${label} proti rozpočtu ${budget} (+10 %)`).toBeLessThanOrEqual(
+            Math.floor(budget * 1.1),
+          );
         }
       });
     }

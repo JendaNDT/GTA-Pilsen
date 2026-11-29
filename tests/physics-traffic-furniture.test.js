@@ -12,9 +12,22 @@ function testFurniture(type, run) {
   const entry = { x: 0, z: 0, tx: 0, tz: 1, kind: type === 'sign' ? 'stop' : 'signal', breakableId: id };
   const registry = new Breakables();
   const physics = new PhysicsWorld(Jolt);
-  const world = { breakables: registry, groundY: () => 0, traffic: { chunks: new Map([
-    [0, { signs: type === 'sign' ? [entry] : [], heads: type === 'signal' ? [entry] : [], posts: type === 'bollard' ? [entry] : [] }],
-  ]) } };
+  const world = {
+    breakables: registry,
+    groundY: () => 0,
+    traffic: {
+      chunks: new Map([
+        [
+          0,
+          {
+            signs: type === 'sign' ? [entry] : [],
+            heads: type === 'signal' ? [entry] : [],
+            posts: type === 'bollard' ? [entry] : [],
+          },
+        ],
+      ]),
+    },
+  };
   const furniture = new TrafficFurnitureBodies(physics, world);
   physics.onImpact = (a, b, impulse) => furniture.contact(a, b, impulse);
   furniture.load(0);
@@ -22,20 +35,27 @@ function testFurniture(type, run) {
   assert.equal(furniture.records.has(id), false);
   assert.equal(furniture.step(0, 1), 0);
 
-  const advance = ticks => {
+  const advance = (ticks) => {
     for (let i = 0; i < ticks; i++) {
       physics.step(1 / 60);
       furniture.step(0);
     }
   };
   const hit = (kmh, expected) => {
-    const half = new Jolt.Vec3(0.85, 0.5, 1.7), pos = new Jolt.RVec3(0, 0.7, -2.35);
+    const half = new Jolt.Vec3(0.85, 0.5, 1.7),
+      pos = new Jolt.RVec3(0, 0.7, -2.35);
     const rotation = new Jolt.Quat(0, 0, 0, 1);
-    const settings = new Jolt.BodyCreationSettings(new Jolt.BoxShape(half), pos, rotation,
-      Jolt.EMotionType_Dynamic, layers.VEHICLE);
+    const settings = new Jolt.BodyCreationSettings(
+      new Jolt.BoxShape(half),
+      pos,
+      rotation,
+      Jolt.EMotionType_Dynamic,
+      layers.VEHICLE,
+    );
     settings.mOverrideMassProperties = Jolt.EOverrideMassProperties_CalculateInertia;
     settings.mMassPropertiesOverride.mMass = 1000;
-    const car = physics.bodies.CreateBody(settings), carID = car.GetID();
+    const car = physics.bodies.CreateBody(settings),
+      carID = car.GetID();
     physics.bodies.AddBody(carID, Jolt.EActivation_Activate);
     const speed = new Jolt.Vec3(0, 0, kmh / 3.6);
     physics.bodies.SetLinearVelocity(carID, speed);
@@ -96,7 +116,7 @@ test('semafor odolá 45 km/h a při nárazu 65 km/h z něj spadnou dva samostatn
 });
 
 test('samostatný sloupek se uvolní jako jediný díl a ráno se znovu ukotví', () => {
-  testFurniture('bollard', ({furniture, id, hit, registry}) => {
+  testFurniture('bollard', ({ furniture, id, hit, registry }) => {
     hit(10, 'intact');
     hit(40, 'broken');
     assert.equal(furniture.records.get(id).pieces.length, 1);

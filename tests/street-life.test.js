@@ -2,17 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { berthOffset, canYieldAtPullout, pulloutGap, stopBerth } from '../src/game/bus-departure.js';
 import { followParkTrip, parkTrip } from '../src/entities/pedestrian-walks.js';
-
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.window = {};
-globalThis.location = { search: '' };
-const { Traffic } = await import('../src/game/traffic.js');
-const { passengerMatches, servicePlatform, stepPassenger } = await import('../src/entities/platform-passengers.js');
+import { Traffic } from '../src/game/traffic.js';
+import { passengerMatches, servicePlatform, stepPassenger } from '../src/entities/platform-passengers.js';
 
 test('řidič rozliší kolemjdoucího, čekajícího, pozdní příjezd a obsazenou zebru', () => {
   const traffic = Object.assign(Object.create(Traffic.prototype), { users: new Map(), waitingWalkers: new Map() });
   const crossing = { a: [-4, 0], b: [4, 0], x: 0, z: 0, dx: 1, dz: 0, length: 8 };
-  const ped = { y: 1, speed: 1.3 }, car = { x: 0, z: -22, y: 1, vx: 0, vz: 9, speed: 9, halfLen: 2, yaw: 0 };
+  const ped = { y: 1, speed: 1.3 },
+    car = { x: 0, z: -22, y: 1, vx: 0, vz: 9, speed: 9, halfLen: 2, yaw: 0 };
   const stop = () => traffic.pedestrianDistance(0, car.z, { x: 0, z: 10 }, null, car);
   assert.equal(stop(), Infinity);
   traffic.waitingWalkers.set(ped, crossing);
@@ -38,18 +35,38 @@ test('procházka dovede chodce na opačný konec cesty a při návratu se lidé 
   const end = trip.path.at(-1);
   for (let i = 0; !trip.pause && i < 3000; i++) followParkTrip(p, 0.1);
   assert.ok(trip.pause > 0 && Math.hypot(p.x - end[0], p.z - end[1]) < 0.6);
-  const path = [[0, 0], [0, 10]];
+  const path = [
+    [0, 0],
+    [0, 10],
+  ];
   const a = { x: 0, z: 0, speed: 1, trip: { path, index: 1, direction: 1 } };
   const b = { x: 0, z: 10, speed: 1, trip: { path, index: 0, direction: -1 } };
-  for (let i = 0; i < 50; i++) { followParkTrip(a, 0.1); followParkTrip(b, 0.1); }
+  for (let i = 0; i < 50; i++) {
+    followParkTrip(a, 0.1);
+    followParkTrip(b, 0.1);
+  }
   assert.ok(b.x - a.x >= 0.65);
 });
 
 test('cestující vybere svůj spoj na správném stanovišti a nastoupí až u dveří', () => {
-  const v = { route: { ref: '12', type: 'trolleybus' }, destination: 'Božkov', stopIndex: 0,
-    event: { trip: { stops: [{ stop: 7 }] } }, visible: true, doorsOpen: true, passengerCount: 1 };
-  const p = { ticket: { ref: '12', kind: 'trolleybus', station: 7, destination: 'Božkov' },
-    x: 2, z: 0, speed: 1, service: v, goal: { x: 0, z: 0 }, state: 'board' };
+  const v = {
+    route: { ref: '12', type: 'trolleybus' },
+    destination: 'Božkov',
+    stopIndex: 0,
+    event: { trip: { stops: [{ stop: 7 }] } },
+    visible: true,
+    doorsOpen: true,
+    passengerCount: 1,
+  };
+  const p = {
+    ticket: { ref: '12', kind: 'trolleybus', station: 7, destination: 'Božkov' },
+    x: 2,
+    z: 0,
+    speed: 1,
+    service: v,
+    goal: { x: 0, z: 0 },
+    state: 'board',
+  };
   assert.ok(passengerMatches(p, v));
   assert.ok(!passengerMatches(p, { ...v, destination: 'Nová Hospoda' }));
   stepPassenger(p, 1);
@@ -62,7 +79,12 @@ test('cestující vybere svůj spoj na správném stanovišti a nastoupí až u 
 test('výjezd MHD vyžaduje souběžný pruh a bezpečnou mezeru za autobusem', () => {
   const lane = { x: 0, z: 20, tx: 0, tz: 1 };
   const route = { posAt: (s, side) => ({ ...lane, x: -side, z: s }) };
-  const service = { route, lane: 1.7, stopIndex: 0, event: { trip: { stops: [{ stop: 0, target: [10, 'Radobyčice'] }] } } };
+  const service = {
+    route,
+    lane: 1.7,
+    stopIndex: 0,
+    event: { trip: { stops: [{ stop: 0, target: [10, 'Radobyčice'] }] } },
+  };
   const berth = stopBerth(service, { stops: [['Radobyčice', -8, 10, '47081/1']] });
   assert.equal(berthOffset(berth, 10), 3.2);
   assert.equal(berthOffset(berth, 27), 0);
@@ -78,9 +100,19 @@ test('výjezd MHD vyžaduje souběžný pruh a bezpečnou mezeru za autobusem', 
 
 test('k přijíždějícímu spoji zamíří chodec na straně nástupiště a obsazené dveře prodlouží pobyt', () => {
   const route = { ref: '23', type: 'bus', posAt: (s, side) => ({ x: -side, z: s, tx: 0, tz: 1 }) };
-  const v = { visible: true, s: 74, side: 2, y: 0, stopIndex: 0, route, destination: 'Slovany',
-    sections: [{ length: 12, doors: [4] }], stops: [[100], [180]], passengerCount: 0,
-    event: { trip: { stops: [{ stop: 23 }, { stop: 34 }], times: [0, 10, 40, 40] } } };
+  const v = {
+    visible: true,
+    s: 74,
+    side: 2,
+    y: 0,
+    stopIndex: 0,
+    route,
+    destination: 'Slovany',
+    sections: [{ length: 12, doors: [4] }],
+    stops: [[100], [180]],
+    passengerCount: 0,
+    event: { trip: { stops: [{ stop: 23 }, { stop: 34 }], times: [0, 10, 40, 40] } },
+  };
   const walker = { x: -5.8, z: 95, y: 0, speed: 1.4, state: 'walk', edge: 8 };
   const opposite = { ...walker, x: 2 };
   const manager = { peds: [opposite, walker], world: { blocked: () => false, isWater: () => false } };
@@ -105,7 +137,8 @@ test('ke spodnímu vchodu míří jen cestující z příjezdové 49 na dvojce',
   assert.equal(walksToStation({ ...car, stopIndex: 0 }, '53408/2'), false);
   assert.equal(walksToStation({ ...car, route: { type: 'bus', ref: '33' } }, '53408/2'), false);
   const p = { x: 747.7, z: 338.5, speed: 1.4, stationWaypoint: 0 };
-  let done = false, distance = 0;
+  let done = false,
+    distance = 0;
   for (let i = 0; i < 3500 && !done; i++) {
     const { x, z } = p;
     done = stepStationWalk(p, 0.1);
@@ -120,18 +153,43 @@ test('ke spodnímu vchodu míří jen cestující z příjezdové 49 na dvojce',
 test('cesta z nádraží vybere nejbližší včas dosažitelnou 49 a cestující pozná přesný spoj', async () => {
   const { stationTicket } = await import('../src/entities/station-walk.js');
   const { DAY_SECONDS } = await import('../src/game/clock.js');
-  const station = 2, day = 8, clock = { day, now: day * DAY_SECONDS + 3600 };
-  const trip = (id, ref, time, service = 1) => [service, {
-    id, route: { ref, type: 'trolleybus' }, destination: 'Karlov', times: [time, time],
-  }, 0];
-  const timetable = { profile: () => [1], maxOffset: 1, stopEntries: [[], [], [
-    trip('brzy', '49', 3800), trip('pozdě', '49', 4080), trip('jiná linka', '12', 3910),
-    trip('nejede', '49', 3906, 2), trip('druhý', '49', 3990), trip('první', '49', 3960),
-  ]] };
+  const station = 2,
+    day = 8,
+    clock = { day, now: day * DAY_SECONDS + 3600 };
+  const trip = (id, ref, time, service = 1) => [
+    service,
+    {
+      id,
+      route: { ref, type: 'trolleybus' },
+      destination: 'Karlov',
+      times: [time, time],
+    },
+    0,
+  ];
+  const timetable = {
+    profile: () => [1],
+    maxOffset: 1,
+    stopEntries: [
+      [],
+      [],
+      [
+        trip('brzy', '49', 3800),
+        trip('pozdě', '49', 4080),
+        trip('jiná linka', '12', 3910),
+        trip('nejede', '49', 3906, 2),
+        trip('druhý', '49', 3990),
+        trip('první', '49', 3960),
+      ],
+    ],
+  };
   const ticket = stationTicket(timetable, station, clock);
   assert.equal(ticket.eventKey, '8:první');
-  const v = { route: { ref: '49', type: 'trolleybus' }, destination: 'Karlov', stopIndex: 0,
-    event: { key: ticket.eventKey, trip: { stops: [{ stop: station }] } } };
+  const v = {
+    route: { ref: '49', type: 'trolleybus' },
+    destination: 'Karlov',
+    stopIndex: 0,
+    event: { key: ticket.eventKey, trip: { stops: [{ stop: station }] } },
+  };
   assert.ok(passengerMatches({ ticket }, v));
   assert.equal(passengerMatches({ ticket }, { ...v, event: { ...v.event, key: '8:druhý' } }), false);
   assert.equal(passengerMatches({ ticket }, { ...v, destination: 'Areál FN' }), false);
@@ -142,10 +200,18 @@ test('cesta z nádraží vybere nejbližší včas dosažitelnou 49 a cestujíc�
 
 test('cesta z nádraží respektuje počet postav, zakládá se jednou a po změně hodin se naplánuje znovu', async () => {
   const { PedManager } = await import('../src/entities/player.js');
-  const { stationEntrance: [x, z] } = await import('../src/entities/station-walk.js');
+  const {
+    stationEntrance: [x, z],
+  } = await import('../src/entities/station-walk.js');
   const clock = { day: 0, now: 3600 };
-  const timetable = { stops: [['Hlavní nádraží', 708, 337, '53408/1']], profile: () => [1], maxOffset: 0,
-    stopEntries: [[[1, { id: '692185', route: { type: 'trolleybus', ref: '49' }, destination: 'Karlov', times: [3960, 3960] }, 0]]] };
+  const timetable = {
+    stops: [['Hlavní nádraží', 708, 337, '53408/1']],
+    profile: () => [1],
+    maxOffset: 0,
+    stopEntries: [
+      [[1, { id: '692185', route: { type: 'trolleybus', ref: '49' }, destination: 'Karlov', times: [3960, 3960] }, 0]],
+    ],
+  };
   const manager = new PedManager(null, null, { clock, transit: { timetable } });
   const local = { state: 'walk' };
   manager.peds.push(local);
@@ -154,7 +220,7 @@ test('cesta z nádraží respektuje počet postav, zakládá se jednou a po změ
     manager.peds.push(p);
     return p;
   };
-  manager.remove = i => manager.peds.splice(i, 1);
+  manager.remove = (i) => manager.peds.splice(i, 1);
   manager._startStationWalk({ x, z }, 1);
   assert.deepEqual(manager.peds, [local]);
   clock.now += 9;
@@ -194,7 +260,8 @@ test('pěší zelená vyžaduje volnou celou zebru včetně místa za zadním č
   assert.ok(walk([{ ...car, z: -10 }]));
   assert.ok(walk([{ ...car, x: 5.5, z: 3.1, yaw: -Math.PI / 4 }]));
   assert.ok(!walk([{ ...car, x: 4.2, z: 1.2, yaw: -Math.PI / 4 }]));
-  const rear = { ...car, halfLen: 6, z: 7.1 }, front = { ...rear, z: 19.1 };
+  const rear = { ...car, halfLen: 6, z: 7.1 },
+    front = { ...rear, z: 19.1 };
   assert.ok(!walk([], [front, rear]));
   assert.ok(walk([], [front, { ...rear, z: 7.6 }]));
   t.phase = () => 'red';
@@ -257,21 +324,81 @@ test('pěší zelená zohlední brzdění tramvaje po kolejích i za obloukem', 
   const c = { x: 0, z: 0, dx: 1, dz: 0, length: 8, group: {} };
   const section = (path, center, speed) => {
     const route = new Route({ type: 'tram', path });
-    const part = { route, center, side: 0, axle: 2.6, halfLen: 4.5, radius: 1.4, y: 0,
-      brakingDistance: speed ** 2 / (2 * TRANSIT_STOP_DECELERATION) };
+    const part = {
+      route,
+      center,
+      side: 0,
+      axle: 2.6,
+      halfLen: 4.5,
+      radius: 1.4,
+      y: 0,
+      brakingDistance: speed ** 2 / (2 * TRANSIT_STOP_DECELERATION),
+    };
     sectionPose(route, center, part.side, part.axle, {}, {}, part);
     return part;
   };
   const canWalk = (...parts) => t.canWalk(c, [], parts, { y: 0 });
-  const straight = [[0, -50], [0, 50]];
+  const straight = [
+    [0, -50],
+    [0, 50],
+  ];
   const fast = section(straight, 28, 10);
   assert.equal(canWalk(fast), false);
   assert.ok(canWalk(section(straight, 28, 4)));
   assert.ok(canWalk({ ...fast, y: 5 }));
-  assert.ok(canWalk(section([[7, -50], [7, 50]], 28, 10)));
-  assert.ok(canWalk(section([[0, 50], [0, -50]], 72, 10)));
-  assert.ok(canWalk(section([[0, -50], [0, -18], [8, -10], [30, -10]], 22, 10)));
-  assert.equal(canWalk(section([[-25, -18], [-8, -18], [0, -10], [0, 30]], 8, 10)), false);
+  assert.ok(
+    canWalk(
+      section(
+        [
+          [7, -50],
+          [7, 50],
+        ],
+        28,
+        10,
+      ),
+    ),
+  );
+  assert.ok(
+    canWalk(
+      section(
+        [
+          [0, 50],
+          [0, -50],
+        ],
+        72,
+        10,
+      ),
+    ),
+  );
+  assert.ok(
+    canWalk(
+      section(
+        [
+          [0, -50],
+          [0, -18],
+          [8, -10],
+          [30, -10],
+        ],
+        22,
+        10,
+      ),
+    ),
+  );
+  assert.equal(
+    canWalk(
+      section(
+        [
+          [-25, -18],
+          [-8, -18],
+          [0, -10],
+          [0, 30],
+        ],
+        8,
+        10,
+      ),
+    ),
+    false,
+  );
   assert.equal(canWalk(section(straight, 65, 0), section(straight, 50, 0)), false);
 });
 
@@ -280,15 +407,31 @@ test('v zatáčce v Tylově zasáhne zebru jen zadní část trolejbusu při ši
   const { sectionPose, TRANSIT_STOP_DECELERATION } = await import('../src/game/transit-path.js');
   const t = Object.assign(Object.create(Traffic.prototype), { phase: () => 'walk' });
   // Výřez trasy 49 v metrech vůči středu přechodu č. 3844.
-  const route = new Route({ path: [[25.51, -93.09], [6.51, 1.81], [15.2, 4.52], [20.4, 6.6], [29.5, 12.5]] });
+  const route = new Route({
+    path: [
+      [25.51, -93.09],
+      [6.51, 1.81],
+      [15.2, 4.52],
+      [20.4, 6.6],
+      [29.5, 12.5],
+    ],
+  });
   const c = { x: 0, z: 0, dx: -0.19089758, dz: 0.98160996, length: 9.586, group: {} };
   const pose = (s, side, speed) => {
-    const part = { route, center: s - 5.9, halfLen: 5.9, radius: 1.4, axle: 3.5, side, y: 0,
-      brakingDistance: speed ** 2 / (2 * TRANSIT_STOP_DECELERATION) };
+    const part = {
+      route,
+      center: s - 5.9,
+      halfLen: 5.9,
+      radius: 1.4,
+      axle: 3.5,
+      side,
+      y: 0,
+      brakingDistance: speed ** 2 / (2 * TRANSIT_STOP_DECELERATION),
+    };
     sectionPose(route, part.center, side, part.axle, {}, {}, part);
     return part;
   };
-  const walk = part => t.canWalk(c, [], [part], { y: 0 });
+  const walk = (part) => t.canWalk(c, [], [part], { y: 0 });
   assert.ok(walk(pose(98, 2.5, 0)));
   assert.equal(walk(pose(98, 2.5, 6)), false);
   assert.ok(walk(pose(98, 2.5, 1)));
@@ -297,8 +440,14 @@ test('v zatáčce v Tylově zasáhne zebru jen zadní část trolejbusu při ši
   assert.equal(walk(hit), false);
   // Přední dvě třetiny vozu jsou přitom mimo přechod.
   const third = hit.halfLen / 3;
-  assert.ok(walk({ ...hit, x: hit.x + Math.sin(hit.yaw) * third, z: hit.z + Math.cos(hit.yaw) * third,
-    halfLen: hit.halfLen - third }));
+  assert.ok(
+    walk({
+      ...hit,
+      x: hit.x + Math.sin(hit.yaw) * third,
+      z: hit.z + Math.cos(hit.yaw) * third,
+      halfLen: hit.halfLen - third,
+    }),
+  );
   assert.ok(walk(pose(110, 2.5, 6)));
 });
 
@@ -306,11 +455,32 @@ test('při výjezdu ze zálivu chodec rozliší přechod v pruhu a volný kraj u
   const { Route } = await import('../src/entities/transit.js');
   const { TRANSIT_STOP_DECELERATION } = await import('../src/game/transit-path.js');
   const traffic = Object.assign(Object.create(Traffic.prototype), { phase: () => 'walk' });
-  const route = new Route({ type: 'bus', path: [[0, 0], [0, 100]] });
-  const part = { route, frontS: 7, routeEnd: 100, center: 1, side: 4.2, lane: 1.7,
-    x: -4.2, y: 0, z: 1, yaw: 0, halfLen: 6, radius: 1.4, axle: 3.5,
-    vx: 0, vz: 6, brakingDistance: 36 / (2 * TRANSIT_STOP_DECELERATION),
-    pulloutBerth: { s: 0, extra: 3.2 } };
+  const route = new Route({
+    type: 'bus',
+    path: [
+      [0, 0],
+      [0, 100],
+    ],
+  });
+  const part = {
+    route,
+    frontS: 7,
+    routeEnd: 100,
+    center: 1,
+    side: 4.2,
+    lane: 1.7,
+    x: -4.2,
+    y: 0,
+    z: 1,
+    yaw: 0,
+    halfLen: 6,
+    radius: 1.4,
+    axle: 3.5,
+    vx: 0,
+    vz: 6,
+    brakingDistance: 36 / (2 * TRANSIT_STOP_DECELERATION),
+    pulloutBerth: { s: 0, extra: 3.2 },
+  };
   const inner = { x: 0, z: 17, dx: 1, dz: 0, length: 3, group: {}, a: [-1.5, 17], b: [1.5, 17] };
   const outer = { ...inner, x: -6.5, a: [-8, 17], b: [-5, 17] };
   const walk = (cross, changes = {}) => traffic.canWalk(cross, [], [{ ...part, ...changes }], { y: 0, speed: 1.4 });

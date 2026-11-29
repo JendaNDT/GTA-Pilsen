@@ -1,14 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 
-test('E23 – les u Dobříva střídá modely a vzdálené pohledy a zachová kolize v zimě @webgpu', async ({
-  page
-}) => {
+test('E23 – les u Dobříva střídá modely a vzdálené pohledy a zachová kolize v zimě @webgpu', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text()))
-      errors.push(m.text());
+    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text())) errors.push(m.text());
   });
   await page.setViewportSize({ width: 480, height: 320 });
   await page.goto(gameUrl('/?debug&quality=medium&view=420&adapt=0&date=2026-10-20'));
@@ -54,7 +51,7 @@ test('E23 – les u Dobříva střídá modely a vzdálené pohledy a zachová k
       closeFar,
       matched: original.length > 0 && original.every((v, i) => tile.obstacles[i] === v),
       tags: w.treeTypes.size,
-      faces: far.geometry.index.count / 3
+      faces: far.geometry.index.count / 3,
     };
   });
   expect(sample.near).toBeGreaterThan(0);

@@ -10,14 +10,15 @@ test('Rondel má průjezdný okruh i obě úrovně u mostů', async ({ page }) =
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   const result = await page.evaluate(() => {
     window.__freeze(true);
-    const game = window.__game, world = game.world, car = game.player.lastCar;
+    const game = window.__game,
+      world = game.world,
+      car = game.player.lastCar;
     const { rOff, rpx, rpz, r } = world;
     game._enterCar(car);
     for (const other of [...game.vehicles.cars]) if (other !== car) game.vehicles.remove(other);
 
     const point = (node) => [rpx[node], rpz[node]];
-    const roadPath = (road) => Array.from({ length: rOff[road + 1] - rOff[road] },
-      (_, i) => point(rOff[road] + i));
+    const roadPath = (road) => Array.from({ length: rOff[road + 1] - rOff[road] }, (_, i) => point(rOff[road] + i));
     const key = ([x, z]) => `${x}:${z}`;
     const ring = Array.from(world.rondel.ring, roadPath);
     const next = new Map(ring.map((path) => [key(path[0]), path]));
@@ -33,14 +34,21 @@ test('Rondel má průjezdný okruh i obě úrovně u mostů', async ({ page }) =
     function drive(points, upper) {
       const [a, b] = points;
       car.place(...a, Math.atan2(b[0] - a[0], b[1] - a[1]), upper ? Infinity : world.heightAt(...a));
-      let index = 1, min = car.y, max = car.y, step = 0;
+      let index = 1,
+        min = car.y,
+        max = car.y,
+        step = 0;
       let crossingPosition;
       const crossings = new Set();
       let selectedLevel = true;
       for (let tick = 0; tick < 3900 && index < points.length; tick++) {
         const [x, z] = points[index];
-        const dx = x - car.x, dz = z - car.z;
-        if (Math.hypot(dx, dz) < 3.4) { index++; continue; }
+        const dx = x - car.x,
+          dz = z - car.z;
+        if (Math.hypot(dx, dz) < 3.4) {
+          index++;
+          continue;
+        }
         const target = Math.atan2(dx, dz);
         const diff = Math.atan2(Math.sin(car.yaw - target), Math.cos(car.yaw - target));
         const oldY = car.y;
@@ -62,21 +70,40 @@ test('Rondel má průjezdný okruh i obě úrovně u mostů', async ({ page }) =
         game.unstuck();
         selectedLevel &&= Math.abs(car.y - y) < 0.85;
       }
-      return { completed: index === points.length, step, heightRange: max - min,
-        crossings: crossings.size, selectedLevel };
+      return {
+        completed: index === points.length,
+        step,
+        heightRange: max - min,
+        crossings: crossings.size,
+        selectedLevel,
+      };
     }
 
     const lower = world.nearestRoad(-137, -707, 6, 13, 0, {}, world.heightAt(-137, -707), true);
     const through = roadPath(lower.road).filter(([, z]) => z < -700 && z > -885);
     const bumps = [
-      [[-150.10, -839.79], [-150.83, -841.65], [-151.56, -843.51]],
-      [[-155.62, -745.78], [-155.57, -743.78], [-155.52, -741.78]],
-    ].map(points => {
+      [
+        [-150.1, -839.79],
+        [-150.83, -841.65],
+        [-151.56, -843.51],
+      ],
+      [
+        [-155.62, -745.78],
+        [-155.57, -743.78],
+        [-155.52, -741.78],
+      ],
+    ].map((points) => {
       const [a, b, c] = points.map(([x, z]) => world.heightAt(x, z));
       return Math.abs(b - (a + c) / 2);
     });
-    return { bumps, sections: ring.length, closed: path === first, upper: drive(loop, true), lower: drive(through, false),
-      street: world.roadNames[r.name[lower.road]] };
+    return {
+      bumps,
+      sections: ring.length,
+      closed: path === first,
+      upper: drive(loop, true),
+      lower: drive(through, false),
+      street: world.roadNames[r.name[lower.road]],
+    };
   });
   expect(result.sections).toBeGreaterThanOrEqual(9);
   expect(result.closed).toBe(true);

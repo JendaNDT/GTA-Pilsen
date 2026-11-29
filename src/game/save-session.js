@@ -7,7 +7,9 @@ async function databaseLock(waiting, lost) {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(SAVE_KEY + '-relace', version);
       let upgraded = false;
-      request.onupgradeneeded = () => { upgraded = true; };
+      request.onupgradeneeded = () => {
+        upgraded = true;
+      };
       request.onblocked = waiting;
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve({ db: request.result, upgraded });
@@ -33,11 +35,13 @@ async function databaseLock(waiting, lost) {
 export function acquireSaveLock(waiting, lost) {
   if (!navigator.locks) return databaseLock(waiting, lost);
   return new Promise((resolve, reject) => {
-    const hold = () => new Promise(release => resolve(release));
-    navigator.locks.request(SAVE_KEY, { ifAvailable: true }, lock => {
-      if (lock) return hold();
-      waiting();
-      return navigator.locks.request(SAVE_KEY, hold);
-    }).catch(reject);
+    const hold = () => new Promise((release) => resolve(release));
+    navigator.locks
+      .request(SAVE_KEY, { ifAvailable: true }, (lock) => {
+        if (lock) return hold();
+        waiting();
+        return navigator.locks.request(SAVE_KEY, hold);
+      })
+      .catch(reject);
   });
 }

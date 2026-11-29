@@ -15,6 +15,7 @@ s pomocí AI. Píšeš proto kód, testy i vysvětlení tak, aby výsledek šel 
 - `src/entities/`: auta, chodci, MHD, vrtulník a jejich modely.
 - `src/game/`: pravidla, kamera, ovládání, HUD, mapa, zakázky, směny, zvuk.
 - `src/physics/`: fyzika Jolt (vzniká v etapě E18).
+- `src/util/`: společné funkce pro práci s čísly a textem.
 - `tools/`: sestavení dat v Pythonu a Node.js. `public/`: hotová distribuovaná data.
 - `tests/`: testy Node (`*.test.js`), Pythonu (`test_*.py`) a prohlížeče (`tests/e2e/`).
 - `docs/`: protokoly etap. Plán je v `docs/plan-presnost-a-vzhled.md`, zadání etap v
@@ -25,6 +26,9 @@ s pomocí AI. Píšeš proto kód, testy i vysvětlení tak, aby výsledek šel 
 ```bash
 npm ci
 npm run dev          # vývojový server, obvykle http://localhost:5173
+npm run lint         # kontrola JavaScriptu
+npm run format       # sjednocení zápisu zdrojů, testů a nástrojů
+npm run format:check # ověření zápisu bez úprav
 npm test             # testy JavaScriptu (node:test)
 npm run test:python  # testy nástrojů (po instalaci tools/requirements.txt)
 npm run build        # produkční sestavení do dist/

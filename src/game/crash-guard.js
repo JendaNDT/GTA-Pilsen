@@ -24,7 +24,9 @@ export function createCrashGuard({ limit = 3, windowMs = 2000, now = () => perfo
   return {
     errors,
     record,
-    get fatal() { return fatal; },
+    get fatal() {
+      return fatal;
+    },
     run(fn, value) {
       if (fatal) return false;
       try {

@@ -4,8 +4,7 @@ test('E23 – stébla v parku respektují cestu a mizí vysoko nad zemí @webgpu
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
-    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text()))
-      errors.push(m.text());
+    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text())) errors.push(m.text());
   });
   await page.setViewportSize({ width: 480, height: 320 });
   // Pevné datum a hodina: noc, mlha a srážky podle dne mění, které efekty se vykreslí a jejichž chyby zkouška hlídá.

@@ -59,40 +59,45 @@ export class TrafficBodies {
     const { focus, vehicles, world, colliders } = game;
     const cap = this.quality.name === 'low' ? 10 : this.quality.name === 'medium' ? 20 : 40;
     const distance = (car) => (car.x - focus.x) ** 2 + (car.z - focus.z) ** 2;
-    const eligible = (car) => !car.dead && car !== game.driver?.car &&
+    const eligible = (car) =>
+      !car.dead &&
+      car !== game.driver?.car &&
       (car.mode === 'ai' || car.mode === 'police' || car.mode === 'parked' || car.mode === 'loose') &&
       colliders.tiles.has(world.chunkIndex(car.x, car.z));
     const candidates = vehicles.cars.filter((car) => eligible(car) && distance(car) <= (car.physical ? 220 : 150) ** 2);
     // Nejbližší auto musí jít odtlačit. Za ním potřebují kola hlavně vozy v provozu.
     const priority = (car) => {
       if (car.floodTime || car.mode === 'police') return 3;
-      if (distance(car) < 25 ** 2 || car.mode === 'loose' && car.physical?.body.IsActive()) return 2;
+      if (distance(car) < 25 ** 2 || (car.mode === 'loose' && car.physical?.body.IsActive())) return 2;
       return car.mode === 'parked' ? 0 : 1;
     };
-    candidates.sort((a, b) => priority(b) - priority(a) ||
-      Number(!!b.physical) - Number(!!a.physical) || distance(a) - distance(b));
+    candidates.sort(
+      (a, b) => priority(b) - priority(a) || Number(!!b.physical) - Number(!!a.physical) || distance(a) - distance(b),
+    );
     const selected = new Set(candidates.slice(0, cap));
-    for (const [car, vehicle] of this.dynamic) if (!selected.has(car)) {
-      if (car.mode === 'parked' && !car.floodTime) {
-        vehicle.read();
-        // I mimo okruh musí valící se vrak dojet. Zaparkovaný vůz už polohu
-        // nemění a nesmí si nést zbytkovou rychlost z posledního kroku.
-        if (vehicle.body.IsActive() && (car.air || Math.hypot(car.vx, car.vy, car.vz) >= 0.2)) {
-          car.mode = 'loose';
-          car.rest = 0;
-        } else {
-          car.vx = car.vy = car.vz = car.speed = 0;
+    for (const [car, vehicle] of this.dynamic)
+      if (!selected.has(car)) {
+        if (car.mode === 'parked' && !car.floodTime) {
+          vehicle.read();
+          // I mimo okruh musí valící se vrak dojet. Zaparkovaný vůz už polohu
+          // nemění a nesmí si nést zbytkovou rychlost z posledního kroku.
+          if (vehicle.body.IsActive() && (car.air || Math.hypot(car.vx, car.vy, car.vz) >= 0.2)) {
+            car.mode = 'loose';
+            car.rest = 0;
+          } else {
+            car.vx = car.vy = car.vz = car.speed = 0;
+          }
         }
+        this.removeCar(car);
       }
-      this.removeCar(car);
-    }
     for (const car of selected) {
       if (car.physical && !car.physicsTeleport) continue;
       if (!car.physical) {
         this.removeProxy(car);
         this.keepCar(new PlayerVehicle(this.physics, car));
       } else car.physical.teleport();
-      if (car.mode === 'parked' && Math.abs(car.speed) < 0.1) this.physics.bodies.DeactivateBody(car.physical.body.GetID());
+      if (car.mode === 'parked' && Math.abs(car.speed) < 0.1)
+        this.physics.bodies.DeactivateBody(car.physical.body.GetID());
       car.physicsTeleport = false;
     }
   }
@@ -117,14 +122,25 @@ export class TrafficBodies {
 
   read(game) {
     for (const [car, vehicle] of this.dynamic) {
-      if (car.mode === 'parked' && !vehicle.body.IsActive() && !vehicle.impactSpeed &&
-          !car.vx && !car.vy && !car.vz && !car.speed) continue;
+      if (
+        car.mode === 'parked' &&
+        !vehicle.body.IsActive() &&
+        !vehicle.impactSpeed &&
+        !car.vx &&
+        !car.vy &&
+        !car.vz &&
+        !car.speed
+      )
+        continue;
       vehicle.read();
       if (vehicle.touchedVehicle) {
         vehicle.touchedVehicle = false;
         const sideSpeed = car.vx * Math.cos(car.yaw) - car.vz * Math.sin(car.yaw);
-        if ((car.mode === 'ai' || car.mode === 'police') && (Math.abs(sideSpeed) > 1.5 || car.speed < -1) ||
-            car.mode === 'parked' && Math.hypot(car.vx, car.vz) > 0.6) game.vehicles.knock(car);
+        if (
+          ((car.mode === 'ai' || car.mode === 'police') && (Math.abs(sideSpeed) > 1.5 || car.speed < -1)) ||
+          (car.mode === 'parked' && Math.hypot(car.vx, car.vz) > 0.6)
+        )
+          game.vehicles.knock(car);
       }
       if (!vehicle.impactSpeed) continue;
       const other = this.carForBody(vehicle.impactBody);
@@ -142,12 +158,26 @@ export class TrafficBodies {
       if (ped.state === 'down' || Math.hypot(ped.x - game.focus.x, ped.z - game.focus.z) > 80) continue;
       this.move(game.focus, ped, ped.x, ped.y, ped.z, 0, 0.7, 1.8, 0.7, dt, layers.CHARACTER);
     }
-    for (const car of game.vehicles.cars) if (!car.physical && car !== game.driver?.car && !car.dead) {
-      this.move(game.focus, car, car.x, car.y, car.z, car.yaw, car.type.wid, car.type.h, car.type.len, dt, layers.VEHICLE);
-    }
-    for (const [key, entry] of this.active) if (entry.frame !== this.frame) {
-      this.removeProxy(key);
-    }
+    for (const car of game.vehicles.cars)
+      if (!car.physical && car !== game.driver?.car && !car.dead) {
+        this.move(
+          game.focus,
+          car,
+          car.x,
+          car.y,
+          car.z,
+          car.yaw,
+          car.type.wid,
+          car.type.h,
+          car.type.len,
+          dt,
+          layers.VEHICLE,
+        );
+      }
+    for (const [key, entry] of this.active)
+      if (entry.frame !== this.frame) {
+        this.removeProxy(key);
+      }
   }
 
   carForBody(id) {

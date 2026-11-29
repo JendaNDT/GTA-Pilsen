@@ -40,6 +40,14 @@ test('barevné ladění plynule přechází přes den, soumrak a noc', () => {
 
 test('předem smíchaná texturka zachová váhy a neprůhlednost', () => {
   const result = new Uint8Array(4);
-  blendLutData(result, [[10, 40, 0, 255], [70, 10, 90, 255], [10, 0, 30, 255]], [0.25, 0.5, 0.25]);
+  blendLutData(
+    result,
+    [
+      [10, 40, 0, 255],
+      [70, 10, 90, 255],
+      [10, 0, 30, 255],
+    ],
+    [0.25, 0.5, 0.25],
+  );
   assert.deepEqual([...result], [40, 15, 53, 255]);
 });

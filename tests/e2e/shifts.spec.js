@@ -9,9 +9,9 @@ async function boot(page) {
 }
 
 async function panel(page) {
-  if (!await page.locator('#menu').isVisible()) await page.locator('#btn-menu').click();
+  if (!(await page.locator('#menu').isVisible())) await page.locator('#btn-menu').click();
   const button = page.getByRole('button', { name: 'Směny MHD', exact: true });
-  if (await button.getAttribute('aria-expanded') === 'false') await button.click();
+  if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
 
 async function start(page, id) {
@@ -20,7 +20,7 @@ async function start(page, id) {
   await expect(page.locator('#shift-direction')).toContainText('odjezd');
   const button = page.getByRole('button', { name: 'Nastoupit do směny' });
   // Po nastoupení odměřuje čas test. První volný snímek nesmí zkrátit pobyt v zastávce.
-  await button.evaluate(el => el.addEventListener('click', () => window.__freeze(true), { once: true }));
+  await button.evaluate((el) => el.addEventListener('click', () => window.__freeze(true), { once: true }));
   await button.click();
   await expect(page.locator('#menu')).toBeHidden();
 }
@@ -40,16 +40,23 @@ test('změna herního času přeruší směnu až po potvrzení', async ({ page 
   expect(await page.evaluate(() => Boolean(window.__game.shifts.active))).toBe(true);
   page.once('dialog', (dialog) => dialog.accept());
   await submit.click();
-  expect(await page.evaluate(() => {
-    const g = window.__game;
-    return { mode: g.mode, hour: g.hour, shift: g.shifts.last.state };
-  })).toEqual({ mode: 'foot', hour: 18.5, shift: 'interrupted' });
+  expect(
+    await page.evaluate(() => {
+      const g = window.__game;
+      return { mode: g.mode, hour: g.hour, shift: g.shifts.last.state };
+    }),
+  ).toEqual({ mode: 'foot', hour: 18.5, shift: 'interrupted' });
 });
 
 async function drive(page, failWrite) {
   return page.evaluate((failWrite) => {
-    const g = window.__game, { shifts, transit, world, clock } = g, run = shifts.active, v = run.vehicle;
-    const traffic = world.traffic, before = g.money, dt = 0.05;
+    const g = window.__game,
+      { shifts, transit, world, clock } = g,
+      run = shifts.active,
+      v = run.vehicle;
+    const traffic = world.traffic,
+      before = g.money,
+      dt = 0.05;
     // Samostatné průjezdy ověřují řízení a skutečné semafory bez náhodné kolony.
     traffic.time = 0;
     transit.vehicles = [v];
@@ -77,14 +84,23 @@ async function drive(page, failWrite) {
           visited.add(stop.i);
           if (failWrite && run.index === run.stops.length - 1) {
             const setItem = Storage.prototype.setItem;
-            Storage.prototype.setItem = () => { throw new Error('Zkušební chyba uložení'); };
-            try { g.doAction(); } finally { Storage.prototype.setItem = setItem; }
+            Storage.prototype.setItem = () => {
+              throw new Error('Zkušební chyba uložení');
+            };
+            try {
+              g.doAction();
+            } finally {
+              Storage.prototype.setItem = setItem;
+            }
           } else g.doAction();
         }
       } else {
         const distance = stop.s - v.s;
         const p = v.route.posAt(v.s, v.side, {});
-        let wanted = Math.min((v.isTram ? 40 / 3.6 : v.roadLimit || 10) - 0.35, Math.sqrt(3.4 * Math.max(0, distance - 0.85)));
+        let wanted = Math.min(
+          (v.isTram ? 40 / 3.6 : v.roadLimit || 10) - 0.35,
+          Math.sqrt(3.4 * Math.max(0, distance - 0.85)),
+        );
         const next = traffic.transitControl(v, p);
         if (next && !run.passed.has(next.control)) {
           const { control, distance: approach } = next;
@@ -93,13 +109,29 @@ async function drive(page, failWrite) {
           if (stopSign || red) wanted = Math.min(wanted, Math.sqrt(3.4 * Math.max(0, approach - 0.9)));
         }
         controls.moveY = v.v > wanted + 0.12 || wanted < 0.12 ? -1 : v.v < wanted - 0.12 ? 1 : 0;
-        if (Math.abs(distance) < 1.75 && v.v < 0.22) { g.doAction(); attempts++; }
+        if (Math.abs(distance) < 1.75 && v.v < 0.22) {
+          g.doAction();
+          attempts++;
+        }
       }
       if (shifts.active && !run.pending) tick();
     }
-    return { locked, earlyCloseBlocked, before, money: g.money, result: shifts.last, pending: run.pending,
-      visited: [...visited], attempts, active: !!shifts.active, ride: g.mode, index: run.index, distance: v.s - first,
-      target: shifts.stop && shifts.stop.s - v.s, progress: run.served };
+    return {
+      locked,
+      earlyCloseBlocked,
+      before,
+      money: g.money,
+      result: shifts.last,
+      pending: run.pending,
+      visited: [...visited],
+      attempts,
+      active: !!shifts.active,
+      ride: g.mode,
+      index: run.index,
+      distance: v.s - first,
+      target: shifts.stop && shifts.stop.s - v.s,
+      progress: run.served,
+    };
   }, failWrite);
 }
 
@@ -118,8 +150,11 @@ for (const [name, type, id] of [
     await expect(page.locator('#mission')).toContainText('Dveře otevřeny');
     const spawn = await page.evaluate(() => {
       const { ride, transit, shifts } = window.__game;
-      return { type: ride.route.type, stopCount: shifts.active.stops.length,
-        copies: transit.vehicles.filter((v) => v.event.key === ride.event.key).length };
+      return {
+        type: ride.route.type,
+        stopCount: shifts.active.stops.length,
+        copies: transit.vehicles.filter((v) => v.event.key === ride.event.key).length,
+      };
     });
     expect(spawn.type).toBe(type);
     expect(spawn.copies).toBe(1);

@@ -1,0 +1,419 @@
+{
+  "largestFiles": [
+    {
+      "file": "src/world/world.js",
+      "lines": 2381
+    },
+    {
+      "file": "src/world/chunks.js",
+      "lines": 2230
+    },
+    {
+      "file": "src/game/game.js",
+      "lines": 1464
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "lines": 1315
+    },
+    {
+      "file": "src/game/traffic.js",
+      "lines": 953
+    },
+    {
+      "file": "src/entities/transit-models.js",
+      "lines": 738
+    },
+    {
+      "file": "src/entities/models.js",
+      "lines": 715
+    },
+    {
+      "file": "src/game/missions.js",
+      "lines": 668
+    },
+    {
+      "file": "src/entities/transit.js",
+      "lines": 608
+    },
+    {
+      "file": "src/world/road-grade.js",
+      "lines": 565
+    },
+    {
+      "file": "src/main.js",
+      "lines": 553
+    },
+    {
+      "file": "src/entities/player.js",
+      "lines": 446
+    },
+    {
+      "file": "src/world/heritage.js",
+      "lines": 423
+    },
+    {
+      "file": "src/game/hud.js",
+      "lines": 395
+    },
+    {
+      "file": "src/world/dominanty/measured-details.js",
+      "lines": 376
+    },
+    {
+      "file": "src/world/sady-model.js",
+      "lines": 363
+    },
+    {
+      "file": "src/game/minigolf.js",
+      "lines": 354
+    },
+    {
+      "file": "src/world/materials.js",
+      "lines": 354
+    },
+    {
+      "file": "src/game/shared-bikes.js",
+      "lines": 342
+    },
+    {
+      "file": "src/game/audio.js",
+      "lines": 332
+    }
+  ],
+  "functionsOver100Lines": 32,
+  "functionsOver50Branches": 27,
+  "longestFunctions": [
+    {
+      "file": "src/main.js",
+      "name": "boot",
+      "line": 159,
+      "lines": 390,
+      "branches": 116
+    },
+    {
+      "file": "src/game/work-ui.js",
+      "name": "initWorkUI",
+      "line": 9,
+      "lines": 231,
+      "branches": 72
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "drawGround",
+      "line": 1352,
+      "lines": 213,
+      "branches": 89
+    },
+    {
+      "file": "src/world/road-grade.js",
+      "name": "buildRoadGrades",
+      "line": 353,
+      "lines": 213,
+      "branches": 120
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game.constructor",
+      "line": 64,
+      "lines": 206,
+      "branches": 52
+    },
+    {
+      "file": "src/world/cathedral.js",
+      "name": "cathedralGeometry",
+      "line": 25,
+      "lines": 197,
+      "branches": 41
+    },
+    {
+      "file": "src/world/theatre.js",
+      "name": "theatreSurfaces",
+      "line": 23,
+      "lines": 178,
+      "branches": 71
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "buildRoads",
+      "line": 921,
+      "lines": 174,
+      "branches": 95
+    },
+    {
+      "file": "src/world/mill.js",
+      "name": "buildForge",
+      "line": 63,
+      "lines": 170,
+      "branches": 32
+    },
+    {
+      "file": "src/world/heritage.js",
+      "name": "Heritage.build",
+      "line": 199,
+      "lines": 167,
+      "branches": 60
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game.update",
+      "line": 1095,
+      "lines": 164,
+      "branches": 84
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World.constructor",
+      "line": 64,
+      "lines": 161,
+      "branches": 61
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World._buildRoadTerrain",
+      "line": 1648,
+      "lines": 159,
+      "branches": 87
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "name": "VehicleManager.stepAI",
+      "line": 690,
+      "lines": 158,
+      "branches": 79
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "ChunkManager.update",
+      "line": 2073,
+      "lines": 157,
+      "branches": 110
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "buildBuildings",
+      "line": 313,
+      "lines": 156,
+      "branches": 58
+    },
+    {
+      "file": "src/game/map-drawing.js",
+      "name": "drawAreaMap",
+      "line": 41,
+      "lines": 154,
+      "branches": 105
+    },
+    {
+      "file": "src/world/building-nodes.js",
+      "name": "facade",
+      "line": 31,
+      "lines": 149,
+      "branches": 2
+    },
+    {
+      "file": "src/world/dominanty/kostel-jana.js",
+      "name": "tower",
+      "line": 28,
+      "lines": 146,
+      "branches": 8
+    },
+    {
+      "file": "src/entities/player.js",
+      "name": "PedManager.update",
+      "line": 306,
+      "lines": 140,
+      "branches": 60
+    }
+  ],
+  "mostBranches": [
+    {
+      "file": "src/world/road-grade.js",
+      "name": "buildRoadGrades",
+      "line": 353,
+      "lines": 213,
+      "branches": 120
+    },
+    {
+      "file": "src/main.js",
+      "name": "boot",
+      "line": 159,
+      "lines": 390,
+      "branches": 116
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "ChunkManager.update",
+      "line": 2073,
+      "lines": 157,
+      "branches": 110
+    },
+    {
+      "file": "src/game/map-drawing.js",
+      "name": "drawAreaMap",
+      "line": 41,
+      "lines": 154,
+      "branches": 105
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "buildRoads",
+      "line": 921,
+      "lines": 174,
+      "branches": 95
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "name": "VehicleManager.update",
+      "line": 1209,
+      "lines": 94,
+      "branches": 93
+    },
+    {
+      "file": "src/game/missions.js",
+      "name": "Jobs.update",
+      "line": 529,
+      "lines": 129,
+      "branches": 92
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "drawGround",
+      "line": 1352,
+      "lines": 213,
+      "branches": 89
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World._buildRoadTerrain",
+      "line": 1648,
+      "lines": 159,
+      "branches": 87
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game.update",
+      "line": 1095,
+      "lines": 164,
+      "branches": 84
+    },
+    {
+      "file": "src/entities/vehicles.js",
+      "name": "VehicleManager.stepAI",
+      "line": 690,
+      "lines": 158,
+      "branches": 79
+    },
+    {
+      "file": "src/game/missions.js",
+      "name": "Jobs._updateJob",
+      "line": 425,
+      "lines": 96,
+      "branches": 73
+    },
+    {
+      "file": "src/game/work-ui.js",
+      "name": "initWorkUI",
+      "line": 9,
+      "lines": 231,
+      "branches": 72
+    },
+    {
+      "file": "src/world/theatre.js",
+      "name": "theatreSurfaces",
+      "line": 23,
+      "lines": 178,
+      "branches": 71
+    },
+    {
+      "file": "src/world/chunks.js",
+      "name": "styleFor",
+      "line": 89,
+      "lines": 86,
+      "branches": 65
+    },
+    {
+      "file": "src/game/traffic.js",
+      "name": "Traffic.constructor",
+      "line": 129,
+      "lines": 116,
+      "branches": 63
+    },
+    {
+      "file": "src/world/world.js",
+      "name": "World.constructor",
+      "line": 64,
+      "lines": 161,
+      "branches": 61
+    },
+    {
+      "file": "src/entities/player.js",
+      "name": "PedManager.update",
+      "line": 306,
+      "lines": 140,
+      "branches": 60
+    },
+    {
+      "file": "src/game/game.js",
+      "name": "Game._updateHud",
+      "line": 1260,
+      "lines": 80,
+      "branches": 60
+    },
+    {
+      "file": "src/world/heritage.js",
+      "name": "Heritage.build",
+      "line": 199,
+      "lines": 167,
+      "branches": 60
+    }
+  ],
+  "definitions": {
+    "clamp": 14,
+    "clamp01": 2,
+    "escapeHtml": 3
+  },
+  "randomCalls": 45,
+  "randomReplacementFiles": [
+    "tests/e2e/articulated-tram.spec.js",
+    "tests/e2e/bus-cabin.spec.js",
+    "tests/e2e/station-walk.spec.js",
+    "tests/e2e/street-delivery.spec.js",
+    "tests/e2e/street-life.spec.js",
+    "tests/e2e/traffic-observation.spec.js",
+    "tests/e2e/traffic.spec.js",
+    "tests/e2e/tram-cabin.spec.js",
+    "tests/e2e/work.spec.js",
+    "tools/audit_landscape.mjs",
+    "tools/drive_physics_route.mjs",
+    "tools/measure_map.mjs",
+    "tools/reference_views.mjs"
+  ],
+  "matchMediaTestFiles": [
+    "tests/air-perspective.test.js",
+    "tests/bridge-edges.test.js",
+    "tests/car-body.test.js",
+    "tests/car-damage.test.js",
+    "tests/character-shape.test.js",
+    "tests/grass.test.js",
+    "tests/image-quality.test.js",
+    "tests/materials.test.js",
+    "tests/ped-appearance.test.js",
+    "tests/physics-character.test.js",
+    "tests/physics-road-furniture.test.js",
+    "tests/physics-terrain.test.js",
+    "tests/physics-vehicle.test.js",
+    "tests/road-surface.test.js",
+    "tests/sidewalks.test.js",
+    "tests/stop-boards.test.js",
+    "tests/street-lamps.test.js",
+    "tests/street-life.test.js",
+    "tests/taxi.test.js",
+    "tests/terrain-detail.test.js",
+    "tests/traffic-flow.test.js",
+    "tests/walking-network.test.js",
+    "tests/water-field.test.js",
+    "tests/wheel-trails.test.js",
+    "tests/world.test.js"
+  ],
+  "statusFileBytes": 222970
+}

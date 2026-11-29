@@ -4,7 +4,7 @@ import { waitForGame } from './ready.js';
 
 for (const response of ['výpadek', 'neplatný JSON', 'chybný tvar', 'platné jezy']) {
   test('vstup do hry s vrstvou zvuků míst · ' + response, async ({ page }) => {
-    await page.route('**/data/sound-places.json', async route => {
+    await page.route('**/data/sound-places.json', async (route) => {
       if (response === 'výpadek') return route.abort();
       if (response === 'neplatný JSON') return route.fulfill({ body: '{', contentType: 'application/json' });
       if (response === 'chybný tvar') return route.fulfill({ json: { weirs: {} } });
