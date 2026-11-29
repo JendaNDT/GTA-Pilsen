@@ -776,6 +776,8 @@ test('E20 – dodávka na příčném svahu Železniční udrží pruh při stá
       g.player.place(p.x + 15, p.z + 15);
       for (let i = 0; i < 25; i++) g.colliders.update(p.x, p.z);
       g.trafficBodies.selectCars(g);
+      const top = w.roadSurfaceY(w.eRoad[edge], p.seg, p.t, p.x, p.z);
+      const initialOffset = c.y - top;
       let outside = false,
         held = false,
         arrived = false;
@@ -791,12 +793,15 @@ test('E20 – dodávka na příčném svahu Železniční udrží pruh při stá
         }
         arrived = c.edge === next && c.s >= 8;
       }
-      results.push({ startLane, held, outside, arrived });
+      results.push({ startLane, held, outside, arrived, initialOffset });
       manager.remove(c);
     }
     return results;
   });
-  for (const run of runs) expect(run, JSON.stringify(run)).toMatchObject({ held: true, outside: false, arrived: true });
+  for (const run of runs) {
+    expect(Math.abs(run.initialOffset), 'Převzetí fyzikou na povrchu pruhu').toBeLessThan(0.02);
+    expect(run, JSON.stringify(run)).toMatchObject({ held: true, outside: false, arrived: true });
+  }
 });
 
 test('E20 – v Barrandově se při odbočení do úzké ulice minou sedan, kombi a linka 12', async ({ page }) => {

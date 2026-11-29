@@ -1,5 +1,5 @@
 # E94 · Paměť, načítání a závislosti
 
-Změřen podíl miniher a rozhodnuto o způsobu načítání. Prošlo 521 jednotkových a 20 prohlížečových zkoušek. Následuje ověření fyziky před aktualizací knihovny.
+Ověřeno nasazení fyzikálního auta na vozovku. Prošlo 521 jednotkových a 56 prohlížečových zkoušek. Následuje aktualizace Jolt na 1.1.2.
 
 [Protokol etapy](../E94.md)

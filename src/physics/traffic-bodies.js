@@ -1,7 +1,42 @@
-import { PlayerVehicle } from './vehicle.js';
+import { PlayerVehicle, SUSPENSION } from './vehicle.js';
 import { layers } from './world.js';
 
 const parkingBrake = Object.freeze({ throttle: 0, steer: 0, brake: 1 });
+
+// Před přidáním fyzikálního těla srovnáme kola s povrchem téže silnice.
+// Na příčném svahu může být profil vozovky nad terénem, na němž jel vzdálený model.
+function alignTrafficCar(world, car, nearest) {
+  if (car.mode !== 'ai' || car.air || !world.roadGrade) return;
+  const road = world.eRoad[car.edge];
+  if (!(world.roadGrade.start[road] >= 0)) return;
+  const halfWidth = world.r.w[road] / 2;
+  const support = (x, z) => {
+    const ground = world.groundY(x, z, car.y);
+    const hit = world.nearestRoad(x, z, halfWidth, undefined, 0, nearest, car.y, true);
+    if (!hit || hit.road !== road) return ground;
+    return Math.max(ground, world.roadSurfaceY(road, hit.seg, hit.t, x, z));
+  };
+  const fx = Math.sin(car.yaw),
+    fz = Math.cos(car.yaw);
+  const hl = car.type.len * 0.32,
+    hw = car.type.wid * 0.42;
+  const left = support(car.x + fz * hw, car.z - fx * hw),
+    right = support(car.x - fz * hw, car.z + fx * hw);
+  const front = support(car.x + fx * hl, car.z + fz * hl),
+    back = support(car.x - fx * hl, car.z - fz * hl);
+  const side = Math.sin(car.gRoll) * hw,
+    length = Math.sin(car.gPitch) * hl;
+  const compression = Math.max(
+    left - car.y - side,
+    right - car.y + side,
+    front - car.y + length,
+    back - car.y - length,
+  );
+  if (compression <= SUSPENSION.rest - SUSPENSION.min) return;
+  car.gPitch = Math.atan2(back - front, 2 * hl);
+  car.gRoll = Math.atan2(left - right, 2 * hw);
+  car.y = support(car.x, car.z);
+}
 
 export class TrafficBodies {
   constructor(physics, quality = {}) {
@@ -20,6 +55,7 @@ export class TrafficBodies {
     this.pos = new Jolt.RVec3(0, 0, 0);
     this.rotation = new Jolt.Quat(0, 0, 0, 1);
     this.frame = 0;
+    this.nearestRoad = {};
   }
 
   removeProxy(key) {
@@ -92,6 +128,7 @@ export class TrafficBodies {
       }
     for (const car of selected) {
       if (car.physical && !car.physicsTeleport) continue;
+      alignTrafficCar(world, car, this.nearestRoad);
       if (!car.physical) {
         this.removeProxy(car);
         this.keepCar(new PlayerVehicle(this.physics, car));
