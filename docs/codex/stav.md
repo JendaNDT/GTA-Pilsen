@@ -1,12 +1,12 @@
-[Historie dokončených etap](historie.md) · [Protokol E89](../E89.md)
+[Historie dokončených etap](historie.md) · [Zadání E90](E90.md) · [Protokol](../E90.md)
 
 # Stav rozpracované etapy
 
 | Položka | Stav |
 | --- | --- |
-| Etapa | Žádná rozpracovaná. Poslední dokončená je E89. |
-| Větev | — |
-| Hotové kroky | — |
-| Zbývající kroky | — |
-| Otevřené otázky | — |
-| Poslední testy | [Výsledky E89](../E89.md#ověření) |
+| Etapa | E90 · Rozdělení startu hry |
+| Větev | `etapa/E90`, výchozí revize `2d08fd0` |
+| Hotové kroky | 1. výchozí měření a testy. |
+| Zbývající kroky | Dokončit kroky 2–8 podle zadání. |
+| Otevřené otázky | Závěrečné srovnání doby startu po rozdělení. |
+| Poslední testy | 488 jednotkových testů prošlo. ESLint a produkční sestavení prošly. V prohlížeči prošlo 70 scénářů. |

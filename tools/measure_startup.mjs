@@ -6,6 +6,8 @@ import { chromium } from '@playwright/test';
 const args = process.argv.slice(2);
 const directories = args.filter((arg) => !arg.startsWith('--'));
 if (directories.length !== 2) throw new Error('Zadej adresář původního a nového sestavení.');
+const quality = args.find((arg) => arg.startsWith('--quality='))?.slice('--quality='.length) ?? 'low';
+if (!['low', 'high'].includes(quality)) throw new Error('Vyber --quality=low nebo --quality=high.');
 const browser = await chromium.launch({ channel: 'chromium' });
 
 async function measure(directory, limited) {
@@ -21,7 +23,7 @@ async function measure(directory, limited) {
     const url =
       'http://127.0.0.1:' +
       server.httpServer.address().port +
-      '/?debug&adapt=0&quality=low&renderer=webgl&weather=clear';
+      `/?debug&adapt=0&quality=${quality}&renderer=webgl&weather=clear`;
     if (limited) {
       const cdp = await context.newCDPSession(page);
       await cdp.send('Network.enable');
@@ -79,6 +81,7 @@ try {
   console.log(
     JSON.stringify(
       {
+        quality,
         limited,
         baseline,
         candidate,
