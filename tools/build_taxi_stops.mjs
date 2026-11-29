@@ -1,6 +1,6 @@
 // Spuštění z kořene projektu: node tools/build_taxi_stops.mjs data-raw/kandidat/taxi-stops.json
 import { readFile, writeFile } from 'node:fs/promises';
-import { installShim } from './godot/node-shim.mjs';
+import { installShim } from './node-shim.mjs';
 
 installShim();
 globalThis.fetch = async (url) => {

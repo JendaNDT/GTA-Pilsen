@@ -16,7 +16,7 @@ import { deflateSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { installShim } from './node-shim.mjs';
+import { installShim } from '../node-shim.mjs';
 import { encodeVariant, Vec3Array, ColorArray } from './godot-variant.mjs';
 import { fillRings, strokeLine } from './raster.mjs';
 

@@ -1,6 +1,6 @@
 // Spuštění z kořene projektu: node tools/build_pizza_routes.mjs data-raw/kandidat/pizza-routes.json
 import { readFile, writeFile } from 'node:fs/promises';
-import { installShim } from './godot/node-shim.mjs';
+import { installShim } from './node-shim.mjs';
 
 installShim();
 globalThis.fetch = async (url) => {
