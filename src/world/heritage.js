@@ -1,5 +1,5 @@
 // Měřené městské dlaždice a vlastní model vodního hamru.
-import { gateSite } from './dominanty/gate-collision.js';
+import { gateSite, registerGate } from './dominanty/gate-collision.js';
 import { sheets, dressSurvey } from './dominanty/survey.js';
 import { Exterior, exteriorMaterial } from './dominanty/mesh.js';
 import { measuredDetails } from './dominanty/measured-details.js';
@@ -72,6 +72,7 @@ export class Heritage {
     this.world = world;
     this.iconsEnabled = PARAMS.get('dominanty') !== 'puvodni';
     this.breweryGate = this.iconsEnabled ? gateSite(world) : null;
+    registerGate(world.sites, this.breweryGate);
     this.outerSites = this.iconsEnabled ? outerTiles(world) : new Map();
     this.streets = world.streetDetails ? new StreetDetails(world.streetDetails) : null;
     world.heritage = this;

@@ -482,3 +482,29 @@ test('E21 – vymezovací sloupky uzavírek sdílejí polohu s fyzikou a mají v
   expect(result.count).toBe(result.expected);
   expect(result).toMatchObject({ aligned: true, hidden: true, attached: true });
 });
+
+test('E91 – po odjezdu z náměstí a návratu se připojí stejné rozbitné objekty', async ({ page }) => {
+  await page.goto(gameUrl('/?debug&quality=low&adapt=0'));
+  await page.waitForFunction(() => window.__ready);
+  await page.evaluate(() => window.__freeze(true));
+  const visit = async (x, z) => {
+    await page.waitForFunction(
+      ([x, z]) => {
+        const { chunks } = window.__game;
+        chunks.update(x, z, 340, 100);
+        return !chunks.pending && !chunks.heritage.fetching && [...chunks.chunks.values()].every((ch) => !ch.cityData);
+      },
+      [x, z],
+      { polling: 25 },
+    );
+    return page.evaluate(() => [...window.__game.world.breakables.visuals.keys()].sort());
+  };
+  // První přesun uvolní i širší okolí, které načítá pouze startovní obrazovka.
+  await visit(2200, 0);
+  const before = await visit(0, 0);
+  const away = await visit(2200, 0);
+  const after = await visit(0, 0);
+  expect(before.length).toBeGreaterThan(0);
+  expect(away).not.toEqual(before);
+  expect(after).toEqual(before);
+});

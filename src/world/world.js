@@ -1,13 +1,17 @@
+import { registerFountains } from './fountains.js';
+import { registerColumn } from './plague-column.js';
+import { registerPavilion } from './pavilion.js';
+import { SiteRegistry } from './sites.js';
 // Herní svět: dekódování dat, prostorové indexy, kolize, silniční graf.
 import { coveredRoads, coveredHeight } from './covered-roads.js';
 import { museumWaterPolygon } from './sady-layout.js';
 import { indexWaterCurrents } from './water-current.js';
-import { createSady } from './sady-model.js';
-import { createBorySite } from './bory.js';
+import { createSady, registerSady } from './sady-model.js';
+import { createBorySite, registerBory } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
-import { createFountainSites, fountainContact, fountainRay, fountainSurface } from './fountain-site.js';
-import { createPavilionSite, nearPavilion, pavilionContact, pavilionRay, pavilionSurface } from './pavilion-site.js';
-import { columnContact, columnRay, columnSurface, createColumnSite } from './plague-column-site.js';
+import { createFountainSites } from './fountain-site.js';
+import { createPavilionSite } from './pavilion-site.js';
+import { createColumnSite } from './plague-column-site.js';
 import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
 import { indexLampSurvey, streetLamps } from './lamps.js';
@@ -51,10 +55,6 @@ import {
 } from './sidewalks.js';
 import { armCut, cornerOverlap, cornerPolygon, findCorners, insidePolygon, shrinkPolygon } from './corners.js';
 
-function overlapsPark(bounds, x0, z0, x1, z1) {
-  return x0 <= bounds.max.x && x1 >= bounds.min.x && z0 <= bounds.max.z && z1 >= bounds.min.z;
-}
-
 export const SURF = 0.05; // o kolik nad terénem leží povrch, po kterém se jezdí (kvůli vrstvě asfaltu)
 const ROAD_TERRAIN_STEP = 4; // rozteč úprav terénu pod silnicemi (m)
 const STRUCTURE_KEEP = 8; // okolí konců mostů a tunelů beze změny terénu (m)
@@ -87,6 +87,7 @@ function triangleHeight(h, i, stride, x, z) {
 
 export class World {
   constructor(data) {
+    this.sites = new SiteRegistry(data.buildings.header.count);
     this.meta = data.meta;
     const b = data.meta.bounds;
     // okraje zarovnané na celé dlaždice
@@ -233,6 +234,11 @@ export class World {
         this.streetFixtures.get(bench.tile).push(bench);
       }
     }
+    registerFountains(this, this.fountainTiles);
+    registerSady(this.sites, this.sady);
+    registerBory(this.sites, this.bory);
+    registerPavilion(this.sites, this.pavilion);
+    registerColumn(this, this.plagueColumn);
     this.treeTypes = new Map(data.treeTypes?.trees);
     this.forestTypes = new Map(data.treeTypes?.land);
     this.trees = data.trees;
@@ -765,18 +771,7 @@ export class World {
       hit.z += hit.nz * hit.depth;
       any = true;
     }
-    const fountains = this.fountainTiles?.get(this.chunkIndex(hit.x, hit.z));
-    if (fountains && fountainContact(fountains, hit, r, y, yTop)) any = true;
-    if (this.sady && overlapsPark(this.sady.bounds, hit.x - r, hit.z - r, hit.x + r, hit.z + r)) {
-      for (const group of this.sady.groups) {
-        if (
-          overlapsPark(group.bounds, hit.x - r, hit.z - r, hit.x + r, hit.z + r) &&
-          fountainContact(group.sites, hit, r, y, yTop)
-        )
-          any = true;
-      }
-    }
-    if (this.pavilion && nearPavilion(hit.x, hit.z, r) && pavilionContact(this.pavilion, hit, r, y, yTop)) any = true;
+    if (this.sites?.contact(hit, r, y, yTop)) any = true;
     const B = this.b,
       vx = this.bvx,
       vz = this.bvz;
@@ -791,16 +786,9 @@ export class World {
           const c = cz * this.gcols + cx;
           for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
             const i = this.bCellItems[k];
-            if (i === this.heritage?.breweryGate?.building) {
-              if (fountainContact(this.heritage.breweryGate.surfaces, hit, r, y, yTop)) {
-                any = true;
-                moved = true;
-              }
-              continue;
-            }
-            if (i === this.pavilion?.building) continue;
-            if (i === this.plagueColumn?.building) {
-              if (columnContact(this.plagueColumn, hit, r, y, yTop)) {
+            const replacement = this.sites?.buildings.get(i);
+            if (replacement?.contact) {
+              if (replacement.contact(hit, r, y, yTop)) {
                 any = true;
                 moved = true;
               }
@@ -973,30 +961,15 @@ export class World {
     const c = this.cellIndex(x, z);
     const imported = this.heritage?.roofHeight(x, z) ?? -Infinity;
     let h = Number.isFinite(imported) && imported <= maxY ? imported : -1e9;
-    const fountains = this.fountainTiles?.get(this.chunkIndex(x, z));
-    if (fountains) h = Math.max(h, fountainSurface(fountains, x, z, maxY));
-    if (this.sady && overlapsPark(this.sady.bounds, x, z, x, z)) {
-      for (const group of this.sady.groups) {
-        if (overlapsPark(group.bounds, x, z, x, z)) h = Math.max(h, fountainSurface(group.sites, x, z, maxY));
-      }
-    }
-    if (this.bory && Math.abs(x - this.bory.cx) < 190 && Math.abs(z - this.bory.cz) < 190) {
-      const roof = this.bory.roofs.heightAt(x, z);
-      if (roof <= maxY) h = Math.max(h, roof);
-    }
-    if (this.pavilion && nearPavilion(x, z)) h = Math.max(h, pavilionSurface(this.pavilion, x, z, maxY));
+    if (this.sites) h = Math.max(h, this.sites.surface(x, z, maxY));
     for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
       const i = this.bCellItems[k];
-      if (i === this.heritage?.breweryGate?.building) {
-        h = Math.max(h, fountainSurface(this.heritage.breweryGate.surfaces, x, z, maxY));
+      const replacement = this.sites?.buildings.get(i);
+      if (replacement?.surface) {
+        h = Math.max(h, replacement.surface(x, z, maxY));
         continue;
       }
-      if (i === this.pavilion?.building || i === this.bory?.drum) continue;
       if (x < this.bMinX[i] || x > this.bMaxX[i] || z < this.bMinZ[i] || z > this.bMaxZ[i]) continue;
-      if (i === this.plagueColumn?.building) {
-        h = Math.max(h, columnSurface(this.plagueColumn, x, z, maxY));
-        continue;
-      }
       if (Number.isFinite(imported) && this.heritage.replaced.has(i)) continue;
       const top = this.bTop[i];
       if (top <= h || top > maxY) continue;
@@ -1021,28 +994,7 @@ export class World {
       vx = this.bvx,
       vz = this.bvz;
     const len = Math.hypot(x1 - x0, z1 - z0);
-    let tBest = this.pavilion && nearPavilion(x0, z0, len) ? pavilionRay(this.pavilion, x0, z0, x1, z1, y) : 1;
-    if (this.sady) {
-      const xmin = Math.min(x0, x1),
-        xmax = Math.max(x0, x1),
-        zmin = Math.min(z0, z1),
-        zmax = Math.max(z0, z1);
-      if (overlapsPark(this.sady.bounds, xmin, zmin, xmax, zmax)) {
-        for (const group of this.sady.groups) {
-          if (overlapsPark(group.bounds, xmin, zmin, xmax, zmax))
-            tBest = Math.min(tBest, fountainRay(group.sites, x0, z0, x1, z1, y));
-        }
-      }
-    }
-    if (
-      this.fountainTiles &&
-      Math.min(x0, x1) < 55 &&
-      Math.max(x0, x1) > -59 &&
-      Math.min(z0, z1) < 103 &&
-      Math.max(z0, z1) > -30
-    ) {
-      for (const sites of this.fountainTiles.values()) tBest = Math.min(tBest, fountainRay(sites, x0, z0, x1, z1, y));
-    }
+    let tBest = this.sites?.ray(x0, z0, x1, z1, y) ?? 1;
     const steps = Math.max(1, Math.ceil(len / (COLL_CELL * 0.5)));
     let lastCell = -1;
     const seen = this._seen || (this._seen = new Set());
@@ -1054,17 +1006,14 @@ export class World {
       lastCell = c;
       for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
         const i = this.bCellItems[k];
-        if (seen.has(i) || i === this.pavilion?.building) continue;
-        if (i === this.heritage?.breweryGate?.building) {
+        if (seen.has(i)) continue;
+        const replacement = this.sites?.buildings.get(i);
+        if (replacement?.ray) {
           seen.add(i);
-          tBest = Math.min(tBest, fountainRay(this.heritage.breweryGate.surfaces, x0, z0, x1, z1, y));
+          tBest = Math.min(tBest, replacement.ray(x0, z0, x1, z1, y));
           continue;
         }
         seen.add(i);
-        if (i === this.plagueColumn?.building) {
-          tBest = Math.min(tBest, columnRay(this.plagueColumn, x0, z0, x1, z1, y));
-          continue;
-        }
         if (this.bTop[i] <= y) continue;
         if (
           Math.min(x0, x1) > this.bMaxX[i] ||
@@ -2926,18 +2875,21 @@ export class World {
 
   _initLand(L) {
     this._initWater(L);
-    const n = L.header.count;
+    // Hrubá maska povrchů: les, měkký povrch a voda.
+    this.maskS = 2048;
+    this.maskSX = this.maskS / (this.maxX - this.minX);
+    this.maskSZ = this.maskS / (this.maxZ - this.minZ);
+    this.mask = this._rasterizeLand(L, this.maskS, this.maskSX, this.maskSZ);
+  }
 
-    // hrubá maska povrchů: bit 1 = les, 2 = měkký povrch (tráva, pole), 4 = voda (~10 m na bod)
-    const S = 2048;
+  _rasterizeLand(L, S, sx, sz) {
+    const n = L.header.count;
     const cv = document.createElement('canvas');
     cv.width = cv.height = S;
     const g = cv.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#000';
     g.fillRect(0, 0, S, S);
     g.globalCompositeOperation = 'lighter';
-    const sx = S / (this.maxX - this.minX),
-      sz = S / (this.maxZ - this.minZ);
     const soft = new Set([
       LC.FARMLAND,
       LC.MEADOW,
@@ -2978,10 +2930,7 @@ export class World {
     for (let i = 0; i < S * S; i++) {
       mask[i] = (img[i * 4] > 127 ? 1 : 0) | (img[i * 4 + 1] > 127 ? 2 : 0) | (img[i * 4 + 2] > 40 ? 4 : 0);
     }
-    this.mask = mask;
-    this.maskS = S;
-    this.maskSX = sx;
-    this.maskSZ = sz;
+    return mask;
   }
 
   maskAt(x, z) {

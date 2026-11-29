@@ -1,3 +1,4 @@
+import { fountainContact, fountainRay, fountainSurface } from './fountain-site.js';
 import * as THREE from 'three/webgpu';
 import { attribute, color, floor, mix, positionLocal, sin, smoothstep, vec2, vertexColor } from 'three/tsl';
 import { hash21, valueNoise } from './material-noise.js';
@@ -219,4 +220,29 @@ export function buildFountains(sites, owner, detailed, flow, clock) {
     }
     owner.group.add(lod);
   }
+}
+
+export function registerFountains(world, tiles) {
+  if (!tiles.size) return;
+  const bounds = new THREE.Box3();
+  for (const sites of tiles.values()) for (const site of sites) bounds.union(site.tree.bounds);
+  world.sites.register({
+    build: (ci, ch, ctx) => buildFountains(tiles.get(ci), ch, ctx.quality.waterDetail, ctx.flow, ctx.clock),
+    id: 'kasny-na-namesti',
+    bounds,
+    tiles: [...tiles.keys()],
+    contact(hit, r, y, yTop) {
+      const sites = tiles.get(world.chunkIndex(hit.x, hit.z));
+      return !!sites && fountainContact(sites, hit, r, y, yTop);
+    },
+    surface(x, z, maxY) {
+      const sites = tiles.get(world.chunkIndex(x, z));
+      return sites ? fountainSurface(sites, x, z, maxY) : -Infinity;
+    },
+    ray(x0, z0, x1, z1, y) {
+      let best = 1;
+      for (const sites of tiles.values()) best = Math.min(best, fountainRay(sites, x0, z0, x1, z1, y));
+      return best;
+    },
+  });
 }

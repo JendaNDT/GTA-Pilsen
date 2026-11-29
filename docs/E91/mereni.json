@@ -1,0 +1,526 @@
+{
+  "vykon-po-1": {
+    "quality": "low",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-17",
+      "hour": 10,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "car": {
+      "metres": 102,
+      "fps": 59,
+      "p95FrameMs": 16.8,
+      "budgets": {
+        "physics": {
+          "p95": 1.299999998882413,
+          "limit": 4,
+          "samples": 591,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.8999999985098839,
+          "limit": 2,
+          "samples": 591,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2.599999999627471,
+          "limit": 6,
+          "samples": 591,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 9.371648,
+          "limit": 12,
+          "samples": 511,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    },
+    "heli": {
+      "metres": 250,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "budgets": {
+        "physics": {
+          "p95": 0.5,
+          "limit": 4,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.3000000026077032,
+          "limit": 2,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2.199999999254942,
+          "limit": 6,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 7.143424,
+          "limit": 12,
+          "samples": 600,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    }
+  },
+  "vykon-po-2": {
+    "quality": "low",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-17",
+      "hour": 10,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "car": {
+      "metres": 102,
+      "fps": 59.1,
+      "p95FrameMs": 16.8,
+      "budgets": {
+        "physics": {
+          "p95": 1.400000000372529,
+          "limit": 4,
+          "samples": 592,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.8000000007450581,
+          "limit": 2,
+          "samples": 592,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2.699999999254942,
+          "limit": 6,
+          "samples": 592,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 9.50272,
+          "limit": 12,
+          "samples": 568,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    },
+    "heli": {
+      "metres": 250,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "budgets": {
+        "physics": {
+          "p95": 0.5,
+          "limit": 4,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.2999999988824129,
+          "limit": 2,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 1.900000000372529,
+          "limit": 6,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 7.20896,
+          "limit": 12,
+          "samples": 600,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    }
+  },
+  "vykon-pred-1": {
+    "quality": "low",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-17",
+      "hour": 10,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "car": {
+      "metres": 102,
+      "fps": 59.2,
+      "p95FrameMs": 16.8,
+      "budgets": {
+        "physics": {
+          "p95": 1.199999999254942,
+          "limit": 4,
+          "samples": 593,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.8000000007450581,
+          "limit": 2,
+          "samples": 593,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2.5,
+          "limit": 6,
+          "samples": 593,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 10.354688,
+          "limit": 12,
+          "samples": 528,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    },
+    "heli": {
+      "metres": 250,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "budgets": {
+        "physics": {
+          "p95": 0.5,
+          "limit": 4,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.30000000074505806,
+          "limit": 2,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2.099999999627471,
+          "limit": 6,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 6.88128,
+          "limit": 12,
+          "samples": 599,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    }
+  },
+  "vykon-pred-2": {
+    "quality": "low",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-17",
+      "hour": 10,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "car": {
+      "metres": 102,
+      "fps": 59.2,
+      "p95FrameMs": 16.8,
+      "budgets": {
+        "physics": {
+          "p95": 1.200000001117587,
+          "limit": 4,
+          "samples": 593,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.7999999988824129,
+          "limit": 2,
+          "samples": 593,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2.5,
+          "limit": 6,
+          "samples": 593,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 10.354688,
+          "limit": 12,
+          "samples": 529,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    },
+    "heli": {
+      "metres": 250,
+      "fps": 60,
+      "p95FrameMs": 16.7,
+      "budgets": {
+        "physics": {
+          "p95": 0.5,
+          "limit": 4,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 0.2999999988824129,
+          "limit": 2,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 2,
+          "limit": 6,
+          "samples": 601,
+          "required": 100,
+          "status": "splněno"
+        },
+        "gpu": {
+          "p95": 7.405568,
+          "limit": 12,
+          "samples": 600,
+          "required": 30,
+          "status": "splněno"
+        }
+      }
+    }
+  },
+  "spicka-po-2": {
+    "quality": "high",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-09",
+      "hour": 7.5,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "rush": {
+      "metres": 0,
+      "fps": 59.8,
+      "p95FrameMs": 16.7,
+      "peakCars": 40,
+      "peakDriven": 37,
+      "budgets": {
+        "physics": {
+          "p95": 2.5,
+          "limit": 4,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 1.0000000018626451,
+          "limit": 2,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 7.799999998882413,
+          "limit": 6,
+          "samples": 599,
+          "required": 100,
+          "status": "překročeno"
+        },
+        "gpu": {
+          "p95": 14.41792,
+          "limit": 12,
+          "samples": 297,
+          "required": 30,
+          "status": "překročeno"
+        }
+      }
+    }
+  },
+  "spicka-po": {
+    "quality": "high",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-09",
+      "hour": 7.5,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "rush": {
+      "metres": 0,
+      "fps": 59.8,
+      "p95FrameMs": 16.8,
+      "peakCars": 40,
+      "peakDriven": 37,
+      "budgets": {
+        "physics": {
+          "p95": 2.5,
+          "limit": 4,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 1.0000000018626451,
+          "limit": 2,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 7.5,
+          "limit": 6,
+          "samples": 599,
+          "required": 100,
+          "status": "překročeno"
+        },
+        "gpu": {
+          "p95": 14.221312,
+          "limit": 12,
+          "samples": 297,
+          "required": 30,
+          "status": "překročeno"
+        }
+      }
+    }
+  },
+  "spicka-pred-2": {
+    "quality": "high",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-09",
+      "hour": 7.5,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "rush": {
+      "metres": 0,
+      "fps": 59.8,
+      "p95FrameMs": 16.7,
+      "peakCars": 40,
+      "peakDriven": 36,
+      "budgets": {
+        "physics": {
+          "p95": 2.5,
+          "limit": 4,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 1.099999999627471,
+          "limit": 2,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 8,
+          "limit": 6,
+          "samples": 599,
+          "required": 100,
+          "status": "překročeno"
+        },
+        "gpu": {
+          "p95": 14.352384,
+          "limit": 12,
+          "samples": 297,
+          "required": 30,
+          "status": "překročeno"
+        }
+      }
+    }
+  },
+  "spicka-pred": {
+    "quality": "high",
+    "renderer": "WebGPU",
+    "gpu": "apple / metal-3",
+    "work": {
+      "date": "2026-11-09",
+      "hour": 7.5,
+      "adaptive": false,
+      "durationMs": 10000,
+      "chromiumFlags": []
+    },
+    "rush": {
+      "metres": 0,
+      "fps": 59.8,
+      "p95FrameMs": 16.8,
+      "peakCars": 40,
+      "peakDriven": 37,
+      "budgets": {
+        "physics": {
+          "p95": 2.5,
+          "limit": 4,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "logic": {
+          "p95": 1.0000000018626451,
+          "limit": 2,
+          "samples": 599,
+          "required": 100,
+          "status": "splněno"
+        },
+        "render": {
+          "p95": 7.400000000372529,
+          "limit": 6,
+          "samples": 599,
+          "required": 100,
+          "status": "překročeno"
+        },
+        "gpu": {
+          "p95": 14.286848,
+          "limit": 12,
+          "samples": 297,
+          "required": 30,
+          "status": "překročeno"
+        }
+      }
+    }
+  }
+}

@@ -3,11 +3,6 @@ import { coveredFaces, coveredFloor, coveredHeight } from './covered-roads.js';
 import { START_RADIUS, inStartArea } from './start-area.js';
 import { paintStadium } from './dominanty/grounds.js';
 import { inSady, paintSady } from './sady-layout.js';
-import { buildSady } from './sady-model.js';
-import { buildFountains } from './fountains.js';
-import { buildBory } from './bory.js';
-import { buildPavilion } from './pavilion.js';
-import { buildColumn } from './plague-column.js';
 import { SolidBuf } from './solid-buffer.js';
 import { buildStopBoards } from './stop-boards.js';
 import { paintStreetPaving } from './street-furniture.js';
@@ -2577,6 +2572,13 @@ export class ChunkManager {
       SURFACE.roadPaint,
     );
     this.solidMat = makeSurfaceMaterial(SURFACE.concrete, { vertexColors: true, side: THREE.DoubleSide });
+    this.siteContext = {
+      world,
+      quality: QUALITY,
+      solidMat: this.solidMat,
+      clock: env.time,
+      flow: PARAMS.get('kasny') !== 'bez-proudu',
+    };
     if (world.tunnels.length) {
       const lightMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
       for (const tunnel of world.tunnels) {
@@ -2709,16 +2711,7 @@ export class ChunkManager {
       add(m, geo);
     } else if (ch.stage === 1) {
       ch.structure = w.structures?.build(ci, ch.group, this.solidMat);
-      const fountains = w.fountainTiles?.get(ci);
-      if (fountains) buildFountains(fountains, ch, QUALITY.waterDetail, PARAMS.get('kasny') !== 'bez-proudu', env.time);
-      const garden = w.sady?.tiles.get(ci);
-      if (garden)
-        buildSady(w, garden, ch, this.solidMat, QUALITY.heritageDetail, PARAMS.get('kasny') !== 'bez-proudu', env.time);
-      if (ci === w.bory?.tile) buildBory(w, ch, QUALITY.heritageDetail);
-      if (ci === w.pavilion?.tile) buildPavilion(w, this.solidMat, ch);
-      if (ci === w.plagueColumn?.tile) {
-        ch.group.add(buildColumn(w, w.plagueColumn, this.solidMat, QUALITY.heritageDetail, ch));
-      }
+      w.sites.build(ci, ch, this.siteContext);
       this.heritage.buildOuter(ci, ch);
       ch.heritage = this.heritage.build(ci, ch);
       this._buildBuildings(ci, ch);
@@ -2826,9 +2819,7 @@ export class ChunkManager {
 
   _dispose(ch) {
     if (ch.structure) this.world.structures.dispose(ch.structure);
-    for (const bench of ch.sadyBenches ?? []) this.world.breakables.detach(bench);
-    for (const rail of ch.pavilionRails ?? []) this.world.breakables.detach(rail);
-    for (const rail of ch.columnRails ?? []) this.world.breakables.detach(rail);
+    this.world.sites.dispose(ch, this.siteContext);
     this.scene.remove(ch.group);
     this.heritage.dispose(ch);
     ch.regularBuildings?.geometry.dispose();

@@ -14,8 +14,8 @@ const TYPES = {
   f4: Float32Array,
 };
 
-async function fetchBuffer(url, onBytes, signal) {
-  const res = await fetch(url, { signal });
+async function fetchBuffer(url, onBytes, signal, request) {
+  const res = await request(url, { signal });
   if (!res.ok) throw new Error(`Nepodařilo se načíst ${url} (${res.status})`);
   if (!res.body || !onBytes) return res.arrayBuffer();
   const reader = res.body.getReader();
@@ -122,12 +122,16 @@ export async function loadStructureDetail(tile, signal) {
   }
 }
 
-export async function loadStructureCore(search = globalThis.location?.search, verifyIndex = matchesGraphicAsset) {
+export async function loadStructureCore(
+  search = globalThis.location?.search,
+  verifyIndex = matchesGraphicAsset,
+  request = fetch,
+) {
   if (new URLSearchParams(search).get('structures') === '0') return null;
   try {
     const signal = AbortSignal.timeout(12000);
     const [manifest, core] = await Promise.all(
-      ['index.json', 'core.bin'].map((file) => fetch(structuresPath + file, { signal })),
+      ['index.json', 'core.bin'].map((file) => request(structuresPath + file, { signal })),
     );
     if (!manifest.ok || !core.ok) return null;
     const manifestBytes = await manifest.arrayBuffer(),
@@ -276,7 +280,7 @@ const optionalLayers = {
   landscape: (data) => ArrayBuffer.isView(data?.tiles) && ArrayBuffer.isView(data?.offsets),
 };
 
-export async function loadAll(onProgress) {
+export async function loadAll(onProgress, request = fetch) {
   const totalSize = FILES.reduce((s, f) => s + f[2], 0);
   let loaded = 0;
   const bump = (n) => {
@@ -284,13 +288,13 @@ export async function loadAll(onProgress) {
     onProgress(Math.min(1, loaded / totalSize));
   };
   const base = import.meta.env?.BASE_URL || '/';
-  const structureRequest = loadStructureCore();
+  const structureRequest = loadStructureCore(undefined, matchesGraphicAsset, request);
   const out = {};
   const results = await Promise.all(
     FILES.map(async ([name, url]) => {
       const validate = optionalLayers[name];
       try {
-        const buffer = await fetchBuffer(base + url, bump, validate ? AbortSignal.timeout(12000) : undefined);
+        const buffer = await fetchBuffer(base + url, bump, validate ? AbortSignal.timeout(12000) : undefined, request);
         if (signedLayers.has(name) && !matchesGraphicAsset(url, buffer)) throw new Error('nesouhlasí otisk');
         const value = url.endsWith('.json') ? JSON.parse(new TextDecoder().decode(buffer)) : parsePack(buffer);
         if (validate && !validate(value)) throw new Error('neplatná struktura vrstvy');
