@@ -1,3 +1,7 @@
+# E91 · Památky přes společné rozhraní
+
+Šest míst má společné prostorové dotazy a stavbu dlaždic. Vzorky výšek, nárazů a paprsků odpovídají původní hře. Po návratu na náměstí se obnoví stejné rozbitné části. [Protokol E91](../E91.md)
+
 # E89 · Rozdělení řízení hry
 
 E89 rozdělila ukládání, krok simulace, kontakty, výzvy, minimapu a kameru do samostatných modulů. Řízení hry má 796 řádků a konstruktor 22. Minutový otisk zůstal shodný v obou vykreslovačích a prošlo 488 jednotkových zkoušek. Z úplné sady prošlo 702 ze 718 scénářů na E89 a 699 ze 718 na výchozí větvi. [Protokol, měření a rozbor selhání](../E89.md)
