@@ -1,0 +1,23 @@
+name: Archiv Godotu E88
+on:
+  push:
+    branches: ['etapa/E88']
+    paths: ['.github/workflows/archiv-godotu-e88.yml']
+
+jobs:
+  archiv:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ccbf2223c6f5988290978653be5958380fe91f13
+      - name: Označit ověřenou revizi hlavní větve
+        run: |
+          set -eu
+          tag=godot-archiv-2026-11-20
+          rev=$(git rev-parse HEAD)
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$rev"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$tag" "$rev" -m 'Zachovat zmrazený port Godotu a jeho mapová data před úklidem E88'
+          git push origin "refs/tags/$tag:refs/tags/$tag"
