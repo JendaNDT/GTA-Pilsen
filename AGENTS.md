@@ -65,7 +65,8 @@ npm run test:e2e     # testy v Chromiu nad dist/ (nejdřív npm run build)
 2. Postupuj po krocích ze zadání. Po každém kroku spusť dotčené testy a udělej commit.
    Pracuj na větvi etapy (například `etapa/E15`), ne přímo na `main`. Stav rozpracované
    etapy (hotové a zbývající kroky, otevřené otázky, poslední testy) veď v
-   `docs/codex/stav.md`.
+   `docs/codex/stav.md`. Soubor obsahuje jen rozpracovanou etapu a má nejvýš 10 000 bajtů.
+   Po uzavření přesuň její shrnutí na začátek `docs/codex/historie.md`.
 3. **Nesnižuj očekávání testů jen proto, aby prošly.** Když nové chování oprávněně mění
    výsledek, uprav test a důvod zapiš do protokolu. Ke každé nové funkci přidej test.
 4. Před commitem spusť `npm test` a `npm run build`. Po změně v `tools/` spusť i

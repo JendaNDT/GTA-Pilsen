@@ -48,3 +48,8 @@ test('kontrola odkazů pozná rozbitý odkaz a ignoruje kód a webové adresy', 
   ].join('\n');
   assert.deepEqual(relativeLinks(sample), ['docs/plan.md', 'docs/snimek mapy.png']);
 });
+
+test('stav rozpracované etapy má nejvýš 10 kB', () => {
+  const bytes = statSync(join(ROOT, 'docs/codex/stav.md')).size;
+  assert.ok(bytes <= 10_000, `Stav má ${bytes} bajtů. Shrnutí dokončených etap přesuň do historie.`);
+});
