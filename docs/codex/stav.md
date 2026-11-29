@@ -6,7 +6,7 @@
 | --- | --- |
 | Etapa | E90 · Rozdělení startu hry |
 | Větev | `etapa/E90`, výchozí revize `2d08fd0` |
-| Hotové kroky | 1. výchozí měření a testy. |
-| Zbývající kroky | Dokončit kroky 2–8 podle zadání. |
+| Hotové kroky | 1. výchozí měření a testy, 2. nápověda, O hře a kontrola zdrojů. |
+| Zbývající kroky | Dokončit kroky 3–8 podle zadání. |
 | Otevřené otázky | Závěrečné srovnání doby startu po rozdělení. |
-| Poslední testy | 488 jednotkových testů prošlo. ESLint a produkční sestavení prošly. V prohlížeči prošlo 70 scénářů. |
+| Poslední testy | 490 jednotkových testů prošlo. ESLint a produkční sestavení prošly. V prohlížeči prošlo 70 scénářů. |
