@@ -6,7 +6,7 @@
 | --- | --- |
 | Etapa | E89 · Rozdělení řízení hry |
 | Větev | `etapa/E89` |
-| Hotové kroky | 1 až 1 |
-| Zbývající kroky | 2 až 9 |
+| Hotové kroky | 1 až 2 |
+| Zbývající kroky | 3 až 9 |
 | Otevřené otázky | — |
-| Poslední testy | 469 rychlých testů, lint, sestavení a otisk ve WebGL 2 i WebGPU prošly. Výchozí měření jsou v protokolu. |
+| Poslední testy | 471 rychlých testů, lint, sestavení a prohlížečové testy v obou režimech prošly (22 passed (3.8m)). |

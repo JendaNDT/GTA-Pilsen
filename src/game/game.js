@@ -1,4 +1,5 @@
 // Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
+import { buildSave, safeSavePosition } from './save-snapshot.js';
 import { effectsRandom, simulationRandom } from './random.js';
 import { CABIN_SERVICES, PILOT_TRIP, TramCabin } from './tram-cabin.js';
 import { arrestDestination } from './police-stations.js';
@@ -59,7 +60,7 @@ import { Garage } from './garage.js';
 import { Shifts } from './shift.js';
 import { GameAudio } from './audio.js';
 import { input, pollInput, endFrame } from './input.js';
-import { GameClock, HOUR_SECONDS, formatDay, parseDay } from './clock.js';
+import { GameClock, HOUR_SECONDS, parseDay } from './clock.js';
 import { roadWear } from '../world/road-surface.js';
 import { TrafficRhythm } from './traffic-rhythm.js';
 import { readSave, SAVE_KEY } from './save-data.js';
@@ -524,61 +525,42 @@ export class Game {
   _writeSave(changes = {}) {
     if (!this.saveEnabled) return false;
     try {
-      const f = this.cabin?.platform ?? this.focus;
-      const tube = this.world.tunnelAt(f.x, f.z, f.y);
-      const safe = tube?.inside
-        ? tube.tunnel.portals
-            .map((p) => p.outside)
-            .reduce((a, b) => (Math.hypot(a.x - f.x, a.z - f.z) < Math.hypot(b.x - f.x, b.z - f.z) ? a : b))
-        : f;
-      localStorage.setItem(
-        SAVE_KEY,
-        JSON.stringify({
-          v: 2,
-          money: this.money,
-          date: formatDay(this.clock.day),
-          hour: this.hour,
-          clockVisible: this.clockVisible,
-          clockMode: this.clock.followsPrague ? 'prague' : 'manual',
-          freeLook: this.freeLook,
-          soundEnabled: !this.audio.muted,
-          orthophotoEnabled: this.orthophotoEnabled,
-          flareEnabled: this.flareEnabled,
-          motionEnabled: this.motionEnabled,
-          fullscreenEnabled: this.fullscreenEnabled,
-          weatherMode: this.weather.mode,
-          particlesEnabled: this.particles.enabled,
-          fallsEnabled: this.falls.enabled,
-          graphics: this.graphics,
-          steering: this.steering,
-          heliAssist: this.heliAssist,
-          car:
-            this.mode === 'car'
-              ? {
-                  model: f.typeId,
-                  color: f.color,
-                  x: f.x,
-                  z: f.z,
-                  y: f.y,
-                  yaw: f.yaw,
-                  health: f.health,
-                  dirt: f.dirt,
-                  owned: f === this.garage.active,
-                }
-              : null,
-          pursuit: this.wanted && this.pursuitOffence ? { stars: this.wanted, ...this.pursuitOffence } : null,
-          stats: this.stats,
-          x: this.cabin ? safe.x : Math.round(safe.x),
-          z: this.cabin ? safe.z : Math.round(safe.z),
-          found: this.jobs.landmarks.filter((l) => l.found).map((l) => l.name),
-          garage: this.garage.snapshot(),
-          job: this.jobs.snapshot(),
-          shift: this.shifts.snapshot(),
-          activity: this.activities.snapshot(),
-          bikeShare: this.bikes.snapshot(),
-          ...changes,
-        }),
-      );
+      const focus = this.cabin?.platform ?? this.focus;
+      const snapshot = buildSave({
+        money: this.money,
+        day: this.clock.day,
+        hour: this.hour,
+        clockVisible: this.clockVisible,
+        followsPrague: this.clock.followsPrague,
+        freeLook: this.freeLook,
+        soundEnabled: !this.audio.muted,
+        orthophotoEnabled: this.orthophotoEnabled,
+        flareEnabled: this.flareEnabled,
+        motionEnabled: this.motionEnabled,
+        fullscreenEnabled: this.fullscreenEnabled,
+        weatherMode: this.weather.mode,
+        particlesEnabled: this.particles.enabled,
+        fallsEnabled: this.falls.enabled,
+        graphics: this.graphics,
+        steering: this.steering,
+        heliAssist: this.heliAssist,
+        mode: this.mode,
+        focus,
+        activeCar: this.garage.active,
+        wanted: this.wanted,
+        pursuitOffence: this.pursuitOffence,
+        stats: this.stats,
+        safe: safeSavePosition(this.world, focus),
+        cabin: Boolean(this.cabin),
+        landmarks: this.jobs.landmarks,
+        garage: this.garage.snapshot(),
+        job: this.jobs.snapshot(),
+        shift: this.shifts.snapshot(),
+        activity: this.activities.snapshot(),
+        bikeShare: this.bikes.snapshot(),
+        changes,
+      });
+      localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
       return true;
     } catch {
       return false;
