@@ -1,3 +1,7 @@
+# E93 · Rozdělení světa a dlaždic
+
+Svět má samostatné moduly podle druhu dotazu a stavba dlaždic podle druhu objektu. Prohlížečové zkoušky porovnávají geometrii dvanácti míst a počty prostředků po návratu z cesty. [Protokol E93](../E93.md)
+
 # E92 · Činnost hráče a dostupnost akcí
 
 Pravidla ovládání mají společné místo. Tabulka činností a prohlížečové zkoušky zachycují i souběh aktivity, zakázky a otevřené mapy. [Protokol E92](../E92.md)

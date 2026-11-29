@@ -57,6 +57,20 @@ polohy a dohledu, rozkládá práce do více snímků a vzdálené dlaždice uvo
 vlastní fáze stavby. Vykreslený tvar a fyzikální překážka mohou mít jiné vlastníky.
 Kolizní dlaždice spravují [TileColliders](../src/physics/colliders.js).
 
+Geometrii dlaždice sestavují podle potřeby moduly pro [budovy](../src/world/tile-buildings.js),
+[silnice, mosty a tunely](../src/world/tile-roads.js), [terén](../src/world/tile-terrain.js),
+[texturu země](../src/world/ground-texture.js), [stromy](../src/world/tile-trees.js)
+a [lampy](../src/world/tile-lamps.js). Správce určuje pořadí a po odjezdu uvolní
+prostředky celé dlaždice. [Otisky dvanácti míst](../tests/e2e/otisk-dlazdic.spec.js)
+ověřují tvary i materiály. [Dlouhá zkouška](../tests/e2e/pamet.spec.js) počítá,
+co ve světě zůstane po opakovaných návratech na náměstí.
+
+Dotazy hry stále přijímá `World`. Výšky patří do [terénu](../src/world/world-terrain.js),
+dotazy na kolize do [budov](../src/world/world-buildings.js), jízdní profily do
+[silnic](../src/world/world-roads.js) a hledání cest do [silničního grafu](../src/world/world-road-graph.js).
+Břehy a vody mají [vlastní modul](../src/world/world-water.js), stejně jako
+[plochy, koleje, stromy a čtvrti](../src/world/world-land.js).
+
 ## Kam přidat změnu
 
 | Změna | Místo a postup |
