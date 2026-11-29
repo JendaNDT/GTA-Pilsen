@@ -1,0 +1,135 @@
+import { QUALITY } from '../config.js';
+import { formatTime, HOUR_SECONDS } from './clock.js';
+import { fullscreenSupported, isFullscreen, toggleFullscreen } from './fullscreen.js';
+
+// U jednoduchých přepínačů zapíšeme vlastnost a uložíme hru. Vlastní obsluha ukládá sama.
+const checkboxes = [
+  { id: 'fullscreen-play', property: 'fullscreenEnabled' },
+  { id: 'sun-flare', property: 'flareEnabled', after: (game) => game.applyOptics(), render: true },
+  { id: 'motion-blur', property: 'motionEnabled', after: (game) => game.applyOptics(), render: true },
+  { id: 'heli-assist', property: 'heliAssist' },
+  { id: 'free-look', property: 'freeLook' },
+  { id: 'show-clock', property: 'clockVisible', change: (game, value) => game.setClockVisible(value) },
+  { id: 'sound-enabled', read: (game) => !game.audio.muted, change: (game, value) => game.setSoundEnabled(value) },
+  {
+    id: 'orthophoto-enabled',
+    read: (game) => Boolean(game.chunks.orthophoto) && game.orthophotoEnabled,
+    change: (game, value) => game.setOrthophotoEnabled(value),
+  },
+  {
+    id: 'particles-enabled',
+    read: (game) => game.particles.enabled,
+    change(game, value) {
+      game.particles.enabled = value;
+      game.particles.mesh.visible = false;
+      game.save();
+    },
+  },
+  {
+    id: 'falls-enabled',
+    read: (game) => game.falls.enabled,
+    change(game, value) {
+      game.falls.enabled = value;
+      if (!value) game.falls.limit(0);
+      game.save();
+    },
+  },
+];
+
+export function bindCheckboxes($, game, isRunning) {
+  for (const { id, property, read, change, after, render } of checkboxes) {
+    const control = $(id);
+    control.checked = read ? read(game) : game[property];
+    control.addEventListener('change', () => {
+      if (change) change(game, control.checked);
+      else {
+        game[property] = control.checked;
+        after?.(game);
+        game.save();
+      }
+      if (render && !isRunning() && !game.graphicsBusy) game.render();
+    });
+  }
+}
+
+export function initClockSettings($, game, refresh) {
+  const timeInput = $('game-time'),
+    clockStatus = $('clock-status');
+  const showClock = () => {
+    timeInput.value = formatTime(game.clock.seconds);
+    clockStatus.textContent = game.clock.followsPrague ? 'Aktuální čas v Plzni' : 'Ručně nastavený čas';
+  };
+  const applyTime = (change) => {
+    if (game.shifts.active && !confirm('Změna času přeruší rozjetou směnu. Chceš pokračovat?')) return;
+    change();
+    showClock();
+    if (!game.save()) clockStatus.textContent = game.saveError;
+    refresh();
+    if (!game.graphicsBusy) game.render();
+  };
+  $('clock-settings').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const hour = timeInput.valueAsNumber / (1000 * HOUR_SECONDS);
+    if (Number.isFinite(hour)) applyTime(() => game.setClock(null, hour));
+  });
+  $('use-prague-time').addEventListener('click', () => applyTime(() => game.usePragueTime()));
+  return showClock;
+}
+
+function bindGraphics($, game, perf) {
+  const qualitySelect = $('graphics-quality'),
+    qualityStatus = $('graphics-status');
+  const showQuality = () => {
+    qualitySelect.value = game.graphicsOverride ?? game.graphics.choice;
+    qualityStatus.textContent =
+      qualitySelect.value === 'auto'
+        ? `Automatická předvolba · ${qualitySelect.querySelector(`option[value="${QUALITY.name}"]`).textContent}`
+        : '';
+  };
+  game.onGraphicsChanged = () => {
+    perf?.reset();
+    showQuality();
+  };
+  showQuality();
+  qualitySelect.addEventListener('change', async () => {
+    qualitySelect.disabled = true;
+    qualityStatus.textContent = 'Připravuji grafiku…';
+    const applied = await game.setGraphicsChoice(qualitySelect.value);
+    showQuality();
+    if (!applied) qualityStatus.textContent = 'Předvolbu grafiky se nepodařilo použít.';
+    qualitySelect.disabled = false;
+  });
+}
+
+function bindFullscreen($) {
+  // Celá obrazovka: po kliknutí na Hrát (volba v nastavení) a tlačítkem ⛶ ve hře.
+  const fullscreenButton = $('btn-fullscreen');
+  const supported = fullscreenSupported();
+  fullscreenButton.classList.toggle('hidden', !supported);
+  $('fullscreen-setting').classList.toggle('hidden', !supported);
+  const showFullscreen = () => {
+    const on = isFullscreen();
+    fullscreenButton.setAttribute('aria-pressed', on);
+    fullscreenButton.title = on ? 'Zpět do okna' : 'Celá obrazovka';
+  };
+  for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, showFullscreen);
+  fullscreenButton.addEventListener('click', () => {
+    void toggleFullscreen();
+  });
+}
+
+export function initSettings($, game, canvas, perf, isRunning) {
+  bindCheckboxes($, game, isRunning);
+  $('free-look').disabled = !canvas.requestPointerLock;
+  $('orthophoto-enabled').disabled = !game.chunks.orthophoto;
+  bindGraphics($, game, perf);
+  bindFullscreen($);
+  $('weather-mode').value = game.weather.mode;
+  $('weather-mode').addEventListener('change', (event) => game.setWeatherMode(event.target.value));
+  const steering = $('steering');
+  steering.value = game.steering;
+  steering.addEventListener('change', () => {
+    game.steering = steering.value;
+    game.save();
+  });
+}

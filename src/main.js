@@ -9,7 +9,7 @@ import { warmup } from './game/warmup.js';
 import { loadAll } from './data.js';
 import { createSession } from './game/session.js';
 import { Game } from './game/game.js';
-import { formatTime, HOUR_SECONDS } from './game/clock.js';
+import { initClockSettings, initSettings } from './game/settings-ui.js';
 import { initInput, input } from './game/input.js';
 import { initMenu } from './game/menu.js';
 import { AreaMap } from './game/area-map.js';
@@ -20,15 +20,9 @@ import { getRandomSeed, initializeRandom } from './game/random.js';
 import { createFrameProfiler } from './game/frame-profiler.js';
 import { installDebugApi } from './game/debug-api.js';
 import { initPerfPanel } from './game/perf-panel.js';
-import { QUALITY, IS_TOUCH, DEBUG, PARAMS, refreshSavedGraphics } from './config.js';
+import { IS_TOUCH, DEBUG, PARAMS, refreshSavedGraphics } from './config.js';
 import { setupRenderer } from './game/renderer-setup.js';
-import {
-  enterFullscreen,
-  fullscreenOnPlay,
-  fullscreenSupported,
-  isFullscreen,
-  toggleFullscreen,
-} from './game/fullscreen.js';
+import { enterFullscreen, fullscreenOnPlay } from './game/fullscreen.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game');
@@ -143,21 +137,10 @@ async function boot() {
   let playStartedAt = 0;
   const perfPanel = DEBUG ? initPerfPanel(perf, rendering, game, () => running && !game.mapOpen) : null;
   const menu = $('menu');
-  const timeInput = $('game-time'),
-    clockStatus = $('clock-status');
-  const showClock = () => {
-    timeInput.value = formatTime(game.clock.seconds);
-    clockStatus.textContent = game.clock.followsPrague ? 'Aktuální čas v Plzni' : 'Ručně nastavený čas';
-  };
-  const applyTime = (change) => {
-    if (game.shifts.active && !confirm('Změna času přeruší rozjetou směnu. Chceš pokračovat?')) return;
-    change();
-    showClock();
-    if (!game.save()) clockStatus.textContent = game.saveError;
+  const showClock = initClockSettings($, game, () => {
     updateWork();
     navigation.refresh();
-    if (!game.graphicsBusy) game.render();
-  };
+  });
   let mapFromPause = false;
   const openMenu = () => {
     if (guard.fatal) return;
@@ -265,19 +248,6 @@ async function boot() {
     last = performance.now();
   };
   $('btn-photo').addEventListener('click', openPhoto);
-  for (const [id, setting] of [
-    ['sun-flare', 'flareEnabled'],
-    ['motion-blur', 'motionEnabled'],
-  ]) {
-    const control = $(id);
-    control.checked = game[setting];
-    control.addEventListener('change', () => {
-      game[setting] = control.checked;
-      game.applyOptics();
-      game.save();
-      if (!running && !game.graphicsBusy) game.render();
-    });
-  }
   $('btn-play').addEventListener('click', play);
   function boardFromMenu(trip) {
     const error = game.startCabinRide(trip);
@@ -305,26 +275,6 @@ async function boot() {
     button.addEventListener('click', () => boardFromMenu(service.trip));
     $('ride-options').append(button);
   }
-  // Celá obrazovka: po kliknutí na Hrát (volba v nastavení) a tlačítkem ⛶ ve hře.
-  const fullscreenButton = $('btn-fullscreen'),
-    fullscreenChoice = $('fullscreen-play');
-  const supported = fullscreenSupported();
-  fullscreenButton.classList.toggle('hidden', !supported);
-  $('fullscreen-setting').classList.toggle('hidden', !supported);
-  fullscreenChoice.checked = game.fullscreenEnabled;
-  fullscreenChoice.addEventListener('change', () => {
-    game.fullscreenEnabled = fullscreenChoice.checked;
-    game.save();
-  });
-  const showFullscreen = () => {
-    const on = isFullscreen();
-    fullscreenButton.setAttribute('aria-pressed', on);
-    fullscreenButton.title = on ? 'Zpět do okna' : 'Celá obrazovka';
-  };
-  for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, showFullscreen);
-  fullscreenButton.addEventListener('click', () => {
-    void toggleFullscreen();
-  });
   const updateWork = initWorkUI(game, play, () => navigation.refresh());
   updateWork();
   const navigation = initMenu(game, updateWork, showClock);
@@ -346,75 +296,8 @@ async function boot() {
     if (mapFromPause) game.toggleMap(false);
     else if (!navigation.back() && !firstPlay) play();
   });
-  $('weather-mode').value = game.weather.mode;
-  $('weather-mode').addEventListener('change', (event) => game.setWeatherMode(event.target.value));
-  $('show-clock').checked = game.clockVisible;
-  $('show-clock').addEventListener('change', (event) => game.setClockVisible(event.target.checked));
+  initSettings($, game, canvas, perf, () => running);
   showClock();
-  $('clock-settings').addEventListener('submit', (event) => {
-    event.preventDefault();
-    const hour = timeInput.valueAsNumber / (1000 * HOUR_SECONDS);
-    if (Number.isFinite(hour)) applyTime(() => game.setClock(null, hour));
-  });
-  $('use-prague-time').addEventListener('click', () => applyTime(() => game.usePragueTime()));
-  $('sound-enabled').checked = !game.audio.muted;
-  $('sound-enabled').addEventListener('change', (event) => game.setSoundEnabled(event.target.checked));
-  const heliAssist = $('heli-assist');
-  heliAssist.checked = game.heliAssist;
-  heliAssist.addEventListener('change', () => {
-    game.heliAssist = heliAssist.checked;
-    game.save();
-  });
-  const freeLook = $('free-look');
-  freeLook.checked = game.freeLook;
-  freeLook.disabled = !canvas.requestPointerLock;
-  freeLook.addEventListener('change', () => {
-    game.freeLook = freeLook.checked;
-    game.save();
-  });
-  const steering = $('steering');
-  steering.value = game.steering;
-  steering.addEventListener('change', () => {
-    game.steering = steering.value;
-    game.save();
-  });
-  const qualitySelect = $('graphics-quality'),
-    qualityStatus = $('graphics-status');
-  const showQuality = () => {
-    qualitySelect.value = game.graphicsOverride ?? game.graphics.choice;
-    qualityStatus.textContent =
-      qualitySelect.value === 'auto'
-        ? `Automatická předvolba · ${qualitySelect.querySelector(`option[value="${QUALITY.name}"]`).textContent}`
-        : '';
-  };
-  game.onGraphicsChanged = () => {
-    perf?.reset();
-    showQuality();
-  };
-  showQuality();
-  qualitySelect.addEventListener('change', async () => {
-    qualitySelect.disabled = true;
-    qualityStatus.textContent = 'Připravuji grafiku…';
-    const applied = await game.setGraphicsChoice(qualitySelect.value);
-    showQuality();
-    if (!applied) qualityStatus.textContent = 'Předvolbu grafiky se nepodařilo použít.';
-    qualitySelect.disabled = false;
-  });
-  $('particles-enabled').checked = game.particles.enabled;
-  $('particles-enabled').addEventListener('change', (event) => {
-    game.particles.enabled = event.target.checked;
-    game.particles.mesh.visible = false;
-    game.save();
-  });
-  $('falls-enabled').checked = game.falls.enabled;
-  $('falls-enabled').addEventListener('change', (event) => {
-    game.falls.enabled = event.target.checked;
-    if (!game.falls.enabled) game.falls.limit(0);
-    game.save();
-  });
-  $('orthophoto-enabled').disabled = !game.chunks.orthophoto;
-  $('orthophoto-enabled').checked = Boolean(game.chunks.orthophoto) && game.orthophotoEnabled;
-  $('orthophoto-enabled').addEventListener('change', (event) => game.setOrthophotoEnabled(event.target.checked));
   $('btn-reset').addEventListener('click', () => {
     if (
       !confirm(
