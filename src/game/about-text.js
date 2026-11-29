@@ -50,7 +50,7 @@ export const aboutHtml = (meta, rendering, version) => `
   <p>Grafiku vykresluje <a href="https://threejs.org" target="_blank" rel="noopener">three.js 0.187.0</a>
   (autoři three.js, licence <a href="https://github.com/mrdoob/three.js/blob/r187/LICENSE" target="_blank" rel="noopener">MIT</a>).
   Aktuální vykreslování: <strong>${rendering}</strong>.</p>
-  <p>Fyziku počítá <a href="https://github.com/jrouwe/JoltPhysics.js" target="_blank" rel="noopener">Jolt Physics 1.1.1</a> (Jorrit Rouwe, licence MIT).</p>
+  <p>Fyziku počítá <a href="https://github.com/jrouwe/JoltPhysics.js" target="_blank" rel="noopener">Jolt Physics 1.1.2</a> (Jorrit Rouwe, licence MIT).</p>
   <p>Herní model pětidveřové Škody Fabia II, ostatní karoserie, výbava taxislužby a policie, pohyblivá kola aut a zelenobílý trolejbus jsou vlastní tvorbou projektu Plzeň naplno. Předlohou Fabie je pětidveřový hatchback z roku 2007 podle <a href="https://cdn.skoda-storyboard.com/2021/02/SKODA_FABIA_History.pdf" target="_blank" rel="noopener">srovnání generací od výrobce</a>.</p>
   <p>Tvar říčního dna je vlastní herní odhad podle vzdálenosti od břehu.
   Výška dna u Wilsonova mostu byla porovnána s <a href="https://gis.plzen.eu/foto/pov_model/profily/PM_Psany_PP.pdf"

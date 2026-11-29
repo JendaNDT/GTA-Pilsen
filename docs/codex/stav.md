@@ -1,5 +1,5 @@
 # E94 · Paměť, načítání a závislosti
 
-Ověřeno nasazení fyzikálního auta na vozovku. Prošlo 521 jednotkových a 56 prohlížečových zkoušek. Následuje aktualizace Jolt na 1.1.2.
+Aktualizována a ověřena fyzika ve verzi 1.1.2. Prošlo 521 jednotkových a 110 prohlížečových zkoušek. Následuje úplná sada, telefon a závěrečné měření.
 
 [Protokol etapy](../E94.md)
