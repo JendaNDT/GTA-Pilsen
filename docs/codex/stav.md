@@ -1,5 +1,5 @@
 # E94 · Paměť, načítání a závislosti
 
-Změřeno přidělování paměti během hry. Prošlo 519 jednotkových a 4 prohlížečových zkoušek. Následuje ověření nákladných funkcí z profilu.
+Znovu použít pracovní paměť pro kolizní trojúhelníky. Prošlo 520 jednotkových a 10 prohlížečových zkoušek. Následuje další měření podle zadání.
 
 [Protokol etapy](../E94.md)

@@ -1,3 +1,4 @@
+import { TriangleBuffer } from './triangle-buffer.js';
 import { pavilionCollision } from '../world/pavilion-site.js';
 import { columnCollision } from '../world/plague-column-site.js';
 import { RoadFurnitureBodies } from './road-furniture.js';
@@ -89,6 +90,8 @@ export class TileColliders {
     this.lamps = lamps;
     this.trafficFurniture = trafficFurniture;
     this.roadFurniture = new RoadFurnitureBodies(physics, world, staticMeshBody, debug);
+    this.triangles = new TriangleBuffer();
+    this.emitTriangle = this.triangles.triangle.bind(this.triangles);
     this.lampTiles = new Map();
     this.tiles = new Map();
     this.structures = new RoadStructures(world);
@@ -109,8 +112,9 @@ export class TileColliders {
     const w = this.world;
     const x = w.minX + (ci % w.cols) * CHUNK,
       z = w.minZ + Math.floor(ci / w.cols) * CHUNK;
-    const triangles = [];
-    const emit = (a, b, c) => triangles.push(...a, ...b, ...c);
+    const triangles = this.triangles;
+    triangles.length = 0;
+    const emit = this.emitTriangle;
     for (const {
       corners: [a, b, c, d],
     } of w.forecourtWalls.get(ci) ?? []) {
@@ -122,11 +126,11 @@ export class TileColliders {
     cornerTriangles(w, ci, emit);
     sidewalkTriangles(w, ci, emit);
     const garden = w.sady?.tiles.get(ci);
-    if (garden) triangles.push(...garden.collision);
-    for (const site of w.fountainTiles?.get(ci) ?? []) triangles.push(...site.solid);
+    if (garden) triangles.append(garden.collision);
+    for (const site of w.fountainTiles?.get(ci) ?? []) triangles.append(site.solid);
     const theatre = w.heritage.modernTheatre;
     for (const i of w.bChunks[ci] ?? []) {
-      if (i === w.heritage.breweryGate?.building) triangles.push(...w.heritage.breweryGate.triangles);
+      if (i === w.heritage.breweryGate?.building) triangles.append(w.heritage.breweryGate.triangles);
       else if (i === w.pavilion?.building) pavilionCollision(w.pavilion, emit);
       else if (i === w.bory?.drum) building(w, i, true, emit, w.bWall[i]);
       else if (i === w.plagueColumn?.building) columnCollision(w.plagueColumn, emit);
@@ -145,8 +149,8 @@ export class TileColliders {
     }
     this.structures.emit(ci, emit);
     const measured = w.structures?.positionsFor(ci);
-    if (measured) for (const coordinate of measured) triangles.push(coordinate);
-    const positions = Float32Array.from(triangles);
+    if (measured) triangles.append(measured);
+    const positions = triangles.snapshot();
     const body = staticMeshBody(this.physics, positions);
     const bodies = [body];
     this.tiles.set(ci, bodies);
