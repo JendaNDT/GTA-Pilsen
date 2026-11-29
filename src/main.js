@@ -1,3 +1,4 @@
+import { allowed } from './game/player-state.js';
 // Start hry: načtení dat, menu a hlavní smyčka.
 import { CABIN_SERVICES } from './game/tram-cabin.js';
 import { aboutHtml, helpHtml } from './game/about-text.js';
@@ -198,8 +199,9 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     updateWork();
     navigation.refresh();
   });
+  const controls = { game, guard };
   const openMenu = () => {
-    if (guard.fatal) return;
+    if (!allowed(controls, 'openMenu')) return;
     if (game.mapOpen) game.toggleMap(false);
     if (game.activities.playingTargets) game.activities.targets.hide();
     state.running = false;
@@ -209,7 +211,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     perfPanel?.close();
     menu.classList.remove('hidden');
     game.hud.show(false);
-    $('btn-photo').disabled = game.activities.playingBowling || game.activities.playingTargets;
+    $('btn-photo').disabled = !allowed(game, 'updateCity');
     game.audio.suspend();
     game.save();
     input.pressed.clear();
@@ -252,14 +254,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     }
   });
   const openPhoto = () => {
-    if (
-      guard.fatal ||
-      game.graphicsBusy ||
-      game.mapOpen ||
-      game.activities.playingBowling ||
-      game.activities.playingTargets
-    )
-      return;
+    if (!allowed(controls, 'openPhoto')) return;
     photoFromPlay = state.running;
     state.running = false;
     input.enabled = false;
@@ -319,18 +314,8 @@ async function boot() {
   const game = new Game(renderer, data, physics);
   session.attach(game);
   const perf = DEBUG || PARAMS.get('adapt') !== '0' ? createFrameProfiler(game, { sampleEvery: DEBUG ? 1 : 16 }) : null;
-  const syncMouseLock = initInput(
-    canvas,
-    () =>
-      input.enabled &&
-      game.freeLook &&
-      (game.mode === 'foot' || game.cabin) &&
-      !game.activities.golf.ball &&
-      !game.activities.playingBowling &&
-      !game.activities.playingTargets &&
-      !game.mapOpen &&
-      !game.paused,
-  );
+  const controls = { game, input };
+  const syncMouseLock = initInput(canvas, () => allowed(controls, 'mouseLock'));
   if (PARAMS.has('hour') || PARAMS.has('date')) {
     game.setClock(PARAMS.get('date'), PARAMS.has('hour') ? +PARAMS.get('hour') : game.hour);
   }
