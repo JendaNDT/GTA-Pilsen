@@ -6,7 +6,13 @@ import { indexWaterCurrents } from './water-current.js';
 import { createSady } from './sady-model.js';
 import { createBorySite, registerBory } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
-import { createFountainSites, fountainContact, fountainRay, fountainSurface } from './fountain-site.js';
+import {
+  createFountainSites,
+  registerFountains,
+  fountainContact,
+  fountainRay,
+  fountainSurface,
+} from './fountain-site.js';
 import { createPavilionSite, registerPavilion } from './pavilion-site.js';
 import { createColumnSite, registerColumn } from './plague-column-site.js';
 import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
@@ -235,6 +241,7 @@ export class World {
         this.streetFixtures.get(bench.tile).push(bench);
       }
     }
+    registerFountains(this, this.fountainTiles);
     registerBory(this.sites, this.bory);
     registerColumn(this, this.plagueColumn);
     registerPavilion(this.sites, this.pavilion);
@@ -770,8 +777,6 @@ export class World {
       hit.z += hit.nz * hit.depth;
       any = true;
     }
-    const fountains = this.fountainTiles?.get(this.chunkIndex(hit.x, hit.z));
-    if (fountains && fountainContact(fountains, hit, r, y, yTop)) any = true;
     if (this.sady && overlapsPark(this.sady.bounds, hit.x - r, hit.z - r, hit.x + r, hit.z + r)) {
       for (const group of this.sady.groups) {
         if (
@@ -979,8 +984,6 @@ export class World {
     const imported = this.heritage?.roofHeight(x, z) ?? -Infinity;
     let h = Number.isFinite(imported) && imported <= maxY ? imported : -1e9;
     if (this.sites) h = Math.max(h, this.sites.surface(x, z, maxY));
-    const fountains = this.fountainTiles?.get(this.chunkIndex(x, z));
-    if (fountains) h = Math.max(h, fountainSurface(fountains, x, z, maxY));
     if (this.sady && overlapsPark(this.sady.bounds, x, z, x, z)) {
       for (const group of this.sady.groups) {
         if (overlapsPark(group.bounds, x, z, x, z)) h = Math.max(h, fountainSurface(group.sites, x, z, maxY));
@@ -1034,15 +1037,6 @@ export class World {
             tBest = Math.min(tBest, fountainRay(group.sites, x0, z0, x1, z1, y));
         }
       }
-    }
-    if (
-      this.fountainTiles &&
-      Math.min(x0, x1) < 55 &&
-      Math.max(x0, x1) > -59 &&
-      Math.min(z0, z1) < 103 &&
-      Math.max(z0, z1) > -30
-    ) {
-      for (const sites of this.fountainTiles.values()) tBest = Math.min(tBest, fountainRay(sites, x0, z0, x1, z1, y));
     }
     const steps = Math.max(1, Math.ceil(len / (COLL_CELL * 0.5)));
     let lastCell = -1;

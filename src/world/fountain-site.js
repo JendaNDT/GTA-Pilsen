@@ -1,5 +1,5 @@
 // Stejná síť pro pevná tělesa v Joltu, výšku povrchu, pěší kolizi a kameru.
-import { Ray, Triangle, Vector3 } from 'three/webgpu';
+import { Box3, Ray, Triangle, Vector3 } from 'three/webgpu';
 import { Octree } from 'three/addons/math/Octree.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
 import { fountains, fountainBowl, fountainSculpture } from './fountain-shapes.js';
@@ -93,4 +93,28 @@ export function fountainRay(sites, x0, z0, x1, z1, y) {
     if (hit) t = Math.min(t, hit.distance / length);
   }
   return t;
+}
+
+export function registerFountains(world, tiles) {
+  if (!tiles.size) return;
+  const bounds = new Box3();
+  for (const sites of tiles.values()) for (const site of sites) bounds.union(site.tree.bounds);
+  world.sites.register({
+    id: 'kasny-na-namesti',
+    bounds,
+    tiles: tiles.keys(),
+    contact(hit, r, y, yTop) {
+      const sites = tiles.get(world.chunkIndex(hit.x, hit.z));
+      return !!sites && fountainContact(sites, hit, r, y, yTop);
+    },
+    surface(x, z, maxY) {
+      const sites = tiles.get(world.chunkIndex(x, z));
+      return sites ? fountainSurface(sites, x, z, maxY) : -Infinity;
+    },
+    ray(x0, z0, x1, z1, y) {
+      let best = 1;
+      for (const sites of tiles.values()) best = Math.min(best, fountainRay(sites, x0, z0, x1, z1, y));
+      return best;
+    },
+  });
 }
