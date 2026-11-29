@@ -16,9 +16,9 @@ import { AreaMap } from './game/area-map.js';
 import { initWorkUI } from './game/work-ui.js';
 import { resultText } from './game/missions.js';
 import { createCrashGuard } from './game/crash-guard.js';
-import { getRandomSeed, initializeRandom, randomDebug } from './game/random.js';
+import { getRandomSeed, initializeRandom } from './game/random.js';
 import { createFrameProfiler } from './game/frame-profiler.js';
-import { createTrafficWaits } from './game/traffic-waits.js';
+import { installDebugApi } from './game/debug-api.js';
 import { initPerfPanel } from './game/perf-panel.js';
 import { QUALITY, IS_TOUCH, IS_MOBILE, DEBUG, PARAMS, refreshSavedGraphics } from './config.js';
 import { profilePixelRatio } from './world/image-quality.js';
@@ -624,35 +624,15 @@ async function boot() {
     return;
   }
 
-  if (DEBUG) {
-    Object.defineProperty(window, '__seed', { get: getRandomSeed });
-    window.__random = randomDebug;
-    window.__perf = { summary: perf.summary, reset: perf.reset, renderStats: perf.renderStats };
-    if (PARAMS.get('kolony') === '1') {
-      game.trafficWaits = createTrafficWaits(game);
-      window.__kolony = (minimum) => game.trafficWaits.queues(minimum);
-    }
-    window.__play = play;
-    window.__step = (dt, n = 1) => {
-      for (let i = 0; i < n; i++) game.update(dt);
-      game.render();
-    };
-    window.__freeze = (b) => {
-      running = !b;
-    };
-    window.__setClock = (date, hour) => game.setClock(date, hour);
-    window.__setInput = (steer, thr) => {
-      input.debugSteer = steer;
-      input.debugThr = thr;
-    };
-    window.__view = (x, y, z, tx, ty, tz) => {
-      game.camera.position.set(x, y, z);
-      game.camera.lookAt(tx, ty, tz);
-      game.postfx?.resetHistory();
-      game.env.update(game.camera);
-      game.render();
-    };
-  }
+  if (DEBUG)
+    installDebugApi({
+      game,
+      perf,
+      play,
+      setRunning: (value) => {
+        running = value;
+      },
+    });
   window.__ready = true;
   if (PARAMS.has('autoplay')) play();
 }

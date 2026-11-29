@@ -75,3 +75,18 @@ bez scény, času a prohlížeče. Test v [util.test.js](../tests/util.test.js) 
 `node:test` a `node:assert/strict`. Jeden soubor spustíš příkazem
 `node --test tests/util.test.js`. Pro ověření tlačítka nebo celé jízdy použij
 Playwright nad produkčním sestavením.
+
+## Ladicí rozhraní startu
+
+Po spuštění s parametrem `?debug` vytvoří konstruktor `window.__game` s instancí hry. Příznak `window.__ready` oznamuje dokončený start ve všech režimech.
+
+- `window.__seed` – Vrací aktuální semínko simulace.
+- `window.__random` – Zpřístupní ovládání náhodných posloupností pro opakovatelnou zkoušku.
+- `window.__perf` – Zpřístupní časování snímků, statistiky vykreslení a jejich vynulování.
+- `window.__kolony` – Vypíše zácpy delší než zvolené minimum při zapnutém sledování kolon.
+- `window.__play` – Spustí hru stejně jako tlačítko Hrát.
+- `window.__step` – Posune simulaci o daný počet kroků a vykreslí výsledek.
+- `window.__freeze` – Zastaví nebo obnoví běžný běh simulace.
+- `window.__setClock` – Nastaví herní datum a čas.
+- `window.__setInput` – Nastaví řízení a plyn pro zkoušku jízdy.
+- `window.__view` – Umístí kameru, zamíří ji na bod a vykreslí snímek.
