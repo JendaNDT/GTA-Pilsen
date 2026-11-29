@@ -1,5 +1,5 @@
 # E92 · Činnost hráče a dostupnost akcí
 
-Ověřený krok 4a · Propojit pravidla pro zámek myši a fotorežim. Následuje zapojení simulace a vykreslení.
+Ověřený krok 4b · Použít společná pravidla v simulaci a kresbě. Následuje propojení místních aktivit.
 
-Prošlo 517 jednotkových a 20 prohlížečových zkoušek, kontrola JavaScriptu a produkční sestavení. [Dosavadní výsledky](../E92.md)
+Prošlo 517 jednotkových a 26 prohlížečových zkoušek, kontrola JavaScriptu a produkční sestavení. [Dosavadní výsledky](../E92.md)

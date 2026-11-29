@@ -1,3 +1,4 @@
+import { allowed } from './player-state.js';
 import { HelicopterBody } from '../physics/heli.js';
 import { PlayerVehicle } from '../physics/vehicle.js';
 import { QUALITY, DEBUG } from '../config.js';
@@ -19,7 +20,7 @@ export function stepSimulation(game, dt) {
     h.physical.drive(dt, input.moveY, input.moveX, input.lift, game.heliAssist);
   }
   game.driver?.drive(dt, input.moveY, input.moveX, input.handbrake, game.steering === 'arcade', game.tireSurface);
-  if (game.mode === 'foot' && !game.activities.golf.ball && !game.falls.active.has(game.player)) {
+  if (allowed(game, 'walk')) {
     const fx = Math.sin(game.camYaw),
       fz = Math.cos(game.camYaw);
     const dx = fx * input.moveY - fz * input.moveX,
@@ -69,7 +70,7 @@ export function stepSimulation(game, dt) {
 
 export function updateFrame(game, dt, elapsed) {
   game.logicMs = game.physicsMs = null;
-  if (game.paused) return;
+  if (!allowed(game, 'runFrame')) return;
   try {
     const logicStart = DEBUG ? performance.now() : 0;
     pollInput(game.shifts.active ? 'shift' : game.cabin ? 'foot' : game.mode);
@@ -92,7 +93,7 @@ export function updateFrame(game, dt, elapsed) {
       }
       return;
     }
-    if (input.pressed.has('map')) game.toggleMap();
+    if (input.pressed.has('map') && allowed(game, 'openMap')) game.toggleMap();
     if (game.mapOpen) return;
 
     game.time += dt;
@@ -101,7 +102,7 @@ export function updateFrame(game, dt, elapsed) {
     game.wantedCool -= dt;
     const p = game.player;
     if (input.pressed.has('action')) game.doAction();
-    if (game.activities.playingBowling || game.activities.playingTargets) return;
+    if (!allowed(game, 'updateCity')) return;
     if (input.pressed.has('job')) game.jobs.toggle();
     if (input.pressed.has('camera')) game.camMode = (game.camMode + 1) % 2;
     if (input.pressed.has('reset')) game.unstuck();
@@ -121,7 +122,7 @@ export function updateFrame(game, dt, elapsed) {
     const expectedAdvance = game.cabin ? elapsed : dt;
     const jump = input.pressed.has('time');
     if (jump && game.shifts.active) game.hud.toast('Během směny platí její herní rozpis.');
-    if (jump && !game.shifts.active) {
+    if (jump && allowed(game, 'timeJump')) {
       game.clock.setTime(game.clock.now + 3 * HOUR_SECONDS);
       game.syncClock(true);
     } else if (!game.shifts.active && (clockAdvance < 0 || clockAdvance > expectedAdvance + 2)) {
