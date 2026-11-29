@@ -84,7 +84,8 @@ npm run test:e2e     # testy v Chromiu nad dist/ (nejdřív npm run build)
    licencí (CC0, CC BY, MIT nebo vlastní).
 9. Etapu ukonči protokolem `docs/Exx.md`. Uveď v něm revizi, použité zdroje, výsledky testů,
    měření výkonu, snímky před a po a známé odchylky. Starší protokoly nepřepisuj.
-   Aktualizuj README.
+   Nové snímky do dokumentace ukládej jako JPEG nebo WebP, široké nejvýš 1 600 pixelů
+   a velké nejvýš 300 kB. Aktualizuj README.
 10. Na konci napiš autorovi česky a bez žargonu, co se změnilo a co má ve hře vyzkoušet.
     Vždy doporuč jeden nejvhodnější další krok vývoje a stručně vysvětli proč.
 
