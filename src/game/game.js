@@ -1,4 +1,5 @@
 // Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
+import { stepSimulation } from './simulation-step.js';
 import { buildSave, safeSavePosition } from './save-snapshot.js';
 import { effectsRandom, simulationRandom } from './random.js';
 import { CABIN_SERVICES, PILOT_TRIP, TramCabin } from './tram-cabin.js';
@@ -121,65 +122,7 @@ export class Game {
         }
       }
     };
-    physics.step = (dt) => {
-      this.transit.update(dt, this.focus, this.vehicles.cars, this.mode === 'foot', this.clock, input);
-      const start = DEBUG ? performance.now() : 0;
-      this.cabin?.walk(dt, input.moveX, input.moveY);
-      this.transitBodies.update(this.transit.vehicles, this.focus, dt);
-      this.trafficBodies.drive(this, dt);
-      for (const h of this.helis) {
-        if (!h.physical) continue;
-        h.spinRotor(dt);
-        h.physical.drive(dt, input.moveY, input.moveX, input.lift, this.heliAssist);
-      }
-      this.driver?.drive(dt, input.moveY, input.moveX, input.handbrake, this.steering === 'arcade', this.tireSurface);
-      if (this.mode === 'foot' && !this.activities.golf.ball && !this.falls.active.has(this.player)) {
-        const fx = Math.sin(this.camYaw),
-          fz = Math.cos(this.camYaw);
-        const dx = fx * input.moveY - fz * input.moveX,
-          dz = fz * input.moveY + fx * input.moveX;
-        const { player } = this;
-        const wasWet = player.waterContact;
-        const speed = Math.hypot(player.vx, player.vy, player.vz);
-        this.fallDamage += player.update(dt, dx, dz, input.runAmount, input.handbrake);
-        if (!wasWet && player.waterContact && speed > 1.25) {
-          this.splashWater(player, player.water.level, Math.min(0.85, speed / 8));
-        }
-        // Virtuální kapsle může ustoupit před kapotou ještě před dotykem vnitřního tělesa.
-        const contacts = this.player.character.character.GetActiveContacts();
-        for (let i = 0; i < contacts.size(); i++) {
-          const contact = contacts.at(i);
-          if (!contact.mHadCollision) continue;
-          const car = this.trafficBodies.carForBody(contact.mBodyB.GetIndexAndSequenceNumber());
-          if (car) this.queuePedHit(this.player, car, contact.mLinearVelocity);
-        }
-      }
-      if (this.mode === 'bike') this.bikes.step(dt, input);
-      if (this.driver) this.stepWater(this.driver, dt);
-      for (const vehicle of this.trafficBodies.dynamic.values()) this.stepWater(vehicle, dt);
-      physics.engine.Step(dt, 1);
-      this.activities.golf.ball?.step(dt);
-      const budget = physics.debris.step(20);
-      const roadBudget = this.colliders.roadFurniture.step(this.clock.now, budget);
-      const remaining = this.trafficFurniture.step(this.clock.now, roadBudget);
-      const panelBudget = this.lampBodies.step(this.clock.now, remaining);
-      this.fragments.step(panelBudget, this.focus);
-      this.driver?.read();
-      this.trafficBodies.read(this);
-      for (const h of this.helis)
-        if (h.physical) {
-          h.physical.read();
-          const impact = h.physical.impact;
-          h.physical.impact = 0;
-          if (h === this.heli && impact > 5 && !h.physical.impactCooldown) {
-            h.physical.impactCooldown = 0.45;
-            this.audio.crash(impact, h);
-            this._hurt(impact * 3);
-          }
-        }
-      this.falls.step(dt);
-      if (DEBUG) physics.lastStepMs = performance.now() - start;
-    };
+    physics.step = (dt) => stepSimulation(this, dt);
     this.renderer = renderer;
     this.scene = new THREE.Scene();
     this.particles = new Particles(this.scene, renderer, () => QUALITY.particles);

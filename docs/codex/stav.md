@@ -6,7 +6,7 @@
 | --- | --- |
 | Etapa | E89 · Rozdělení řízení hry |
 | Větev | `etapa/E89` |
-| Hotové kroky | 1 až 2 |
-| Zbývající kroky | 3 až 9 |
+| Hotové kroky | 1 až 3 |
+| Zbývající kroky | 4 až 9 |
 | Otevřené otázky | — |
-| Poslední testy | 471 rychlých testů, lint, sestavení a prohlížečové testy v obou režimech prošly (22 passed (3.8m)). |
+| Poslední testy | 471 rychlých testů, lint, sestavení a prohlížečové testy v obou režimech prošly (2 passed (17.8s)). |
