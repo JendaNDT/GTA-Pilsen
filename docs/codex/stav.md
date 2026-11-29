@@ -1,3 +1,3 @@
 # Stav rozpracované etapy
 
-E92 je uzavřena. Výsledky jsou v [historii etap](historie.md) a [protokolu E92](../E92.md).
+E93 je uzavřena. Měření, zkoušky a známé odchylky jsou v [protokolu E93](../E93.md). [Historie etap](historie.md)
