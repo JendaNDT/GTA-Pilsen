@@ -1,0 +1,89 @@
+# Odkud jsou data a jak je obnovit
+
+Hotová herní data jsou v repozitáři ve složce `public/data/` (asi 29 MB včetně jízdního řádu PMDP).
+Měřené centrum se načítá po 256metrových dlaždicích z `public/detail/city/` (asi 15,8 MB celkem). Všechny soubory jsou připravené ke spuštění. Skripty ve složce `tools/` je umí vyrobit znovu z aktuálních zdrojů
+(potřebují Python 3.10+ a balíčky z `tools/requirements.txt`):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r tools/requirements.txt
+```
+
+Ve Windows se virtuální prostředí aktivuje příkazem `.venv\Scripts\activate`.
+
+```bash
+python3 tools/fetch_osm.py
+```
+
+```bash
+python3 tools/fetch_dem.py
+```
+
+```bash
+python3 tools/extract_osm.py
+```
+
+```bash
+python3 tools/fetch_traffic.py
+```
+
+```bash
+python3 tools/build_data.py
+```
+
+| Skript | Co dělá |
+| --- | --- |
+| `area.py` | jediné místo, kde je zadaný rozsah herního území (stačí změnit a spustit ostatní skripty) |
+| `fetch_osm.py` | stáhne výřez OpenStreetMap pro Plzeňský kraj |
+| `fetch_dem.py` | stáhne výškopis ČÚZK (povrch DMP 1G a terén DMR 5G) pro oblast Plzně |
+| `fetch_orthophoto.py` | vybere mapové listy ČÚZK a při převodu eviduje jejich stažení a kontrolní součty |
+| `build_orthophoto.py` | převede letecké snímky otevřené krajiny do herních bloků ve 2 m na pixel |
+| `extract_osm.py` | vybere z výřezu jen oblast hry |
+| `fetch_traffic.py` | stáhne otevřený pasport svislého a vodorovného značení města Plzně |
+| `build_data.py` | spočítá výšky budov a vyrobí kompaktní soubory pro hru |
+| `build_transit_network.py` | sestaví kompletní síť z GTFS PMDP a směrového grafu OSM a vykáže pokrytí |
+| `build_timetable.py` | obnoví historický pilot E06 do surových dat a drží společný převod kalendáře |
+| `build_traffic_profiles.py` | sestaví pracovní a víkendové hodinové profily z historických měření plzeňských smyček |
+| `build_landscape.py` | porovná základní terén s výškopisem a sbalí vybrané dlaždice s hustší sítí |
+| `build_heritage.py` | převede městské plochy SHP do herních souřadnic |
+| `build_city.mjs` | sestaví měřené budovy do dlaždic a spáruje je s půdorysy OSM |
+| `archive_release.py` | zabalí ověřené statické vydání a jeho zdrojový strom s kontrolními součty |
+| `terrain.py` | pomocný modul: výšková síť terénu, zarovnání pod silnicemi, hladiny, výšky mostů |
+| `osm_source.py` | ověření a přenos data OSM z hlavičky zdrojového PBF |
+| `coordinates.py` | obousměrný převod mezi WGS 84 a herními metry |
+
+Surová data (asi 2,2 GB pro výřez do Dobříva) se ukládají do `data-raw/`, která se do repozitáře nenahrává.
+
+Pro sestavení do samostatné složky použij `python3 tools/build_data.py --output-dir data-raw/kandidat`.
+Výškopis se opakovaně používá spolu se soubory `dmp.npy.json` a `dmr.npy.json`, které obsahují
+rozsah, parametry exportu a kontrolní součet. `fetch_dem.py` obnoví starý nebo neplatný výškopis.
+Při změně rozsahu spusť také `extract_osm.py` znovu. Postup obnovy ze stejných vstupů je
+v [protokolu E01](E01.md). Výřez do Rokycan a průjezdy popisuje [protokol E02](E02.md).
+Výřez do Dobříva, průjezdy a detaily terénu popisuje [protokol E03](E03.md).
+Zdroje značení a pilot jízdy, MHD a chůze popisuje [protokol E04](E04.md). Referenční snímky,
+zdroje geometrie a měření historických lokalit uvádí [protokol E05](E05.md).
+[Rozšíření E05 na Plzeň](E05-mesto.md) popisuje sestavení všech čtyř listů centra a nové měření.
+[Protokol E06](E06.md) popisuje herní kalendář, rozsah jízdního řádu a jeho obnovu.
+[Protokol E08](E08.md) popisuje pokrytí celé sítě PMDP, výpočet tras, přestupy, okraj mapy a obnovu dat.
+[Protokol E09](E09.md) popisuje zdroje zvuku v herním světě a obnovu českých hlášení.
+[Protokol E10](E10.md) popisuje taxi, garáž, výplaty a trasu rozvozu k Boleváku.
+[Protokol E11](E11.md) popisuje směny řidiče, jízdní rozpis a podmínky výplaty.
+[Protokol E12](E12.md) uvádí obnovu vydání, závěrečné zkoušky, měření výkonu a známé odchylky.
+[Protokol E07](E07.md) uvádí měřené směry, postup sestavení a porovnání provozu ve hře.
+[Protokol krajiny](krajina.md) popisuje výběr jemnějšího terénu a kontrolu celé oblasti.
+[Aktualizace z 17. listopadu 2026](aktualizace-2026-11-17/README.md) obsahuje rešerši modelů staveb a kontrolní snímky MHD a silnic.
+[Navazující implementační plán](plan-presnost-a-vzhled.md) rozepisuje etapy E13–E26: vykreslování WebGPU, fyziku Jolt, ničitelné vybavení ulic, ortofoto, měřené stavby a mosty, nová grafika a tři podrobné úseky ulic.
+[Zadání pro Codex](codex/README.md) obsahuje úplné zadání každé etapy, šablony zpráv a doporučené modely. Stálá pravidla pro AI agenty jsou v [AGENTS.md](../AGENTS.md).
+[Katalog vylepšení fyziky a grafiky](fyzika-a-grafika.md) popisuje jednotlivá vylepšení a měření fyzikálních knihoven.
+[Revize první verze plánu](revize-planu-presnost-a-vzhled.md) ověřuje výchozí údaje nad zdrojovými daty; její návrhy jsou zapracované do plánu.
+
+Datum OSM se čte z položky `osmosis_replication_timestamp` přímo v hlavičce staženého PBF,
+ukládá se do `extract.pkl` a odtud do `meta.json` jako `osmTimestamp` (UTC) se zdrojem
+`osmTimestampSource: "pbf-header"`. Datum sestavení ani nově stažený stavový soubor ho
+nenahrazují. PBF bez data nebo starší výřez bez této položky se odmítne; výřez je třeba
+znovu vytvořit příkazem `python3 tools/extract_osm.py`.
+
+U přiložené historické datové sady není původní datum doloženo. Proto má
+`osmTimestamp: null` a `osmTimestampSource: "unknown-legacy"`; menu „O hře“ tuto skutečnost
+zobrazuje. Nové sestavení dat již musí obsahovat ověřené datum.

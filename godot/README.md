@@ -141,6 +141,19 @@ Webovou verzi v emulovaném telefonu ověří `node tools/godot/zkouska_web.mjs`
 
 ## Obnova dat mapy
 
+Přesná distribuovaná data jsou uložená v anotované značce
+[`godot-archiv-2026-11-20`](https://github.com/JendaNDT/GTA-Pilsen/releases/tag/godot-archiv-2026-11-20).
+Z kořene projektu je můžeš vybalit do samostatné složky:
+
+```bash
+git fetch origin tag godot-archiv-2026-11-20
+mkdir -p data-raw/obnova-godotu
+git archive godot-archiv-2026-11-20 godot/data | tar -x -C data-raw/obnova-godotu
+```
+
+Postup níže popisuje původní vývoz. Nad současnou webovou hrou se zastaví při načítání
+silniční geometrie. [Porovnání dat v E88](../docs/E88/obnova-godotu.md)
+
 Data v `data/` vyrábí převodník z původní hry. Používá její vlastní výpočty terénu, mostů
 a silnic, takže tvar města zůstává stejný. Spuštění z kořene repozitáře (potřebuje Node.js
 a `npm ci`, trvá asi 2 minuty):

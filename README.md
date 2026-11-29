@@ -234,109 +234,7 @@ Výsledek je ve složce `dist/` – obyčejné statické soubory, které jde nah
 
 ## Kontroly před odesláním změn
 
-[Plán oprav po auditu](docs/plan-oprav-po-auditu.md) · [Stav jednotlivých etap](docs/codex/stav.md)
-
-Příkaz `npm run lint` spustí stejnou kontrolu JavaScriptu jako GitHub Actions.
-Zápis zdrojů, testů a nástrojů sjednotí `npm run format`. Výsledek ověří `npm run format:check`.
-Nástroj `node tools/code_metrics.mjs` vypíše velikost a složitost herního kódu ve formátu JSON.
-[Srovnání před a po E87, testy a výkon](docs/E87.md) · [Způsob měření](docs/E87/mereni-kodu.md)
-
-[Audit hry z 25. listopadu 2026](docs/audit-hry-2026-11-25.md) uvádí ověřené chyby, nedodělky a měření výkonu.
-[Plán oprav po auditu](docs/plan-oprav-po-auditu.md) řadí opravy do šesti etap a popisuje, jak je převzít ve hře.
-
-Výchozí pohledy, měření práce snímku a rozpočet vykreslování jsou v
-[protokolu E13](docs/E13.md). Panel výkonu v režimu `?debug&adapt=0` otevřeš klávesou
-F9 nebo tlačítkem **Měření**. [Návod pro počítač a telefon](docs/E13/mereni-na-zarizeni.md).
-
-Pro zkoušku zotavení otevři adresu hry s `?debug&chyba=jednorazova` a spusť hraní.
-První snímek vyvolá chybu a hra pokračuje. S `?debug&chyba=trvala` začnou po třech sekundách
-opakované chyby. Hra se zastaví a nabídne **Načíst znovu** z posledního uložení.
-V dialogu můžeš rozbalit **Podrobnosti** a zkopírovat výpis chyb. [Ověření E85](docs/E85.md)
-
-Přidej `?debug&seed=42` a v panelu **Měření** najdeš semínko 42. Když parametr vynecháš,
-hra při startu vybere nové semínko. Číslo přilož k hlášení chyby. V testech se stejným
-semínkem, stejnými povely a pevným krokem se průběh hry přesně zopakuje. Při běžném
-hraní ho ovlivňují rozdílné délky snímků a okamžiky stisku. [Otisk simulace E86](docs/E86.md)
-
-[E14 aktualizuje three.js na 0.187.0](docs/E14.md), zachovává stávající vykreslování
-a doplňuje hlídání vlastních materiálů. [Osm porovnání před a po](docs/E14/snimky.md)
-ukazuje jen drobné rozdíly ve stínech. Rozpočet nově započítává i stínový průchod,
-limit +10 % zůstává. Autor v obou ručních měřeních dosáhl přibližně 60 FPS bez
-pozorovaného zadrhávání; vyšší některé časy a mírné překročení meze GPU jsou
-popsané v [měření E14](docs/E14/mereni.md).
-
-[E15 převádí hru na WebGPU](docs/E15.md). Když prohlížeč WebGPU nepodporuje,
-hra automaticky použije WebGL 2. Otevřením adresy s `?renderer=webgl` můžeš
-WebGL 2 vynutit. Použitou cestu uvidíš v **O hře** i v panelu **Měření**.
-[Porovnání osmi pohledů na obou cestách](docs/E15/snimky.md).
-
-[E16 přidává letecké snímky otevřené krajiny](docs/E16.md). Snímky ČÚZK z roku 2025
-se načítají po malých blocích podle polohy a jsou sladěné s malovaným vzhledem hry.
-V nastavení je vypneš volbou **Letecké snímky krajiny** nebo adresou s `?orthophoto=0`.
-[Srovnání pole u Rokycan a údolí Klabavy](docs/E16/overeni-pilotu.md).
-
-[E17 mění světlo a obraz](docs/E17.md). Slunce a obloha sledují datum a čas v Plzni,
-sklo a lak aut odrážejí okolí, v noci září lampy a okna a ráno nad řekami leží opar.
-Po vjezdu do Valíku se na střední a vyšší kvalitě obraz postupně přizpůsobí tmě.
-V menu **Nastavení → Kvalita grafiky** můžeš vybrat jednu ze čtyř předvoleb. Výchozí
-volba **Automaticky** přizpůsobí kvalitu zařízení podle prvních deseti sekund hraní.
-
-[E18 přidává odpružení, pneumatiky a automatickou převodovku auta](docs/E18.md).
-V **Nastavení → Řízení** si zvolíš arkádový nebo realistický režim. V arkádovém autě se rychleji rozjedeš,
-snáz zatočíš v městské rychlosti a po puštění plynu auto postupně zpomalí. Klávesa **R**
-vrátí auto na nejbližší silnici. Pokud hru uložíš za volantem, při návratu
-najdeš stojící auto na uloženém místě. V režimu `?debug` zobrazí **F8** povrchy pro
-fyziku a **F9** měření včetně otáček a prokluzu jednotlivých kol.
-
-[E19 přidává fyzikální chůzi a pády postav](docs/E19.md). Pěšky vyjdeš schod,
-přejdeš most po chodníku nebo vystoupíš z vrtulníku na střeše. Na Švédském
-i Wilsonově mostě tě zastaví kamenná zídka. Při sražení autem postava padne
-ve směru nárazu a zase vstane. Volba **Nastavení → Fyzikální pády postav**
-se zachová i při dalším spuštění hry.
-
-V E20 můžeš autem odstrčit zaparkovaný vůz nebo pocítit náraz tramvaje. Vrtulník při dlouhém přímém letu dosáhne přibližně 300 km/h. Když sjedeš autem do Radbuzy u Wilsonova mostu, vůz chvíli plave, nabere vodu a dosedne na mělčinu. Můžeš vystoupit a doplavat ke břehu. [Protokol E20, snímky a zkoušky ve hře](docs/E20.md).
-
-Při zkoušce ranní špičky lze sledovat, které auto nebo linka MHD zadržuje další účastníky. [Výsledky pokusu s rozjezdem a postup pro sledování kolon](docs/E20/rozjezd-a-kolony.md).
-
-Na vývojové větvi E21 reagují na náraz také lampy, dopravní značky, semafory a zábradlí. Auto se promáčkne v místě nárazu a může ztratit díl. Garáž si pamatuje poškození vlastního vozu a umí ho opravit. [Protokol E21 a snímky](docs/E21.md).
-
-Na větvi E22 mají Wilsonův most a vybrané lávky a železniční mosty půdorys podle městského měření. Na nábřeží a ve svazích přibyly zdi, pilíře a protihlukové stěny. U vody se vykreslují čtyři části jezů. Měřenou vrstvu lze vypnout parametrem `?structures=0`. [Srovnávací snímky, inventura a ověření E22](docs/E22.md).
-
-Regresní testy kolizí, terénu, silničního grafu a distribuovaných dat:
-
-```bash
-npm test
-```
-
-Testy přípravy dat (po instalaci Python závislostí uvedených níže):
-
-```bash
-npm run test:python
-```
-
-Testy hry v Chromiu ověřují chůzi, mapu a navigaci, auto, vrtulník, rozvoz oběma způsoby,
-taxi, nákup, opravu a uložení vlastního auta, přestup z tramvaje na autobus, trolejbus,
-noční spoj s výstupem na kraji mapy, směny na všech třech typech vozidel, uložení postupu
-a mobilní dotykové ovládání. Používají debug režim pro
-řízený čas a přesun k interakcím; mobil je emulovaný, nejde o měření výkonu telefonu.
-
-```bash
-npx playwright install chromium
-npm run build
-npm run test:e2e -- --trace off
-```
-
-Testy si samy spustí lokální server nad `dist/`. Projekty `webgl2` a `webgpu` zkoušejí hru
-v obou režimech vykreslování. Pro místní spuštění šesti základních zkoušek přidej
-`--project=webgl2 --grep @zaklad`.
-
-Kontroly projektu spouštíme místně před nahráním změn na GitHub. Pro ověření
-kompatibility spusť na Node.js 20.19, 22.12 a 24 příkazy `npm ci`, `npm test`,
-`npm run test:python`, `python3 -m py_compile tools/*.py`,
-`npm audit --audit-level=moderate` a `npm run build`. Testy JavaScriptu zahrnují
-i odkazy v dokumentaci. Prohlížečové testy spusť na Node.js 24 podle postupu výše.
-Snímky při selhání najdeš
-v místní složce `test-results/`.
+Příkazy pro ověření hry, měření výkonu a kontroly etap najdeš v [návodu pro vývoj](docs/vyvoj.md).
 
 ## Automatické kontroly
 
@@ -357,93 +255,7 @@ vyber větev a potvrď. Výsledky WebGL 2 a WebGPU jsou rozdělené do čtyř č
 
 ## Odkud jsou data a jak je obnovit
 
-Hotová herní data jsou v repozitáři ve složce `public/data/` (asi 29 MB včetně jízdního řádu PMDP).
-Měřené centrum se načítá po 256metrových dlaždicích z `public/detail/city/` (asi 15,8 MB celkem). Všechny soubory jsou připravené ke spuštění. Skripty ve složce `tools/` je umí vyrobit znovu z aktuálních zdrojů
-(potřebují Python 3.10+ a balíčky z `tools/requirements.txt`):
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r tools/requirements.txt
-```
-
-Ve Windows se virtuální prostředí aktivuje příkazem `.venv\Scripts\activate`.
-
-```bash
-python3 tools/fetch_osm.py
-```
-
-```bash
-python3 tools/fetch_dem.py
-```
-
-```bash
-python3 tools/extract_osm.py
-```
-
-```bash
-python3 tools/fetch_traffic.py
-```
-
-```bash
-python3 tools/build_data.py
-```
-
-| Skript | Co dělá |
-| --- | --- |
-| `area.py` | jediné místo, kde je zadaný rozsah herního území (stačí změnit a spustit ostatní skripty) |
-| `fetch_osm.py` | stáhne výřez OpenStreetMap pro Plzeňský kraj |
-| `fetch_dem.py` | stáhne výškopis ČÚZK (povrch DMP 1G a terén DMR 5G) pro oblast Plzně |
-| `fetch_orthophoto.py` | vybere mapové listy ČÚZK a při převodu eviduje jejich stažení a kontrolní součty |
-| `build_orthophoto.py` | převede letecké snímky otevřené krajiny do herních bloků ve 2 m na pixel |
-| `extract_osm.py` | vybere z výřezu jen oblast hry |
-| `fetch_traffic.py` | stáhne otevřený pasport svislého a vodorovného značení města Plzně |
-| `build_data.py` | spočítá výšky budov a vyrobí kompaktní soubory pro hru |
-| `build_transit_network.py` | sestaví kompletní síť z GTFS PMDP a směrového grafu OSM a vykáže pokrytí |
-| `build_timetable.py` | obnoví historický pilot E06 do surových dat a drží společný převod kalendáře |
-| `build_traffic_profiles.py` | sestaví pracovní a víkendové hodinové profily z historických měření plzeňských smyček |
-| `build_landscape.py` | porovná základní terén s výškopisem a sbalí vybrané dlaždice s hustší sítí |
-| `build_heritage.py` | převede městské plochy SHP do herních souřadnic |
-| `build_city.mjs` | sestaví měřené budovy do dlaždic a spáruje je s půdorysy OSM |
-| `archive_release.py` | zabalí ověřené statické vydání a jeho zdrojový strom s kontrolními součty |
-| `terrain.py` | pomocný modul: výšková síť terénu, zarovnání pod silnicemi, hladiny, výšky mostů |
-| `osm_source.py` | ověření a přenos data OSM z hlavičky zdrojového PBF |
-| `coordinates.py` | obousměrný převod mezi WGS 84 a herními metry |
-
-Surová data (asi 2,2 GB pro výřez do Dobříva) se ukládají do `data-raw/`, která se do repozitáře nenahrává.
-
-Pro sestavení do samostatné složky použij `python3 tools/build_data.py --output-dir data-raw/kandidat`.
-Výškopis se opakovaně používá spolu se soubory `dmp.npy.json` a `dmr.npy.json`, které obsahují
-rozsah, parametry exportu a kontrolní součet. `fetch_dem.py` obnoví starý nebo neplatný výškopis.
-Při změně rozsahu spusť také `extract_osm.py` znovu. Postup obnovy ze stejných vstupů je
-v [protokolu E01](docs/E01.md). Výřez do Rokycan a průjezdy popisuje [protokol E02](docs/E02.md).
-Výřez do Dobříva, průjezdy a detaily terénu popisuje [protokol E03](docs/E03.md).
-Zdroje značení a pilot jízdy, MHD a chůze popisuje [protokol E04](docs/E04.md). Referenční snímky,
-zdroje geometrie a měření historických lokalit uvádí [protokol E05](docs/E05.md).
-[Rozšíření E05 na Plzeň](docs/E05-mesto.md) popisuje sestavení všech čtyř listů centra a nové měření.
-[Protokol E06](docs/E06.md) popisuje herní kalendář, rozsah jízdního řádu a jeho obnovu.
-[Protokol E08](docs/E08.md) popisuje pokrytí celé sítě PMDP, výpočet tras, přestupy, okraj mapy a obnovu dat.
-[Protokol E09](docs/E09.md) popisuje zdroje zvuku v herním světě a obnovu českých hlášení.
-[Protokol E10](docs/E10.md) popisuje taxi, garáž, výplaty a trasu rozvozu k Boleváku.
-[Protokol E11](docs/E11.md) popisuje směny řidiče, jízdní rozpis a podmínky výplaty.
-[Protokol E12](docs/E12.md) uvádí obnovu vydání, závěrečné zkoušky, měření výkonu a známé odchylky.
-[Protokol E07](docs/E07.md) uvádí měřené směry, postup sestavení a porovnání provozu ve hře.
-[Protokol krajiny](docs/krajina.md) popisuje výběr jemnějšího terénu a kontrolu celé oblasti.
-[Aktualizace z 17. listopadu 2026](docs/aktualizace-2026-11-17/README.md) obsahuje rešerši modelů staveb a kontrolní snímky MHD a silnic.
-[Navazující implementační plán](docs/plan-presnost-a-vzhled.md) rozepisuje etapy E13–E26: vykreslování WebGPU, fyziku Jolt, ničitelné vybavení ulic, ortofoto, měřené stavby a mosty, nová grafika a tři podrobné úseky ulic.
-[Zadání pro Codex](docs/codex/README.md) obsahuje úplné zadání každé etapy, šablony zpráv a doporučené modely. Stálá pravidla pro AI agenty jsou v [AGENTS.md](AGENTS.md).
-[Katalog vylepšení fyziky a grafiky](docs/fyzika-a-grafika.md) popisuje jednotlivá vylepšení a měření fyzikálních knihoven.
-[Revize první verze plánu](docs/revize-planu-presnost-a-vzhled.md) ověřuje výchozí údaje nad zdrojovými daty; její návrhy jsou zapracované do plánu.
-
-Datum OSM se čte z položky `osmosis_replication_timestamp` přímo v hlavičce staženého PBF,
-ukládá se do `extract.pkl` a odtud do `meta.json` jako `osmTimestamp` (UTC) se zdrojem
-`osmTimestampSource: "pbf-header"`. Datum sestavení ani nově stažený stavový soubor ho
-nenahrazují. PBF bez data nebo starší výřez bez této položky se odmítne; výřez je třeba
-znovu vytvořit příkazem `python3 tools/extract_osm.py`.
-
-U přiložené historické datové sady není původní datum doloženo. Proto má
-`osmTimestamp: null` a `osmTimestampSource: "unknown-legacy"`; menu „O hře“ tuto skutečnost
-zobrazuje. Nové sestavení dat již musí obsahovat ověřené datum.
+Zdroje mapy a postup sestavení distribuovaných souborů popisuje [návod k obnově dat](docs/data.md).
 
 ## Zdroje a licence dat
 
@@ -548,6 +360,8 @@ Hra je nezávislý fanouškovský projekt, není oficiálním produktem města P
 Inspirací byl projekt [HrejBrno.cz](https://www.hrejbrno.cz/).
 
 ## Jak je hra postavená
+
+[Architektura hry](docs/architektura.md) ukazuje cestu od načtení dat k běžícímu světu a kam přidat novou funkci.
 
 - [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite 8.4.0](https://vite.dev/) pro sestavení (licence MIT).
 - `src/world/` – svět: načtení dat, terén a mosty, kolize, silniční síť, stavba 3D geometrie po dlaždicích.

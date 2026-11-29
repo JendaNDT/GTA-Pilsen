@@ -79,8 +79,9 @@ Pokračuj v implementaci plánu Plzeň naplno.
 5. Když chybí nástroj nebo internet, nebo narazíš na rozhodnutí, které zadání neřeší,
    zastav se a zeptej se mě. Nic neobcházej a nesnižuj očekávání testů.
 
-6. Průběžně veď docs/codex/stav.md: etapa, hotové a zbývající kroky, otevřené otázky,
-   poslední výsledky testů. Když ti dojde kontext nebo čas, zapiš stav, commitni a napiš
+6. V docs/codex/stav.md veď jen rozpracovanou etapu, její větev, hotové a zbývající
+   kroky, otevřené otázky a poslední výsledky testů. Dodrž limit 10 000 bajtů.
+   Po uzavření etapy přesuň její shrnutí na začátek docs/codex/historie.md. Když ti dojde kontext nebo čas, zapiš stav, commitni a napiš
    mi, ať můžu pokračovat stejnou zprávou.
 
 7. Na konci etapy:
