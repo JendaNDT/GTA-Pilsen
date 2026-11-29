@@ -2926,18 +2926,21 @@ export class World {
 
   _initLand(L) {
     this._initWater(L);
-    const n = L.header.count;
+    // Hrubá maska povrchů: les, měkký povrch a voda.
+    this.maskS = 2048;
+    this.maskSX = this.maskS / (this.maxX - this.minX);
+    this.maskSZ = this.maskS / (this.maxZ - this.minZ);
+    this.mask = this._rasterizeLand(L, this.maskS, this.maskSX, this.maskSZ);
+  }
 
-    // hrubá maska povrchů: bit 1 = les, 2 = měkký povrch (tráva, pole), 4 = voda (~10 m na bod)
-    const S = 2048;
+  _rasterizeLand(L, S, sx, sz) {
+    const n = L.header.count;
     const cv = document.createElement('canvas');
     cv.width = cv.height = S;
     const g = cv.getContext('2d', { willReadFrequently: true });
     g.fillStyle = '#000';
     g.fillRect(0, 0, S, S);
     g.globalCompositeOperation = 'lighter';
-    const sx = S / (this.maxX - this.minX),
-      sz = S / (this.maxZ - this.minZ);
     const soft = new Set([
       LC.FARMLAND,
       LC.MEADOW,
@@ -2978,10 +2981,7 @@ export class World {
     for (let i = 0; i < S * S; i++) {
       mask[i] = (img[i * 4] > 127 ? 1 : 0) | (img[i * 4 + 1] > 127 ? 2 : 0) | (img[i * 4 + 2] > 40 ? 4 : 0);
     }
-    this.mask = mask;
-    this.maskS = S;
-    this.maskSX = sx;
-    this.maskSZ = sz;
+    return mask;
   }
 
   maskAt(x, z) {
