@@ -154,6 +154,7 @@ export function codeMetrics(root) {
   }
 
   return {
+    boot: functions.find((fn) => fn.file === 'src/main.js' && fn.name === 'boot') ?? null,
     largestFiles: largestFiles.sort((a, b) => b.lines - a.lines).slice(0, LIST_LIMIT),
     functionsOver100Lines: functions.filter((fn) => fn.lines > LINE_LIMIT).length,
     functionsOver50Branches: functions.filter((fn) => fn.branches > BRANCH_LIMIT).length,

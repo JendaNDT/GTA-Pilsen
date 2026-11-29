@@ -17,6 +17,10 @@ x míří na východ, z na jih a y nahoru. Před spuštěním hry se připraví 
 hráče, světlo a vykreslovací programy. Nabídky a jejich tlačítka propojuje `main.js`
 s příslušnými herními moduly.
 
+[Relace ukládání](../src/game/session.js) získá zámek před načtením světa a obsluhuje předání hry mezi kartami. Po [přípravě vykreslovače](../src/game/renderer-setup.js) a načtení dat se [připraví první obraz](../src/game/warmup.js), včetně dlaždic kolem hráče a osmi pohledů kamery.
+
+[Ovládání a přehled zdrojů](../src/game/about-text.js) tvoří obsah nápovědy a nabídky O hře. [Nastavení](../src/game/settings-ui.js) propojí volby s herními hodnotami. [Herní smyčka](../src/game/game-loop.js) rozlišuje hraní, pauzu a fotorežim a reaguje na chyby snímku. Nakonec se připojí [ladicí rozhraní](../src/game/debug-api.js).
+
 ## Co se stane během snímku
 
 Běžnou smyčku spouští `renderer.setAnimationLoop`. Volá `game.update(dt, elapsed)`
