@@ -5,7 +5,7 @@ import packageInfo from '../package.json' with { type: 'json' };
 import { PhotoMode } from './game/photo-mode.js';
 import { loadJolt } from './physics/jolt.js';
 import { PhysicsWorld } from './physics/world.js';
-import * as THREE from 'three/webgpu';
+import { warmup } from './game/warmup.js';
 import { loadAll } from './data.js';
 import { createSession } from './game/session.js';
 import { Game } from './game/game.js';
@@ -20,8 +20,8 @@ import { getRandomSeed, initializeRandom } from './game/random.js';
 import { createFrameProfiler } from './game/frame-profiler.js';
 import { installDebugApi } from './game/debug-api.js';
 import { initPerfPanel } from './game/perf-panel.js';
-import { QUALITY, IS_TOUCH, IS_MOBILE, DEBUG, PARAMS, refreshSavedGraphics } from './config.js';
-import { profilePixelRatio } from './world/image-quality.js';
+import { QUALITY, IS_TOUCH, DEBUG, PARAMS, refreshSavedGraphics } from './config.js';
+import { setupRenderer } from './game/renderer-setup.js';
 import {
   enterFullscreen,
   fullscreenOnPlay,
@@ -93,28 +93,9 @@ function showCrash(errors) {
 async function boot() {
   if (!(await session.acquire())) return;
   refreshSavedGraphics();
-  const renderer = new THREE.WebGPURenderer({
-    canvas,
-    antialias: !IS_MOBILE,
-    powerPreference: 'high-performance',
-    forceWebGL: PARAMS.get('renderer') === 'webgl',
-    trackTimestamp: DEBUG || PARAMS.get('adapt') !== '0',
-  });
-  try {
-    await renderer.init();
-  } catch (e) {
-    throw new Error('Vykreslování hry vyžaduje prohlížeč s podporou WebGPU nebo WebGL 2.', { cause: e });
-  }
-  if (startupFailed) return;
-  const rendering = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL 2';
-  renderer.info.autoReset = false;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profilePixelRatio(QUALITY.pixelRatio, IS_MOBILE)));
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = QUALITY.shadows;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-
+  const graphics = await setupRenderer(canvas, () => startupFailed);
+  if (!graphics || startupFailed) return;
+  const { renderer, rendering } = graphics;
   const [data, jolt] = await Promise.all([
     loadAll((p) => {
       bar.style.width = `${Math.round(p * 75)}%`;
@@ -146,45 +127,8 @@ async function boot() {
     game.setClock(PARAMS.get('date'), PARAMS.has('hour') ? +PARAMS.get('hour') : game.hour);
   }
 
-  loadText.textContent = 'Připravuji okolí do 1 km…';
-  await game.chunks.prepareStart(game.focus, QUALITY.view, (fraction) => {
-    bar.style.width = `${80 + Math.round(fraction * 15)}%`;
-  });
+  const initialCamera = await warmup(game, renderer, canvas, loadText, bar, () => startupFailed);
   if (startupFailed) return;
-  game._updateCamera(0.016);
-  const initialCamera = !game.hasSave && {
-    position: game.camera.position.clone(),
-    rotation: game.camera.quaternion.clone(),
-  };
-  game.env.update(game.camera);
-  loadText.textContent = 'Připravuji vykreslování…';
-  await game.env.prepareSkyLight();
-  if (game.postfx) await game.postfx.prepare();
-  else await renderer.compileAsync(game.scene, game.camera);
-  if (startupFailed) return;
-  canvas.style.visibility = 'hidden';
-  const facing = game.camera.quaternion.clone();
-  const up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < 8; i++) {
-    game.camera.quaternion.copy(facing);
-    game.camera.rotateOnWorldAxis(up, (i * Math.PI) / 4);
-    game.env.update(game.camera);
-    game.render();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    if (startupFailed) return;
-  }
-  await renderer.backend.device?.queue.onSubmittedWorkDone();
-  if (startupFailed) return;
-  game.camera.quaternion.copy(facing);
-  if (initialCamera) {
-    game.camera.position.set(-32, 7, 108);
-    game.camera.lookAt(1, 25, 4);
-  }
-  game.postfx?.resetHistory();
-  game.env.update(game.camera);
-  bar.style.width = '100%';
-  game.render();
-
   canvas.style.visibility = '';
   $('loading').classList.add('hidden');
   $('menu-buttons').classList.remove('hidden');
