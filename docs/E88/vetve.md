@@ -53,3 +53,5 @@ Autor schválil následujících 36 větví. Každý poslední commit byl před 
 | `etapa/E88` | Pracovní větev této etapy |
 | `gh-pages` | Zveřejněná hra |
 | `main` | Hlavní větev |
+
+Po provedení byla znovu načtena všechna vzdálená jména i jejich revize. Zmizelo přesně 36 schválených větví, na serveru zbývá 8. Revize ostatních předem existujících větví se shodují s původním seznamem.

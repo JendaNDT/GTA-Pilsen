@@ -1,3 +1,7 @@
+# E88 · Repozitář a podklady pro AI agenty
+
+E88 na větvi `etapa/E88` oddělila přesný původní stav od historie, popsala architekturu a přesunula návody k vývoji a sestavení dat. Testy hlídají deset kilobajtů aktuálního stavu a velikost nových snímků. Rovnost výstupů pizzy a taxi se ověřila po bajtech. Distribuovaná data Godotu mají archivní značku a zůstávají v projektu, protože export nedokáže obnovit všechny soubory. Na GitHubu bylo po schválení odstraněno 36 sloučených větví. [Protokol E88](../E88.md)
+
 # E87 · Úklid kódu a pravidla stylu
 
 Větev `etapa/E87` navazuje na opravu Americké `c5090f9` a otisk simulace E86.
