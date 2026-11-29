@@ -1,5 +1,5 @@
 # E93 · Rozdělení světa a dlaždic
 
-Ověřený krok 14 z 14 dílčích změn: Oddělit stavbu pouličních lamp. Zbývá závěrečné měření startu, výkonu a úplná sada.
+Všech šest oblastí světa a šest částí stavby dlaždic je odděleno. Jádro světa má 262 řádků, správce dlaždic 564. Ve dvou vykreslovačích prošly otisky na dvanácti místech i tři cesty po mapě. Po návratu se ve všech šesti sledovaných počtech zopakovaly přesně stejné hodnoty. Čtyři dvojice měření přípravy startu na každé kvalitě a tři dvojice jízd, letů a ranních špiček jsou v [protokolu E93](../E93.md).
 
-Prošlo 495 jednotkových zkoušek a 18 zkoušek nad sestavenou hrou ve WebGL 2 a WebGPU. Prošly také kontrola zápisu JavaScriptu a produkční sestavení. Výsledky předchozích kroků uvádí [protokol E93](../E93.md).
+Zbývá vyhodnotit úplnou sadu na GitHubu, spojit změny s hlavní větví a dokončit dokumentaci. [Výchozí běh](https://github.com/JendaNDT/GTA-Pilsen/actions/runs/46267342449) · [běh po rozdělení](https://github.com/JendaNDT/GTA-Pilsen/actions/runs/46270943698)
