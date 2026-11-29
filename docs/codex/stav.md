@@ -7,3 +7,5 @@ E91 na větvi `etapa/E91` vychází z revize `2d08fd0`. První krok přidává s
 Krok 1 prošel místním ověřením. Prošlo všech 489 jednotkových zkoušek, ESLint, produkční sestavení a čtyři prohlížečové zkoušky semínka a minutového otisku ve WebGL 2 a WebGPU.
 
 Krok 2 je hotový. Vzor šesti míst vznikl před převodem prvního místa. Úplná místní sada prošla se 490 jednotkovými testy, čtyři scénáře otisku prošly a sestavení i ESLint jsou v pořádku. Následuje prázdný rejstřík.
+
+Krok 3 prošel s prázdným rejstříkem. Všech 491 jednotkových testů, sestavení, ESLint a čtyři zkoušky simulace uspěly. Následuje Lochotínský pavilonek.

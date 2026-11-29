@@ -1,3 +1,4 @@
+import { SiteRegistry } from './sites.js';
 // Herní svět: dekódování dat, prostorové indexy, kolize, silniční graf.
 import { coveredRoads, coveredHeight } from './covered-roads.js';
 import { museumWaterPolygon } from './sady-layout.js';
@@ -87,6 +88,7 @@ function triangleHeight(h, i, stride, x, z) {
 
 export class World {
   constructor(data) {
+    this.sites = new SiteRegistry();
     this.meta = data.meta;
     const b = data.meta.bounds;
     // okraje zarovnané na celé dlaždice
@@ -777,6 +779,7 @@ export class World {
       }
     }
     if (this.pavilion && nearPavilion(hit.x, hit.z, r) && pavilionContact(this.pavilion, hit, r, y, yTop)) any = true;
+    if (this.sites?.contact(hit, r, y, yTop)) any = true;
     const B = this.b,
       vx = this.bvx,
       vz = this.bvz;
@@ -791,6 +794,14 @@ export class World {
           const c = cz * this.gcols + cx;
           for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
             const i = this.bCellItems[k];
+            const replacement = this.sites?.buildings.get(i);
+            if (replacement?.contact) {
+              if (replacement.contact(hit, r, y, yTop)) {
+                any = true;
+                moved = true;
+              }
+              continue;
+            }
             if (i === this.heritage?.breweryGate?.building) {
               if (fountainContact(this.heritage.breweryGate.surfaces, hit, r, y, yTop)) {
                 any = true;
@@ -973,6 +984,7 @@ export class World {
     const c = this.cellIndex(x, z);
     const imported = this.heritage?.roofHeight(x, z) ?? -Infinity;
     let h = Number.isFinite(imported) && imported <= maxY ? imported : -1e9;
+    if (this.sites) h = Math.max(h, this.sites.surface(x, z, maxY));
     const fountains = this.fountainTiles?.get(this.chunkIndex(x, z));
     if (fountains) h = Math.max(h, fountainSurface(fountains, x, z, maxY));
     if (this.sady && overlapsPark(this.sady.bounds, x, z, x, z)) {
@@ -987,6 +999,11 @@ export class World {
     if (this.pavilion && nearPavilion(x, z)) h = Math.max(h, pavilionSurface(this.pavilion, x, z, maxY));
     for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
       const i = this.bCellItems[k];
+      const replacement = this.sites?.buildings.get(i);
+      if (replacement?.surface) {
+        h = Math.max(h, replacement.surface(x, z, maxY));
+        continue;
+      }
       if (i === this.heritage?.breweryGate?.building) {
         h = Math.max(h, fountainSurface(this.heritage.breweryGate.surfaces, x, z, maxY));
         continue;
@@ -1022,6 +1039,7 @@ export class World {
       vz = this.bvz;
     const len = Math.hypot(x1 - x0, z1 - z0);
     let tBest = this.pavilion && nearPavilion(x0, z0, len) ? pavilionRay(this.pavilion, x0, z0, x1, z1, y) : 1;
+    if (this.sites) tBest = Math.min(tBest, this.sites.ray(x0, z0, x1, z1, y));
     if (this.sady) {
       const xmin = Math.min(x0, x1),
         xmax = Math.max(x0, x1),
@@ -1055,6 +1073,12 @@ export class World {
       for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
         const i = this.bCellItems[k];
         if (seen.has(i) || i === this.pavilion?.building) continue;
+        const replacement = this.sites?.buildings.get(i);
+        if (replacement?.ray) {
+          seen.add(i);
+          tBest = Math.min(tBest, replacement.ray(x0, z0, x1, z1, y));
+          continue;
+        }
         if (i === this.heritage?.breweryGate?.building) {
           seen.add(i);
           tBest = Math.min(tBest, fountainRay(this.heritage.breweryGate.surfaces, x0, z0, x1, z1, y));
