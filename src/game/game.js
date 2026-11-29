@@ -1,4 +1,5 @@
 // Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
+import { collectMarkers } from './minimap-markers.js';
 import { promptFor } from './hud-prompt.js';
 import {
   attachContactEvents,
@@ -65,7 +66,6 @@ import { Hud } from './hud.js';
 import { Jobs } from './missions.js';
 import { Activities } from './activities.js';
 import { SharedBikes } from './shared-bikes.js';
-import { BIKE_COLOR } from './bike-stations.js';
 import { Garage } from './garage.js';
 import { Shifts } from './shift.js';
 import { GameAudio } from './audio.js';
@@ -161,6 +161,10 @@ export class Game {
     );
     physics.onRailingHit = (rail, car, subshape, impulse) =>
       this.colliders.roadFurniture.contact(rail, car, subshape, impulse);
+    this.mapMarkers = [];
+    this.nearbyStops = [];
+    this.heavyObstacles = [];
+    this.heliObstacles = new WeakMap();
     this.hud = new Hud(this.world);
     this.soundPlaces = data.soundPlaces;
     this.particles.weirs = data.soundPlaces.map(([x, z]) => [x, this.world.heightAt(x, z), z]);
@@ -1354,16 +1358,29 @@ export class Game {
       for (const o of this.transit.obstacles) obs.push(o);
       if (onFoot || this.mode === 'bike') obs.push(p);
       // stojící vrtulníky jsou pro auta pevná překážka
-      const heavy = this.transit.heavy.slice();
+      const heavy = this.heavyObstacles;
+      heavy.length = 0;
+      for (const obstacle of this.transit.heavy) heavy.push(obstacle);
       for (const h of this.helis) {
         if (!h.landed) continue;
         obs.push(h);
         const hx = Math.sin(h.yaw),
           hz = Math.cos(h.yaw);
-        heavy.push(
-          { x: h.x + hx * 0.6, z: h.z + hz * 0.6, y: h.y, r: 1.5, vx: h.vx, vz: h.vz },
-          { x: h.x - hx * 2.6, z: h.z - hz * 2.6, y: h.y, r: 0.8, vx: h.vx, vz: h.vz },
-        );
+        let points = this.heliObstacles.get(h);
+        if (!points) {
+          points = [{ r: 1.5 }, { r: 0.8 }];
+          this.heliObstacles.set(h, points);
+        }
+        for (let i = 0; i < points.length; i++) {
+          const point = points[i];
+          const offset = i === 0 ? 0.6 : -2.6;
+          point.x = h.x + hx * offset;
+          point.z = h.z + hz * offset;
+          point.y = h.y;
+          point.vx = h.vx;
+          point.vz = h.vz;
+          heavy.push(point);
+        }
       }
       this.vehicles.update(dt, this.focus, this.camInfo, heavy);
       this.driver?.render(this.physics.clock.alpha);
@@ -1452,35 +1469,10 @@ export class Game {
       hud.prompt(html, actionLabel);
     }
     // minimapa
-    const markers = [...this.jobs.markers(), ...this.shifts.markers()];
     if (this.mode === 'foot' || this.mode === 'transit') {
-      for (const [, x, z] of this.transit.timetable.nearby(f.x, f.z, 240)) {
-        markers.push({ x, z, color: '#8ee1d9', size: 2.8, local: true });
-      }
+      this.transit.timetable.nearbyStopIndices(this.nearbyStops, f.x, f.z, 240);
     }
-    for (const station of this.bikes.stations) {
-      if ((station.x - f.x) ** 2 + (station.z - f.z) ** 2 < 330 ** 2) {
-        markers.push({ x: station.x, z: station.z, color: BIKE_COLOR, size: 3.5, local: true });
-      }
-    }
-    for (const c of this.vehicles.cars)
-      if (c.mode === 'police')
-        markers.push({
-          x: c.x,
-          z: c.z,
-          color: Math.floor(this.time * 4) % 2 ? '#3d8bfd' : '#e2483d',
-          size: 4.5,
-          local: true,
-        });
-    for (const h of this.helis)
-      if (h !== this.heli) markers.push({ x: h.x, z: h.z, color: '#7fd0ff', size: 4, local: true });
-    for (const lm of this.jobs.landmarks)
-      if (!lm.found) markers.push({ x: lm.x, z: lm.z, color: '#aab3ba', size: 3.5, local: true });
-    // naposledy použité auto, ať se dá znovu najít
-    const lc = this.player.lastCar;
-    if (this.mode === 'foot' && lc && this.vehicles.cars.includes(lc) && Math.hypot(lc.x - f.x, lc.z - f.z) < 500) {
-      markers.push({ x: lc.x, z: lc.z, color: '#ffffff', size: 4.5 });
-    }
+    const markers = collectMarkers(this.mapMarkers, this);
     hud.minimap(
       f.x,
       f.z,

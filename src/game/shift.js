@@ -1,3 +1,4 @@
+import { writeMarker } from './minimap-markers.js';
 import { GameClock, formatTime } from './clock.js';
 import { shiftName, shiftOffers, shiftResult, shiftStops, SHIFT_LEAD, SHIFT_TYPES } from './shift-plans.js';
 import { STOP_DWELL } from './timetable.js';
@@ -284,8 +285,14 @@ export class Shifts {
   }
 
   markers() {
+    const out = [];
+    this.writeMarkers(out, 0);
+    return out;
+  }
+
+  writeMarkers(out, index) {
     const stop = this.stop;
-    return stop ? [{ x: stop.x, z: stop.z, color: '#f2b632', size: 6.5 }] : [];
+    return stop ? writeMarker(out, index, stop.x, stop.z, '#f2b632', 6.5) : index;
   }
 
   complete(terminalServed) {

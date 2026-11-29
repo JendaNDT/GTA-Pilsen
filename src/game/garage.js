@@ -1,3 +1,4 @@
+import { writeMarker } from './minimap-markers.js';
 import { panelLevels, restorePanels } from '../entities/damage.js';
 import { dirtLevel } from '../entities/car-appearance.js';
 import { Car } from '../entities/vehicles.js';
@@ -121,10 +122,15 @@ export class Garage {
   }
 
   markers() {
+    const out = [];
+    this.writeMarkers(out);
+    return out;
+  }
+
+  writeMarkers(out) {
+    let index = writeMarker(out, 0, GARAGE.x, GARAGE.z, '#6be0bc', 5.5);
     const car = this.active;
-    return [
-      { x: GARAGE.x, z: GARAGE.z, color: '#6be0bc', size: 5.5 },
-      ...(car ? [{ x: car.x, z: car.z, color: '#6be0bc', size: 4 }] : []),
-    ];
+    if (car) index = writeMarker(out, index, car.x, car.z, '#6be0bc', 4);
+    return index;
   }
 }

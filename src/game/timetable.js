@@ -149,14 +149,25 @@ export class Timetable {
     return selected;
   }
 
-  *nearby(x, z, radius) {
+  nearbyStopIndices(out, x, z, radius) {
+    out.length = 0;
     for (let a = Math.floor((x - radius) / CELL); a <= Math.floor((x + radius) / CELL); a++) {
       for (let b = Math.floor((z - radius) / CELL); b <= Math.floor((z + radius) / CELL); b++) {
-        for (const i of this.stopGrid.get(`${a}:${b}`) ?? []) {
+        const indices = this.stopGrid.get(`${a}:${b}`);
+        if (!indices) continue;
+        for (const i of indices) {
           const [, sx, sz] = this.stops[i];
-          if ((x - sx) ** 2 + (z - sz) ** 2 <= radius ** 2) yield [i, sx, sz];
+          if ((x - sx) ** 2 + (z - sz) ** 2 <= radius ** 2) out.push(i);
         }
       }
+    }
+    return out;
+  }
+
+  *nearby(x, z, radius) {
+    for (const i of this.nearbyStopIndices([], x, z, radius)) {
+      const [, sx, sz] = this.stops[i];
+      yield [i, sx, sz];
     }
   }
 
