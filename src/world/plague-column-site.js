@@ -189,3 +189,22 @@ export function columnCollision(site, emit) {
     }
   }
 }
+
+export function registerColumn(world, site) {
+  if (!site) return;
+  const id = site.building;
+  const min = { x: world.bMinX[id], z: world.bMinZ[id] };
+  const max = { x: world.bMaxX[id], z: world.bMaxZ[id] };
+  world.sites.register({
+    id: 'morovy-sloup',
+    bounds: { min, max },
+    tiles: [site.tile],
+    building: {
+      id,
+      contact: (hit, r, y, yTop) => columnContact(site, hit, r, y, yTop),
+      surface: (x, z, maxY) =>
+        x < min.x || x > max.x || z < min.z || z > max.z ? -Infinity : columnSurface(site, x, z, maxY),
+      ray: (x0, z0, x1, z1, y) => columnRay(site, x0, z0, x1, z1, y),
+    },
+  });
+}

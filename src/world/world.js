@@ -8,7 +8,7 @@ import { createBorySite } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
 import { createFountainSites, fountainContact, fountainRay, fountainSurface } from './fountain-site.js';
 import { createPavilionSite, registerPavilion } from './pavilion-site.js';
-import { columnContact, columnRay, columnSurface, createColumnSite } from './plague-column-site.js';
+import { createColumnSite, registerColumn } from './plague-column-site.js';
 import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
 import { indexLampSurvey, streetLamps } from './lamps.js';
@@ -235,6 +235,7 @@ export class World {
         this.streetFixtures.get(bench.tile).push(bench);
       }
     }
+    registerColumn(this, this.plagueColumn);
     registerPavilion(this.sites, this.pavilion);
     this.treeTypes = new Map(data.treeTypes?.trees);
     this.forestTypes = new Map(data.treeTypes?.land);
@@ -809,13 +810,6 @@ export class World {
               }
               continue;
             }
-            if (i === this.plagueColumn?.building) {
-              if (columnContact(this.plagueColumn, hit, r, y, yTop)) {
-                any = true;
-                moved = true;
-              }
-              continue;
-            }
             x = hit.x;
             z = hit.z;
             if (x + r < this.bMinX[i] || x - r > this.bMaxX[i] || z + r < this.bMinZ[i] || z - r > this.bMaxZ[i])
@@ -1008,10 +1002,6 @@ export class World {
       }
       if (i === this.bory?.drum) continue;
       if (x < this.bMinX[i] || x > this.bMaxX[i] || z < this.bMinZ[i] || z > this.bMaxZ[i]) continue;
-      if (i === this.plagueColumn?.building) {
-        h = Math.max(h, columnSurface(this.plagueColumn, x, z, maxY));
-        continue;
-      }
       if (Number.isFinite(imported) && this.heritage.replaced.has(i)) continue;
       const top = this.bTop[i];
       if (top <= h || top > maxY) continue;
@@ -1082,10 +1072,6 @@ export class World {
           continue;
         }
         seen.add(i);
-        if (i === this.plagueColumn?.building) {
-          tBest = Math.min(tBest, columnRay(this.plagueColumn, x0, z0, x1, z1, y));
-          continue;
-        }
         if (this.bTop[i] <= y) continue;
         if (
           Math.min(x0, x1) > this.bMaxX[i] ||
