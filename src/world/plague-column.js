@@ -3,7 +3,14 @@ import { positionLocal, vec2, vertexColor } from 'three/tsl';
 import { valueNoise } from './material-noise.js';
 import { SolidBuf } from './solid-buffer.js';
 import { attachRoadFurniture } from './road-furniture.js';
-import { columnCenter, columnPoint, columnSteps } from './plague-column-site.js';
+import {
+  columnCenter,
+  columnPoint,
+  columnSteps,
+  columnContact,
+  columnRay,
+  columnSurface,
+} from './plague-column-site.js';
 
 const rgb = (hex) => new THREE.Color(hex).toArray();
 const stone = rgb(0x82755f),
@@ -585,8 +592,29 @@ export function buildColumn(world, site, stoneMaterial, detailed, owner) {
       level.add(mesh);
       owner.disposables.push(geo);
     }
-    if (!far) owner.columnRails = attachRoadFurniture(world.breakables, level, stone, carvedStone, ranges);
+    if (!far)
+      (owner.siteParts ??= []).push(...attachRoadFurniture(world.breakables, level, stone, carvedStone, ranges));
     lod.addLevel(level, far ? (detailed ? 105 : 53) : 0, 0.09);
   }
   return lod;
+}
+
+export function registerColumn(world, site) {
+  if (!site) return;
+  const id = site.building;
+  const min = { x: world.bMinX[id], z: world.bMinZ[id] };
+  const max = { x: world.bMaxX[id], z: world.bMaxZ[id] };
+  world.sites.register({
+    build: (_ci, ch, ctx) => ch.group.add(buildColumn(ctx.world, site, ctx.solidMat, ctx.quality.heritageDetail, ch)),
+    id: 'morovy-sloup',
+    bounds: { min, max },
+    tiles: [site.tile],
+    building: {
+      id,
+      contact: (hit, r, y, yTop) => columnContact(site, hit, r, y, yTop),
+      surface: (x, z, maxY) =>
+        x < min.x || x > max.x || z < min.z || z > max.z ? -Infinity : columnSurface(site, x, z, maxY),
+      ray: (x0, z0, x1, z1, y) => columnRay(site, x0, z0, x1, z1, y),
+    },
+  });
 }

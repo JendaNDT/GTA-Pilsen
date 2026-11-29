@@ -1,0 +1,56 @@
+{
+  "kasny": {
+    "xmin": -62,
+    "zmin": -33.5,
+    "columns": 240,
+    "rows": 282,
+    "count": 880434,
+    "rays": 594,
+    "digest": "f20cebe0ae99e8d1346499470b04e92992001245289980bf8ccd2f266087c9bc"
+  },
+  "sady": {
+    "xmin": -264.5,
+    "zmin": -121,
+    "columns": 1335,
+    "rows": 882,
+    "count": 15307704,
+    "rays": 594,
+    "digest": "1b4aad2b5160e43c4f8455a8cc22076bcf297050d041326caf30ca023a23df46"
+  },
+  "pavilonek": {
+    "xmin": -824.5,
+    "zmin": -1546,
+    "columns": 101,
+    "rows": 60,
+    "count": 79374,
+    "rays": 594,
+    "digest": "6e8cd214a55fc0a2a4629fcfdc0a8f4bda3e6291ae92c217f0d4d5b2aa9aded6"
+  },
+  "sloup": {
+    "xmin": -34,
+    "zmin": -59.5,
+    "columns": 43,
+    "rows": 43,
+    "count": 24631,
+    "rays": 594,
+    "digest": "a8ddae29c0c09edd33f9672b468615f337c724d381818aa2b78968f0a9f05d5d"
+  },
+  "bory": {
+    "xmin": -1339.5,
+    "zmin": 2691,
+    "columns": 287,
+    "rows": 212,
+    "count": 791566,
+    "rays": 594,
+    "digest": "5f89e6c552a0accf5d6fe02870aa676e856081ff9b1aa07d58273e0a2f5f24a1"
+  },
+  "brana": {
+    "xmin": 684.5,
+    "zmin": 72,
+    "columns": 51,
+    "rows": 40,
+    "count": 27114,
+    "rays": 594,
+    "digest": "ccff6ec16b39d53eebccc141b64ab19f20c1c46b9dc10f07ad8fcbbc26bc10be"
+  }
+}

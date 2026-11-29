@@ -1,3 +1,4 @@
+import { fountainContact, fountainSurface, fountainRay } from '../fountain-site.js';
 import { Octree } from 'three/addons/math/Octree.js';
 import { Triangle, Vector3 } from 'three/webgpu';
 import { Exterior } from './mesh.js';
@@ -23,4 +24,20 @@ export function gateSite(world) {
   }
   tree.build();
   return { building, surfaces: [{ tree }], triangles };
+}
+
+export function registerGate(registry, site) {
+  if (!site) return;
+  const surfaces = site.surfaces;
+  registry.register({
+    id: 'pivovarska-brana',
+    bounds: surfaces[0].tree.bounds,
+    tiles: [],
+    building: {
+      id: site.building,
+      contact: (hit, r, y, yTop) => fountainContact(surfaces, hit, r, y, yTop),
+      surface: (x, z, maxY) => fountainSurface(surfaces, x, z, maxY),
+      ray: (x0, z0, x1, z1, y) => fountainRay(surfaces, x0, z0, x1, z1, y),
+    },
+  });
 }

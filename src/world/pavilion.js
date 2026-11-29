@@ -1,5 +1,14 @@
 import * as THREE from 'three/webgpu';
-import { pavilionFaces, pavilionParts, pavilionPoint, terrace } from './pavilion-site.js';
+import {
+  pavilionFaces,
+  pavilionParts,
+  pavilionPoint,
+  terrace,
+  pavilionContact,
+  pavilionRay,
+  pavilionSurface,
+  pavilionBounds,
+} from './pavilion-site.js';
 import { SolidBuf } from './solid-buffer.js';
 import { attachRoadFurniture } from './road-furniture.js';
 
@@ -145,5 +154,20 @@ export function buildPavilion(world, woodMaterial, owner) {
   fence.castShadow = fence.receiveShadow = true;
   owner.group.add(fence);
   owner.disposables.push(wood);
-  owner.pavilionRails = attachRoadFurniture(world.breakables, owner.group, wood, woodMaterial, ranges);
+  (owner.siteParts ??= []).push(...attachRoadFurniture(world.breakables, owner.group, wood, woodMaterial, ranges));
+}
+
+export function registerPavilion(registry, site) {
+  if (!site) return;
+  registry.register({
+    build: (_ci, ch, ctx) => buildPavilion(ctx.world, ctx.solidMat, ch),
+    id: 'lochotinsky-pavilonek',
+    bounds: pavilionBounds,
+    tiles: [site.tile],
+    contact: (hit, r, y, yTop) => pavilionContact(site, hit, r, y, yTop),
+    surface: (x, z, maxY) => pavilionSurface(site, x, z, maxY),
+    ray: (x0, z0, x1, z1, y) => pavilionRay(site, x0, z0, x1, z1, y),
+    // Vlastní tvar již zpracoval celý pavilonek včetně terasy.
+    building: { id: site.building, contact: () => false, surface: () => -Infinity, ray: () => 1 },
+  });
 }
