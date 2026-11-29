@@ -7,7 +7,7 @@ import { createSady } from './sady-model.js';
 import { createBorySite } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
 import { createFountainSites, fountainContact, fountainRay, fountainSurface } from './fountain-site.js';
-import { createPavilionSite, nearPavilion, pavilionContact, pavilionRay, pavilionSurface } from './pavilion-site.js';
+import { createPavilionSite, registerPavilion } from './pavilion-site.js';
 import { columnContact, columnRay, columnSurface, createColumnSite } from './plague-column-site.js';
 import { forecourtBounds, stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
@@ -235,6 +235,7 @@ export class World {
         this.streetFixtures.get(bench.tile).push(bench);
       }
     }
+    registerPavilion(this.sites, this.pavilion);
     this.treeTypes = new Map(data.treeTypes?.trees);
     this.forestTypes = new Map(data.treeTypes?.land);
     this.trees = data.trees;
@@ -778,7 +779,6 @@ export class World {
           any = true;
       }
     }
-    if (this.pavilion && nearPavilion(hit.x, hit.z, r) && pavilionContact(this.pavilion, hit, r, y, yTop)) any = true;
     if (this.sites?.contact(hit, r, y, yTop)) any = true;
     const B = this.b,
       vx = this.bvx,
@@ -809,7 +809,6 @@ export class World {
               }
               continue;
             }
-            if (i === this.pavilion?.building) continue;
             if (i === this.plagueColumn?.building) {
               if (columnContact(this.plagueColumn, hit, r, y, yTop)) {
                 any = true;
@@ -996,7 +995,6 @@ export class World {
       const roof = this.bory.roofs.heightAt(x, z);
       if (roof <= maxY) h = Math.max(h, roof);
     }
-    if (this.pavilion && nearPavilion(x, z)) h = Math.max(h, pavilionSurface(this.pavilion, x, z, maxY));
     for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
       const i = this.bCellItems[k];
       const replacement = this.sites?.buildings.get(i);
@@ -1008,7 +1006,7 @@ export class World {
         h = Math.max(h, fountainSurface(this.heritage.breweryGate.surfaces, x, z, maxY));
         continue;
       }
-      if (i === this.pavilion?.building || i === this.bory?.drum) continue;
+      if (i === this.bory?.drum) continue;
       if (x < this.bMinX[i] || x > this.bMaxX[i] || z < this.bMinZ[i] || z > this.bMaxZ[i]) continue;
       if (i === this.plagueColumn?.building) {
         h = Math.max(h, columnSurface(this.plagueColumn, x, z, maxY));
@@ -1038,8 +1036,7 @@ export class World {
       vx = this.bvx,
       vz = this.bvz;
     const len = Math.hypot(x1 - x0, z1 - z0);
-    let tBest = this.pavilion && nearPavilion(x0, z0, len) ? pavilionRay(this.pavilion, x0, z0, x1, z1, y) : 1;
-    if (this.sites) tBest = Math.min(tBest, this.sites.ray(x0, z0, x1, z1, y));
+    let tBest = this.sites?.ray(x0, z0, x1, z1, y) ?? 1;
     if (this.sady) {
       const xmin = Math.min(x0, x1),
         xmax = Math.max(x0, x1),
@@ -1072,7 +1069,7 @@ export class World {
       lastCell = c;
       for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
         const i = this.bCellItems[k];
-        if (seen.has(i) || i === this.pavilion?.building) continue;
+        if (seen.has(i)) continue;
         const replacement = this.sites?.buildings.get(i);
         if (replacement?.ray) {
           seen.add(i);

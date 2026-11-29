@@ -21,8 +21,18 @@ export function pavilionPoint(site, u, h, v) {
 function local(x, z) {
   return [(x - cx) * cs + (z - cz) * sn, (z - cz) * cs - (x - cx) * sn];
 }
-export function nearPavilion(x, z, r = 0) {
-  return Math.abs(x - cx) <= 21 + r && Math.abs(z - cz) <= 12 + r;
+export function registerPavilion(registry, site) {
+  if (!site) return;
+  registry.register({
+    id: 'lochotinsky-pavilonek',
+    bounds: { min: { x: cx - 21, z: cz - 12 }, max: { x: cx + 21, z: cz + 12 } },
+    tiles: [site.tile],
+    contact: (hit, r, y, yTop) => pavilionContact(site, hit, r, y, yTop),
+    surface: (x, z, maxY) => pavilionSurface(site, x, z, maxY),
+    ray: (x0, z0, x1, z1, y) => pavilionRay(site, x0, z0, x1, z1, y),
+    // Vlastní tvar již zpracoval celý pavilonek včetně terasy.
+    building: { id: site.building, contact: () => false, surface: () => -Infinity, ray: () => 1 },
+  });
 }
 export function createPavilionSite(world) {
   const building = world.buildingAt(cx, cz);
