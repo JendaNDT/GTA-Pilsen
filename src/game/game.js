@@ -1,4 +1,12 @@
 // Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
+import {
+  attachContactEvents,
+  attachDamageEvents,
+  onCrash,
+  queuePedHit,
+  applyPedHit,
+  onPedHit,
+} from './contact-events.js';
 import { stepSimulation } from './simulation-step.js';
 import { buildSave, safeSavePosition } from './save-snapshot.js';
 import { effectsRandom, simulationRandom } from './random.js';
@@ -96,32 +104,7 @@ export class Game {
       if (w.onRoad(x, z)) return (w.r.cls[w._tmpRoad.road] >= RC.TRACK ? 0.6 : 1) * grip;
       return (w.isSoft(x, z) ? 0.5 : 0.6) * grip;
     };
-    this.pedHits = new Map();
-    physics.onPedContact = (walker, vehicle) => {
-      const id = walker.GetID().GetIndexAndSequenceNumber();
-      const inner = this.player.character?.character.GetInnerBodyID().GetIndexAndSequenceNumber();
-      const ped = id === inner ? this.player : this.trafficBodies.owners.get(id);
-      const carID = vehicle.GetID().GetIndexAndSequenceNumber();
-      const car =
-        carID === this.driver?.body.GetID().GetIndexAndSequenceNumber()
-          ? this.car
-          : this.trafficBodies.carForBody(carID);
-      if (ped && car) this.queuePedHit(ped, car, vehicle.GetLinearVelocity());
-    };
-    physics.onImpact = (first, second, impulse, manifold) => {
-      this.colliders.roadFurniture.bump(first, second, impulse);
-      this.lampBodies.contact(first, second, impulse);
-      this.trafficFurniture.contact(first, second, impulse);
-      this.driver?.recordImpact(first, second, impulse, manifold);
-      this.trafficBodies.recordImpact(first, second, impulse, manifold);
-      const flight = this.heli?.physical;
-      if (flight) {
-        const id = flight.body.GetID().GetIndexAndSequenceNumber();
-        if (first.GetID().GetIndexAndSequenceNumber() === id || second.GetID().GetIndexAndSequenceNumber() === id) {
-          flight.impact = Math.max(flight.impact, impulse / 2500);
-        }
-      }
-    };
+    attachContactEvents(this, physics);
     physics.step = (dt) => stepSimulation(this, dt);
     this.renderer = renderer;
     this.scene = new THREE.Scene();
@@ -143,32 +126,7 @@ export class Game {
         return view.intersectsSphere(sphere);
       },
     );
-    let nextSparks = 0;
-    physics.onMetalScrape = (x, y, z) => {
-      if (this.time < nextSparks || Math.hypot(x - this.focus.x, z - this.focus.z) > 90) return;
-      nextSparks = this.time + 0.08;
-      this.particles.emit('sparks', x, y, z, 4);
-    };
-    this.propertyHits = new Set();
-    this.lastPropertyHit = -Infinity;
-    physics.onFurnitureDamage = (fixture, hit, material) => {
-      this.particles.emit(
-        material === 'metal' ? 'sparks' : material === 'stone' ? 'dust' : 'glass',
-        fixture.x,
-        fixture.y + 0.6,
-        fixture.z,
-        12,
-      );
-      this.audio.crash(Math.max(4, hit.impulse / 900), fixture, material);
-      if (hit.car !== this.driver?.body.GetID().GetIndexAndSequenceNumber()) return;
-      if (this.time - this.lastPropertyHit > 5) this.propertyHits.clear();
-      this.lastPropertyHit = this.time;
-      if (this.propertyHits.has(fixture.id)) return;
-      this.propertyHits.add(fixture.id);
-      if (this.propertyHits.size === 1 || this.propertyHits.size % 3 === 0) {
-        this.addWanted(1, 'Poškození veřejného majetku', { separateEvent: true });
-      }
-    };
+    attachDamageEvents(this, physics);
     this.world = new World(data);
     const trailRoad = {};
     this.particles.wheelSurface = (x, z, y) => wheelTrail(this.world, x, z, y, env.wetPaving.value, trailRoad);
@@ -960,77 +918,19 @@ export class Game {
 
   // -------------------------------------------------- události ze světa ----
   onCrash(car, impact, other) {
-    const mine = !!this.car && (car === this.car || other === this.car);
-    const f = this.focus;
-    if ((car.x - f.x) ** 2 + (car.z - f.z) ** 2 < 70 * 70 && this.crashCool <= 0) {
-      this.particles.emit('sparks', car.x, car.y + 0.35, car.z, 6);
-      this.audio.crash(impact * (mine ? 1 : 0.5), car);
-      this.crashCool = 0.18;
-    }
-    if (!mine) return;
-    this.jobs.onCrash(impact);
-    this.shake = Math.min(1, this.shake + impact / 25);
-    if (impact > 13) this._hurt((impact - 13) * 2.2);
-    const o = car === this.car ? other : car;
-    if (o && o.typeId === 'police') this.addWanted(1, 'Náraz do policejního vozu');
-    else if (o && o.wasAI && impact > 6) {
-      this.vehicles.crashPoints++;
-      if (this.vehicles.crashPoints >= 3) {
-        this.vehicles.crashPoints = 0;
-        this.addWanted(1, 'Nebezpečná jízda');
-      }
-    }
-    if (this.car && this.car.health <= 0 && !this.car.deadToast) {
-      this.car.deadToast = true;
-      this.hud.toast('Auto je na odpis. Najdi si jiné.', 'bad');
-    }
+    return onCrash(this, car, impact, other);
   }
 
   queuePedHit(ped, car, velocity) {
-    const vx = velocity.GetX(),
-      vz = velocity.GetZ(),
-      speed = Math.hypot(vx, vz);
-    if (ped.state === 'down' || ped.stun > 0 || speed < 0.1) return;
-    if ((this.pedHits.get(ped)?.speed ?? 0) < speed) this.pedHits.set(ped, { car, vx, vz, speed });
+    return queuePedHit(this, ped, car, velocity);
   }
 
-  applyPedHit(ped, { car, vx, vz, speed }) {
-    if (ped === this.player) {
-      if ((this.mode !== 'foot' && this.mode !== 'bike') || speed <= 4) return;
-      if (this.mode === 'bike') this.bikes.leave(this.bikes.leavePoint() ?? this.bikes.lastDry);
-      ped.stun = 2;
-      ped.vx = vx * 0.5;
-      ped.vz = vz * 0.5;
-      this.audio.crash(speed, car);
-      this.shake = 0.6;
-      this.falls.start(ped, vx * 0.9, Math.min(3, speed * 0.16), vz * 0.9);
-      this._hurt(speed * 2.4);
-      return;
-    }
-    if (speed <= 4) {
-      const fx = Math.sin(car.yaw),
-        fz = Math.cos(car.yaw);
-      const side = (ped.x - car.x) * fz - (ped.z - car.z) * fx >= 0 ? 1 : -1;
-      ped.x += fz * side * 0.08;
-      ped.z -= fx * side * 0.08;
-      return;
-    }
-    this.world.traffic.leaveCrossing(ped);
-    ped.crossing = null;
-    ped.state = 'down';
-    ped.timer = 7;
-    ped.vx = vx * 0.9;
-    ped.vz = vz * 0.9;
-    this.falls.start(ped, ped.vx, Math.min(3, speed * 0.16), ped.vz);
-    this.onPedHit(ped, car, speed);
+  applyPedHit(ped, hit) {
+    return applyPedHit(this, ped, hit);
   }
 
   onPedHit(ped, car, speed) {
-    this.audio.crash(5, ped);
-    if (car === this.car) {
-      this.jobs.onCrash(speed);
-      this.addWanted(1, 'Srazil jsi chodce', { serious: true });
-    }
+    return onPedHit(this, ped, car, speed);
   }
 
   _hurt(n) {
