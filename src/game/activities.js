@@ -1,3 +1,4 @@
+import { allowed, blockingMessage } from './player-state.js';
 import { makeBeacon } from '../entities/models.js';
 import { ACTIVITY_COLOR, ACTIVITY_SITES, atActivityPoint } from './activity-sites.js';
 import { Minigolf } from './minigolf.js';
@@ -34,9 +35,7 @@ export class Activities {
   }
 
   get blockingMessage() {
-    if (this.playingTargets) return 'Nejdřív ukonči trénink v Lobzích.';
-    if (this.playingBowling) return 'Nejdřív odejdi z bowlingu.';
-    return this.playingGolf ? 'Nejdřív odejdi z minigolfu.' : 'Nejdřív ukonči zkušební trasu.';
+    return blockingMessage(this);
   }
 
   get path() {
@@ -56,8 +55,8 @@ export class Activities {
   }
 
   choice() {
-    const { player, mode, jobs, shifts, world } = this.game;
-    if (mode !== 'foot' || this.playingBowling || this.playingTargets) return null;
+    const { player, world } = this.game;
+    if (!allowed(this.game, 'chooseActivity')) return null;
     if (this.playingGolf) {
       const entry = this.golf.nextEntry;
       if (!entry || !atActivityPoint(player, entry, 1.55) || world.onCarriageway(player.x, player.z, player.y))
@@ -71,7 +70,7 @@ export class Activities {
         ? { result: 'completed', label: 'Dokončit zkušební trasu' }
         : { result: 'cancelled', label: 'Ukončit zkušební trasu' };
     }
-    if (jobs.job || shifts.active) return null;
+    if (!allowed(this.game, 'startActivity')) return null;
     const golf = ACTIVITY_SITES.find((site) => site.golf && atActivityPoint(player, site.golf, 2.35));
     const site = golf ?? ACTIVITY_SITES.find((site) => atActivityPoint(player, site));
     if (!site || world.onCarriageway(player.x, player.z, player.y)) return null;
@@ -126,7 +125,7 @@ export class Activities {
   }
 
   update(dt) {
-    if (this.playingBowling || this.playingTargets) return;
+    if (!allowed(this.game, 'updateCity')) return;
     const { active, game } = this,
       { focus, jobs, shifts } = game;
     this.golf.nearby(focus);

@@ -1,3 +1,4 @@
+import { currentActivity } from './player-state.js';
 import { readSave } from './save-data.js';
 import { RC } from '../config.js';
 import { jobTitle } from './missions.js';
@@ -12,8 +13,9 @@ function locationName(world, { x, z }) {
 }
 
 export function menuObjective({ activities, jobs, shifts }) {
+  const objective = currentActivity({ activities, shifts });
   if (activities?.active) return activities.title;
-  if (shifts.active) {
+  if (objective === 'shift') {
     if (shifts.active.pending) return 'Uzavři výsledek v nabídce Směny MHD.';
     return `Linka ${shifts.active.offer.ref} · ${shifts.stop.name}`;
   }

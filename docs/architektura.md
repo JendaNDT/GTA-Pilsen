@@ -103,3 +103,9 @@ Po spuštění s parametrem `?debug` vytvoří konstruktor `window.__game` s ins
 - `window.__setClock` – Nastaví herní datum a čas.
 - `window.__setInput` – Nastaví řízení a plyn pro zkoušku jízdy.
 - `window.__view` – Umístí kameru, zamíří ji na bod a vykreslí snímek.
+
+### Jak přidat činnost hráče
+
+1. V [pravidlech činností](../src/game/player-state.js) určete, jak činnost rozpoznat, a zkontrolujte přednost při současně otevřené mapě, pauze či směně.
+2. U každé akce vyplňte očekávání v [tabulce rychlých testů](../tests/player-state.test.js). Zachovejte také dřívější uloženou hru a souběh s aktivní zakázkou.
+3. V obsluze akce použijte `allowed(view, action)`. Při volání v každém snímku předejte existující stav. Zpracování kláves v samostatném dialogu ověřte [v prohlížeči](../tests/e2e/player-state.spec.js).

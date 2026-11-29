@@ -1,3 +1,4 @@
+import { allowed } from './player-state.js';
 import { NightLights } from '../world/night-lights.js';
 import { QUALITY, IS_MOBILE, PARAMS, DEFAULT_QUALITY, applyQualityProfile } from '../config.js';
 import { Environment } from '../world/scene.js';
@@ -7,9 +8,9 @@ import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.
 import { profilePixelRatio } from '../world/image-quality.js';
 
 export function renderGame(game) {
-  if (game.activities.playingTargets) return;
+  if (!allowed(game, 'render3d') && !allowed(game, 'renderBowling')) return;
   game.renderer.info.reset();
-  if (game.activities.playingBowling) return game.activities.bowling.render(game.renderer, game.camera.aspect);
+  if (allowed(game, 'renderBowling')) return game.activities.bowling.render(game.renderer, game.camera.aspect);
   const cam = game.camera.position;
   game.precipitation.update(
     game.weather,
@@ -32,14 +33,7 @@ export function renderGame(game) {
 }
 
 export function adaptGraphics(game, elapsed, measure) {
-  if (
-    PARAMS.get('adapt') === '0' ||
-    game.graphicsBusy ||
-    game.mapOpen ||
-    game.activities.playingBowling ||
-    game.activities.playingTargets
-  )
-    return;
+  if (PARAMS.get('adapt') === '0' || !allowed(game, 'adaptGraphics')) return;
   game.graphicsTime += elapsed;
   game.resolutionTime += elapsed;
   const choosing =

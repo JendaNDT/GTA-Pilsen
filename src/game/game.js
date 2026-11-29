@@ -1,3 +1,4 @@
+import { allowed } from './player-state.js';
 // Řízení hry: stav hráče, kamera, pravidla (hledanost, zdraví, peníze), ukládání.
 import { stepSimulation, splashWater, stepWater, updateFrame } from './simulation-step.js';
 import {
@@ -396,7 +397,7 @@ export class Game {
 
   startCabinRide(trip = PILOT_TRIP) {
     if (this.cabin && this.ride.event.trip.id === trip) return;
-    if (this.jobs.job || this.shifts.active || this.activities.active || this.mode === 'bike') {
+    if (!allowed(this, 'enterCabin')) {
       return 'Pro nástup nejdřív ukonči rozjetou aktivitu nebo vrať kolo.';
     }
     const table = this.transit.timetable,
@@ -523,10 +524,10 @@ export class Game {
 
   _footAction() {
     const p = this.player;
-    if (this.falls.active.has(p) || p.stun > 0 || this.shifts.active || this.activities.golf.ball) return null;
+    if (!allowed(this, 'footAction')) return null;
     const activity = this.activities.choice();
     if (activity) return { label: activity.label, run: () => this.activities.act(activity) };
-    if (this.activities.playingGolf) return null;
+    if (!allowed(this, 'enterVehicle')) return null;
     const pizza = this.jobs.pizzaChoice();
     if (pizza) return pizza;
     const bike = this.bikes.footChoice();

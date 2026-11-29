@@ -1,3 +1,4 @@
+import { allowed } from './player-state.js';
 import { writeMarker } from './minimap-markers.js';
 // Zakázky (rozvoz jídla), objevování památek, navigace k cíli.
 import { simulationRandom } from './random.js';
@@ -134,9 +135,11 @@ export class Jobs {
 
   start(type, offer) {
     const g = this.game;
-    if (g.activities?.active) return g.activities.blockingMessage;
-    if (g.shifts.active) return 'Nejdřív dokonči nebo zruš směnu MHD.';
-    if (this.job) return 'Nejdřív dokonči nebo zruš probíhající zakázku.';
+    if (!allowed({ game: g, job: this.job }, 'takeJob')) {
+      if (g.activities?.active) return g.activities.blockingMessage;
+      if (g.shifts.active) return 'Nejdřív dokonči nebo zruš směnu MHD.';
+      return 'Nejdřív dokonči nebo zruš probíhající zakázku.';
+    }
     let task;
     if (type === 'pizza') task = { ...(offer ?? pizzaOrder(PIZZERIAS[0], PIZZERIAS[0].orders[0])), ridden: 0 };
     if (type === 'food') task = this._food();
