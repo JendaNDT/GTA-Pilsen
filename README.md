@@ -363,6 +363,8 @@ Inspirací byl projekt [HrejBrno.cz](https://www.hrejbrno.cz/).
 
 [Architektura hry](docs/architektura.md) ukazuje cestu od načtení dat k běžícímu světu a kam přidat novou funkci. Minutový otisk chůze a jízdy a měření po rozdělení řízení hry najdeš v [protokolu E89](docs/E89.md). Dostupnost mapy, fotorežimu, nabídky a změny času při různých činnostech popisuje [protokol E92](docs/E92.md). Start, uložení mezi kartami a výsledky měření na Galaxy S24 Ultra popisuje [protokol E90](docs/E90.md). Šest míst s vlastními kolizemi sdílí rejstřík. Výsledky jejich porovnání uvádí [protokol E91](docs/E91.md). Rozdělení světa na samostatné části, shodu geometrie a měření po třech cestách po mapě popisuje [protokol E93](docs/E93.md).
 
+Při jízdě a letu hra znovu používá paměť pro kolize a kresbu uzavírek. V Železniční fyzika při nasazení postaví dodávku do sklonu silnice. Měření včetně zkoušky na Galaxy S24 Ultra uvádí [protokol E94](docs/E94.md).
+
 - [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite 8.4.0](https://vite.dev/) pro sestavení (licence MIT).
 - `src/world/` – svět: načtení dat, terén a mosty, kolize, silniční síť, stavba 3D geometrie po dlaždicích.
 - `src/entities/` – auta, chodci, tramvaje, vrtulník a jejich modely.

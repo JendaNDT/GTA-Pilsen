@@ -103,6 +103,10 @@ Playwright nad produkčním sestavením.
 5. Do `build(ci, ch, context)` zapoj vykreslení na dané dlaždici. Použij sdílené materiály a předvolbu z kontextu. Nově připojené rozbitné části přidej do `ch.siteParts`. Správce je odpojí při uvolnění dlaždice. Vlastní zdroje lze uklidit v `dispose(ch, context)`.
 6. Ověř skutečný svět pomocí `tests/helpers/world-fixture.js`. Při převodu existujícího místa pořiď otisk předem. Přidej kontrolu ze země i z vrtulníku a vyzkoušej odjezd a návrat.
 
+## Měření dočasné paměti
+
+Při stavbě kolizí dlaždic se stejný pracovní zásobník používá opakovaně. Hotový výřez předá vlastní kopii souřadnic. Minimapě stačí přepočítat čáry uzavírek při změně jejich seznamu nebo měřítka. Při hledání dalších zdrojů dočasné paměti přidej k měření jízdy či špičky volbu `--allocations`. Počet a délku úklidů porovnávej na stejné trase, se stejným prohlížečem a stejným zapnutým měřením. [Měření tras](../tools/measure_map.mjs) · [metodika a výsledky](E94.md)
+
 ## Ladicí rozhraní startu
 
 Po spuštění s parametrem `?debug` vytvoří konstruktor `window.__game` s instancí hry. Příznak `window.__ready` oznamuje dokončený start ve všech režimech.
