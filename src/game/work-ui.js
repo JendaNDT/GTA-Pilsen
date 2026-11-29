@@ -1,3 +1,4 @@
+import { allowed } from './player-state.js';
 import { TAXI_STANDS, taxiDestinations, regionalPickup, regionalOffer } from './regional-taxi.js';
 import { initPizzaMenu } from './pizza-menu.js';
 import { CAR_PRICE, GARAGE, UPGRADES } from './garage.js';
@@ -161,7 +162,7 @@ export function initWorkUI(game, play, refreshMenu) {
         continue;
       }
       button.hidden = !available[key];
-      button.disabled = !garage.near || game.mode !== 'foot' || game.money < (prices[key] ?? 0);
+      button.disabled = !garage.near || !allowed(game, 'garageOnFoot') || game.money < (prices[key] ?? 0);
       if (labels[key]) button.textContent = `${labels[key]} · ${prices[key].toLocaleString('cs-CZ')} Kč`;
     }
     $('garage-feedback').textContent = !garage.near

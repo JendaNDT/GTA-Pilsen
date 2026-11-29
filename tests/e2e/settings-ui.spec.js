@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+import { gameUrl } from './game-url.js';
+import { waitForGame } from './ready.js';
+
+test('obnovení stránky zachová všechny volby v nastavení', async ({ page }) => {
+  await page.goto(gameUrl('/?debug&view=300&adapt=0', { weather: null }));
+  await waitForGame(page);
+  await page.locator('#btn-settings').click();
+  const expected = new Map();
+  for (const control of await page.locator('#panel-settings input[type=checkbox]').all()) {
+    const id = await control.getAttribute('id');
+    await expect(control).toBeEnabled();
+    const next = !(await control.isChecked());
+    await control.setChecked(next);
+    expected.set(id, next);
+  }
+  const selects = ['steering', 'graphics-quality', 'weather-mode'];
+  for (const id of selects) {
+    const control = page.locator('#' + id);
+    const current = await control.inputValue();
+    const next =
+      id === 'graphics-quality'
+        ? 'low'
+        : await control
+            .locator('option')
+            .evaluateAll((options, previous) => options.find((option) => option.value !== previous).value, current);
+    await control.selectOption(next);
+    await expect(control).toBeEnabled();
+    expected.set(id, next);
+  }
+  await page.locator('#game-time').fill('13:25');
+  await page.locator('#clock-settings button[type=submit]').click();
+  await page.reload();
+  await waitForGame(page);
+  await page.locator('#btn-settings').click();
+  for (const [id, value] of expected) {
+    const control = page.locator('#' + id);
+    if (typeof value === 'boolean') await expect(control).toBeChecked({ checked: value });
+    else await expect(control).toHaveValue(value);
+  }
+  await expect(page.locator('#game-time')).toHaveValue('13:25');
+});

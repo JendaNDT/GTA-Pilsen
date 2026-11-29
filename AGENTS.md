@@ -80,7 +80,7 @@ npm run test:e2e     # testy v Chromiu nad dist/ (nejdřív npm run build)
    položku přidej s bezpečnou výchozí hodnotou.
 7. Hra musí běžet i v předvolbě „nízká“ a na dotykovém telefonu. Nový efekt musí jít vypnout.
 8. Každý nový podklad, knihovnu, texturu nebo model zapiš s licencí do README (část
-   „Zdroje a licence dat“) a do „O hře“ v `src/main.js`. Používej jen podklady s jasnou
+   „Zdroje a licence dat“) a do „O hře“ v `src/game/about-text.js`. Používej jen podklady s jasnou
    licencí (CC0, CC BY, MIT nebo vlastní).
 9. Etapu ukonči protokolem `docs/Exx.md`. Uveď v něm revizi, použité zdroje, výsledky testů,
    měření výkonu, snímky před a po a známé odchylky. Starší protokoly nepřepisuj.
