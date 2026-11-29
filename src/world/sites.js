@@ -3,8 +3,11 @@ export function intersectsSite(box, minX, minZ, maxX, maxZ) {
   return minX <= box.max.x && maxX >= box.min.x && minZ <= box.max.z && maxZ >= box.min.z;
 }
 
+const customShape = { contact: () => false, surface: () => -Infinity, ray: () => 1 };
+
 export class SiteRegistry {
-  constructor() {
+  constructor(buildingCount = 0) {
+    this.buildingCount = buildingCount;
     this.contacts = [];
     this.surfaces = [];
     this.rays = [];
@@ -16,7 +19,12 @@ export class SiteRegistry {
     if (site.contact) this.contacts.push(site);
     if (site.surface) this.surfaces.push(site);
     if (site.ray) this.rays.push(site);
-    if (site.building) this.buildings.set(site.building.id, site.building);
+    if (site.ownsBuilding) {
+      // U skupiny budov vyhodnotíme vlastnictví jednou. Dotazy za jízdy používají stejný index.
+      for (let i = 0; i < this.buildingCount; i++) {
+        if (site.ownsBuilding(i)) this.buildings.set(i, site.building ?? customShape);
+      }
+    } else if (site.building) this.buildings.set(site.building.id, site.building);
     for (const tile of site.tiles) {
       if (!this.byTile.has(tile)) this.byTile.set(tile, []);
       this.byTile.get(tile).push(site);

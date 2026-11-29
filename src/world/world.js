@@ -87,7 +87,7 @@ function triangleHeight(h, i, stride, x, z) {
 
 export class World {
   constructor(data) {
-    this.sites = new SiteRegistry();
+    this.sites = new SiteRegistry(data.buildings.header.count);
     this.meta = data.meta;
     const b = data.meta.bounds;
     // okraje zarovnané na celé dlaždice

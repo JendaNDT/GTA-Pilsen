@@ -75,3 +75,12 @@ bez scény, času a prohlížeče. Test v [util.test.js](../tests/util.test.js) 
 `node:test` a `node:assert/strict`. Jeden soubor spustíš příkazem
 `node --test tests/util.test.js`. Pro ověření tlačítka nebo celé jízdy použij
 Playwright nad produkčním sestavením.
+
+### Jak přidat památku s vlastní kolizí
+
+1. V modulu památky připrav kolizní tvar a ohraničení v herních metrech. Nízká i vysoká předvolba používají stejný tvar.
+2. Při sestavení světa zaregistruj místo přes `world.sites.register`. Zadej jedinečné `id`, `bounds.min` a `bounds.max` se souřadnicemi x a z a seznam stavebních dlaždic `tiles`. Vypínací parametr adresy vyhodnoť před registrací.
+3. Připoj potřebné prostorové dotazy. `contact` posouvá předaný kontakt a vrací, zda došlo k posunu. `surface` vrací nejvyšší povrch do zadané výšky, případně `-Infinity`. `ray` vrací poměrnou vzdálenost prvního zásahu, při minutí 1. Rejstřík provede kontakty v pořadí registrace.
+4. Když model nahrazuje mapovou budovu, uveď její číslo v `building.id` a potřebné náhradní dotazy v `building`. U skupiny půdorysů zadej predikát `ownsBuilding(i)`. Při registraci se vytvoří stejný index pro všechny její budovy. Tím zůstane pořadí kontaktů se sousední zástavbou stejné i při posunutí postavy.
+5. Do `build(ci, ch, context)` zapoj vykreslení na dané dlaždici. Použij sdílené materiály a předvolbu z kontextu. Nově připojené rozbitné části přidej do `ch.siteParts`. Správce je odpojí při uvolnění dlaždice. Vlastní zdroje lze uklidit v `dispose(ch, context)`.
+6. Ověř skutečný svět pomocí `tests/helpers/world-fixture.js`. Při převodu existujícího místa pořiď otisk předem. Přidej kontrolu ze země i z vrtulníku a vyzkoušej odjezd a návrat.

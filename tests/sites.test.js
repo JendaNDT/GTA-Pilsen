@@ -56,3 +56,23 @@ test('dlaždice uvolní vlastní prostředky míst a odpojí každou připojenou
   assert.deepEqual(released, [8, 'lavice', 'zabradli']);
   assert.deepEqual(chunk.siteParts, []);
 });
+
+test('vlastnictví několika budov se indexuje jen během registrace místa', () => {
+  const sites = new SiteRegistry(6);
+  const building = { surface: () => 12 };
+  let visits = 0;
+  sites.register({
+    id: 'skupina',
+    bounds: { min: { x: 0, z: 0 }, max: { x: 1, z: 1 } },
+    tiles: [],
+    ownsBuilding(i) {
+      visits++;
+      return i === 2 || i === 4;
+    },
+    building,
+  });
+  assert.equal(sites.buildings.get(2), building);
+  assert.equal(sites.buildings.get(4), building);
+  assert.equal(sites.buildings.has(3), false);
+  assert.equal(visits, 6);
+});
