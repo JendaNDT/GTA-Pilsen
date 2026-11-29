@@ -7,7 +7,7 @@ import { loadJolt } from './physics/jolt.js';
 import { PhysicsWorld } from './physics/world.js';
 import * as THREE from 'three/webgpu';
 import { loadAll } from './data.js';
-import { acquireSaveLock } from './game/save-session.js';
+import { createSession } from './game/session.js';
 import { Game } from './game/game.js';
 import { formatTime, HOUR_SECONDS } from './game/clock.js';
 import { initInput, input } from './game/input.js';
@@ -37,14 +37,13 @@ const bar = document.querySelector('#bar i');
 initializeRandom(PARAMS.get('seed'));
 
 const guard = createCrashGuard();
-let releaseSaveLock, leaveGame;
-let departed = false,
-  startupFailed = false;
+let startupFailed = false;
+const session = createSession($, loadText, () => startupFailed);
 
 function fail(error) {
   if (startupFailed) return;
   startupFailed = true;
-  releaseSaveLock?.();
+  session.release();
   const entry = guard.record(error);
   console.error(entry.stack || entry.message);
   loadText.textContent = `Hru se nepodařilo spustit: ${entry.message}`;
@@ -91,42 +90,8 @@ function showCrash(errors) {
   crashDialog.showModal();
 }
 
-addEventListener('pagehide', () => {
-  departed = true;
-  leaveGame?.();
-  releaseSaveLock?.();
-});
-addEventListener('pageshow', (event) => {
-  if (event.persisted) location.reload();
-});
-
 async function boot() {
-  const transfer = $('btn-transfer');
-  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('plzen-predani-hry') : null;
-  transfer.onclick = () => channel?.postMessage('prevzit');
-  let canSave = true,
-    onLockLost;
-  try {
-    releaseSaveLock = await acquireSaveLock(
-      () => {
-        if (startupFailed) return;
-        loadText.textContent = 'Hra je otevřená v jiné kartě. Po jejím zavření zde načtu aktuální postup.';
-        transfer.hidden = !channel;
-      },
-      () => {
-        canSave = false;
-        onLockLost?.();
-      },
-    );
-  } catch {
-    canSave = false;
-  }
-  if (departed || startupFailed) {
-    releaseSaveLock?.();
-    return;
-  }
-  transfer.hidden = true;
-  loadText.textContent = 'Načítám město…';
+  if (!(await session.acquire())) return;
   refreshSavedGraphics();
   const renderer = new THREE.WebGPURenderer({
     canvas,
@@ -163,12 +128,7 @@ async function boot() {
   await new Promise((r) => setTimeout(r, 30));
   if (startupFailed) return;
   const game = new Game(renderer, data, physics);
-  game.saveEnabled = canSave;
-  onLockLost = () => {
-    game.saveEnabled = false;
-    $('save-status').textContent = 'Spojení s uloženým postupem se přerušilo. Obnov stránku pro nové načtení.';
-  };
-  if (!canSave) $('save-status').textContent = 'Prohlížeč nyní neumožňuje ukládání postupu.';
+  session.attach(game);
   const perf = DEBUG || PARAMS.get('adapt') !== '0' ? createFrameProfiler(game, { sampleEvery: DEBUG ? 1 : 16 }) : null;
   const syncMouseLock = initInput(
     canvas,
@@ -540,19 +500,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && running) openMenu();
   });
-  leaveGame = () => {
-    if (!firstPlay && !guard.fatal) game.save();
-    game.saveEnabled = false;
-    channel?.close();
-  };
-  if (channel)
-    channel.onmessage = ({ data }) => {
-      if (data !== 'prevzit' || !game.saveEnabled || running || photo.active || game.graphicsBusy) return;
-      if (!firstPlay && !game.save()) return;
-      // Čekající karta má požadavek ve frontě. Stará stránka už nesmí znovu zapsat.
-      game.saveEnabled = false;
-      location.reload();
-    };
+  session.bind(game, { hasPlayed: () => !firstPlay, isRunning: () => running, photo, guard });
 
   const frame = (now) => {
     if (photo.active) {
