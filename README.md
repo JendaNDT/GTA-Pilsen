@@ -282,7 +282,7 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
 
 - Pěší trasa od muzea ke Strouze a poloha zastávkových zálivů vycházejí z místního výřezu dat přispěvatelů OpenStreetMap (ODbL). Stanoviště, spoje a směry využívají již distribuovaný jízdní řád PMDP.
 
-- Fyziku počítá [Jolt Physics 1.1.1](https://github.com/jrouwe/JoltPhysics.js) od Jorrita Rouweho ([licence MIT](https://github.com/jrouwe/JoltPhysics.js/blob/main/LICENSE)).
+- Fyziku počítá [Jolt Physics 1.1.2](https://github.com/jrouwe/JoltPhysics.js) od Jorrita Rouweho ([licence MIT](https://github.com/jrouwe/JoltPhysics.js/blob/main/LICENSE)).
 - Sedan, kombi, SUV, dodávka, sportovní kupé, pick-up a výbava taxislužby a policie jsou vlastní modely projektu. [Přehled aut ve hře](docs/E29.md)
 - Karoserie herní Fabie II, disky a animace kol jsou vlastní tvorbou projektu Plzeň naplno. Tvarovou předlohou byl pětidveřový hatchback z roku 2007. [Příď a dveře před úpravou a po ní](docs/fabia/prid-a-dvere.md) · [Celý model ve hře](docs/E28.md) · [Fotografické srovnání generací výrobce](https://cdn.skoda-storyboard.com/2021/02/SKODA_FABIA_History.pdf)
 - Tvar říčního dna je vlastní herní odhad podle vzdálenosti od břehu. Pro kontrolu výšky u Wilsonova mostu sloužil profil R19. [Povodňový model města Plzně](https://gis.plzen.eu/foto/pov_model/profily/PM_Psany_PP.pdf).
@@ -362,6 +362,8 @@ Inspirací byl projekt [HrejBrno.cz](https://www.hrejbrno.cz/).
 ## Jak je hra postavená
 
 [Architektura hry](docs/architektura.md) ukazuje cestu od načtení dat k běžícímu světu a kam přidat novou funkci. Minutový otisk chůze a jízdy a měření po rozdělení řízení hry najdeš v [protokolu E89](docs/E89.md). Dostupnost mapy, fotorežimu, nabídky a změny času při různých činnostech popisuje [protokol E92](docs/E92.md). Start, uložení mezi kartami a výsledky měření na Galaxy S24 Ultra popisuje [protokol E90](docs/E90.md). Šest míst s vlastními kolizemi sdílí rejstřík. Výsledky jejich porovnání uvádí [protokol E91](docs/E91.md). Rozdělení světa na samostatné části, shodu geometrie a měření po třech cestách po mapě popisuje [protokol E93](docs/E93.md).
+
+Při jízdě a letu hra znovu používá paměť pro kolize a kresbu uzavírek. V Železniční fyzika při nasazení postaví dodávku do sklonu silnice. Měření včetně zkoušky na Galaxy S24 Ultra uvádí [protokol E94](docs/E94.md).
 
 - [Three.js 0.187.0](https://threejs.org) pro 3D grafiku (licence MIT), [Vite 8.4.0](https://vite.dev/) pro sestavení (licence MIT).
 - `src/world/` – svět: načtení dat, terén a mosty, kolize, silniční síť, stavba 3D geometrie po dlaždicích.

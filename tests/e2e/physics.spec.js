@@ -6,7 +6,7 @@ test('E18 – spuštěná hra má svět fyziky a uvádí jeho licenci', { tag: '
   await page.waitForFunction(() => window.__ready);
   expect(await page.evaluate(() => window.__game.physics.system.GetGravity().GetY())).toBeCloseTo(-9.81);
   await page.getByRole('button', { name: 'O hře', exact: true }).click();
-  await expect(page.locator('#panel-about')).toContainText('Jolt Physics 1.1.1');
+  await expect(page.locator('#panel-about')).toContainText('Jolt Physics 1.1.2');
 });
 
 test('E18 – chyba při stažení fyziky vysvětlí, jak obnovit hru', async ({ page }) => {

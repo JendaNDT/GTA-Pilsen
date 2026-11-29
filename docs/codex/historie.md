@@ -1,3 +1,7 @@
+# E94 · Paměť, načítání a fyzika
+
+Při jízdě kleslo vzorkované přidělení ze 476 na 344 MB za deset sekund. Méně malých úklidů a nižší celkový čas úklidu při minutové jízdě doprovázejí jednotlivé delší pauzy. Fyzika Jolt 1.1.2 prošla zkouškami vozidel a uložených her. Na Galaxy S24 Ultra se tlačítko Hrát objevilo za 10,58 s. [Protokol E94](../E94.md)
+
 # E93 · Rozdělení světa a dlaždic
 
 Svět má samostatné moduly podle druhu dotazu a stavba dlaždic podle druhu objektu. Prohlížečové zkoušky porovnávají geometrii dvanácti míst a počty prostředků po návratu z cesty. [Protokol E93](../E93.md)

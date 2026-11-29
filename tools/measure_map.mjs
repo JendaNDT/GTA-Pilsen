@@ -1,3 +1,4 @@
+import { recordFrameAllocations } from './frame-allocations.mjs';
 // Měří běžnou smyčku hry v Chromiu. Jízda a let mají pevné výchozí body.
 import { CABIN_SERVICES, PILOT_TRIP } from '../src/game/tram-cabin.js';
 import { frameBudgets } from '../src/game/frame-budget.js';
@@ -7,6 +8,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 const args = process.argv.slice(2);
+const allocations = args.includes('--allocations');
 const centerFlight = args.includes('--center-flight');
 const release = args.includes('--release');
 const rush = args.includes('--rush');
@@ -24,6 +26,7 @@ const pool = eightBall || args.includes('--pool-practice');
 const pizza = args.includes('--pizza');
 const work = pizza || pool || cabin || rush || args.includes('--work');
 const pilot = !cabin && !rush && (release || centerFlight || args.includes('--pilot'));
+if (allocations && !work) throw Error('Sledování paměti zapni u pracovního scénáře.');
 if (cabin && (rush || release)) throw new Error('Jízdu v MHD měř samostatně.');
 if (rush && release) throw new Error('Špičku a vydání měř samostatně.');
 const url = new URL(args.find((arg) => !arg.startsWith('--')) || 'http://127.0.0.1:4173/');
@@ -103,6 +106,7 @@ try {
     report.gpu = startup.adapter || gpu.auxAttributes?.glRenderer || null;
     if (mode) {
       await page.getByRole('button', { name: 'Hrát', exact: true }).click();
+      const allocationSample = allocations ? await recordFrameAllocations(page) : null;
       report[name] = await page.evaluate(
         async ({ mode, pilot, site, work, pilotTrip, eightBall, opponent }) => {
           const game = window.__game,
@@ -250,6 +254,7 @@ try {
             chunks = new Set([world.chunkIndex(...start)]);
           const ahead = {};
           let maxPending = 0;
+          if (window.__beginFrameAllocationSample) await window.__beginFrameAllocationSample();
           let previous = await new Promise(requestAnimationFrame);
           if (work) window.__perf.reset();
           const until = previous + 10_000;
@@ -294,7 +299,7 @@ try {
           window.__setInput(0, 0);
           const elapsed = frames.reduce((sum, value) => sum + value, 0);
           frames.sort((a, b) => a - b);
-          return {
+          const result = {
             ...(mode === 'cabin' && { site }),
             metres: Math.round(Math.hypot(focus.x - start[0], focus.z - start[1])),
             start: start.map(Math.round),
@@ -315,9 +320,12 @@ try {
               physicsP95Ms: physicsTimes[Math.ceil(physicsTimes.length * 0.95) - 1],
             }),
           };
+          if (window.__endFrameAllocationSample) await window.__endFrameAllocationSample();
+          return result;
         },
         { mode, pilot, site, work, eightBall, opponent, pilotTrip: cabinTrip },
       );
+      if (allocationSample) report[name].memory = await allocationSample();
       if (work) report[name].budgets = frameBudgets(report[name].measurement, report.work.durationMs / 1000);
       if (site) report[name].site = site;
     }

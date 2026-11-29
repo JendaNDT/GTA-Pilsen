@@ -7,6 +7,8 @@ import { layers } from './world.js';
 // Zesílení provozní brzdy platí pouze při brzdění pedálem.
 const ARCADE_SERVICE_BRAKE_BOOST = 1.6;
 
+export const SUSPENSION = Object.freeze({ rest: 0.28, min: 0.1, max: 0.38 });
+
 export function vehicleSpec(type, upgrades = {}) {
   const sport = type.id === 'sport',
     mass = 1200 * type.mass;
@@ -44,13 +46,13 @@ function buildConstraint(physics, body, spec) {
     const w = new Jolt.WheelSettingsWV();
     w.mPosition.Set(
       ((i % 2 ? -1 : 1) * spec.track) / 2,
-      spec.radius + 0.28 - spec.height,
+      spec.radius + SUSPENSION.rest - spec.height,
       ((i < 2 ? 1 : -1) * spec.wheelbase) / 2,
     );
     w.mRadius = spec.radius;
     w.mWidth = 0.21;
-    w.mSuspensionMinLength = 0.1;
-    w.mSuspensionMaxLength = 0.38;
+    w.mSuspensionMinLength = SUSPENSION.min;
+    w.mSuspensionMaxLength = SUSPENSION.max;
     w.mSuspensionSpring.mFrequency = spec.frequency;
     w.mSuspensionSpring.mDamping = 0.65;
     w.mMaxSteerAngle = i < 2 ? 0.62 : 0;

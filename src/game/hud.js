@@ -569,19 +569,24 @@ export class Hud {
 
   _drawClosures(g, pixel) {
     g.save();
-    g.beginPath();
-    for (const [x, z, dx, dz, width] of this.world.roadClosures) {
-      const half = Math.max(width / 2 + 1, 3.4 * pixel);
-      g.moveTo(x - dz * half, z + dx * half);
-      g.lineTo(x + dz * half, z - dx * half);
+    if (this.closurePixel !== pixel || this.closureData !== this.world.roadClosures) {
+      const path = new Path2D();
+      for (const [x, z, dx, dz, width] of this.world.roadClosures) {
+        const half = Math.max(width / 2 + 1, 3.4 * pixel);
+        path.moveTo(x - dz * half, z + dx * half);
+        path.lineTo(x + dz * half, z - dx * half);
+      }
+      this.closurePixel = pixel;
+      this.closureData = this.world.roadClosures;
+      this.closurePath = path;
     }
     g.lineCap = 'round';
     g.lineWidth = 4.4 * pixel;
     g.strokeStyle = '#161b20';
-    g.stroke();
+    g.stroke(this.closurePath);
     g.lineWidth = 2.1 * pixel;
     g.strokeStyle = '#ff625b';
-    g.stroke();
+    g.stroke(this.closurePath);
     g.restore();
   }
 
