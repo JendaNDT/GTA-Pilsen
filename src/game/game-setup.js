@@ -1,3 +1,4 @@
+import { onSquarePaving } from '../world/start-area.js';
 import { attachContactEvents, attachDamageEvents } from './contact-events.js';
 import { wheelTrail } from '../fx/wheel-trails.js';
 import { NightLights } from '../world/night-lights.js';
@@ -55,7 +56,7 @@ export function initPhysics(game, physics) {
   game.weather = new Weather(DEBUG ? PARAMS.get('weather') : null);
   game.tireSurface = (x, z) => {
     const grip = game.weather.surfaceGrip(x, z);
-    if (x > -66 && x < 75 && z > -60 && z < 68) return 0.9 * grip;
+    if (onSquarePaving(x, z)) return 0.9 * grip;
     const w = game.world;
     if (w.onRoad(x, z)) return (w.r.cls[w._tmpRoad.road] >= RC.TRACK ? 0.6 : 1) * grip;
     return (w.isSoft(x, z) ? 0.5 : 0.6) * grip;
