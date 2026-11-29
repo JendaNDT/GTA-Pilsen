@@ -1,3 +1,5 @@
-# Stav rozpracované etapy
+# E92 · Činnost hráče a dostupnost akcí
 
-E90 je uzavřena. Výsledky jsou v [historii etap](historie.md) a [protokolu E90](../E90.md).
+Ověřený krok 1 · Sepsat složené podmínky pro činnosti hráče. Následuje společný modul pravidel.
+
+Prošlo 499 jednotkových a 4 prohlížečových zkoušek, kontrola JavaScriptu a produkční sestavení. [Dosavadní výsledky](../E92.md)
