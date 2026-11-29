@@ -11,6 +11,8 @@ s pomocí AI. Píšeš proto kód, testy i vysvětlení tak, aby výsledek šel 
 
 ## Kde co je
 
+[Architektura hry](docs/architektura.md) popisuje start, herní smyčku, ukládání a místa pro rozšíření.
+
 - `src/world/`: svět, terén, mosty, kolize, silnice, stavba dlaždic, materiály.
 - `src/entities/`: auta, chodci, MHD, vrtulník a jejich modely.
 - `src/game/`: pravidla, kamera, ovládání, HUD, mapa, zakázky, směny, zvuk.
