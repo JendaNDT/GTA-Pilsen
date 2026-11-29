@@ -4,7 +4,7 @@ import { coveredRoads, coveredHeight } from './covered-roads.js';
 import { museumWaterPolygon } from './sady-layout.js';
 import { indexWaterCurrents } from './water-current.js';
 import { createSady } from './sady-model.js';
-import { createBorySite } from './bory.js';
+import { createBorySite, registerBory } from './bory.js';
 import { isFountainPool } from './fountain-shapes.js';
 import { createFountainSites, fountainContact, fountainRay, fountainSurface } from './fountain-site.js';
 import { createPavilionSite, registerPavilion } from './pavilion-site.js';
@@ -235,6 +235,7 @@ export class World {
         this.streetFixtures.get(bench.tile).push(bench);
       }
     }
+    registerBory(this.sites, this.bory);
     registerColumn(this, this.plagueColumn);
     registerPavilion(this.sites, this.pavilion);
     this.treeTypes = new Map(data.treeTypes?.trees);
@@ -985,10 +986,6 @@ export class World {
         if (overlapsPark(group.bounds, x, z, x, z)) h = Math.max(h, fountainSurface(group.sites, x, z, maxY));
       }
     }
-    if (this.bory && Math.abs(x - this.bory.cx) < 190 && Math.abs(z - this.bory.cz) < 190) {
-      const roof = this.bory.roofs.heightAt(x, z);
-      if (roof <= maxY) h = Math.max(h, roof);
-    }
     for (let k = this.bCellStart[c], ke = this.bCellStart[c + 1]; k < ke; k++) {
       const i = this.bCellItems[k];
       const replacement = this.sites?.buildings.get(i);
@@ -1000,7 +997,6 @@ export class World {
         h = Math.max(h, fountainSurface(this.heritage.breweryGate.surfaces, x, z, maxY));
         continue;
       }
-      if (i === this.bory?.drum) continue;
       if (x < this.bMinX[i] || x > this.bMaxX[i] || z < this.bMinZ[i] || z > this.bMaxZ[i]) continue;
       if (Number.isFinite(imported) && this.heritage.replaced.has(i)) continue;
       const top = this.bTop[i];

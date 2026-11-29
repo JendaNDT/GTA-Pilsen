@@ -323,3 +323,18 @@ export function buildBory(world, owner, detailed) {
   owner.group.add(mesh);
   owner.disposables.push(geo, material, map);
 }
+
+export function registerBory(registry, site) {
+  if (!site) return;
+  const { cx, cz } = site;
+  registry.register({
+    id: 'bory',
+    bounds: { min: { x: cx - 190, z: cz - 190 }, max: { x: cx + 190, z: cz + 190 } },
+    tiles: [site.tile],
+    surface(x, z, maxY) {
+      const roof = site.roofs.heightAt(x, z);
+      return roof <= maxY ? roof : -Infinity;
+    },
+    building: { id: site.drum, surface: () => -Infinity },
+  });
+}

@@ -13,3 +13,5 @@ Krok 3 prošel s prázdným rejstříkem. Všech 491 jednotkových testů, sesta
 Krok 4 převedl Lochotínský pavilonek na společné rozhraní. Prošlo 491 jednotkových a 52 prohlížečových testů, sestavení a ESLint. Všech šest vzorů míst souhlasí.
 
 Krok 5a převedl morový sloup na společné rozhraní. Prošlo 491 jednotkových a 4 prohlížečových testů, sestavení a ESLint. Všech šest vzorů míst souhlasí.
+
+Krok 5b převedl střechy na Borech na společné rozhraní. Prošlo 491 jednotkových a 4 prohlížečových testů, sestavení a ESLint. Všech šest vzorů míst souhlasí.
