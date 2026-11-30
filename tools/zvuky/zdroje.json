@@ -2174,27 +2174,72 @@
     {
       "id": 584168,
       "ucel": "rozhrani-odmena",
-      "popis": "stará pokladna, otevření se zvonkem"
+      "popis": "stará pokladna, otevření se zvonkem",
+      "nazev": "old cash register open and close with a bing",
+      "autor": "clubmydia+",
+      "odkaz": "https://freesound.org/people/clubmydia+/sounds/584168/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 15.54,
+      "nahled": "https://cdn.freesound.org/previews/584/584168_11720717-hq.mp3"
     },
     {
       "id": 184438,
       "ucel": "rozhrani-odmena",
-      "popis": "pokladna, složený zvuk"
+      "popis": "pokladna, složený zvuk",
+      "nazev": "Cash Register Fake.wav",
+      "autor": "CapsLok",
+      "odkaz": "https://freesound.org/people/CapsLok/sounds/184438/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 2.2,
+      "nahled": "https://cdn.freesound.org/previews/184/184438_850742-hq.mp3"
     },
     {
       "id": 878612,
       "ucel": "rozhrani-odmena",
-      "popis": "sebrání mince"
+      "popis": "sebrání mince",
+      "nazev": "Coin Collect",
+      "autor": "Qvantor",
+      "odkaz": "https://freesound.org/people/Qvantor/sounds/878612/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 0.7,
+      "nahled": "https://cdn.freesound.org/previews/878/878612_19512113-hq.mp3"
     },
     {
       "id": 878601,
       "ucel": "rozhrani-odmena",
-      "popis": "úspěch, dva tóny"
+      "popis": "úspěch, dva tóny",
+      "nazev": "Success Chime",
+      "autor": "Qvantor",
+      "odkaz": "https://freesound.org/people/Qvantor/sounds/878601/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 1.47,
+      "nahled": "https://cdn.freesound.org/previews/878/878601_19512113-hq.mp3"
     },
     {
       "id": 392183,
       "ucel": "rozhrani-neuspech",
-      "popis": "negativní odpověď"
+      "popis": "negativní odpověď",
+      "nazev": "NEGATIVE.wav",
+      "autor": "DExUS5",
+      "odkaz": "https://freesound.org/people/DExUS5/sounds/392183/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 192000,
+      "delka": 1.08,
+      "nahled": "https://cdn.freesound.org/previews/392/392183_1394679-hq.mp3"
     },
     {
       "id": 245661,
