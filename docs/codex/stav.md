@@ -1,4 +1,13 @@
 # Stav etap
 
-E97 je uzavřená. Výsledky jsou v [protokolu E97](../E97.md), další zvukové etapy v
-[plánu skutečných zvuků](../plan-zvuky.md). Uzavřené etapy jsou v [historii](historie.md).
+## E98 · Tramvaje, trolejbusy a autobusy z nahrávek
+
+Zadání: [E98](E98.md). Plán: [skutečné zvuky](../plan-zvuky.md). Větev `ccr-e469532a-isx89y`
+založená znovu od `main` po sloučení E97 (`19aabbd`). E97 je v `main`, na GitHub Pages
+zatím ne (autor zveřejnění nepotvrdil, veřejná hra je na E96).
+
+- Hotovo: zadání.
+- Zbývá: kroky 1–6.
+- Poslední testy: zatím žádné.
+
+Uzavřené etapy jsou v [historii](historie.md).
