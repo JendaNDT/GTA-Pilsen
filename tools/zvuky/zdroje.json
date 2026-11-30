@@ -1614,7 +1614,16 @@
     {
       "id": 837920,
       "ucel": "mhd-dvere-autobus",
-      "popis": "zavírání dveří autobusu"
+      "popis": "zavírání dveří autobusu",
+      "nazev": "Bus door closing 19",
+      "autor": "drrumi",
+      "odkaz": "https://freesound.org/people/drrumi/sounds/837920/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 5.55,
+      "nahled": "https://cdn.freesound.org/previews/837/837920_18224597-hq.mp3"
     },
     {
       "id": 379375,
