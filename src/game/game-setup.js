@@ -249,6 +249,7 @@ export function loadGame(game, start) {
     game.weather.mode = s.weatherMode === 'clear' ? 'clear' : 'variable';
     game.orthophotoEnabled = s.orthophotoEnabled !== false;
     game.audio.setMuted(s.soundEnabled === false);
+    game.audio.setRecorded(s.recordedSounds !== false);
     const w = game.world;
     if (
       Number.isFinite(s.x) &&

@@ -1,5 +1,7 @@
-import { IS_MOBILE, DRIVABLE_MAX } from '../config.js';
+import { IS_MOBILE, DRIVABLE_MAX, RC } from '../config.js';
 import { forgeXZ } from '../world/mill.js';
+import { onSquarePaving } from '../world/start-area.js';
+import { CarSamples, carProfile, SampleCarVoice } from './car-sound.js';
 import { soundField, soundListener, WaterSound } from './sound-field.js';
 import { effectRange, LoopVoice, noise, soundBuffers, soundChannel, tone } from './sound-design.js';
 
@@ -82,6 +84,10 @@ export class GameAudio {
     this.pendingSpeech = new Map();
     this.timer = 0;
     this.roadPosition = {};
+    // Nahrávky aut lze v nastavení vypnout. Do jejich načtení hrají původní zvuky.
+    this.recorded = true;
+    this.surfaceKind = 'asfalt';
+    this.lastCar = null;
   }
 
   start() {
@@ -97,6 +103,8 @@ export class GameAudio {
     this.master.connect(compressor).connect(ctx.destination);
     this.buffers = soundBuffers(ctx);
     this.announcements = new Announcements(ctx);
+    this.carSamples = new CarSamples(ctx);
+    if (this.recorded) this.carSamples.load();
     const [ax, az] = forgeXZ(5.8, -17),
       [bx, bz] = forgeXZ(5.8, 18);
     const { world } = this.game;
@@ -113,6 +121,22 @@ export class GameAudio {
     this.muted = muted;
     if (this.ctx) this.master.gain.setTargetAtTime(muted ? 0 : 0.64, this.ctx.currentTime, 0.025);
     if (muted) this.resetWorld();
+  }
+
+  setRecorded(recorded) {
+    this.recorded = recorded;
+    if (recorded) this.carSamples?.load();
+    // Hlasy aut vzniknou při další aktualizaci znovu, už s novou volbou.
+    for (const [source, voice] of this.loops) {
+      if (voice.car) {
+        voice.dispose();
+        this.loops.delete(source);
+      }
+    }
+  }
+
+  get samplesReady() {
+    return this.recorded && Boolean(this.carSamples?.data);
   }
 
   setMapPaused(paused) {
@@ -162,9 +186,27 @@ export class GameAudio {
   roadSurface(car) {
     const world = this.game.world;
     const road = world.nearestRoad(car.x, car.z, 9, DRIVABLE_MAX + 3, 0, this.roadPosition, car.y);
-    return road && road.dist <= world.r.w[road.road] * 0.5 + 0.8 && world.r.cls[road.road] <= DRIVABLE_MAX
-      ? 'road'
-      : 'loose';
+    const onRoad = road && road.dist <= world.r.w[road.road] * 0.5 + 0.8 && world.r.cls[road.road] <= DRIVABLE_MAX;
+    // Povrch pro nahrávky kol. Původní zvuky dál rozlišují jen silnici a volný terén.
+    if (onSquarePaving(car.x, car.z)) this.surfaceKind = 'dlazba';
+    else if (onRoad) this.surfaceKind = world.r.cls[road.road] >= RC.TRACK ? 'sterk' : 'asfalt';
+    else this.surfaceKind = world.isSoft(car.x, car.z) ? 'trava' : 'sterk';
+    return onRoad ? 'road' : 'loose';
+  }
+
+  // Start a vypnutí motoru při nastoupení a vystoupení hráče.
+  engineEvents(g) {
+    if (g.car === this.lastCar) return;
+    const leaving = this.lastCar;
+    this.lastCar = g.car;
+    if (!this.samplesReady) return;
+    if (leaving && !leaving.dead && leaving.health > 0) this.engineClip(leaving, 'vypnuti');
+    if (g.car && g.car.health > 0) this.engineClip(g.car, 'start');
+  }
+
+  engineClip(car, event) {
+    const clip = this.carSamples.clip(`${carProfile(car.type?.id)}-${event}`) ?? this.carSamples.clip(`bezny-${event}`);
+    if (clip) this.effect('engine', car, 1, clip);
   }
 
   update(dt) {
@@ -201,6 +243,7 @@ export class GameAudio {
         this.rainVoice = null;
       }
     }
+    this.engineEvents(g);
     const candidates = [];
     const add = (source, kind, range, state, priority = 0) => {
       const distance = Math.hypot(source.x - listener.x, source.y - listener.y, source.z - listener.z);
@@ -220,11 +263,19 @@ export class GameAudio {
       const engine = car.health > 0 && (car.mode === 'ai' || car.mode === 'police' || car === g.car);
       const siren = car.mode === 'police' && Boolean(g.wanted) && car.health > 0;
       if (!car.dead && (engine || (car.mode === 'loose' && speed > 0.45) || siren)) {
+        const own = car === g.car;
+        const braking = own && car.brakeLights && speed > 8 ? Math.min(0.6, (speed - 8) / 14) : 0;
         add(
           car,
           'car',
           siren ? 192 : 105,
-          { ...vehicleState(car, speed, engine, siren), rpm: car.rpm, skid: car === g.car ? car.skid : 0 },
+          {
+            ...vehicleState(car, speed, engine, siren),
+            rpm: car.rpm,
+            gear: car.gear,
+            skid: own ? car.skid : 0,
+            braking,
+          },
           siren ? 0.48 : 0,
         );
       }
@@ -245,11 +296,29 @@ export class GameAudio {
       const field = soundField(g.world, listener, source, range);
       if (!field || field.gain < 0.008) continue;
       let voice = this.loops.get(source);
+      const recorded = kind === 'car' && this.samplesReady;
+      const own = source === g.car;
+      if (voice?.car && (voice.recorded !== recorded || (recorded && voice.own !== own))) {
+        voice.dispose();
+        this.loops.delete(source);
+        voice = null;
+      }
       if (!voice) {
-        voice = new LoopVoice(this.ctx, this.master, this.buffers, kind);
+        voice = recorded
+          ? new SampleCarVoice(this.ctx, this.master, this.carSamples, {
+              typeId: source.type?.id,
+              own,
+              maxRpm: source.type?.id === 'sport' ? 7200 : 6200,
+            })
+          : new LoopVoice(this.ctx, this.master, this.buffers, kind);
+        voice.car = kind === 'car';
+        voice.recorded = recorded;
         this.loops.set(source, voice);
       }
-      if (kind === 'car' || kind === 'bus' || kind === 'trolleybus') state.road = this.roadSurface(source);
+      if (kind === 'car' || kind === 'bus' || kind === 'trolleybus') {
+        state.road = this.roadSurface(source);
+        state.surface = this.surfaceKind;
+      }
       voice.speed = state.speed;
       voice.update(state, field, this.ctx);
       active.add(source);

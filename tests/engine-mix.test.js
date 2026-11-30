@@ -61,3 +61,15 @@ test('hlasitost motoru roste s plynem a otáčkami a drží se v mezích', () =>
   assert.ok(engineLevel(9000, 2, 6200) <= 1);
   assert.ok(engineLevel(NaN, NaN, 6200) >= 0.5);
 });
+
+test('odhad otáček aut bez převodovky: volnoběh, růst ve stupni a pokles po přeřazení', async () => {
+  const { estimateRpm } = await import('../src/game/engine-mix.js');
+  assert.equal(estimateRpm(0), 900);
+  assert.equal(estimateRpm(NaN), 900);
+  assert.ok(estimateRpm(3) < estimateRpm(6));
+  assert.ok(estimateRpm(6.6) < estimateRpm(6.4));
+  for (let v = 0; v <= 60; v += 0.5) {
+    const rpm = estimateRpm(v);
+    assert.ok(rpm >= 900 && rpm <= 4200, `${v}: ${rpm}`);
+  }
+});

@@ -66,3 +66,19 @@ export function engineLevel(rpm, load, maxRpm) {
   const throttle = clamp(Number.isFinite(load) ? load : 0, 0, 1);
   return 0.5 + 0.25 * rate + 0.25 * throttle;
 }
+
+// Odhad otáček pro auta bez fyzikální převodovky: pět stupňů podle rychlosti v m/s.
+const SHIFT_SPEEDS = [0, 6.5, 12, 18, 25, 34];
+export function estimateRpm(speed) {
+  const v = Math.max(0, Number.isFinite(speed) ? speed : 0);
+  if (v < 0.5) return 900;
+  for (let gear = 1; gear < SHIFT_SPEEDS.length; gear++) {
+    if (v < SHIFT_SPEEDS[gear] || gear === SHIFT_SPEEDS.length - 1) {
+      const low = SHIFT_SPEEDS[gear - 1],
+        high = SHIFT_SPEEDS[gear];
+      const t = Math.min(1, (v - low) / (high - low));
+      return Math.round(gear === 1 ? 1100 + t * 2900 : 2300 + t * 1900);
+    }
+  }
+  return 4200;
+}

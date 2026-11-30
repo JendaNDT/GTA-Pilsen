@@ -12,6 +12,14 @@ const checkboxes = [
   { id: 'show-clock', property: 'clockVisible', change: (game, value) => game.setClockVisible(value) },
   { id: 'sound-enabled', read: (game) => !game.audio.muted, change: (game, value) => game.setSoundEnabled(value) },
   {
+    id: 'recorded-sounds',
+    read: (game) => game.audio.recorded,
+    change(game, value) {
+      game.audio.setRecorded(value);
+      game.save();
+    },
+  },
+  {
     id: 'orthophoto-enabled',
     read: (game) => Boolean(game.chunks.orthophoto) && game.orthophotoEnabled,
     change: (game, value) => game.setOrthophotoEnabled(value),
