@@ -42,14 +42,22 @@ function bake(geo, type, season, ix, iy) {
       d = points[i + 2],
       area = edge(a, b, d.x, d.y);
     if (area < 1e-5) continue;
-    const shade = 0.74 + 0.26 * Math.max(0, normal.getY(i) * 0.8 + normal.getX(i) * 0.35);
     const tint = leaf ? SEASON_TINT[season] : SEASON_TINT[1];
-    c.setRGB(
-      color.getX(i) * shade * tint[0],
-      color.getY(i) * shade * tint[1],
-      color.getZ(i) * shade * tint[2],
-    ).convertLinearToSRGB();
-    const rgba = [Math.round(255 * c.r), Math.round(255 * c.g), Math.round(255 * c.b), 255];
+    const r0 = color.getX(i),
+      g0 = color.getY(i),
+      b0 = color.getZ(i);
+    const r1 = color.getX(i + 1),
+      g1 = color.getY(i + 1),
+      b1 = color.getZ(i + 1);
+    const r2 = color.getX(i + 2),
+      g2 = color.getY(i + 2),
+      b2 = color.getZ(i + 2);
+    const nx0 = normal.getX(i),
+      ny0 = normal.getY(i);
+    const nx1 = normal.getX(i + 1),
+      ny1 = normal.getY(i + 1);
+    const nx2 = normal.getX(i + 2),
+      ny2 = normal.getY(i + 2);
     for (
       let row = Math.max(0, Math.floor(Math.min(a.y, b.y, d.y)));
       row < Math.min(tile, Math.ceil(Math.max(a.y, b.y, d.y)));
@@ -61,14 +69,27 @@ function bake(geo, type, season, ix, iy) {
         col++
       ) {
         const w = edge(b, d, col + 0.5, row + 0.5) / area,
-          h = edge(d, a, col + 0.5, row + 0.5) / area;
-        if (w < 0 || h < 0 || w + h > 1) continue;
-        const distance = w * a.d + h * b.d + (1 - w - h) * d.d,
+          h = edge(d, a, col + 0.5, row + 0.5) / area,
+          u = 1 - w - h;
+        if (w < 0 || h < 0 || u < 0) continue;
+        const distance = w * a.d + h * b.d + u * d.d,
           k = row * tile + col;
         if (distance < depth[k]) continue;
         depth[k] = distance;
+        const ny = w * ny0 + h * ny1 + u * ny2;
+        const nx = w * nx0 + h * nx1 + u * nx2;
+        const shade = 0.72 + 0.3 * Math.max(0, ny * 0.8 + nx * 0.35);
+        c.setRGB(
+          (w * r0 + h * r1 + u * r2) * shade * tint[0],
+          (w * g0 + h * g1 + u * g2) * shade * tint[1],
+          (w * b0 + h * b1 + u * b2) * shade * tint[2],
+        ).convertLinearToSRGB();
         const atlasRow = height - 1 - ((season * grid + iy) * tile + row);
-        pixels.set(rgba, atlasRow * (width * 4 + 1) + 1 + 4 * ((type * grid + ix) * tile + col));
+        const offset = atlasRow * (width * 4 + 1) + 1 + 4 * ((type * grid + ix) * tile + col);
+        pixels[offset] = Math.round(255 * Math.min(1, c.r));
+        pixels[offset + 1] = Math.round(255 * Math.min(1, c.g));
+        pixels[offset + 2] = Math.round(255 * Math.min(1, c.b));
+        pixels[offset + 3] = 255;
       }
     }
   }
