@@ -1530,7 +1530,16 @@
     {
       "id": 803764,
       "ucel": "mhd-autobus",
-      "popis": "autobus dojezd do volnoběhu"
+      "popis": "autobus dojezd do volnoběhu",
+      "nazev": "bus_to_idle.wav",
+      "autor": "Mihacappy",
+      "odkaz": "https://freesound.org/people/Mihacappy/sounds/803764/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 5.88,
+      "nahled": "https://cdn.freesound.org/previews/803/803764_10594370-hq.mp3"
     },
     {
       "id": 768512,
