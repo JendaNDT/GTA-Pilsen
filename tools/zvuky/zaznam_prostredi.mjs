@@ -75,6 +75,7 @@ try {
         return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, y: a.y + (b.y - a.y) * f };
       };
       const inside = tunnelAt(along.at(-1) / 2);
+      const heli = { x: 0, y: 0, z: 0, rotor: 30 };
       const car = {
         x: 0,
         y: 0,
@@ -124,8 +125,10 @@ try {
       const tick = {
         dest: (t) => (game.weather.rain = t < 3 ? 0.3 : 1),
         vrtulnik: (t) => {
+          // Stále stejný vrtulník, jen se posouvá; nový objekt by začínal zvuk od nuly.
           const angle = t * 0.5;
-          game.helis = [{ x: p.x + Math.cos(angle) * 30, y: p.y + 18, z: p.z + Math.sin(angle) * 30, rotor: 30 }];
+          Object.assign(heli, { x: p.x + Math.cos(angle) * 30, y: p.y + 18, z: p.z + Math.sin(angle) * 30 });
+          game.helis = [heli];
         },
         prujezd: (t) => {
           car.x = p.x + passAt(t);
