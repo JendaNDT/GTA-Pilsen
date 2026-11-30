@@ -6,6 +6,7 @@ import { createPostFX } from '../world/postfx.js';
 import { addCarLight, setCarAppearanceQuality } from '../entities/models.js';
 import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
 import { profilePixelRatio } from '../world/image-quality.js';
+import { setFoliageEffects } from '../world/vegetation.js';
 
 export function renderGame(game) {
   if (!allowed(game, 'render3d') && !allowed(game, 'renderBowling')) return;
@@ -118,6 +119,7 @@ export async function rebuildGraphics(game, profile) {
   }
   game.env = new Environment(game.scene, game.renderer);
   game.env.setFlare(game.flareEnabled);
+  setFoliageEffects(game.foliageFxEnabled);
   game.updateWeather();
   game.env.setHour(game.hour, game.clock.day);
   game.env.update(game.camera);

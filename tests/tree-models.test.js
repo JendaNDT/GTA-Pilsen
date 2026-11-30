@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { treeType, treeSeason, treeModel, foliageBacklight } from '../src/world/tree-models.js';
+import {
+  foliageEffectsAllowed,
+  getFoliageEffects,
+  setFoliageEffects,
+  treeInstanceTint,
+} from '../src/world/vegetation.js';
 import { readFileSync } from 'node:fs';
 
 test('olistění z OSM má přednost a chybějící druh odpovídá ploše', () => {
@@ -112,4 +118,17 @@ test('prosvítání listoví funguje jen ve dne proti slunci a roste k okraji ko
   const inner = foliageBacklight(0.9, 0.25, 0, 0.3);
   const outer = foliageBacklight(0.9, 0.25, 0, 0.9);
   assert.ok(inner > 0 && outer > inner * 2.5, 'vnější okraj koruny prosvítá výrazněji než střed');
+});
+
+test('přepínač efektů listoví a odstíny jednotlivých stromů fungují spolehlivě', () => {
+  assert.equal(foliageEffectsAllowed(new URLSearchParams('')), true);
+  assert.equal(foliageEffectsAllowed(new URLSearchParams('stromy=puvodni')), false);
+  setFoliageEffects(false);
+  assert.equal(getFoliageEffects(), false);
+  setFoliageEffects(true);
+  assert.equal(getFoliageEffects(), true);
+  const a = treeInstanceTint(0.12);
+  const b = treeInstanceTint(0.79);
+  for (const c of [...a, ...b]) assert.ok(c > 0.5 && c < 1.5, 'odstín zůstává v přirozených mezích');
+  assert.notDeepEqual(a, b, 'různé stromy mají jemně odlišný odstín');
 });
