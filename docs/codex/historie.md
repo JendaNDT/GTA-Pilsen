@@ -1,3 +1,7 @@
+# E98 · Tramvaje, trolejbusy a autobusy z nahrávek
+
+Tramvaje, trolejbusy a autobusy hrají nahrávky z Freesound.org (CC0 a CC BY): stání a jízdu podle rychlosti, dveře, zvonek tramvaje, klakson a syčení vzduchu. Tatra T3 a nízkopodlažní ForCity znějí za jízdy každá jinak, stojící tramvaj a trolejbus jsou slyšet v zastávce. Nástroj na balíky umí hlasitost v dB a vyrovnání průjezdu. Autor 30. 11. 2026 po doplnění ForCity schválil poslechem ve zkušebně. [Protokol E98](../E98.md)
+
 # E97 · Nárazy, rozbíjení, klakson a siréna z nahrávek
 
 Nárazy podle síly, kov, sklo a kámen, srážka a pád postavy, šplouchnutí, klakson, dveře auta a policejní siréna hrají nahrávky CC0 z Freesound.org s několika variantami. Opravena chyba hledání značky MP3, která by efekty zpozdila o 0,38 s. Autor 30. 11. 2026 schválil poslechem ve zkušebně. [Protokol E97](../E97.md)

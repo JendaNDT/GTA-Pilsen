@@ -20,6 +20,8 @@ export const effectRange = {
   splash: 66,
   speech: 41,
   engine: 60,
+  'horn-mhd': 150,
+  hiss: 60,
 };
 
 export function soundChannel(ctx, target) {
@@ -246,6 +248,9 @@ export const ONE_SHOTS = {
 };
 // Srážka s postavou a pád zněly dřív jako náraz auta. Původní zvuk zůstává stejný.
 ONE_SHOTS.body = ONE_SHOTS.crash;
+ONE_SHOTS['horn-mhd'] = ONE_SHOTS.horn;
+// Syčení vzduchu přehrává hra jen s balíkem MHD. Tohle je záloha pro balík bez syčení.
+ONE_SHOTS.hiss = (beep, air) => [air(0.6, 2600, 0.12, 0, 'bandpass')];
 ONE_SHOTS.fall = ONE_SHOTS.crash;
 
 export function synthEffect(ctx, out, buffers, kind, strength, t) {

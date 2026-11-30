@@ -2,7 +2,8 @@ import { IS_MOBILE, DRIVABLE_MAX, RC } from '../config.js';
 import { forgeXZ } from '../world/mill.js';
 import { onSquarePaving } from '../world/start-area.js';
 import { CarSamples, carProfile, SampleCarVoice } from './car-sound.js';
-import { pickEffect, RECORDED_KINDS } from './effect-sound.js';
+import { pickEffect, RECORDED_KINDS, TRANSIT_KINDS } from './effect-sound.js';
+import { SampleTransitVoice, transitModel } from './transit-sound.js';
 import { soundField, soundListener, WaterSound } from './sound-field.js';
 import { effectRange, LoopVoice, soundBuffers, soundChannel, synthEffect, tone } from './sound-design.js';
 
@@ -85,10 +86,12 @@ export class GameAudio {
     this.announcements = new Announcements(ctx);
     this.carSamples = new CarSamples(ctx);
     this.effectSamples = new CarSamples(ctx, undefined, 'efekty');
+    this.transitSamples = new CarSamples(ctx, undefined, 'mhd');
     this.effectCount = 0;
     if (this.recorded) {
       this.carSamples.load();
       this.effectSamples.load();
+      this.transitSamples.load();
     }
     const [ax, az] = forgeXZ(5.8, -17),
       [bx, bz] = forgeXZ(5.8, 18);
@@ -113,10 +116,11 @@ export class GameAudio {
     if (recorded) {
       this.carSamples?.load();
       this.effectSamples?.load();
+      this.transitSamples?.load();
     }
     // Hlasy aut vzniknou při další aktualizaci znovu, už s novou volbou.
     for (const [source, voice] of this.loops) {
-      if (voice.car) {
+      if (voice.recordable) {
         voice.dispose();
         this.loops.delete(source);
       }
@@ -131,12 +135,18 @@ export class GameAudio {
     return this.recorded && Boolean(this.effectSamples?.data);
   }
 
+  get transitReady() {
+    return this.recorded && Boolean(this.transitSamples?.data);
+  }
+
   // Nahraný jednorázový zvuk, nebo null, když balík efektů chybí nebo je vypnutý.
-  recordedEffect(kind, strength) {
-    if (!this.effectsReady || !RECORDED_KINDS.has(kind)) return null;
-    const pick = pickEffect(this.effectSamples.data.index, kind, strength, this.effectCount++);
+  recordedEffect(kind, strength, source) {
+    const transit = TRANSIT_KINDS.has(kind);
+    if (!(transit ? this.transitReady : this.effectsReady) || !RECORDED_KINDS.has(kind)) return null;
+    const samples = transit ? this.transitSamples : this.effectSamples;
+    const pick = pickEffect(samples.data.index, kind, strength, this.effectCount++, source?.route?.type);
     if (!pick) return null;
-    const { buffer, offset } = this.effectSamples.data;
+    const { buffer, offset } = samples.data;
     return {
       buffer,
       offset: pick.zacatek + offset,
@@ -290,7 +300,8 @@ export class GameAudio {
     }
     for (const v of g.transit.vehicles)
       if (v.visible) {
-        const engine = v.route.type === 'bus' || v.v > 0.15;
+        // Z nahrávek je slyšet i stojící tramvaj a trolejbus (ventilace, kompresor).
+        const engine = v.route.type === 'bus' || v.v > 0.15 || this.transitReady;
         if (engine) add(v, v.route.type, 120, vehicleState(v, v.v, engine, false), 0.1);
       }
     for (const h of g.helis) if (h.rotor > 0.4) add(h, 'rotor', 260, { power: h.rotor / 30 }, 0.34);
@@ -304,23 +315,27 @@ export class GameAudio {
       const field = soundField(g.world, listener, source, range);
       if (!field || field.gain < 0.008) continue;
       let voice = this.loops.get(source);
-      const recorded = kind === 'car' && this.samplesReady;
+      const transit = kind === 'tram' || kind === 'trolleybus' || kind === 'bus';
+      const recorded = kind === 'car' ? this.samplesReady : transit && this.transitReady;
       const own = source === g.car;
-      if (voice?.car && (voice.recorded !== recorded || (recorded && voice.own !== own))) {
+      if (voice?.recordable && (voice.recorded !== recorded || (recorded && voice.own !== own))) {
         voice.dispose();
         this.loops.delete(source);
         voice = null;
       }
       if (!voice) {
-        voice = recorded
-          ? new SampleCarVoice(this.ctx, this.master, this.carSamples, {
-              typeId: source.type?.id,
-              own,
-              maxRpm: source.type?.id === 'sport' ? 7200 : 6200,
-              sirenData: this.effectsReady ? this.effectSamples.data : null,
-            })
-          : new LoopVoice(this.ctx, this.master, this.buffers, kind);
-        voice.car = kind === 'car';
+        voice = !recorded
+          ? new LoopVoice(this.ctx, this.master, this.buffers, kind)
+          : transit
+            ? new SampleTransitVoice(this.ctx, this.master, this.transitSamples, kind, transitModel(source))
+            : new SampleCarVoice(this.ctx, this.master, this.carSamples, {
+                typeId: source.type?.id,
+                own,
+                maxRpm: source.type?.id === 'sport' ? 7200 : 6200,
+                sirenData: this.effectsReady ? this.effectSamples.data : null,
+              });
+        voice.recordable = kind === 'car' || transit;
+        voice.own = own;
         voice.recorded = recorded;
         this.loops.set(source, voice);
       }
@@ -355,7 +370,8 @@ export class GameAudio {
     const field = soundField(game.world, soundListener(game), source, effectRange[kind]);
     if (!field || field.gain < 0.008) return;
     const priority =
-      (source === game.focus ? 4 : 0) + (kind === 'speech' ? 3 : kind === 'horn' || kind === 'bell' ? 2 : 1);
+      (source === game.focus ? 4 : 0) +
+      (kind === 'speech' ? 3 : kind === 'horn' || kind === 'horn-mhd' || kind === 'bell' ? 2 : 1);
     const compare = (a, b) => a.priority - b.priority || b.distance - a.distance;
     const scored = { priority, distance: field.distance };
     const effects = [...this.effects];
@@ -369,7 +385,7 @@ export class GameAudio {
     channel.apply(field, t, false);
     let nodes,
       duration = 0;
-    clip ??= this.recordedEffect(kind, strength);
+    clip ??= this.recordedEffect(kind, strength, source);
     if (clip) {
       const speech = ctx.createBufferSource();
       speech.buffer = clip.buffer;
@@ -394,6 +410,8 @@ export class GameAudio {
 
   transitDoors(vehicle, open, stop) {
     this.effect(open ? 'open' : 'close', vehicle);
+    // Syčení vzduchu brzd při zastavení autobusu a trolejbusu má jen nahraná verze.
+    if (open && !vehicle.isTram && this.transitReady) this.effect('hiss', vehicle);
     if (!open) {
       this.pendingSpeech.delete(vehicle);
       return;
@@ -432,7 +450,8 @@ export class GameAudio {
     this.effect(material, source, Math.max(0, Math.min(1, power / 18)));
   }
   horn(source) {
-    this.effect('horn', source);
+    // Autobus a trolejbus mají vlastní klakson (balík mhd), osobní auta klakson z balíku efektů.
+    this.effect(source?.route ? 'horn-mhd' : 'horn', source);
   }
   bell(source) {
     this.effect('bell', source);

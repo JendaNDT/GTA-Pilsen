@@ -22,6 +22,8 @@ async function boot(page) {
 test('E09 – stereo tramvaje a vlastní hlášení dvou sousedních vozů', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-11-09T08:00:00Z'));
   const errors = await boot(page);
+  // Balík nahrávek MHD se načítá na pozadí; po načtení by se hlas tramvaje vyměnil uprostřed měření.
+  await page.waitForFunction(() => window.__game.audio.transitReady || !window.__game.audio.recorded);
   await page.evaluate(() => {
     const g = window.__game,
       table = g.transit.timetable;

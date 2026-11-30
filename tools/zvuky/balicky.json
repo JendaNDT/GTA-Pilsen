@@ -437,6 +437,114 @@
             0.8
           ],
           "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-tramvaj-forcity-brzdeni",
+          "zdroj": 499427,
+          "vyrez": [
+            9.75,
+            14.75
+          ],
+          "prolnuti": 0.4
+        },
+        {
+          "nazev": "kandidat-mhd-tramvaj-2",
+          "zdroj": 773531,
+          "vyrez": [
+            36.0,
+            41.0
+          ],
+          "prolnuti": 0.4
+        },
+        {
+          "nazev": "kandidat-mhd-trolejbus-skoda-uvnitr",
+          "zdroj": 474142,
+          "vyrez": [
+            126.5,
+            131.5
+          ],
+          "prolnuti": 0.4
+        },
+        {
+          "nazev": "kandidat-mhd-zvonek-berlin",
+          "zdroj": 543825,
+          "vyrez": [
+            0.0,
+            6.24
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-volnobeh-2",
+          "zdroj": 540398,
+          "vyrez": [
+            3.25,
+            8.25
+          ],
+          "prolnuti": 0.3
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-u-topeni",
+          "zdroj": 264551,
+          "vyrez": [
+            10.0,
+            15.0
+          ],
+          "prolnuti": 0.3
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-plyn",
+          "zdroj": 803763,
+          "vyrez": [
+            0.3,
+            2.8
+          ],
+          "prolnuti": 0.25
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-rozjezd",
+          "zdroj": 875299,
+          "vyrez": [
+            0.0,
+            10.0
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-dojezd",
+          "zdroj": 803764,
+          "vyrez": [
+            0.0,
+            5.88
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-vystraha-dveri",
+          "zdroj": 379375,
+          "vyrez": [
+            0.0,
+            1.04
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-dvere-volnobeh",
+          "zdroj": 769667,
+          "vyrez": [
+            0.0,
+            5.88
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-autobus-volnobeh-3",
+          "zdroj": 768512,
+          "vyrez": [
+            1.5,
+            5.5
+          ],
+          "prolnuti": 0.3
         }
       ]
     },
@@ -981,6 +1089,272 @@
           ],
           "prolnuti": 0.06,
           "druh": "sirena"
+        }
+      ]
+    },
+    "mhd": {
+      "vrstvy": [
+        {
+          "nazev": "mhd-tramvaj-stani",
+          "zdroj": 772490,
+          "vyrez": [
+            0.2,
+            3.0
+          ],
+          "prolnuti": 0.3,
+          "druh": "stani",
+          "profil": "tram",
+          "uroven": -26
+        },
+        {
+          "nazev": "mhd-tramvaj-jizda-t3",
+          "zdroj": 499420,
+          "vyrez": [
+            27.75,
+            32.75
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "tram",
+          "vuz": "tatra",
+          "rychlost": 9
+        },
+        {
+          "nazev": "mhd-tramvaj-jizda-forcity",
+          "zdroj": 499427,
+          "vyrez": [
+            2.5,
+            7.0
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "tram",
+          "vuz": "forcity",
+          "rychlost": 8,
+          "vyrovnat": true
+        },
+        {
+          "nazev": "mhd-trolejbus-stani",
+          "zdroj": 329704,
+          "vyrez": [
+            10.75,
+            14.75
+          ],
+          "prolnuti": 0.4,
+          "druh": "stani",
+          "profil": "trolleybus",
+          "uroven": -26
+        },
+        {
+          "nazev": "mhd-trolejbus-jizda",
+          "zdroj": 528783,
+          "vyrez": [
+            49.25,
+            54.25
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "trolleybus",
+          "rychlost": 10
+        },
+        {
+          "nazev": "mhd-autobus-stani",
+          "zdroj": 803762,
+          "vyrez": [
+            1.0,
+            5.0
+          ],
+          "prolnuti": 0.3,
+          "druh": "stani",
+          "profil": "bus",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-autobus-jizda",
+          "zdroj": 773535,
+          "vyrez": [
+            14.25,
+            19.25
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "bus",
+          "rychlost": 10
+        },
+        {
+          "nazev": "mhd-otevreni-tramvaj",
+          "zdroj": 379362,
+          "vyrez": [
+            3.0,
+            7.6
+          ],
+          "smycka": false,
+          "druh": "open",
+          "profil": "tram",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-zavreni-tramvaj",
+          "zdroj": 379366,
+          "vyrez": [
+            0.3,
+            5.4
+          ],
+          "smycka": false,
+          "druh": "close",
+          "profil": "tram",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-otevreni-trolejbus",
+          "zdroj": 133050,
+          "vyrez": [
+            0.1,
+            7.0
+          ],
+          "smycka": false,
+          "druh": "open",
+          "profil": "trolleybus",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-zavreni-trolejbus",
+          "zdroj": 133050,
+          "vyrez": [
+            10.0,
+            14.19
+          ],
+          "smycka": false,
+          "druh": "close",
+          "profil": "trolleybus",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-zvonek-1",
+          "zdroj": 497559,
+          "vyrez": [
+            0.7,
+            1.94
+          ],
+          "smycka": false,
+          "druh": "bell",
+          "profil": "tram",
+          "uroven": -25
+        },
+        {
+          "nazev": "mhd-zvonek-2",
+          "zdroj": 497557,
+          "vyrez": [
+            0.2,
+            1.32
+          ],
+          "smycka": false,
+          "druh": "bell",
+          "profil": "tram",
+          "uroven": -25
+        },
+        {
+          "nazev": "mhd-zvonek-3",
+          "zdroj": 497561,
+          "vyrez": [
+            0.2,
+            2.2
+          ],
+          "smycka": false,
+          "druh": "bell",
+          "profil": "tram",
+          "uroven": -25
+        },
+        {
+          "nazev": "mhd-otevreni-autobus",
+          "zdroj": 451696,
+          "vyrez": [
+            0.1,
+            1.95
+          ],
+          "smycka": false,
+          "druh": "open",
+          "profil": "bus",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-zavreni-autobus-1",
+          "zdroj": 451696,
+          "vyrez": [
+            2.0,
+            3.41
+          ],
+          "smycka": false,
+          "druh": "close",
+          "profil": "bus",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-zavreni-autobus-2",
+          "zdroj": 837920,
+          "vyrez": [
+            2.8,
+            5.55
+          ],
+          "smycka": false,
+          "druh": "close",
+          "profil": "bus",
+          "uroven": -27
+        },
+        {
+          "nazev": "mhd-syceni-1",
+          "zdroj": 87316,
+          "vyrez": [
+            0.8,
+            3.1
+          ],
+          "smycka": false,
+          "druh": "hiss",
+          "uroven": -30
+        },
+        {
+          "nazev": "mhd-klakson-1",
+          "zdroj": 451697,
+          "vyrez": [
+            0.05,
+            1.0
+          ],
+          "smycka": false,
+          "druh": "horn-mhd",
+          "uroven": -20
+        },
+        {
+          "nazev": "mhd-klakson-2",
+          "zdroj": 451697,
+          "vyrez": [
+            1.25,
+            2.6
+          ],
+          "smycka": false,
+          "druh": "horn-mhd",
+          "uroven": -20
+        },
+        {
+          "nazev": "mhd-klakson-3",
+          "zdroj": 635681,
+          "vyrez": [
+            1.8,
+            3.1
+          ],
+          "smycka": false,
+          "druh": "horn-mhd",
+          "uroven": -20
+        },
+        {
+          "nazev": "mhd-klakson-4",
+          "zdroj": 403980,
+          "vyrez": [
+            0.15,
+            1.45
+          ],
+          "smycka": false,
+          "druh": "horn-mhd",
+          "uroven": -20
         }
       ]
     }

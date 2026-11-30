@@ -105,6 +105,34 @@
       <div class="row"><button id="siren" type="button" aria-pressed="false">Siréna policie</button></div>
     </section>
 
+    <section id="transit" hidden>
+      <h2>Tramvaje, trolejbusy a autobusy</h2>
+      <div class="row">
+        <button type="button" data-transit-mode="old">Původní MHD</button>
+        <button type="button" data-transit-mode="new">MHD z nahrávek</button>
+        <button type="button" data-transit-mode="off" aria-pressed="true">Ticho</button>
+      </div>
+      <label>Vůz
+        <select id="transit-type">
+          <option value="tram:tatra">Tramvaj Tatra T3</option>
+          <option value="tram:forcity">Tramvaj ForCity (nízkopodlažní)</option>
+          <option value="trolleybus">Trolejbus</option>
+          <option value="bus">Autobus</option>
+        </select>
+      </label>
+      <label>Rychlost <span class="value" id="transit-speed-value"></span></label>
+      <input id="transit-speed" type="range" min="0" max="18" step="0.5" value="0" />
+      <label>Rozjezd <span class="value" id="transit-push-value"></span></label>
+      <input id="transit-push" type="range" min="0" max="1" step="0.05" value="0" />
+      <div class="row">
+        <button type="button" data-transit-effect="open">Otevřít dveře</button>
+        <button type="button" data-transit-effect="close">Zavřít dveře</button>
+        <button type="button" data-transit-effect="bell">Zvonek tramvaje</button>
+        <button type="button" data-transit-effect="horn-mhd">Klakson autobusu</button>
+        <button type="button" data-transit-effect="hiss">Syčení brzd</button>
+      </div>
+    </section>
+
     <section id="candidates" hidden>
       <h2>Nahrávky a výběr</h2>
       <p>Každou nahrávku si můžeš pustit samotnou. Označ „ponechat“ nebo „vyřadit“.</p>

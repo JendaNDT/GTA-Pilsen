@@ -44,7 +44,7 @@ z tónů a šumu (`src/game/sound-design.js`, `src/game/audio.js`):
 | --- | --- | --- |
 | [E96](codex/E96.md) | zvuková zkušebna, nástroj pro Freesound, motor, pneumatiky a vítr při jízdě autem | – |
 | [E97](codex/E97.md) | nárazy a rozbíjení (plech, sklo, kámen, sloupy, zábradlí), klakson, siréna, šplouchnutí, dveře auta | E96 |
-| E98 | MHD: tramvaj, trolejbus a autobus, rozjezd, dveře, zvonek, kompresor | E96 |
+| [E98](codex/E98.md) | MHD: tramvaj, trolejbus a autobus, rozjezd, dveře, zvonek, kompresor | E97 |
 | E99 | prostředí: město ve dne a v noci, déšť, řeka a jez, vrtulník, kovárna, ozvěna v tunelu, změna tónu projíždějícího auta | E96 |
 | E100 | zvuky nabídek a odměn, závěrečné vyvážení hlasitostí, nastavení hlasitosti po skupinách | E97–E99 |
 

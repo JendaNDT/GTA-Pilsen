@@ -2,7 +2,20 @@
 // Úseky v balíku `efekty` mají `druh` (crash, metal, glass, stone, body, fall, splash, horn,
 // door) a u nárazů také `sila` (slaby, stredni, silny).
 
-export const RECORDED_KINDS = new Set(['crash', 'metal', 'glass', 'stone', 'body', 'fall', 'splash', 'horn', 'door']);
+// Zvuky MHD jsou v balíku `mhd`, ostatní v balíku `efekty`.
+export const TRANSIT_KINDS = new Set(['open', 'close', 'bell', 'horn-mhd', 'hiss']);
+export const RECORDED_KINDS = new Set([
+  'crash',
+  'metal',
+  'glass',
+  'stone',
+  'body',
+  'fall',
+  'splash',
+  'horn',
+  'door',
+  ...TRANSIT_KINDS,
+]);
 const TIERS = ['slaby', 'stredni', 'silny'];
 
 // Síla 0–1 (power / 18 v GameAudio.crash) na stupeň nahrávky.
@@ -12,10 +25,16 @@ export function strengthTier(strength) {
 }
 
 // Seznam úseků daného druhu a stupně. Chybí-li stupeň, vezme nejbližší dostupný.
-export function effectVariants(index, kind, strength) {
-  const all = Object.entries(index?.jednorazove ?? {})
+// profile: typ vozu MHD (tram, trolleybus, bus). Úseky jiného profilu se vynechají,
+// úseky bez profilu platí pro všechny. Když pro profil nic není, vezmou se všechny.
+export function effectVariants(index, kind, strength, profile) {
+  let all = Object.entries(index?.jednorazove ?? {})
     .filter(([, entry]) => entry.druh === kind)
     .map(([name, entry]) => ({ name, ...entry }));
+  if (profile) {
+    const own = all.filter((entry) => !entry.profil || entry.profil === profile);
+    if (own.length) all = own;
+  }
   if (!all.some((entry) => entry.sila)) return all;
   const wanted = TIERS.indexOf(strengthTier(strength));
   for (let step = 0; step < TIERS.length; step++)
@@ -28,8 +47,8 @@ export function effectVariants(index, kind, strength) {
 
 // Varianta se střídá podle pořadí přehrání (bez náhody prohlížeče kvůli opakovatelné simulaci).
 // Výška tónu se mění o ±4 %, hlasitost u nárazů roste se sílou.
-export function pickEffect(index, kind, strength, counter) {
-  const variants = effectVariants(index, kind, strength);
+export function pickEffect(index, kind, strength, counter, profile) {
+  const variants = effectVariants(index, kind, strength, profile);
   if (!variants.length) return null;
   const n = Math.max(0, Math.floor(counter));
   const entry = variants[(n * 7 + Math.floor(n / variants.length)) % variants.length];
