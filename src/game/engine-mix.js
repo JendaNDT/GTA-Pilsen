@@ -82,3 +82,22 @@ export function estimateRpm(speed) {
   }
   return 4200;
 }
+
+// Nahrávky obvykle končí kolem 2 500–3 000 ot./min, motor ve hře točí až 6 200.
+// Otáčky hry se proto rozprostřou od nejnižší vrstvy po nejvyšší vrstvu zrychlenou
+// nejvýš `headroom` krát, aby vysoké otáčky nezněly nepřirozeně zrychleně.
+export const GAME_IDLE_RPM = 1000;
+export function soundRpm(rpm, maxRpm, layers, headroom = 1.6) {
+  if (!layers.length) return rpm;
+  let low = Infinity,
+    high = 0;
+  for (const layer of layers) {
+    low = Math.min(low, layer.rpm);
+    high = Math.max(high, layer.rpm);
+  }
+  const top = high * headroom;
+  if (top >= maxRpm) return rpm;
+  const value = Number.isFinite(rpm) ? rpm : GAME_IDLE_RPM;
+  const t = Math.min(1, Math.max(0, (value - GAME_IDLE_RPM) / (maxRpm - GAME_IDLE_RPM)));
+  return low + t * (top - low);
+}

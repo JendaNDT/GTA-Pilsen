@@ -1,6 +1,6 @@
 // Zvuk aut ze skutečných nahrávek: motor podle otáček, kola podle povrchu, smyk a vítr.
 // Nahrávky jsou v jednom balíku public/audio/auta/auta.mp3 s časovým indexem index.json.
-import { engineLevel, engineMix, estimateRpm } from './engine-mix.js';
+import { engineLevel, engineMix, estimateRpm, soundRpm } from './engine-mix.js';
 import { soundChannel } from './sound-design.js';
 
 const BASE = `${import.meta.env?.BASE_URL || '/'}audio/auta/`;
@@ -157,16 +157,18 @@ export class SampleCarVoice {
       if (this.gear !== null && gear > 0 && this.gear > 0 && gear !== this.gear) this.shiftUntil = t + 0.16;
       this.gear = gear;
     }
-    const rpm = Number.isFinite(state.rpm) ? state.rpm : estimateRpm(speed);
+    const gameRpm = Number.isFinite(state.rpm) ? state.rpm : estimateRpm(speed);
+    const rpm = soundRpm(gameRpm, this.maxRpm, this.layers);
     const load = t < this.shiftUntil ? 0 : power;
     const mix = engineMix(this.layers, rpm, load);
     // Poslední cílové hodnoty pro zkoušky. Skutečné parametry se k nim blíží plynule.
     this.mix = mix;
+    this.soundRpm = rpm;
     mix.forEach((entry, i) => {
       target(this.engine[i].gain.gain, entry.gain);
       target(this.engine[i].source.playbackRate, entry.rate, 0.04);
     });
-    target(this.engineBus.gain, engine ? 0.5 * engineLevel(rpm, load, this.maxRpm) : 0, engine ? 0.06 : 0.25);
+    target(this.engineBus.gain, engine ? 0.5 * engineLevel(gameRpm, load, this.maxRpm) : 0, engine ? 0.06 : 0.25);
     if (this.own) {
       const tires = tireMix(speed, surface, skid, braking);
       this.tireLevels = tires;

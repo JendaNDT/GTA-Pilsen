@@ -73,3 +73,20 @@ test('odhad otáček aut bez převodovky: volnoběh, růst ve stupni a pokles po
     assert.ok(rpm >= 900 && rpm <= 4200, `${v}: ${rpm}`);
   }
 });
+
+test('otáčky hry se rozprostřou na rozsah nahrávek s mírným zrychlením nahoře', async () => {
+  const { soundRpm } = await import('../src/game/engine-mix.js');
+  const layers = [{ rpm: 840 }, { rpm: 1470 }, { rpm: 2020 }, { rpm: 2550 }];
+  assert.equal(soundRpm(1000, 6200, layers), 840);
+  assert.equal(soundRpm(600, 6200, layers), 840);
+  assert.ok(Math.abs(soundRpm(6200, 6200, layers) - 2550 * 1.6) < 1e-9);
+  let previous = 0;
+  for (let rpm = 1000; rpm <= 6200; rpm += 100) {
+    const value = soundRpm(rpm, 6200, layers);
+    assert.ok(value > previous);
+    previous = value;
+  }
+  // Sada nahraná až do vysokých otáček se nepřepočítává.
+  assert.equal(soundRpm(5000, 6200, [{ rpm: 900 }, { rpm: 4500 }]), 5000);
+  assert.equal(soundRpm(3000, 6200, []), 3000);
+});

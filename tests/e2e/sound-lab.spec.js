@@ -71,6 +71,7 @@ test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle po
         own: voice.own,
         layers: voice.layers.map((layer) => layer.rpm),
         tires: Object.keys(voice.tires).sort(),
+        soundRpm: voice.soundRpm,
         loudestRpm: voice.layers[loudest].rpm,
         loudestRate: voice.mix[loudest].rate,
         roll: voice.tireLevels.roll,
@@ -91,11 +92,13 @@ test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle po
   expect(idle.own).toBe(true);
   expect(idle.layers.length).toBeGreaterThan(2);
   expect(idle.tires).toEqual(expect.arrayContaining(['asfalt', 'piskani']));
-  // Ve volnoběhu hraje nejníže nahraná smyčka, ve 4 500 ot./min smyčka nejbližší těmto otáčkám.
+  // Ve volnoběhu hraje nejníže nahraná smyčka, ve 4 500 ot./min smyčka nejbližší přepočteným otáčkám.
   expect(idle.loudestRpm).toBe(Math.min(...idle.layers));
-  const nearest = fast.layers.reduce((a, b) => (Math.abs(b - 4500) < Math.abs(a - 4500) ? b : a));
+  // Otáčky hry se přepočítají na rozsah nahrávek (soundRpm v engine-mix.js).
+  expect(fast.soundRpm).toBeGreaterThan(idle.soundRpm);
+  const nearest = fast.layers.reduce((a, b) => (Math.abs(b - fast.soundRpm) < Math.abs(a - fast.soundRpm) ? b : a));
   expect(fast.loudestRpm).toBe(nearest);
-  expect(fast.loudestRate).toBeCloseTo(Math.min(2, 4500 / nearest), 2);
+  expect(fast.loudestRate).toBeCloseTo(Math.min(2, fast.soundRpm / nearest), 2);
   expect(idle.roll.asfalt).toBe(0);
   expect(fast.roll.asfalt).toBeGreaterThan(0.3);
   expect(skid.squeal).toBeGreaterThan(0.8);

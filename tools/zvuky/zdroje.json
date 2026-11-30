@@ -32,62 +32,170 @@
     {
       "id": 401547,
       "ucel": "motor-bezny",
-      "popis": "zevnitř střední otáčky"
+      "popis": "zevnitř střední otáčky",
+      "nazev": "SFX_Car_Engine_Inside_RPMMed.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401547/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.8,
+      "nahled": "https://cdn.freesound.org/previews/401/401547_5820033-hq.mp3"
     },
     {
       "id": 401549,
       "ucel": "motor-bezny",
-      "popis": "zevnitř vysoké otáčky"
+      "popis": "zevnitř vysoké otáčky",
+      "nazev": "SFX_Car_Engine_Inside_RPMHigh.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401549/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.04,
+      "nahled": "https://cdn.freesound.org/previews/401/401549_5820033-hq.mp3"
     },
     {
       "id": 401552,
       "ucel": "motor-bezny",
-      "popis": "zvenku volnoběh"
+      "popis": "zvenku volnoběh",
+      "nazev": "SFX_Car_Engine_Outside_Idle.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401552/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 3.12,
+      "nahled": "https://cdn.freesound.org/previews/401/401552_5820033-hq.mp3"
     },
     {
       "id": 401556,
       "ucel": "motor-bezny",
-      "popis": "zvenku nízké otáčky"
+      "popis": "zvenku nízké otáčky",
+      "nazev": "SFX_Car_Engine_Outside_RPMLow.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401556/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.11,
+      "nahled": "https://cdn.freesound.org/previews/401/401556_5820033-hq.mp3"
     },
     {
       "id": 401555,
       "ucel": "motor-bezny",
-      "popis": "zvenku střední otáčky"
+      "popis": "zvenku střední otáčky",
+      "nazev": "SFX_Car_Engine_Outside_RPMMed.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401555/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.8,
+      "nahled": "https://cdn.freesound.org/previews/401/401555_5820033-hq.mp3"
     },
     {
       "id": 401551,
       "ucel": "motor-bezny",
-      "popis": "zvenku vysoké otáčky"
+      "popis": "zvenku vysoké otáčky",
+      "nazev": "SFX_Car_Engine_Outside_RPMHigh.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401551/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.04,
+      "nahled": "https://cdn.freesound.org/previews/401/401551_5820033-hq.mp3"
     },
     {
       "id": 401554,
       "ucel": "motor-bezny",
-      "popis": "zevnitř start"
+      "popis": "zevnitř start",
+      "nazev": "SFX_Car_Engine_Inside_Start.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401554/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.52,
+      "nahled": "https://cdn.freesound.org/previews/401/401554_5820033-hq.mp3"
     },
     {
       "id": 401558,
       "ucel": "motor-bezny",
-      "popis": "zvenku start"
+      "popis": "zvenku start",
+      "nazev": "SFX_Car_Engine_Outside_Start.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401558/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.52,
+      "nahled": "https://cdn.freesound.org/previews/401/401558_5820033-hq.mp3"
     },
     {
       "id": 401553,
       "ucel": "motor-bezny",
-      "popis": "zevnitř vypnutí"
+      "popis": "zevnitř vypnutí",
+      "nazev": "SFX_Car_Engine_Inside_Stop.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401553/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.01,
+      "nahled": "https://cdn.freesound.org/previews/401/401553_5820033-hq.mp3"
     },
     {
       "id": 401557,
       "ucel": "motor-bezny",
-      "popis": "zvenku vypnutí"
+      "popis": "zvenku vypnutí",
+      "nazev": "SFX_Car_Engine_Outside_Stop.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401557/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.01,
+      "nahled": "https://cdn.freesound.org/previews/401/401557_5820033-hq.mp3"
     },
     {
       "id": 845611,
       "ucel": "motor-suv",
-      "popis": "zvenku volnoběh"
+      "popis": "zvenku volnoběh",
+      "nazev": "VEHEngi-HYUNDAI KONA_Engine Static Idle Exterior 01_KVV AUDIO_FREE",
+      "autor": "KVV_Audio",
+      "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845611/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 96000,
+      "delka": 20,
+      "nahled": "https://cdn.freesound.org/previews/845/845611_12846320-hq.mp3"
     },
     {
       "id": 845607,
       "ucel": "motor-suv",
-      "popis": "zvenku 2 000 ot./min"
+      "popis": "zvenku 2 000 ot./min",
+      "nazev": "VEHEngi-HYUNDAI KONA_Engine Static 2000Rpm Exterior 01_KVV AUDIO_FREE",
+      "autor": "KVV_Audio",
+      "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845607/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 96000,
+      "delka": 15,
+      "nahled": "https://cdn.freesound.org/previews/845/845607_12846320-hq.mp3"
     },
     {
       "id": 845608,

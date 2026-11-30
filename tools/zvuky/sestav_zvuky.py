@@ -41,35 +41,24 @@ def decode(path):
     return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
 
 
-def fundamental(signal, rate=RATE, low=18.0, high=320.0):
-    """Základní kmitočet (Hz) podle autokorelace. Pro motor je to kmitočet zážehů."""
+def harmonic_peak(signal, rate=RATE, low=18.0, high=320.0, harmonics=4):
+    """Kmitočet, jehož násobky mají ve spektru největší součet (násobek k s vahou 1/k)."""
     x = signal - np.mean(signal)
-    n = 1 << int(np.ceil(np.log2(len(x) * 2)))
-    spectrum = np.fft.rfft(x * np.hanning(len(x)), n)
-    ac = np.fft.irfft(np.abs(spectrum) ** 2)[: len(x)]
-    if ac[0] <= 0:
-        return None
-    ac = ac / ac[0]
-    lo, hi = int(rate / high), min(len(ac) - 2, int(rate / low))
-    if hi <= lo:
-        return None
-    lag = lo + int(np.argmax(ac[lo:hi]))
-    best = ac[lag]
-    # Kratší perioda se srovnatelnou korelací je správnější (vyhnout se oktávové chybě).
-    for divisor in (4, 3, 2):
-        short = lag / divisor
-        if short >= lo:
-            i = int(round(short))
-            window = ac[max(lo, i - 2): i + 3]
-            if len(window) and window.max() > 0.85 * best:
-                lag = max(lo, i - 2) + int(np.argmax(window))
-                break
-    # Parabolické zpřesnění vrcholu.
-    if 0 < lag < len(ac) - 1:
-        a, b, c = ac[lag - 1], ac[lag], ac[lag + 1]
-        denom = a - 2 * b + c
-        lag = lag + (0.5 * (a - c) / denom if denom else 0)
-    return rate / lag
+    n = 1 << int(np.ceil(np.log2(len(x) * 4)))
+    spectrum = np.abs(np.fft.rfft(x * np.hanning(len(x)), n))
+    bins = np.arange(len(spectrum)) * rate / n
+    candidates = np.arange(low, high, 0.25)
+    score = sum(np.interp(candidates * k, bins, spectrum) / k for k in range(1, harmonics + 1))
+    return float(candidates[int(np.argmax(score))])
+
+
+def fundamental(signal, rate=RATE, window=0.6):
+    """Základní kmitočet (Hz) jako medián přes úseky. Pro motor je to kmitočet zážehů."""
+    size = int(window * rate)
+    if len(signal) <= size:
+        return harmonic_peak(signal, rate)
+    starts = range(0, len(signal) - size + 1, size // 2)
+    return float(np.median([harmonic_peak(signal[a:a + size], rate) for a in starts]))
 
 
 def rpm_from_frequency(frequency, cylinders=4):
@@ -143,7 +132,10 @@ def build_pack(config, sources_dir, rate=RATE):
             if item.get("druh") == "motor":
                 f0 = fundamental(clip, rate)
                 entry["f0"] = round(f0, 2)
-                entry["otacky"] = round(rpm_from_frequency(f0, item.get("valce", 4)))
+                measured = round(rpm_from_frequency(f0, item.get("valce", 4)))
+                # Ruční otáčky mají přednost: z názvu nahrávky nebo tam, kde tón přehluší dunění.
+                entry["otacky"] = item.get("otacky", measured)
+                entry["zmereno"] = measured
                 entry["plyn"] = item.get("plyn", "both")
             for key in ("pohled", "povrch", "druh", "profil"):
                 if key in item:

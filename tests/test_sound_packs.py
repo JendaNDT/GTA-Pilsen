@@ -26,10 +26,11 @@ class FundamentalTest(unittest.TestCase):
             estimate = packs.rpm_from_frequency(measured, 4)
             self.assertLess(abs(estimate - rpm) / rpm, 0.03, f"{rpm}: {estimate:.0f}")
 
-    def test_slaby_zaklad_nevede_k_oktavove_chybe(self):
-        t = np.arange(RATE) / RATE
-        signal = 0.2 * np.sin(2 * np.pi * 60 * t) + np.sin(2 * np.pi * 120 * t) + 0.7 * np.sin(2 * np.pi * 180 * t)
-        self.assertAlmostEqual(packs.fundamental(signal), 60, delta=1.8)
+    def test_hluboke_huceni_pod_zakladem_nezmate_mereni(self):
+        rng = np.random.default_rng(3)
+        rumble = np.convolve(rng.standard_normal(RATE * 2), np.ones(400) / 20, "same")
+        signal = engine(85) + 0.6 * rumble
+        self.assertAlmostEqual(packs.fundamental(signal), 85, delta=85 * 0.03)
 
 
 class LoopTest(unittest.TestCase):
@@ -66,6 +67,7 @@ class PackTest(unittest.TestCase):
             pcm, index = packs.build_pack({"vrstvy": [
                 {"nazev": "volnobeh", "zdroj": 1, "vyrez": [0.2, 1.8], "druh": "motor", "plyn": "both"},
                 {"nazev": "vysoke", "zdroj": 2, "vyrez": [0.2, 1.8], "druh": "motor", "plyn": "on"},
+                {"nazev": "rucne", "zdroj": 2, "vyrez": [0.2, 1.8], "druh": "motor", "otacky": 3100},
                 {"nazev": "start", "zdroj": 2, "vyrez": [0, 1], "smycka": False},
             ]}, "x")
         finally:
@@ -78,6 +80,8 @@ class PackTest(unittest.TestCase):
         self.assertAlmostEqual(high["otacky"], 3000, delta=90)
         self.assertLess(low["konec"], high["zacatek"])
         self.assertAlmostEqual(high["konec"] - high["zacatek"], 1.6, delta=0.001)
+        self.assertEqual(index["vrstvy"]["rucne"]["otacky"], 3100)
+        self.assertAlmostEqual(index["vrstvy"]["rucne"]["zmereno"], 3000, delta=90)
         self.assertIn("start", index["jednorazove"])
         self.assertLessEqual(index["jednorazove"]["start"]["konec"] * RATE, len(pcm))
 
