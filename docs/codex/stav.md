@@ -1,19 +1,4 @@
 # Stav etap
 
-## E98 · Tramvaje, trolejbusy a autobusy z nahrávek
-
-Zadání: [E98](E98.md). Plán: [skutečné zvuky](../plan-zvuky.md). Protokol: [E98](../E98.md).
-Větev `ccr-e469532a-isx89y` založená znovu od `main` po sloučení E97 (`19aabbd`). E97 je
-v `main`, na GitHub Pages zatím ne (autor zveřejnění nepotvrdil, veřejná hra je na E96).
-
-- Hotovo: kroky 1–6. Výchozí záznam, 34 kandidátů s ověřenou licencí, balík `mhd`
-  (875 kB), hlas MHD z nahrávek, zkušebna s oddílem MHD (artefakt, verze 4), záznam po,
-  README, „O hře“, protokol.
-- Zbývá: poslech a schválení autorem, potom pull request, kontroly `rychle` a `prohlizec`
-  a sloučení. Zveřejnění na Pages jen po výslovném souhlasu autora.
-- Po prvním poslechu autor chtěl i ForCity: článková tramvaj má vlastní jízdu, Tatra svou.
-- Otevřené otázky: žádné.
-- Poslední testy: `npm test` 551/551, `npm run test:python` 45 (1 přeskočená), lint,
-  format, build bez chyb. WebGL 2: `@zaklad`, zvuk a zkušebna 17/17; po ForCity zkušebna, E98 a E09 8/8.
-
-Uzavřené etapy jsou v [historii](historie.md).
+E98 je uzavřená. Výsledky jsou v [protokolu E98](../E98.md), další zvukové etapy v
+[plánu skutečných zvuků](../plan-zvuky.md). Uzavřené etapy jsou v [historii](historie.md).
