@@ -1712,77 +1712,212 @@
     {
       "id": 250357,
       "ucel": "prostredi-mesto-den",
-      "popis": "rušné město s tramvajemi a vlaky 1"
+      "popis": "rušné město s tramvajemi a vlaky 1",
+      "nazev": "busy city 01",
+      "autor": "rucisko",
+      "odkaz": "https://freesound.org/people/rucisko/sounds/250357/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 44100,
+      "delka": 59.41,
+      "nahled": "https://cdn.freesound.org/previews/250/250357_2978883-hq.mp3"
     },
     {
       "id": 250356,
       "ucel": "prostredi-mesto-den",
-      "popis": "rušné město s tramvajemi a vlaky 2"
+      "popis": "rušné město s tramvajemi a vlaky 2",
+      "nazev": "busy city 02",
+      "autor": "rucisko",
+      "odkaz": "https://freesound.org/people/rucisko/sounds/250356/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 44100,
+      "delka": 61.24,
+      "nahled": "https://cdn.freesound.org/previews/250/250356_2978883-hq.mp3"
     },
     {
       "id": 475867,
       "ucel": "prostredi-mesto-den",
-      "popis": "ulice, vzdálený hluk tramvaje"
+      "popis": "ulice, vzdálený hluk tramvaje",
+      "nazev": "street distant tram noise",
+      "autor": "rionka",
+      "odkaz": "https://freesound.org/people/rionka/sounds/475867/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 32.6,
+      "nahled": "https://cdn.freesound.org/previews/475/475867_3374104-hq.mp3"
     },
     {
       "id": 399025,
       "ucel": "prostredi-mesto-den",
-      "popis": "klidná obytná ulice ve dne"
+      "popis": "klidná obytná ulice ve dne",
+      "nazev": "Residential neighborhood in Summer by day - Stereo Ambience",
+      "autor": "MiLeuthner",
+      "odkaz": "https://freesound.org/people/MiLeuthner/sounds/399025/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 120,
+      "nahled": "https://cdn.freesound.org/previews/399/399025_5105511-hq.mp3"
     },
     {
       "id": 563547,
       "ucel": "prostredi-mesto-den",
-      "popis": "evropský městský park ráno, ptáci"
+      "popis": "evropský městský park ráno, ptáci",
+      "nazev": "Ambience - European city park - morning - birds - light wind.wav",
+      "autor": "ValentinPetiteau",
+      "odkaz": "https://freesound.org/people/ValentinPetiteau/sounds/563547/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 93.6,
+      "nahled": "https://cdn.freesound.org/previews/563/563547_10443988-hq.mp3"
     },
     {
       "id": 427841,
       "ucel": "prostredi-mesto-noc",
-      "popis": "tiché město v noci"
+      "popis": "tiché město v noci",
+      "nazev": "Ambience City Quiet Night Air Tone",
+      "autor": "leonelmail",
+      "odkaz": "https://freesound.org/people/leonelmail/sounds/427841/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 139.46,
+      "nahled": "https://cdn.freesound.org/previews/427/427841_4437257-hq.mp3"
     },
     {
       "id": 567491,
       "ucel": "prostredi-mesto-noc",
-      "popis": "klidné město v noci 1"
+      "popis": "klidné město v noci 1",
+      "nazev": "calm night city 9.24PM 210317_0272.wav",
+      "autor": "klankbeeld",
+      "odkaz": "https://freesound.org/people/klankbeeld/sounds/567491/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 93.6,
+      "nahled": "https://cdn.freesound.org/previews/567/567491_1648170-hq.mp3"
     },
     {
       "id": 565902,
       "ucel": "prostredi-mesto-noc",
-      "popis": "klidné město v noci 2"
+      "popis": "klidné město v noci 2",
+      "nazev": "calm night city 9.20PM 210317_0272.wav",
+      "autor": "klankbeeld",
+      "odkaz": "https://freesound.org/people/klankbeeld/sounds/565902/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 35.5,
+      "nahled": "https://cdn.freesound.org/previews/565/565902_1648170-hq.mp3"
     },
     {
       "id": 383477,
       "ucel": "prostredi-mesto-noc",
-      "popis": "cvrčci v letní noci, vzdálení psi"
+      "popis": "cvrčci v letní noci, vzdálení psi",
+      "nazev": "Crickets, distant barks summer night.wav",
+      "autor": "Daphne_in_Wonderland",
+      "odkaz": "https://freesound.org/people/Daphne_in_Wonderland/sounds/383477/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 46.04,
+      "nahled": "https://cdn.freesound.org/previews/383/383477_667113-hq.mp3"
     },
     {
       "id": 595717,
       "ucel": "prostredi-dest",
-      "popis": "slabý déšť, smyčka"
+      "popis": "slabý déšť, smyčka",
+      "nazev": "Soft Rain Loop",
+      "autor": "_lynks",
+      "odkaz": "https://freesound.org/people/_lynks/sounds/595717/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 22.51,
+      "nahled": "https://cdn.freesound.org/previews/595/595717_2530992-hq.mp3"
     },
     {
       "id": 167034,
       "ucel": "prostredi-dest",
-      "popis": "slabý déšť"
+      "popis": "slabý déšť",
+      "nazev": "Light Rain",
+      "autor": "soundrecorder7",
+      "odkaz": "https://freesound.org/people/soundrecorder7/sounds/167034/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 26.32,
+      "nahled": "https://cdn.freesound.org/previews/167/167034_2328971-hq.mp3"
     },
     {
       "id": 238431,
       "ucel": "prostredi-dest",
-      "popis": "déšť na předměstí"
+      "popis": "déšť na předměstí",
+      "nazev": "SuburbRain_OutdoorLoop.wav",
+      "autor": "PhilllChabbb",
+      "odkaz": "https://freesound.org/people/PhilllChabbb/sounds/238431/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 50.31,
+      "nahled": "https://cdn.freesound.org/previews/238/238431_4205952-hq.mp3"
     },
     {
       "id": 241196,
       "ucel": "prostredi-dest",
-      "popis": "silný déšť dlouhý"
+      "popis": "silný déšť dlouhý",
+      "nazev": "Heavy Rain Long",
+      "autor": "presidentevil4zombie",
+      "odkaz": "https://freesound.org/people/presidentevil4zombie/sounds/241196/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 45.71,
+      "nahled": "https://cdn.freesound.org/previews/241/241196_1653321-hq.mp3"
     },
     {
       "id": 624645,
       "ucel": "prostredi-dest",
-      "popis": "silný déšť, smyčka"
+      "popis": "silný déšť, smyčka",
+      "nazev": "Heavy_Rain_Loop.wav",
+      "autor": "Rubaoliva",
+      "odkaz": "https://freesound.org/people/Rubaoliva/sounds/624645/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 15.5,
+      "nahled": "https://cdn.freesound.org/previews/624/624645_12956617-hq.mp3"
     },
     {
       "id": 56367,
       "ucel": "prostredi-dest",
-      "popis": "silný déšť na střechy"
+      "popis": "silný déšť na střechy",
+      "nazev": "Deszcz (7) - loop.wav",
+      "autor": "kwazi",
+      "odkaz": "https://freesound.org/people/kwazi/sounds/56367/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 44100,
+      "delka": 31.2,
+      "nahled": "https://cdn.freesound.org/previews/56/56367_60249-hq.mp3"
     },
     {
       "id": 677397,
