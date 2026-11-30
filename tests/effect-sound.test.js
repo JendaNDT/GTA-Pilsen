@@ -64,3 +64,20 @@ test('efekty: výška se mění nejvýš o 4 %, hlasitost nárazu roste se sílo
   assert.equal(pickEffect(INDEX, 'horn', 0.1, 0).gain, 1);
   assert.equal(pickEffect(INDEX, 'crash', 0, 0).zacatek, 1);
 });
+
+test('efekty: dveře a klakson MHD podle typu vozu, společné úseky platí pro všechny', () => {
+  const index = {
+    jednorazove: {
+      'dvere-tram': { druh: 'open', profil: 'tram', zacatek: 0, konec: 1 },
+      'dvere-bus': { druh: 'open', profil: 'bus', zacatek: 1, konec: 2 },
+      'dvere-spolecne': { druh: 'open', zacatek: 2, konec: 3 },
+    },
+  };
+  const names = (profile) => effectVariants(index, 'open', 0.5, profile).map((entry) => entry.name);
+  assert.deepEqual(names('tram'), ['dvere-tram', 'dvere-spolecne']);
+  assert.deepEqual(names('bus'), ['dvere-bus', 'dvere-spolecne']);
+  assert.equal(names(undefined).length, 3);
+  // Trolejbus bez vlastních dveří dostane aspoň společné.
+  assert.deepEqual(names('trolleybus'), ['dvere-spolecne']);
+  assert.equal(pickEffect(index, 'open', 0.5, 0, 'bus').name.startsWith('dvere-'), true);
+});
