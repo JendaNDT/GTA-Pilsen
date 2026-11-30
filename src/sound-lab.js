@@ -2,6 +2,7 @@
 import { CarSamples, SampleCarVoice } from './game/car-sound.js';
 import { pickEffect } from './game/effect-sound.js';
 import { LoopVoice, soundBuffers, synthEffect } from './game/sound-design.js';
+import { SampleTransitVoice } from './game/transit-sound.js';
 import { DRIVE_DEMO, driveDemoAt, labSummary } from './game/sound-lab-plan.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +16,9 @@ let ctx,
   samples,
   candidates,
   effects,
+  transit,
+  transitVoice = null,
+  transitMode = 'off',
   effectMode = 'new',
   effectCount = 0,
   siren = null,
@@ -77,6 +81,7 @@ function tick() {
     }
   }
   showValues();
+  tickTransit();
   const road = state.surface === 'asfalt' || state.surface === 'dlazba' ? 'road' : 'loose';
   voice?.update({ ...state, road, siren: false }, FIELD, ctx);
 }
@@ -114,7 +119,7 @@ function playLayer(name, entry, set) {
 function candidateRows() {
   // Nahrávky ve hře a náhradní kandidáti, kteří se stahují jen do zkušebny.
   const rows = [];
-  for (const set of [samples, effects, candidates]) {
+  for (const set of [samples, effects, transit, candidates]) {
     if (!set?.data) continue;
     const { index } = set.data;
     for (const [name, entry] of Object.entries(index.vrstvy)) rows.push([name, { ...entry, loop: true }, set]);
@@ -181,8 +186,10 @@ $('unlock').addEventListener('click', async () => {
     status.textContent = 'Načítám nahrávky…';
     candidates = new CarSamples(ctx, './audio/auta/', 'kandidati');
     effects = new CarSamples(ctx, './audio/auta/', 'efekty');
-    await Promise.all([samples.load(), candidates.load(), effects.load()]);
+    transit = new CarSamples(ctx, './audio/auta/', 'mhd');
+    await Promise.all([samples.load(), candidates.load(), effects.load(), transit.load()]);
     $('effects').hidden = false;
+    $('transit').hidden = false;
     status.textContent = samples.data
       ? 'Nahrávky jsou připravené.'
       : 'Nahrávky se nepodařilo načíst. Funguje jen původní zvuk.';
@@ -313,3 +320,47 @@ function toggleSiren() {
   $('siren').setAttribute('aria-pressed', String(Boolean(siren)));
 }
 $('siren').addEventListener('click', toggleSiren);
+
+// MHD: smyčky jízdy podle rychlosti a rozjezdu, jednorázové zvuky podle typu vozu.
+function makeTransitVoice() {
+  transitVoice?.dispose();
+  transitVoice = null;
+  const type = $('transit-type').value;
+  if (transitMode === 'old') transitVoice = new LoopVoice(ctx, master, buffers, type);
+  if (transitMode === 'new' && transit?.data) transitVoice = new SampleTransitVoice(ctx, master, transit, type);
+  for (const button of document.querySelectorAll('[data-transit-mode]'))
+    button.setAttribute('aria-pressed', String(button.dataset.transitMode === transitMode));
+}
+function tickTransit() {
+  const speed = Number($('transit-speed').value),
+    push = Number($('transit-push').value);
+  $('transit-speed-value').textContent = `${Math.round(speed * 3.6)} km/h`;
+  $('transit-push-value').textContent = `${Math.round(push * 100)} %`;
+  transitVoice?.update({ speed, power: push, engine: true, road: 'road', siren: false }, FIELD, ctx);
+}
+for (const button of document.querySelectorAll('[data-transit-mode]'))
+  button.addEventListener('click', () => {
+    transitMode = button.dataset.transitMode;
+    makeTransitVoice();
+  });
+$('transit-type').addEventListener('change', makeTransitVoice);
+for (const button of document.querySelectorAll('[data-transit-effect]'))
+  button.addEventListener('click', () => {
+    const kind = button.dataset.transitEffect;
+    const type = $('transit-type').value;
+    const pick =
+      transitMode !== 'old' && transit?.data ? pickEffect(transit.data.index, kind, 0.5, effectCount++, type) : null;
+    if (pick) {
+      const source = ctx.createBufferSource();
+      source.buffer = transit.data.buffer;
+      source.playbackRate.value = pick.rate;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.9;
+      source.connect(gain).connect(master);
+      source.start(0, pick.zacatek + transit.data.offset, pick.konec - pick.zacatek);
+      status.textContent = `Hraje: ${pick.name}`;
+    } else {
+      synthEffect(ctx, master, buffers, kind, 0.5, ctx.currentTime);
+      status.textContent = `Hraje: původní ${button.textContent}`;
+    }
+  });
