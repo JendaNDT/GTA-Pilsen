@@ -1670,7 +1670,16 @@
     {
       "id": 451697,
       "ucel": "mhd-klakson",
-      "popis": "klakson autobusu"
+      "popis": "klakson autobusu",
+      "nazev": "school bus truck int horn honk.flac",
+      "autor": "kyles",
+      "odkaz": "https://freesound.org/people/kyles/sounds/451697/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 6.78,
+      "nahled": "https://cdn.freesound.org/previews/451/451697_612689-hq.mp3"
     },
     {
       "id": 635681,
