@@ -188,6 +188,7 @@ export class Game {
         soundEnabled: !this.audio.muted,
         recordedSounds: this.audio.recorded,
         spatialSound: this.audio.spatial,
+        soundVolumes: { ...this.audio.volumes },
         orthophotoEnabled: this.orthophotoEnabled,
         flareEnabled: this.flareEnabled,
         motionEnabled: this.motionEnabled,

@@ -1,3 +1,7 @@
+# E100 · Zvuky rozhraní, vyvážení hlasitostí a hlasitost po skupinách
+
+Osm typických situací je změřených a vyvážených podle skutečných hlasitostí, každá do 1 dB od cíle. V nastavení je pět posuvníků hlasitosti skupin s uložením. Odměna, neúspěch a objevení místa hrají nahrávky CC0. Plán skutečných zvuků je uzavřený. Autor 30. 11. 2026 schválil poslechem ve zkušebně. [Protokol E100](../E100.md)
+
 # E99 · Prostředí, vrtulník, ozvěna a změna tónu z nahrávek
 
 Město ve dne a v noci, déšť, řeka, jez, vrtulník a hamr hrají nahrávky z Freesound.org (CC0 a CC BY). V tunelu je ozvěna se spočítanou odezvou, projíždějící vozidla při míjení mění tón (omezeno na ±12 %). Obojí lze vypnout novou volbou v nastavení. Hukot města je ztlumený tak, aby projíždějící auto vyčnívalo. Autor 30. 11. 2026 schválil poslechem ve zkušebně. [Protokol E99](../E99.md)

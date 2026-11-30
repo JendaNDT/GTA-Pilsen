@@ -396,3 +396,44 @@ test('E99 – město podle denní doby, ozvěna v tunelu a změna tónu projíž
   expect(result.rotor).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('E100 – skupiny hlasitosti, posuvník v nastavení, uložení a odměna z nahrávky', async ({ page }) => {
+  const errors = await boot(page);
+  await page.waitForFunction(() => window.__game.audio.uiReady);
+  const result = await page.evaluate(async () => {
+    const g = window.__game,
+      audio = g.audio;
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const out = { base: audio.groups.hlaseni.gain.value };
+    // Posuvník v nastavení mění hlasitost hned a po puštění hru uloží.
+    const slider = document.getElementById('volume-prostredi');
+    slider.value = '0';
+    slider.dispatchEvent(new Event('input'));
+    slider.dispatchEvent(new Event('change'));
+    await wait(300);
+    out.silent = audio.groups.prostredi.gain.value;
+    out.label = document.getElementById('volume-prostredi-value').textContent;
+    out.saved = JSON.parse(localStorage.getItem('plzen-naplno-v1')).soundVolumes;
+    audio.setVolume('prostredi', 1);
+    await wait(300);
+    out.restored = audio.groups.prostredi.gain.value;
+    // Odměna hraje nahrávku do skupiny rozhraní.
+    audio.coin();
+    out.ui = audio.lastUi;
+    audio.setRecorded(false);
+    audio.lastUi = null;
+    audio.coin();
+    out.synthUi = audio.lastUi;
+    audio.setRecorded(true);
+    return out;
+  });
+  expect(result.base).toBeCloseTo(0.355, 2);
+  expect(result.silent).toBeLessThan(0.001);
+  expect(result.label).toBe('0 %');
+  expect(result.saved.prostredi).toBe(0);
+  expect(result.saved.vozidla).toBe(1);
+  expect(result.restored).toBeCloseTo(0.8, 2);
+  expect(result.ui).toBe('rozhrani-odmena-pokladna');
+  expect(result.synthUi).toBeNull();
+  expect(errors).toEqual([]);
+});

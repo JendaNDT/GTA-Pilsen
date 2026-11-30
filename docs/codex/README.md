@@ -52,6 +52,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E97](E97.md) | nárazy, rozbíjení, klakson a siréna z nahrávek | Astra, High | Astra, Medium |
 | [E98](E98.md) | tramvaje, trolejbusy a autobusy z nahrávek | Astra, High | Astra, Medium |
 | [E99](E99.md) | prostředí, vrtulník, ozvěna a změna tónu z nahrávek | Astra, High | Astra, Medium |
+| [E100](E100.md) | zvuky rozhraní, vyvážení a hlasitost po skupinách | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`.

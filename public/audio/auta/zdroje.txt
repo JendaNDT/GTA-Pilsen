@@ -3,6 +3,9 @@ Plzeň naplno – zvuky aut z nahrávek
 Nahrávky pocházejí z Freesound.org. Hra z nich vystřihla úseky, odfiltrovala
 dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
 
+„Wrong Answer“ – -Andreas
+  https://freesound.org/people/-Andreas/sounds/648462/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „bus_door_alarm.wav“ – 13FPanska_Sychra_Petr
   https://freesound.org/people/13FPanska_Sychra_Petr/sounds/379375/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
@@ -90,11 +93,17 @@ dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
 „Helicopter blades.wav“ – C-V
   https://freesound.org/people/C-V/sounds/528542/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Cash Register Fake.wav“ – CapsLok
+  https://freesound.org/people/CapsLok/sounds/184438/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Tram idle with door signal sound“ – chiliwau
   https://freesound.org/people/chiliwau/sounds/772490/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „European Police siren 2“ – chungus43A
   https://freesound.org/people/chungus43A/sounds/819893/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„old cash register open and close with a bing“ – clubmydia+
+  https://freesound.org/people/clubmydia+/sounds/584168/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Crash.wav“ – CogFireStudios
   https://freesound.org/people/CogFireStudios/sounds/420356/
@@ -125,6 +134,9 @@ dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Body fall_01.wav“ – deleted_user_2104797
   https://freesound.org/people/deleted_user_2104797/sounds/346695/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„NEGATIVE.wav“ – DExUS5
+  https://freesound.org/people/DExUS5/sounds/392183/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Bus door closing 19“ – drrumi
   https://freesound.org/people/drrumi/sounds/837920/
@@ -222,6 +234,9 @@ dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
 „bus_engine_near_heating.WAV“ – ivolipa
   https://freesound.org/people/ivolipa/sounds/264551/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Soft UI Button Click“ – Jummit
+  https://freesound.org/people/Jummit/sounds/528561/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „inside car 50 km asphalt 190710_0056.wav“ – klankbeeld
   https://freesound.org/people/klankbeeld/sounds/566284/
   CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
@@ -263,6 +278,9 @@ dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Power hammer - Billeter Klunz 50kg - Forging red glow full cycle“ – ldezem
   https://freesound.org/people/ldezem/sounds/386362/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Soft-Notifications - Bell - Ding-Dong.mp3“ – LegitCheese
+  https://freesound.org/people/LegitCheese/sounds/571513/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Ambience City Quiet Night Air Tone“ – leonelmail
   https://freesound.org/people/leonelmail/sounds/427841/
@@ -306,6 +324,9 @@ dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
 „jump into water splash sound.wav“ – NIkhill Kumar
   https://freesound.org/people/NIkhill%20Kumar/sounds/320330/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Wrong selection“ – noirenex
+  https://freesound.org/people/noirenex/sounds/245661/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Vehicle_Car_Peugeot_308_Acceleration_Idle_Mono.wav“ – Nox_Sound
   https://freesound.org/people/Nox_Sound/sounds/522221/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
@@ -338,6 +359,21 @@ dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „UH‑60 Black Hawk Helicopter Hover Loop 1“ – qubodup
   https://freesound.org/people/qubodup/sounds/854493/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„UI Click Soft Tap“ – Qvantor
+  https://freesound.org/people/Qvantor/sounds/878237/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„UI Toast Notification“ – Qvantor
+  https://freesound.org/people/Qvantor/sounds/878254/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Success Chime“ – Qvantor
+  https://freesound.org/people/Qvantor/sounds/878601/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Success Vibraphone Triad“ – Qvantor
+  https://freesound.org/people/Qvantor/sounds/878602/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Coin Collect“ – Qvantor
+  https://freesound.org/people/Qvantor/sounds/878612/
   CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
 „Police Siren Yelp“ – Qvantor
   https://freesound.org/people/Qvantor/sounds/882916/

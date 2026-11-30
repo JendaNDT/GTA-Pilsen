@@ -1,4 +1,4 @@
 # Stav etap
 
-E99 je uzavřená. Výsledky jsou v [protokolu E99](../E99.md), další zvukové etapy v
-[plánu skutečných zvuků](../plan-zvuky.md). Uzavřené etapy jsou v [historii](historie.md).
+E100 je uzavřená a s ní celý [plán skutečných zvuků](../plan-zvuky.md). Výsledky jsou
+v [protokolu E100](../E100.md). Uzavřené etapy jsou v [historii](historie.md).

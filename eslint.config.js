@@ -49,6 +49,7 @@ export default [
       'tools/zvuky/zaznam_efektu.mjs',
       'tools/zvuky/zaznam_mhd.mjs',
       'tools/zvuky/zaznam_prostredi.mjs',
+      'tools/zvuky/zaznam_mixu.mjs',
     ],
     languageOptions: {
       globals: {

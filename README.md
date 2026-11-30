@@ -97,7 +97,9 @@ verze v Godotu zůstává ve stavu z 20. 11. 2026 a nové funkce ani obsah se do
   trolejbusy a autobusy mají vlastní nahrávky stání a jízdy, dveří, zvonku, klaksonu a syčení brzd,
   Tatra a nízkopodlažní tramvaj znějí za jízdy každá jinak. Město zní ve dne jinak než v noci,
   déšť, řeka, jez, vrtulník a hamr hrají nahrávky. V tunelu je ozvěna a projíždějící vozidlo
-  při míjení sníží tón; obojí lze v nastavení vypnout. Původní
+  při míjení sníží tón; obojí lze v nastavení vypnout. Odměna, neúspěch a objevení místa hrají
+  nahrávky. Hlasitosti jsou vyvážené podle měření a v nastavení má každá skupina vlastní posuvník:
+  vozidla, nárazy a klakson, město a voda, hlášení zastávek, odměny. Původní
   syntetické zvuky lze zapnout v nastavení. Nahrávky porovnáš ve [zvukové zkušebně](docs/E96.md) (adresa hry s `?zvuky`).
   U vody je slyšet tok nebo jez. U hamru zní mechanismus během práce kol. Zvuk lze vypnout v nastavení.
 - **Auta**: zaparkovaná i v provozu, osm typů, jízdní fyzika se smykem a poškozením. Od střední
@@ -291,7 +293,8 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
 
 - Pěší trasa od muzea ke Strouze a poloha zastávkových zálivů vycházejí z místního výřezu dat přispěvatelů OpenStreetMap (ODbL). Stanoviště, spoje a směry využívají již distribuovaný jízdní řád PMDP.
 
-- Zvuky motorů, pneumatik, nárazů, rozbíjení, klaksonu, dveří, šplouchnutí a sirény jsou upravené
+- Zvuky motorů, pneumatik, nárazů, rozbíjení, klaksonu, dveří, šplouchnutí, sirény, MHD, města,
+  deště, vody, vrtulníku, hamru a rozhraní jsou upravené
   nahrávky z [Freesound.org](https://freesound.org)
   pod licencemi CC0 a CC BY. Autory, názvy, odkazy a licence všech nahrávek uvádí
   [seznam zdrojů zvuků aut](public/audio/auta/zdroje.txt). Výběr a stažení s kontrolou licence
