@@ -381,6 +381,7 @@
     <p><a href="http://localhost:5173/">Otevřít běžící hru</a></p>
   </main>
   <script>
+    if (new URLSearchParams(location.search).has('zvuky')) location.replace('zvuky.html');
     if (location.protocol === 'file:') {
       const launch = document.getElementById('file-launch');
       document.body.replaceChildren(launch);

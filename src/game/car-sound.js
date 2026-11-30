@@ -68,14 +68,15 @@ export class CarSamples {
     this.loading ??= (async () => {
       const response = await fetch(this.base + 'index.json');
       if (!response.ok) throw new Error(`Zvuky aut ${response.status}`);
-      const index = (await response.json()).auta;
+      const manifest = await response.json();
+      const index = manifest.auta;
       const bytes = await fetch(this.base + index.soubor).then((r) => {
         if (!r.ok) throw new Error(`Zvuky aut ${r.status}`);
         return r.arrayBuffer();
       });
       const buffer = await this.ctx.decodeAudioData(bytes);
       const offset = markerOffset(buffer.getChannelData(0), buffer.sampleRate, index.znacka);
-      this.data = { index, buffer, offset };
+      this.data = { index, buffer, offset, sources: manifest.zdroje ?? {} };
       return this.data;
     })().catch((error) => {
       this.failed = true;
@@ -115,17 +116,17 @@ function loopSource(ctx, data, layer, output) {
 
 export class SampleCarVoice {
   // own: auto, které řídí hráč. Ostatní auta mají jen dvě vrstvy motoru a žádné pneumatiky.
-  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200 }) {
+  // view: 'zvenku' nebo 'zevnitr'. Hra zatím používá pohled zvenku, zkušebna oba.
+  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku' }) {
     this.channel = soundChannel(ctx, master);
     this.ctx = ctx;
     this.own = own;
     this.maxRpm = maxRpm;
-    this.nodes = [];
     const { data } = samples;
     this.engineBus = ctx.createGain();
     this.engineBus.gain.value = 0;
     this.engineBus.connect(this.channel.input);
-    let layers = engineLayers(data.index, carProfile(typeId));
+    let layers = engineLayers(data.index, carProfile(typeId), view);
     if (!own && layers.length > 2) {
       const onLoad = layers.filter((layer) => layer.load !== 'off').sort((a, b) => a.rpm - b.rpm);
       const middle = onLoad.reduce((a, b) => (Math.abs(b.rpm - 2800) < Math.abs(a.rpm - 2800) ? b : a));
@@ -159,6 +160,8 @@ export class SampleCarVoice {
     const rpm = Number.isFinite(state.rpm) ? state.rpm : estimateRpm(speed);
     const load = t < this.shiftUntil ? 0 : power;
     const mix = engineMix(this.layers, rpm, load);
+    // Poslední cílové hodnoty pro zkoušky. Skutečné parametry se k nim blíží plynule.
+    this.mix = mix;
     mix.forEach((entry, i) => {
       target(this.engine[i].gain.gain, entry.gain);
       target(this.engine[i].source.playbackRate, entry.rate, 0.04);
@@ -166,6 +169,7 @@ export class SampleCarVoice {
     target(this.engineBus.gain, engine ? 0.5 * engineLevel(rpm, load, this.maxRpm) : 0, engine ? 0.06 : 0.25);
     if (this.own) {
       const tires = tireMix(speed, surface, skid, braking);
+      this.tireLevels = tires;
       for (const kind of ['asfalt', 'dlazba', 'sterk']) {
         const voice = this.tires[kind];
         if (!voice) continue;
