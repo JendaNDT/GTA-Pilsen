@@ -3,7 +3,7 @@ import { forgeXZ } from '../world/mill.js';
 import { onSquarePaving } from '../world/start-area.js';
 import { CarSamples, carProfile, SampleCarVoice } from './car-sound.js';
 import { pickEffect, RECORDED_KINDS, TRANSIT_KINDS } from './effect-sound.js';
-import { SampleTransitVoice } from './transit-sound.js';
+import { SampleTransitVoice, transitModel } from './transit-sound.js';
 import { soundField, soundListener, WaterSound } from './sound-field.js';
 import { effectRange, LoopVoice, soundBuffers, soundChannel, synthEffect, tone } from './sound-design.js';
 
@@ -327,7 +327,7 @@ export class GameAudio {
         voice = !recorded
           ? new LoopVoice(this.ctx, this.master, this.buffers, kind)
           : transit
-            ? new SampleTransitVoice(this.ctx, this.master, this.transitSamples, kind)
+            ? new SampleTransitVoice(this.ctx, this.master, this.transitSamples, kind, transitModel(source))
             : new SampleCarVoice(this.ctx, this.master, this.carSamples, {
                 typeId: source.type?.id,
                 own,

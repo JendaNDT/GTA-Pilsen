@@ -7,13 +7,13 @@ Větev `ccr-e469532a-isx89y` založená znovu od `main` po sloučení E97 (`19aa
 v `main`, na GitHub Pages zatím ne (autor zveřejnění nepotvrdil, veřejná hra je na E96).
 
 - Hotovo: kroky 1–6. Výchozí záznam, 34 kandidátů s ověřenou licencí, balík `mhd`
-  (820 kB), hlas MHD z nahrávek, zkušebna s oddílem MHD (artefakt, verze 3), záznam po,
+  (875 kB), hlas MHD z nahrávek, zkušebna s oddílem MHD (artefakt, verze 4), záznam po,
   README, „O hře“, protokol.
 - Zbývá: poslech a schválení autorem, potom pull request, kontroly `rychle` a `prohlizec`
   a sloučení. Zveřejnění na Pages jen po výslovném souhlasu autora.
-- Otevřené otázky: zda autorovi vyhovuje Tatra T3 pro všechny tramvaje (kandidát ForCity
-  je ve zkušebně).
-- Poslední testy: `npm test` 550/550, `npm run test:python` 45 (1 přeskočená), lint,
-  format, build bez chyb. WebGL 2: `@zaklad`, zvuk a zkušebna 17/17 prošly (E98 s kontrolou návratu znovu samostatně).
+- Po prvním poslechu autor chtěl i ForCity: článková tramvaj má vlastní jízdu, Tatra svou.
+- Otevřené otázky: žádné.
+- Poslední testy: `npm test` 551/551, `npm run test:python` 45 (1 přeskočená), lint,
+  format, build bez chyb. WebGL 2: `@zaklad`, zvuk a zkušebna 17/17; po ForCity zkušebna, E98 a E09 8/8.
 
 Uzavřené etapy jsou v [historii](historie.md).

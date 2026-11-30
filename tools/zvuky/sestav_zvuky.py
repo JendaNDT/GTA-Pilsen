@@ -84,6 +84,15 @@ def highpass(signal, cutoff=30.0, rate=RATE):
     return once(once(signal)[::-1])[::-1]
 
 
+def flatten(signal, rate, window=0.5):
+    """Vyrovná pomalé kolísání hlasitosti (např. průjezd kolem mikrofonu). Klouzavé RMS
+    v okně `window` s se srovná na průměr, rychlé změny (údery, tón) zůstanou."""
+    n = max(1, int(window * rate))
+    power = np.convolve(signal ** 2, np.ones(n) / n, mode="same")
+    envelope = np.sqrt(np.maximum(power, 1e-12))
+    return signal * (np.sqrt(np.mean(signal ** 2)) / envelope)
+
+
 def level(item):
     """Cílová hlasitost úseku: `uroven` v dBFS (průměr RMS), jinak −20 dBFS."""
     return 10 ** (item["uroven"] / 20) if "uroven" in item else TARGET_RMS
@@ -151,6 +160,8 @@ def build_pack(config, sources_dir, rate=RATE):
         start, end = start - first / rate, end - first / rate
         if item.get("smycka", True):
             fade = item.get("prolnuti", 0.06)
+            if item.get("vyrovnat"):
+                signal = flatten(signal, rate)
             clip = normalize(make_loop(signal, start, end, fade, rate), level(item))
             jump = seam_jump(clip)
             if jump > 1.5:
@@ -164,7 +175,7 @@ def build_pack(config, sources_dir, rate=RATE):
                 entry["otacky"] = item.get("otacky", measured)
                 entry["zmereno"] = measured
                 entry["plyn"] = item.get("plyn", "both")
-            for key in ("pohled", "povrch", "druh", "profil", "rychlost"):
+            for key in ("pohled", "povrch", "druh", "profil", "rychlost", "vuz"):
                 if key in item:
                     entry[key] = item[key]
             index["vrstvy"][item["nazev"]] = entry

@@ -439,7 +439,7 @@
           "smycka": false
         },
         {
-          "nazev": "kandidat-mhd-tramvaj-forcity",
+          "nazev": "kandidat-mhd-tramvaj-forcity-brzdeni",
           "zdroj": 499427,
           "vyrez": [
             9.75,
@@ -1116,7 +1116,22 @@
           "prolnuti": 0.4,
           "druh": "jizda",
           "profil": "tram",
+          "vuz": "tatra",
           "rychlost": 9
+        },
+        {
+          "nazev": "mhd-tramvaj-jizda-forcity",
+          "zdroj": 499427,
+          "vyrez": [
+            2.5,
+            7.0
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "tram",
+          "vuz": "forcity",
+          "rychlost": 8,
+          "vyrovnat": true
         },
         {
           "nazev": "mhd-trolejbus-stani",

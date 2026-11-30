@@ -94,7 +94,8 @@ verze v Godotu zůstává ve stavu z 20. 11. 2026 a nové funkce ani obsah se do
   ve smyku pneumatiky pískají a ve vyšší rychlosti je slyšet vítr. Nárazy znějí podle síly,
   ulomená lampa, rozbitý přístřešek nebo kamenné zábradlí podle materiálu. Klakson, dveře auta,
   šplouchnutí a policejní siréna jsou také z nahrávek a každý zvuk má několik variant. Tramvaje,
-  trolejbusy a autobusy mají vlastní nahrávky stání a jízdy, dveří, zvonku, klaksonu a syčení brzd. Původní
+  trolejbusy a autobusy mají vlastní nahrávky stání a jízdy, dveří, zvonku, klaksonu a syčení brzd,
+  Tatra a nízkopodlažní tramvaj znějí za jízdy každá jinak. Původní
   syntetické zvuky lze zapnout v nastavení. Nahrávky porovnáš ve [zvukové zkušebně](docs/E96.md) (adresa hry s `?zvuky`).
   U vody je slyšet tok nebo jez. U hamru zní mechanismus během práce kol. Zvuk lze vypnout v nastavení.
 - **Auta**: zaparkovaná i v provozu, osm typů, jízdní fyzika se smykem a poškozením. Od střední

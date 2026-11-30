@@ -1,4 +1,4 @@
-import { transitLayers, transitMix } from '../src/game/transit-sound.js';
+import { transitLayers, transitMix, transitModel } from '../src/game/transit-sound.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -56,4 +56,22 @@ test('MHD: plynulá změna rychlosti nemění hlasitost skokem', () => {
     previous = mix;
   }
   assert.ok(transitMix('tram', layers, NaN, NaN).every((entry) => Number.isFinite(entry.gain)));
+});
+
+test('MHD: Tatra a ForCity mají vlastní jízdu, stání sdílí, neznámý vůz dostane jednu jízdu', () => {
+  const index = {
+    vrstvy: {
+      'tram-stani': { druh: 'stani', profil: 'tram' },
+      'tram-t3': { druh: 'jizda', profil: 'tram', vuz: 'tatra' },
+      'tram-forcity': { druh: 'jizda', profil: 'tram', vuz: 'forcity' },
+    },
+  };
+  const names = (model) => transitLayers(index, 'tram', model).map((layer) => layer.name);
+  assert.deepEqual(names('tatra'), ['tram-stani', 'tram-t3']);
+  assert.deepEqual(names('forcity'), ['tram-stani', 'tram-forcity']);
+  assert.deepEqual(names(undefined), ['tram-stani', 'tram-t3']);
+  assert.deepEqual(names('vario'), ['tram-stani', 'tram-t3']);
+  assert.equal(transitModel({ isTram: true, isTatra: true }), 'tatra');
+  assert.equal(transitModel({ isTram: true, isTatra: false }), 'forcity');
+  assert.equal(transitModel({ isTram: false }), undefined);
 });

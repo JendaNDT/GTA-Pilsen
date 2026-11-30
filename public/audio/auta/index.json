@@ -1048,7 +1048,7 @@
     "zdroj": 883020,
     "druh": "sirena"
    },
-   "kandidat-mhd-tramvaj-forcity": {
+   "kandidat-mhd-tramvaj-forcity-brzdeni": {
     "zacatek": 63.87444,
     "konec": 68.87444,
     "zdroj": 499427
@@ -1483,33 +1483,43 @@
     "zdroj": 499420,
     "druh": "jizda",
     "profil": "tram",
-    "rychlost": 9
+    "rychlost": 9,
+    "vuz": "tatra"
+   },
+   "mhd-tramvaj-jizda-forcity": {
+    "zacatek": 8.74998,
+    "konec": 13.24998,
+    "zdroj": 499427,
+    "druh": "jizda",
+    "profil": "tram",
+    "rychlost": 8,
+    "vuz": "forcity"
    },
    "mhd-trolejbus-stani": {
-    "zacatek": 8.74998,
-    "konec": 12.74998,
+    "zacatek": 13.49998,
+    "konec": 17.49998,
     "zdroj": 329704,
     "druh": "stani",
     "profil": "trolleybus"
    },
    "mhd-trolejbus-jizda": {
-    "zacatek": 12.99998,
-    "konec": 17.99998,
+    "zacatek": 17.74998,
+    "konec": 22.74998,
     "zdroj": 528783,
     "druh": "jizda",
     "profil": "trolleybus",
     "rychlost": 10
    },
    "mhd-autobus-stani": {
-    "zacatek": 18.24998,
-    "konec": 22.24998,
+    "zacatek": 22.99998,
+    "konec": 26.99998,
     "zdroj": 803762,
     "druh": "stani",
     "profil": "bus"
    },
    "mhd-autobus-jizda": {
-    "zacatek": 22.49998,
-    "konec": 27.49998,
+    "zacatek": 27.24998,
+    "konec": 32.24998,
     "zdroj": 773535,
     "druh": "jizda",
     "profil": "bus",
@@ -1518,102 +1528,102 @@
   },
   "jednorazove": {
    "mhd-otevreni-tramvaj": {
-    "zacatek": 27.74998,
-    "konec": 32.34995,
+    "zacatek": 32.49998,
+    "konec": 37.09995,
     "zdroj": 379362,
     "profil": "tram",
     "druh": "open"
    },
    "mhd-zavreni-tramvaj": {
-    "zacatek": 32.59995,
-    "konec": 37.69995,
+    "zacatek": 37.34995,
+    "konec": 42.44995,
     "zdroj": 379366,
     "profil": "tram",
     "druh": "close"
    },
    "mhd-otevreni-trolejbus": {
-    "zacatek": 37.94995,
-    "konec": 44.84995,
+    "zacatek": 42.69995,
+    "konec": 49.59995,
     "zdroj": 133050,
     "profil": "trolleybus",
     "druh": "open"
    },
    "mhd-zavreni-trolejbus": {
-    "zacatek": 45.09995,
-    "konec": 49.28993,
+    "zacatek": 49.84995,
+    "konec": 54.03993,
     "zdroj": 133050,
     "profil": "trolleybus",
     "druh": "close"
    },
    "mhd-zvonek-1": {
-    "zacatek": 49.53993,
-    "konec": 50.77993,
+    "zacatek": 54.28993,
+    "konec": 55.52993,
     "zdroj": 497559,
     "profil": "tram",
     "druh": "bell"
    },
    "mhd-zvonek-2": {
-    "zacatek": 51.02993,
-    "konec": 52.14687,
+    "zacatek": 55.77993,
+    "konec": 56.89687,
     "zdroj": 497557,
     "profil": "tram",
     "druh": "bell"
    },
    "mhd-zvonek-3": {
-    "zacatek": 52.39687,
-    "konec": 54.39687,
+    "zacatek": 57.14687,
+    "konec": 59.14687,
     "zdroj": 497561,
     "profil": "tram",
     "druh": "bell"
    },
    "mhd-otevreni-autobus": {
-    "zacatek": 54.64687,
-    "konec": 56.49687,
+    "zacatek": 59.39687,
+    "konec": 61.24687,
     "zdroj": 451696,
     "profil": "bus",
     "druh": "open"
    },
    "mhd-zavreni-autobus-1": {
-    "zacatek": 56.74687,
-    "konec": 58.15687,
+    "zacatek": 61.49687,
+    "konec": 62.90687,
     "zdroj": 451696,
     "profil": "bus",
     "druh": "close"
    },
    "mhd-zavreni-autobus-2": {
-    "zacatek": 58.40687,
-    "konec": 61.15354,
+    "zacatek": 63.15687,
+    "konec": 65.90354,
     "zdroj": 837920,
     "profil": "bus",
     "druh": "close"
    },
    "mhd-syceni-1": {
-    "zacatek": 61.40354,
-    "konec": 63.70354,
+    "zacatek": 66.15354,
+    "konec": 68.45354,
     "zdroj": 87316,
     "druh": "hiss"
    },
    "mhd-klakson-1": {
-    "zacatek": 63.95354,
-    "konec": 64.90354,
+    "zacatek": 68.70354,
+    "konec": 69.65354,
     "zdroj": 451697,
     "druh": "horn-mhd"
    },
    "mhd-klakson-2": {
-    "zacatek": 65.15354,
-    "konec": 66.50354,
+    "zacatek": 69.90354,
+    "konec": 71.25354,
     "zdroj": 451697,
     "druh": "horn-mhd"
    },
    "mhd-klakson-3": {
-    "zacatek": 66.75354,
-    "konec": 68.05354,
+    "zacatek": 71.50354,
+    "konec": 72.80354,
     "zdroj": 635681,
     "druh": "horn-mhd"
    },
    "mhd-klakson-4": {
-    "zacatek": 68.30354,
-    "konec": 69.60354,
+    "zacatek": 73.05354,
+    "konec": 74.35354,
     "zdroj": 403980,
     "druh": "horn-mhd"
    }

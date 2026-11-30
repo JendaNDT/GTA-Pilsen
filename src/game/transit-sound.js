@@ -10,10 +10,23 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-export function transitLayers(index, type) {
-  return Object.entries(index?.vrstvy ?? {})
+// model: vůz v rámci typu (u tramvaje `tatra` nebo `forcity`). Vrstvy jiného vozu (`vuz`) se
+// vynechají, vrstvy bez `vuz` platí pro všechny vozy typu. Neznámý model dostane první vůz z balíku,
+// aby nehrály dvě jízdy zároveň.
+export function transitLayers(index, type, model) {
+  const all = Object.entries(index?.vrstvy ?? {})
     .filter(([, layer]) => layer.profil === type && (layer.druh === 'stani' || layer.druh === 'jizda'))
     .map(([name, layer]) => ({ name, ...layer }));
+  const models = all.map((layer) => layer.vuz).filter(Boolean);
+  if (!models.length) return all;
+  const wanted = models.includes(model) ? model : models[0];
+  return all.filter((layer) => !layer.vuz || layer.vuz === wanted);
+}
+
+// Model vozu pro výběr nahrávky: tramvaj Tatra T3, nebo nízkopodlažní článková (ForCity).
+export function transitModel(vehicle) {
+  if (!vehicle?.isTram) return undefined;
+  return vehicle.isTatra ? 'tatra' : 'forcity';
 }
 
 // Hlasitost a rychlost přehrávání každé vrstvy. speed v m/s, accel 0–1 (rozjezd).
@@ -37,11 +50,11 @@ export function transitMix(type, layers, speed, accel = 0) {
 let phase = 0;
 
 export class SampleTransitVoice {
-  constructor(ctx, master, samples, type) {
+  constructor(ctx, master, samples, type, model) {
     this.channel = soundChannel(ctx, master);
     this.type = type;
     const { data } = samples;
-    this.layers = transitLayers(data.index, type);
+    this.layers = transitLayers(data.index, type, model);
     this.voices = this.layers.map((layer) => {
       const source = ctx.createBufferSource();
       source.buffer = data.buffer;

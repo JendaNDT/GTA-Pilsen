@@ -83,6 +83,7 @@ try {
             v: 0,
             visible: true,
             isTram: type === 'tram',
+            isTatra: type === 'tram',
             doorsOpen: false,
             route: { type },
             events: {},

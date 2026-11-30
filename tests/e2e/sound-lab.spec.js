@@ -259,6 +259,31 @@ test('E98 – tramvaj, trolejbus a autobus hrají jízdu, dveře, zvonek a klaks
   expect(result.bus.names[0]).toMatch(/^mhd-syceni-/);
   expect(result.tram.names[0]).toMatch(/^mhd-otevreni-/);
   expect(result.tram.names[1]).toMatch(/^mhd-zavreni-/);
+  // Tatra a nízkopodlažní článková tramvaj (ForCity) jezdí každá podle své nahrávky.
+  const trams = await page.evaluate(() => {
+    const g = window.__game,
+      audio = g.audio,
+      p = g.player;
+    const make = (isTatra, dx) => ({
+      x: p.x + dx,
+      y: p.y,
+      z: p.z,
+      v: 8,
+      visible: true,
+      isTram: true,
+      isTatra,
+      route: { type: 'tram' },
+    });
+    const vehicles = [make(true, 8), make(false, -8)];
+    g.transit.vehicles = vehicles;
+    audio.timer = 0;
+    audio.update(0.1);
+    const out = vehicles.map((v) => audio.loops.get(v)?.layers?.find((layer) => layer.druh === 'jizda')?.name);
+    for (const v of vehicles) audio.remove(v);
+    g.transit.vehicles = [];
+    return out;
+  });
+  expect(trams).toEqual(['mhd-tramvaj-jizda-t3', 'mhd-tramvaj-jizda-forcity']);
   // S vypnutou volbou „Zvuky z nahrávek“ hraje tramvaj původní syntetický zvuk.
   const fallback = await page.evaluate(() => {
     const g = window.__game,

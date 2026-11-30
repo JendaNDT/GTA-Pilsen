@@ -325,9 +325,9 @@ $('siren').addEventListener('click', toggleSiren);
 function makeTransitVoice() {
   transitVoice?.dispose();
   transitVoice = null;
-  const type = $('transit-type').value;
+  const [type, model] = $('transit-type').value.split(':');
   if (transitMode === 'old') transitVoice = new LoopVoice(ctx, master, buffers, type);
-  if (transitMode === 'new' && transit?.data) transitVoice = new SampleTransitVoice(ctx, master, transit, type);
+  if (transitMode === 'new' && transit?.data) transitVoice = new SampleTransitVoice(ctx, master, transit, type, model);
   for (const button of document.querySelectorAll('[data-transit-mode]'))
     button.setAttribute('aria-pressed', String(button.dataset.transitMode === transitMode));
 }
@@ -347,7 +347,7 @@ $('transit-type').addEventListener('change', makeTransitVoice);
 for (const button of document.querySelectorAll('[data-transit-effect]'))
   button.addEventListener('click', () => {
     const kind = button.dataset.transitEffect;
-    const type = $('transit-type').value;
+    const [type] = $('transit-type').value.split(':');
     const pick =
       transitMode !== 'old' && transit?.data ? pickEffect(transit.data.index, kind, 0.5, effectCount++, type) : null;
     if (pick) {

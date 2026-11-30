@@ -56,6 +56,21 @@ class LoopTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packs.make_loop(engine(50, 1), 0.2, 0.99, 0.06)
 
+    def test_vyrovnani_srovna_prujezd_a_zachova_ton(self):
+        t = np.arange(4 * RATE) / RATE
+        swell = 1 + 3 * np.sin(np.pi * t / 4)  # průjezd: hlasitost stoupne a klesne
+        signal = swell * np.sin(2 * np.pi * 300 * t)
+        flat = packs.flatten(signal, RATE)
+
+        def spread(x):
+            parts = [np.sqrt(np.mean(x[i:i + RATE // 2] ** 2)) for i in range(RATE // 2, 3 * RATE + 1, RATE // 2)]
+            return 20 * np.log10(max(parts) / min(parts))
+
+        self.assertGreater(spread(signal), 3)
+        self.assertLess(spread(flat), 0.5)
+        spectrum = np.abs(np.fft.rfft(flat[RATE:3 * RATE]))
+        self.assertAlmostEqual(np.fft.rfftfreq(2 * RATE, 1 / RATE)[spectrum.argmax()], 300, delta=1)
+
     def test_hlasitost_se_sjednoti_a_vrchol_neprekroci_mez(self):
         quiet = 0.01 * engine(40)
         out = packs.normalize(quiet)
@@ -110,14 +125,14 @@ class PackTest(unittest.TestCase):
                 {"nazev": "stani", "zdroj": 1, "vyrez": [0.5, 3.0], "druh": "stani", "profil": "tram",
                  "uroven": -26},
                 {"nazev": "jizda", "zdroj": 1, "vyrez": [0.5, 3.0], "druh": "jizda", "profil": "tram",
-                 "rychlost": 9},
+                 "rychlost": 9, "vuz": "forcity"},
                 {"nazev": "dvere", "zdroj": 1, "vyrez": [1, 2], "smycka": False, "druh": "open",
                  "profil": "bus", "uroven": -14},
             ]}, "x")
         finally:
             packs.decode = original
         layer = index["vrstvy"]["jizda"]
-        self.assertEqual((layer["druh"], layer["profil"], layer["rychlost"]), ("jizda", "tram", 9))
+        self.assertEqual((layer["druh"], layer["profil"], layer["rychlost"], layer["vuz"]), ("jizda", "tram", 9, "forcity"))
         self.assertEqual(index["jednorazove"]["dvere"]["profil"], "bus")
 
         def rms(entry):
