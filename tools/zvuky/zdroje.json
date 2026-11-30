@@ -1,0 +1,200 @@
+{
+  "popis": "Nahrávky z Freesound.org pro E96. Údaje o licenci a autorovi doplňuje a ověřuje tools/zvuky/stahni_freesound.mjs. Výřezy doplní autor výběru ve zkušebně.",
+  "zvuky": [
+    {
+      "id": 401550,
+      "ucel": "motor-bezny",
+      "popis": "zevnitř volnoběh"
+    },
+    {
+      "id": 401548,
+      "ucel": "motor-bezny",
+      "popis": "zevnitř nízké otáčky"
+    },
+    {
+      "id": 401547,
+      "ucel": "motor-bezny",
+      "popis": "zevnitř střední otáčky"
+    },
+    {
+      "id": 401549,
+      "ucel": "motor-bezny",
+      "popis": "zevnitř vysoké otáčky"
+    },
+    {
+      "id": 401552,
+      "ucel": "motor-bezny",
+      "popis": "zvenku volnoběh"
+    },
+    {
+      "id": 401556,
+      "ucel": "motor-bezny",
+      "popis": "zvenku nízké otáčky"
+    },
+    {
+      "id": 401555,
+      "ucel": "motor-bezny",
+      "popis": "zvenku střední otáčky"
+    },
+    {
+      "id": 401551,
+      "ucel": "motor-bezny",
+      "popis": "zvenku vysoké otáčky"
+    },
+    {
+      "id": 401554,
+      "ucel": "motor-bezny",
+      "popis": "zevnitř start"
+    },
+    {
+      "id": 401558,
+      "ucel": "motor-bezny",
+      "popis": "zvenku start"
+    },
+    {
+      "id": 401553,
+      "ucel": "motor-bezny",
+      "popis": "zevnitř vypnutí"
+    },
+    {
+      "id": 401557,
+      "ucel": "motor-bezny",
+      "popis": "zvenku vypnutí"
+    },
+    {
+      "id": 845611,
+      "ucel": "motor-suv",
+      "popis": "zvenku volnoběh"
+    },
+    {
+      "id": 845607,
+      "ucel": "motor-suv",
+      "popis": "zvenku 2 000 ot./min"
+    },
+    {
+      "id": 845608,
+      "ucel": "motor-suv",
+      "popis": "zevnitř 2 000 ot./min"
+    },
+    {
+      "id": 845609,
+      "ucel": "motor-suv",
+      "popis": "zvenku 3 000 ot./min"
+    },
+    {
+      "id": 845610,
+      "ucel": "motor-suv",
+      "popis": "zevnitř 3 000 ot./min"
+    },
+    {
+      "id": 845603,
+      "ucel": "motor-suv",
+      "popis": "zvenku start a vypnutí"
+    },
+    {
+      "id": 274906,
+      "ucel": "motor-diesel",
+      "popis": "nízké otáčky"
+    },
+    {
+      "id": 274907,
+      "ucel": "motor-diesel",
+      "popis": "nízké až střední otáčky"
+    },
+    {
+      "id": 274909,
+      "ucel": "motor-diesel",
+      "popis": "start"
+    },
+    {
+      "id": 274910,
+      "ucel": "motor-diesel",
+      "popis": "zrychlení a zpomalení"
+    },
+    {
+      "id": 522221,
+      "ucel": "motor-kandidat",
+      "popis": "Peugeot 308 zrychlení"
+    },
+    {
+      "id": 147242,
+      "ucel": "motor-kandidat",
+      "popis": "smyčka motoru, možná pro sporťák"
+    },
+    {
+      "id": 535041,
+      "ucel": "motor-kandidat",
+      "popis": "vytočení motoru"
+    },
+    {
+      "id": 71736,
+      "ucel": "pneu-piskani",
+      "popis": "pískání 1"
+    },
+    {
+      "id": 71737,
+      "ucel": "pneu-piskani",
+      "popis": "pískání 2"
+    },
+    {
+      "id": 71738,
+      "ucel": "pneu-piskani",
+      "popis": "pískání 3"
+    },
+    {
+      "id": 71739,
+      "ucel": "pneu-piskani",
+      "popis": "pískání 4"
+    },
+    {
+      "id": 76804,
+      "ucel": "pneu-piskani",
+      "popis": "smyk s ruční brzdou"
+    },
+    {
+      "id": 71741,
+      "ucel": "pneu-piskani",
+      "popis": "smyk s ruční brzdou 2"
+    },
+    {
+      "id": 685231,
+      "ucel": "pneu-sterk",
+      "popis": "přední kolo na štěrku zblízka"
+    },
+    {
+      "id": 487827,
+      "ucel": "pneu-sterk",
+      "popis": "jízda po štěrku 1"
+    },
+    {
+      "id": 487828,
+      "ucel": "pneu-sterk",
+      "popis": "jízda po štěrku 2"
+    },
+    {
+      "id": 591078,
+      "ucel": "pneu-dlazba",
+      "popis": "kola na dlažbě"
+    },
+    {
+      "id": 528562,
+      "ucel": "pneu-dlazba",
+      "popis": "přejezd dlažby"
+    },
+    {
+      "id": 566284,
+      "ucel": "kabina-asfalt",
+      "popis": "v kabině 50 km/h"
+    },
+    {
+      "id": 594125,
+      "ucel": "kabina-asfalt",
+      "popis": "v kabině 70 km/h"
+    },
+    {
+      "id": 612011,
+      "ucel": "kabina-asfalt",
+      "popis": "v kabině 90 km/h"
+    }
+  ]
+}
