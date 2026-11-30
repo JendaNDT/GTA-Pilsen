@@ -1708,6 +1708,171 @@
       "vzorkovani": 16000,
       "delka": 1.74,
       "nahled": "https://cdn.freesound.org/previews/403/403980_7778467-hq.mp3"
+    },
+    {
+      "id": 250357,
+      "ucel": "prostredi-mesto-den",
+      "popis": "rušné město s tramvajemi a vlaky 1"
+    },
+    {
+      "id": 250356,
+      "ucel": "prostredi-mesto-den",
+      "popis": "rušné město s tramvajemi a vlaky 2"
+    },
+    {
+      "id": 475867,
+      "ucel": "prostredi-mesto-den",
+      "popis": "ulice, vzdálený hluk tramvaje"
+    },
+    {
+      "id": 399025,
+      "ucel": "prostredi-mesto-den",
+      "popis": "klidná obytná ulice ve dne"
+    },
+    {
+      "id": 563547,
+      "ucel": "prostredi-mesto-den",
+      "popis": "evropský městský park ráno, ptáci"
+    },
+    {
+      "id": 427841,
+      "ucel": "prostredi-mesto-noc",
+      "popis": "tiché město v noci"
+    },
+    {
+      "id": 567491,
+      "ucel": "prostredi-mesto-noc",
+      "popis": "klidné město v noci 1"
+    },
+    {
+      "id": 565902,
+      "ucel": "prostredi-mesto-noc",
+      "popis": "klidné město v noci 2"
+    },
+    {
+      "id": 383477,
+      "ucel": "prostredi-mesto-noc",
+      "popis": "cvrčci v letní noci, vzdálení psi"
+    },
+    {
+      "id": 595717,
+      "ucel": "prostredi-dest",
+      "popis": "slabý déšť, smyčka"
+    },
+    {
+      "id": 167034,
+      "ucel": "prostredi-dest",
+      "popis": "slabý déšť"
+    },
+    {
+      "id": 238431,
+      "ucel": "prostredi-dest",
+      "popis": "déšť na předměstí"
+    },
+    {
+      "id": 241196,
+      "ucel": "prostredi-dest",
+      "popis": "silný déšť dlouhý"
+    },
+    {
+      "id": 624645,
+      "ucel": "prostredi-dest",
+      "popis": "silný déšť, smyčka"
+    },
+    {
+      "id": 56367,
+      "ucel": "prostredi-dest",
+      "popis": "silný déšť na střechy"
+    },
+    {
+      "id": 677397,
+      "ucel": "prostredi-reka",
+      "popis": "velká řeka u břehu"
+    },
+    {
+      "id": 735315,
+      "ucel": "prostredi-reka",
+      "popis": "velká řeka z mostu"
+    },
+    {
+      "id": 584270,
+      "ucel": "prostredi-reka",
+      "popis": "velký potok"
+    },
+    {
+      "id": 608141,
+      "ucel": "prostredi-reka",
+      "popis": "tok řeky, smyčka"
+    },
+    {
+      "id": 498184,
+      "ucel": "prostredi-jez",
+      "popis": "jez na řece (česká nahrávka)"
+    },
+    {
+      "id": 442678,
+      "ucel": "prostredi-jez",
+      "popis": "řeka přes jez"
+    },
+    {
+      "id": 413737,
+      "ucel": "prostredi-jez",
+      "popis": "jez Tellisford"
+    },
+    {
+      "id": 191879,
+      "ucel": "prostredi-jez",
+      "popis": "voda přes malý jez"
+    },
+    {
+      "id": 479511,
+      "ucel": "prostredi-vrtulnik",
+      "popis": "malý vrtulník visí na místě, smyčka"
+    },
+    {
+      "id": 854493,
+      "ucel": "prostredi-vrtulnik",
+      "popis": "vrtulník Black Hawk visí, smyčka"
+    },
+    {
+      "id": 175000,
+      "ucel": "prostredi-vrtulnik",
+      "popis": "průlet vrtulníku"
+    },
+    {
+      "id": 528542,
+      "ucel": "prostredi-vrtulnik",
+      "popis": "listy rotoru zevnitř vrtulníku"
+    },
+    {
+      "id": 835994,
+      "ucel": "prostredi-vrtulnik",
+      "popis": "let v Robinsonu, zadní sedadlo"
+    },
+    {
+      "id": 386362,
+      "ucel": "prostredi-kovarna",
+      "popis": "buchar Billeter Klunz, celý cyklus"
+    },
+    {
+      "id": 386115,
+      "ucel": "prostredi-kovarna",
+      "popis": "kování na kovadlině, 4 údery"
+    },
+    {
+      "id": 201183,
+      "ucel": "prostredi-kovarna",
+      "popis": "kovář, těžké údery"
+    },
+    {
+      "id": 263583,
+      "ucel": "prostredi-kovarna",
+      "popis": "vodní mlýn, kolo a žlab"
+    },
+    {
+      "id": 201925,
+      "ucel": "prostredi-kovarna",
+      "popis": "starý vodní mlýn Gollmitz"
     }
   ]
 }
