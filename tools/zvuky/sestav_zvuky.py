@@ -189,6 +189,21 @@ def sources_info(packs, verified):
     return info
 
 
+def credits_text(sources):
+    """Seznam autorů a licencí pro public/audio/auta/zdroje.txt (atribuce CC BY)."""
+    lines = [
+        "Plzeň naplno – zvuky aut z nahrávek",
+        "",
+        "Nahrávky pocházejí z Freesound.org. Hra z nich vystřihla úseky, odfiltrovala",
+        "dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).",
+        "",
+    ]
+    for source, info in sorted(sources.items(), key=lambda item: (item[1]["autor"].lower(), int(item[0]))):
+        lines += [f"\u201e{info['nazev']}\u201c \u2013 {info['autor']}", f"  {info['odkaz']}",
+                  f"  {info['licence']}, upraveno: {info['licenceOdkaz']}"]
+    return "\n".join(lines) + "\n"
+
+
 def encode_mp3(pcm, path, rate=RATE, bitrate="128k"):
     subprocess.run(
         [ffmpeg(), "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-",
@@ -219,6 +234,7 @@ def main():
         for layer, entry in index["vrstvy"].items():
             if "otacky" in entry:
                 print(f"  {layer}: {entry['f0']} Hz ≈ {entry['otacky']} ot./min")
+    (out_dir / "zdroje.txt").write_text(credits_text(manifest["zdroje"]), encoding="utf-8")
     (out_dir / "index.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

@@ -109,5 +109,14 @@ class SourcesTest(unittest.TestCase):
             packs.sources_info(packs_config, {1: {"id": 1, **entry}, 2: {"id": 2, **entry, "licence": "CC BY-NC"}})
 
 
+class CreditsTest(unittest.TestCase):
+    def test_seznam_zdroju_uvadi_autora_odkaz_licenci_a_upravu(self):
+        text = packs.credits_text({"5": {"autor": "klankbeeld", "nazev": "inside car", "odkaz": "https://freesound.org/s/5/",
+                                         "licence": "CC BY 4.0", "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"}})
+        for part in ("klankbeeld", "inside car", "https://freesound.org/s/5/", "CC BY 4.0, upraveno",
+                     "https://creativecommons.org/licenses/by/4.0/"):
+            self.assertIn(part, text)
+
+
 if __name__ == "__main__":
     unittest.main()
