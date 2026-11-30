@@ -84,6 +84,11 @@ def highpass(signal, cutoff=30.0, rate=RATE):
     return once(once(signal)[::-1])[::-1]
 
 
+def level(item):
+    """Cílová hlasitost úseku: `uroven` v dBFS (průměr RMS), jinak −20 dBFS."""
+    return 10 ** (item["uroven"] / 20) if "uroven" in item else TARGET_RMS
+
+
 def normalize(signal, target=TARGET_RMS):
     rms = np.sqrt(np.mean(signal ** 2))
     if rms <= 1e-6:
@@ -146,7 +151,7 @@ def build_pack(config, sources_dir, rate=RATE):
         start, end = start - first / rate, end - first / rate
         if item.get("smycka", True):
             fade = item.get("prolnuti", 0.06)
-            clip = normalize(make_loop(signal, start, end, fade, rate), item.get("uroven", TARGET_RMS))
+            clip = normalize(make_loop(signal, start, end, fade, rate), level(item))
             jump = seam_jump(clip)
             if jump > 1.5:
                 raise ValueError(f"{item['nazev']}: skok na švu smyčky {jump:.2f}")
@@ -159,7 +164,7 @@ def build_pack(config, sources_dir, rate=RATE):
                 entry["otacky"] = item.get("otacky", measured)
                 entry["zmereno"] = measured
                 entry["plyn"] = item.get("plyn", "both")
-            for key in ("pohled", "povrch", "druh", "profil"):
+            for key in ("pohled", "povrch", "druh", "profil", "rychlost"):
                 if key in item:
                     entry[key] = item[key]
             index["vrstvy"][item["nazev"]] = entry
@@ -169,7 +174,7 @@ def build_pack(config, sources_dir, rate=RATE):
                 # Krátké nárazy se srovnají podle špičky (dB pod plnou úrovní), ne podle průměru.
                 clip = clip * (10 ** (item["spicka"] / 20) / max(np.max(np.abs(clip)), 1e-9))
             else:
-                clip = normalize(clip, item.get("uroven", TARGET_RMS))
+                clip = normalize(clip, level(item))
             index["jednorazove"][item["nazev"]] = {
                 "zacatek": position / rate, "konec": (position + len(clip)) / rate, "zdroj": source,
                 **{key: item[key] for key in ("pohled", "profil", "druh", "sila") if key in item}}

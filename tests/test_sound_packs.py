@@ -102,6 +102,33 @@ class PackTest(unittest.TestCase):
         self.assertLessEqual(index["jednorazove"]["start"]["konec"] * RATE, len(pcm))
 
 
+    def test_mhd_vrstva_nese_rychlost_profil_a_vlastni_hlasitost(self):
+        original = packs.decode
+        packs.decode = lambda path: engine(60, 4)
+        try:
+            pcm, index = packs.build_pack({"vrstvy": [
+                {"nazev": "stani", "zdroj": 1, "vyrez": [0.5, 3.0], "druh": "stani", "profil": "tram",
+                 "uroven": -26},
+                {"nazev": "jizda", "zdroj": 1, "vyrez": [0.5, 3.0], "druh": "jizda", "profil": "tram",
+                 "rychlost": 9},
+                {"nazev": "dvere", "zdroj": 1, "vyrez": [1, 2], "smycka": False, "druh": "open",
+                 "profil": "bus", "uroven": -14},
+            ]}, "x")
+        finally:
+            packs.decode = original
+        layer = index["vrstvy"]["jizda"]
+        self.assertEqual((layer["druh"], layer["profil"], layer["rychlost"]), ("jizda", "tram", 9))
+        self.assertEqual(index["jednorazove"]["dvere"]["profil"], "bus")
+
+        def rms(entry):
+            part = pcm[int(round(entry["zacatek"] * RATE)):int(round(entry["konec"] * RATE))]
+            return 20 * np.log10(np.sqrt(np.mean(part ** 2)))
+
+        self.assertAlmostEqual(rms(index["vrstvy"]["stani"]), -26, delta=0.5)
+        self.assertAlmostEqual(rms(layer), -20, delta=0.5)
+        self.assertAlmostEqual(rms(index["jednorazove"]["dvere"]), -14, delta=0.5)
+
+
 class SourcesTest(unittest.TestCase):
     def test_kazda_pouzita_nahravka_musi_mit_overenou_licenci(self):
         packs_config = {"auta": {"vrstvy": [{"zdroj": 1}, {"zdroj": 2}, {"zdroj": 1}]}}

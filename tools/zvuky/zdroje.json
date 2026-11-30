@@ -1236,97 +1236,268 @@
     {
       "id": 499427,
       "ucel": "mhd-tramvaj",
-      "popis": "Škoda ForCity přijíždí"
+      "popis": "Škoda ForCity přijíždí",
+      "nazev": "3-1_forcity_tram_arriving.wav",
+      "autor": "16gpizap",
+      "odkaz": "https://freesound.org/people/16gpizap/sounds/499427/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 16.04,
+      "nahled": "https://cdn.freesound.org/previews/499/499427_10822929-hq.mp3"
     },
     {
       "id": 499420,
       "ucel": "mhd-tramvaj",
-      "popis": "Tatra T3 odjíždí"
+      "popis": "Tatra T3 odjíždí",
+      "nazev": "10-1_t3tramdeparting,people running to it.wav",
+      "autor": "16gpizap",
+      "odkaz": "https://freesound.org/people/16gpizap/sounds/499420/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 35.56,
+      "nahled": "https://cdn.freesound.org/previews/499/499420_10822929-hq.mp3"
     },
     {
       "id": 621068,
       "ucel": "mhd-tramvaj",
-      "popis": "nová tramvaj průjezd"
+      "popis": "nová tramvaj průjezd",
+      "nazev": "tramvaj nova prujezd nabrezi MS.wav",
+      "autor": "ozvuk",
+      "odkaz": "https://freesound.org/people/ozvuk/sounds/621068/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 9.6,
+      "nahled": "https://cdn.freesound.org/previews/621/621068_2059089-hq.mp3"
     },
     {
       "id": 380754,
       "ucel": "mhd-tramvaj",
-      "popis": "tramvaj uvnitř"
+      "popis": "tramvaj uvnitř",
+      "nazev": "tramvajuvnitr.wav",
+      "autor": "kristynavom98",
+      "odkaz": "https://freesound.org/people/kristynavom98/sounds/380754/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 19.88,
+      "nahled": "https://cdn.freesound.org/previews/380/380754_6941214-hq.mp3"
     },
     {
       "id": 108359,
       "ucel": "mhd-tramvaj",
-      "popis": "tramvaj uvnitř 2"
+      "popis": "tramvaj uvnitř 2",
+      "nazev": "erilee_int_tram.wav",
+      "autor": "erilee",
+      "odkaz": "https://freesound.org/people/erilee/sounds/108359/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 42.46,
+      "nahled": "https://cdn.freesound.org/previews/108/108359_731238-hq.mp3"
     },
     {
       "id": 773531,
       "ucel": "mhd-tramvaj",
-      "popis": "tramvaj nahrávka z terénu"
+      "popis": "tramvaj nahrávka z terénu",
+      "nazev": "TRNTram_FieldRecording_Cinematis_Vol2_Tram2_Freebie",
+      "autor": "guidofm",
+      "odkaz": "https://freesound.org/people/guidofm/sounds/773531/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 55.16,
+      "nahled": "https://cdn.freesound.org/previews/773/773531_4290180-hq.mp3"
     },
     {
       "id": 772490,
       "ucel": "mhd-tramvaj",
-      "popis": "tramvaj stojí, signál dveří"
+      "popis": "tramvaj stojí, signál dveří",
+      "nazev": "Tram idle with door signal sound",
+      "autor": "chiliwau",
+      "odkaz": "https://freesound.org/people/chiliwau/sounds/772490/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 5.23,
+      "nahled": "https://cdn.freesound.org/previews/772/772490_16645026-hq.mp3"
     },
     {
       "id": 772492,
       "ucel": "mhd-tramvaj",
-      "popis": "tramvaj stojí, signál dveří 2"
+      "popis": "tramvaj stojí, signál dveří 2",
+      "nazev": "Tram idle with door signal sound 2",
+      "autor": "chiliwau",
+      "odkaz": "https://freesound.org/people/chiliwau/sounds/772492/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 5.63,
+      "nahled": "https://cdn.freesound.org/previews/772/772492_16645026-hq.mp3"
     },
     {
       "id": 497559,
       "ucel": "mhd-zvonek",
-      "popis": "zvonek tramvaje 1"
+      "popis": "zvonek tramvaje 1",
+      "nazev": "11-1 Tram bell",
+      "autor": "16HPanskaWillheimova_Sara",
+      "odkaz": "https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497559/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 1.94,
+      "nahled": "https://cdn.freesound.org/previews/497/497559_10809263-hq.mp3"
     },
     {
       "id": 497557,
       "ucel": "mhd-zvonek",
-      "popis": "zvonek tramvaje 2"
+      "popis": "zvonek tramvaje 2",
+      "nazev": "11-2 Tram bell",
+      "autor": "16HPanskaWillheimova_Sara",
+      "odkaz": "https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497557/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 1.32,
+      "nahled": "https://cdn.freesound.org/previews/497/497557_10809263-hq.mp3"
     },
     {
       "id": 497561,
       "ucel": "mhd-zvonek",
-      "popis": "zvonek tramvaje 3"
+      "popis": "zvonek tramvaje 3",
+      "nazev": "11-3 Tram bell",
+      "autor": "16HPanskaWillheimova_Sara",
+      "odkaz": "https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497561/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.42,
+      "nahled": "https://cdn.freesound.org/previews/497/497561_10809263-hq.mp3"
     },
     {
       "id": 543825,
       "ucel": "mhd-zvonek",
-      "popis": "zvonek tramvaje Berlín"
+      "popis": "zvonek tramvaje Berlín",
+      "nazev": "FXSaSc Berlin Tram Train Ring Bell Alexanderplatz.wav",
+      "autor": "Profispiesser",
+      "odkaz": "https://freesound.org/people/Profispiesser/sounds/543825/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 6.24,
+      "nahled": "https://cdn.freesound.org/previews/543/543825_6667441-hq.mp3"
     },
     {
       "id": 379362,
       "ucel": "mhd-dvere-tramvaj",
-      "popis": "otevírání dveří tramvaje"
+      "popis": "otevírání dveří tramvaje",
+      "nazev": "INT-oteviranidveri.wav",
+      "autor": "13GPanska_Pechac_Stanislav",
+      "odkaz": "https://freesound.org/people/13GPanska_Pechac_Stanislav/sounds/379362/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 8,
+      "nahled": "https://cdn.freesound.org/previews/379/379362_7017588-hq.mp3"
     },
     {
       "id": 379366,
       "ucel": "mhd-dvere-tramvaj",
-      "popis": "zavírání dveří tramvaje"
+      "popis": "zavírání dveří tramvaje",
+      "nazev": "INT-zaviranidveri.wav",
+      "autor": "13GPanska_Pechac_Stanislav",
+      "odkaz": "https://freesound.org/people/13GPanska_Pechac_Stanislav/sounds/379366/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 5.95,
+      "nahled": "https://cdn.freesound.org/previews/379/379366_7017588-hq.mp3"
     },
     {
       "id": 474142,
       "ucel": "mhd-trolejbus",
-      "popis": "trolejbus Škoda-Solaris Ostrava, uvnitř"
+      "popis": "trolejbus Škoda-Solaris Ostrava, uvnitř",
+      "nazev": "trolleybus, int, Skoda-Solaris, Ostrava, route 106, Dolina-Kepkova, few people talk, constantly, engine whine, stop announcements, 2019, Czechia.mp3",
+      "autor": "be_a_hero_not_a_patriot",
+      "odkaz": "https://freesound.org/people/be_a_hero_not_a_patriot/sounds/474142/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 159.35,
+      "nahled": "https://cdn.freesound.org/previews/474/474142_5804919-hq.mp3"
     },
     {
       "id": 329704,
       "ucel": "mhd-trolejbus",
-      "popis": "trolejbus"
+      "popis": "trolejbus",
+      "nazev": "trolleybus.wav",
+      "autor": "sincoon",
+      "odkaz": "https://freesound.org/people/sincoon/sounds/329704/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 15.42,
+      "nahled": "https://cdn.freesound.org/previews/329/329704_3735476-hq.mp3"
     },
     {
       "id": 528783,
       "ucel": "mhd-trolejbus",
-      "popis": "trolejbus 2"
+      "popis": "trolejbus 2",
+      "nazev": "Trolleybus",
+      "autor": "negeon",
+      "odkaz": "https://freesound.org/people/negeon/sounds/528783/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 93.35,
+      "nahled": "https://cdn.freesound.org/previews/528/528783_11158632-hq.mp3"
     },
     {
       "id": 133050,
       "ucel": "mhd-trolejbus",
-      "popis": "dveře starého trolejbusu"
+      "popis": "dveře starého trolejbusu",
+      "nazev": "OLD Trolleybus doors.wav",
+      "autor": "temawas",
+      "odkaz": "https://freesound.org/people/temawas/sounds/133050/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 14.19,
+      "nahled": "https://cdn.freesound.org/previews/133/133050_920451-hq.mp3"
     },
     {
       "id": 803762,
       "ucel": "mhd-autobus",
-      "popis": "autobus volnoběh"
+      "popis": "autobus volnoběh",
+      "nazev": "bus_idle_long.wav",
+      "autor": "Mihacappy",
+      "odkaz": "https://freesound.org/people/Mihacappy/sounds/803762/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 9.35,
+      "nahled": "https://cdn.freesound.org/previews/803/803762_10594370-hq.mp3"
     },
     {
       "id": 875299,

@@ -437,6 +437,42 @@
             0.8
           ],
           "smycka": false
+        },
+        {
+          "nazev": "kandidat-mhd-tramvaj-forcity",
+          "zdroj": 499427,
+          "vyrez": [
+            9.75,
+            14.75
+          ],
+          "prolnuti": 0.4
+        },
+        {
+          "nazev": "kandidat-mhd-tramvaj-2",
+          "zdroj": 773531,
+          "vyrez": [
+            36.0,
+            41.0
+          ],
+          "prolnuti": 0.4
+        },
+        {
+          "nazev": "kandidat-mhd-trolejbus-skoda-uvnitr",
+          "zdroj": 474142,
+          "vyrez": [
+            126.5,
+            131.5
+          ],
+          "prolnuti": 0.4
+        },
+        {
+          "nazev": "kandidat-mhd-zvonek-berlin",
+          "zdroj": 543825,
+          "vyrez": [
+            0.0,
+            6.24
+          ],
+          "smycka": false
         }
       ]
     },
@@ -981,6 +1017,154 @@
           ],
           "prolnuti": 0.06,
           "druh": "sirena"
+        }
+      ]
+    },
+    "mhd": {
+      "vrstvy": [
+        {
+          "nazev": "mhd-tramvaj-stani",
+          "zdroj": 772490,
+          "vyrez": [
+            0.2,
+            3.0
+          ],
+          "prolnuti": 0.3,
+          "druh": "stani",
+          "profil": "tram",
+          "uroven": -26
+        },
+        {
+          "nazev": "mhd-tramvaj-jizda-t3",
+          "zdroj": 499420,
+          "vyrez": [
+            27.75,
+            32.75
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "tram",
+          "rychlost": 9
+        },
+        {
+          "nazev": "mhd-trolejbus-stani",
+          "zdroj": 329704,
+          "vyrez": [
+            10.75,
+            14.75
+          ],
+          "prolnuti": 0.4,
+          "druh": "stani",
+          "profil": "trolleybus",
+          "uroven": -26
+        },
+        {
+          "nazev": "mhd-trolejbus-jizda",
+          "zdroj": 528783,
+          "vyrez": [
+            49.25,
+            54.25
+          ],
+          "prolnuti": 0.4,
+          "druh": "jizda",
+          "profil": "trolleybus",
+          "rychlost": 10
+        },
+        {
+          "nazev": "mhd-autobus-stani",
+          "zdroj": 803762,
+          "vyrez": [
+            1.0,
+            5.0
+          ],
+          "prolnuti": 0.3,
+          "druh": "stani",
+          "profil": "bus",
+          "uroven": -22
+        },
+        {
+          "nazev": "mhd-otevreni-tramvaj",
+          "zdroj": 379362,
+          "vyrez": [
+            3.0,
+            7.6
+          ],
+          "smycka": false,
+          "druh": "open",
+          "profil": "tram",
+          "uroven": -22
+        },
+        {
+          "nazev": "mhd-zavreni-tramvaj",
+          "zdroj": 379366,
+          "vyrez": [
+            0.3,
+            5.4
+          ],
+          "smycka": false,
+          "druh": "close",
+          "profil": "tram",
+          "uroven": -22
+        },
+        {
+          "nazev": "mhd-otevreni-trolejbus",
+          "zdroj": 133050,
+          "vyrez": [
+            0.1,
+            7.0
+          ],
+          "smycka": false,
+          "druh": "open",
+          "profil": "trolleybus",
+          "uroven": -22
+        },
+        {
+          "nazev": "mhd-zavreni-trolejbus",
+          "zdroj": 133050,
+          "vyrez": [
+            10.0,
+            14.19
+          ],
+          "smycka": false,
+          "druh": "close",
+          "profil": "trolleybus",
+          "uroven": -22
+        },
+        {
+          "nazev": "mhd-zvonek-1",
+          "zdroj": 497559,
+          "vyrez": [
+            0.7,
+            1.94
+          ],
+          "smycka": false,
+          "druh": "bell",
+          "profil": "tram",
+          "uroven": -18
+        },
+        {
+          "nazev": "mhd-zvonek-2",
+          "zdroj": 497557,
+          "vyrez": [
+            0.2,
+            1.32
+          ],
+          "smycka": false,
+          "druh": "bell",
+          "profil": "tram",
+          "uroven": -18
+        },
+        {
+          "nazev": "mhd-zvonek-3",
+          "zdroj": 497561,
+          "vyrez": [
+            0.2,
+            2.2
+          ],
+          "smycka": false,
+          "druh": "bell",
+          "profil": "tram",
+          "uroven": -18
         }
       ]
     }
