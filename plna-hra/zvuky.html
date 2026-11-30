@@ -6,8 +6,8 @@
   <title>Zvuková zkušebna · Plzeň naplno</title>
   <meta name="robots" content="noindex" />
   <style>:root{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;--bg:#101820;--panel:#18232d;--line:#33424f;--text:#f5f1e6;--muted:#a9b4bd;--accent:#f2b632}*{box-sizing:border-box}body{background:var(--bg);color:var(--text);margin:0;font:16px/1.5 system-ui,sans-serif}main{max-width:52rem;margin:0 auto;padding:1rem}h1{margin:.5rem 0;font-size:1.6rem}h2{margin:0 0 .5rem;font-size:1.2rem}p{color:var(--muted);margin:.4rem 0}section{background:var(--panel);border:1px solid var(--line);border-radius:.8rem;margin:1rem 0;padding:1rem}label{margin:.6rem 0 .2rem;display:block}input[type=range]{width:100%}select,button{font:inherit;color:var(--text);border:1px solid var(--line);background:#22303c;border-radius:.5rem;padding:.45rem .8rem}button{cursor:pointer;margin:.25rem .25rem .25rem 0}button[aria-pressed=true]{background:var(--accent);color:#101820;border-color:var(--accent)}.row{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}.value{color:var(--accent);font-variant-numeric:tabular-nums}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border-bottom:1px solid var(--line);text-align:left;vertical-align:top;padding:.35rem .3rem}td a{color:var(--accent)}.choice button{padding:.25rem .55rem}#status{color:var(--accent);min-height:1.5em}textarea{width:100%;min-height:6rem;color:var(--text);border:1px solid var(--line);background:#0c1218;border-radius:.5rem;font:.85rem/1.4 ui-monospace,monospace}</style>
-  <script type="module" crossorigin src="./assets/zvuky-CNKT_JMz.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/transit-sound-JdCQXY3o.js">
+  <script type="module" crossorigin src="./assets/zvuky-BZTEZb9a.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/transit-sound-DKx9Wj8c.js">
 </head>
 <body>
   <main>
@@ -111,6 +111,59 @@
         <button type="button" data-transit-effect="horn-mhd">Klakson autobusu</button>
         <button type="button" data-transit-effect="hiss">Syčení brzd</button>
       </div>
+    </section>
+
+    <section id="ambience" hidden>
+      <h2>Prostředí, ozvěna a změna tónu</h2>
+      <div class="row">
+        <button type="button" data-env-mode="old">Původní prostředí</button>
+        <button type="button" data-env-mode="new">Prostředí z nahrávek</button>
+        <button type="button" data-env-mode="off" aria-pressed="true">Ticho</button>
+      </div>
+      <label>Místo
+        <select id="env-place">
+          <option value="mesto">Město (den, noc, déšť)</option>
+          <option value="water">Řeka</option>
+          <option value="weir">Jez</option>
+          <option value="rotor">Vrtulník</option>
+          <option value="forge">Hamr (buchar a vodní kolo)</option>
+        </select>
+      </label>
+      <label>Noc <span class="value" id="env-night-value"></span></label>
+      <input id="env-night" type="range" min="0" max="1" step="0.05" value="0" />
+      <label>Déšť <span class="value" id="env-rain-value"></span></label>
+      <input id="env-rain" type="range" min="0" max="1" step="0.05" value="0" />
+      <label>Výkon rotoru vrtulníku <span class="value" id="env-power-value"></span></label>
+      <input id="env-power" type="range" min="0" max="1" step="0.05" value="1" />
+      <div class="row">
+        <button id="echo" type="button" aria-pressed="false">Ozvěna tunelu</button>
+        <button type="button" data-pass="doppler">Průjezd auta se změnou tónu</button>
+        <button type="button" data-pass="flat">Průjezd auta bez změny tónu</button>
+      </div>
+    </section>
+
+    <section id="mix" hidden>
+      <h2>Rozhraní a hlasitost skupin</h2>
+      <div class="row">
+        <button type="button" data-ui-mode="old">Původní tóny</button>
+        <button type="button" data-ui-mode="new" aria-pressed="true">Z nahrávek</button>
+      </div>
+      <div class="row">
+        <button type="button" data-ui="coin">Odměna</button>
+        <button type="button" data-ui="fail">Neúspěch</button>
+        <button type="button" data-ui="discover">Objevení místa</button>
+      </div>
+      <p>Posuvníky fungují jako v nastavení hry a platí pro všechny oddíly zkušebny.</p>
+      <label>Vozidla <span class="value" id="lab-volume-vozidla-value"></span></label>
+      <input id="lab-volume-vozidla" type="range" min="0" max="100" step="5" value="100" />
+      <label>Nárazy, klakson a dveře <span class="value" id="lab-volume-efekty-value"></span></label>
+      <input id="lab-volume-efekty" type="range" min="0" max="100" step="5" value="100" />
+      <label>Město, déšť a voda <span class="value" id="lab-volume-prostredi-value"></span></label>
+      <input id="lab-volume-prostredi" type="range" min="0" max="100" step="5" value="100" />
+      <label>Hlášení zastávek <span class="value" id="lab-volume-hlaseni-value"></span></label>
+      <input id="lab-volume-hlaseni" type="range" min="0" max="100" step="5" value="100" />
+      <label>Odměny a nabídky <span class="value" id="lab-volume-rozhrani-value"></span></label>
+      <input id="lab-volume-rozhrani" type="range" min="0" max="100" step="5" value="100" />
     </section>
 
     <section id="candidates" hidden>
