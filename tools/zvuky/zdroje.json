@@ -1656,7 +1656,16 @@
     {
       "id": 87316,
       "ucel": "mhd-syceni",
-      "popis": "snížení podlahy autobusu, syčení vzduchu"
+      "popis": "snížení podlahy autobusu, syčení vzduchu",
+      "nazev": "Bus Step Lowering FS.wav",
+      "autor": "Sailor55",
+      "odkaz": "https://freesound.org/people/Sailor55/sounds/87316/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 44100,
+      "delka": 7.76,
+      "nahled": "https://cdn.freesound.org/previews/87/87316_529600-hq.mp3"
     },
     {
       "id": 451697,
