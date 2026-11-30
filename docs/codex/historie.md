@@ -1,3 +1,7 @@
+# E96 · Zvuková zkušebna a jízda autem z nahrávek
+
+Motory, kola a pískání pneumatik hrají upravené nahrávky z Freesound.org (CC0 a CC BY): běžné auto, SUV a dieselová dodávka. Motor sleduje otáčky, plyn a řazení, kola povrch. Původní syntetické zvuky zůstávají jako volba v nastavení a záloha. Autor ve zkušebně 30. 11. 2026 schválil výběr beze změn. [Protokol E96](../E96.md)
+
 # E95 · Závěrečné převzetí po auditu
 
 Výsledky celé sady na hlavní větvi, šestnáct metrik, opakovaná měření na Macu, dotykové ovládání na telefonu a stav nálezů jsou v [protokolu E95](../E95.md).
