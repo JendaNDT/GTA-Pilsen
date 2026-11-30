@@ -2170,6 +2170,71 @@
       "vzorkovani": 48000,
       "delka": 40.85,
       "nahled": "https://cdn.freesound.org/previews/201/201925_623488-hq.mp3"
+    },
+    {
+      "id": 584168,
+      "ucel": "rozhrani-odmena",
+      "popis": "stará pokladna, otevření se zvonkem"
+    },
+    {
+      "id": 184438,
+      "ucel": "rozhrani-odmena",
+      "popis": "pokladna, složený zvuk"
+    },
+    {
+      "id": 878612,
+      "ucel": "rozhrani-odmena",
+      "popis": "sebrání mince"
+    },
+    {
+      "id": 878601,
+      "ucel": "rozhrani-odmena",
+      "popis": "úspěch, dva tóny"
+    },
+    {
+      "id": 392183,
+      "ucel": "rozhrani-neuspech",
+      "popis": "negativní odpověď"
+    },
+    {
+      "id": 245661,
+      "ucel": "rozhrani-neuspech",
+      "popis": "chybný výběr"
+    },
+    {
+      "id": 648462,
+      "ucel": "rozhrani-neuspech",
+      "popis": "špatná odpověď, bzučák"
+    },
+    {
+      "id": 878254,
+      "ucel": "rozhrani-objeveni",
+      "popis": "krátké oznámení, arpeggio zvonku"
+    },
+    {
+      "id": 878602,
+      "ucel": "rozhrani-objeveni",
+      "popis": "vibrafon, durový akord"
+    },
+    {
+      "id": 571513,
+      "ucel": "rozhrani-objeveni",
+      "popis": "jemný zvonek ding-dong"
+    },
+    {
+      "id": 528561,
+      "ucel": "rozhrani-klik",
+      "popis": "jemné kliknutí tlačítka"
+    },
+    {
+      "id": 878237,
+      "ucel": "rozhrani-klik",
+      "popis": "měkké ťuknutí"
+    },
+    {
+      "id": 716245,
+      "ucel": "rozhrani-klik",
+      "popis": "lehké ťukání do krabice"
     }
   ]
 }
