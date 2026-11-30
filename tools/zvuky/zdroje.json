@@ -1586,7 +1586,16 @@
     {
       "id": 773535,
       "ucel": "mhd-autobus",
-      "popis": "autobus nahrávka z terénu"
+      "popis": "autobus nahrávka z terénu",
+      "nazev": "VEHBus_FieldRecording_Cinematis_Vol2_Bus2_Freebie",
+      "autor": "guidofm",
+      "odkaz": "https://freesound.org/people/guidofm/sounds/773535/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 79.71,
+      "nahled": "https://cdn.freesound.org/previews/773/773535_4290180-hq.mp3"
     },
     {
       "id": 451696,
