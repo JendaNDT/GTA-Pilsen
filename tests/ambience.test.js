@@ -52,8 +52,8 @@ test('Ozvěna: jen v tunelu, ve vozidle slabší', () => {
 test('Město: den a noc se prolínají plynule, tunel a kabina tlumí, silný déšť město přehluší', () => {
   const day = ambienceMix({ night: 0 }),
     night = ambienceMix({ night: 1 });
-  assert.ok(day['mesto-den'] > 0.15 && day['mesto-noc'] === 0);
-  assert.ok(night['mesto-noc'] > 0.1 && night['mesto-den'] < 1e-9);
+  assert.ok(day['mesto-den'] > 0.08 && day['mesto-noc'] === 0);
+  assert.ok(night['mesto-noc'] > 0.05 && night['mesto-den'] < 1e-9);
   // Noc je tišší než den, přechod mezi nimi je plynulý a bez propadu.
   assert.ok(night['mesto-noc'] < day['mesto-den'] * 0.7);
   let previous = Infinity;

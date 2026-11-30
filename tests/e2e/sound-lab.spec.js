@@ -384,9 +384,9 @@ test('E99 – město podle denní doby, ozvěna v tunelu a změna tónu projíž
       return out;
     });
   });
-  expect(result.day['mesto-den']).toBeGreaterThan(0.1);
-  expect(result.night['mesto-noc']).toBeGreaterThan(0.05);
-  expect(result.night['mesto-den']).toBeLessThan(0.05);
+  expect(result.day['mesto-den']).toBeGreaterThan(0.06);
+  expect(result.night['mesto-noc']).toBeGreaterThan(0.03);
+  expect(result.night['mesto-den']).toBeLessThan(0.01);
   expect(result.echoOutside).toBe(0);
   expect(result.echoInside).toBeGreaterThan(0.1);
   expect(result.echoOff).toBe(0);

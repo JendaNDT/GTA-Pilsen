@@ -55,8 +55,8 @@ export function echoLevel(listener) {
   return listener.cabin ? 0.16 : 0.3;
 }
 
-const CITY_DAY = 0.2;
-const CITY_NIGHT = 0.13;
+const CITY_DAY = 0.09;
+const CITY_NIGHT = 0.055;
 
 function clamp01(value) {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
