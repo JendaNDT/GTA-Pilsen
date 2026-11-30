@@ -1516,7 +1516,16 @@
     {
       "id": 803763,
       "ucel": "mhd-autobus",
-      "popis": "autobus rozjezd"
+      "popis": "autobus rozjezd",
+      "nazev": "bus_takeoff.wav",
+      "autor": "Mihacappy",
+      "odkaz": "https://freesound.org/people/Mihacappy/sounds/803763/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 3.38,
+      "nahled": "https://cdn.freesound.org/previews/803/803763_10594370-hq.mp3"
     },
     {
       "id": 803764,
