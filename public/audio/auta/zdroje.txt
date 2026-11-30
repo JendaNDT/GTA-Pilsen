@@ -1,0 +1,101 @@
+Plzeň naplno – zvuky aut z nahrávek
+
+Nahrávky pocházejí z Freesound.org. Hra z nich vystřihla úseky, odfiltrovala
+dunění pod 30 Hz, sjednotila hlasitost a udělala z nich smyčky (upraveno).
+
+„Chrysler LHS tire squeal 03 (04-25-2009).wav“ – audible-edge
+  https://freesound.org/people/audible-edge/sounds/71738/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Chrysler LHS tire squeal 04 (04-25-2009).wav“ – audible-edge
+  https://freesound.org/people/audible-edge/sounds/71739/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„AE0090 Volvo 740 GLE handbrake turn 01.flac“ – audible-edge
+  https://freesound.org/people/audible-edge/sounds/76804/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Car_Drive_Gravel_01.wav“ – BenDrain
+  https://freesound.org/people/BenDrain/sounds/487827/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Car driving on a gravel dirt road, close recording of front wheel from outside“ – felix.blume
+  https://freesound.org/people/felix.blume/sounds/685231/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Revving.ogg“ – FreeCarSoundsGaming
+  https://freesound.org/people/FreeCarSoundsGaming/sounds/535041/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„car drives over cobblestones“ – Garuda1982
+  https://freesound.org/people/Garuda1982/sounds/528562/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Inside_RPMMed.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401547/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Inside_RPMLow.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401548/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Inside_RPMHigh.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401549/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Inside_Idle.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401550/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Outside_RPMHigh.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401551/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Outside_Idle.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401552/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Outside_RPMMed.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401555/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Outside_RPMLow.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401556/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Outside_Stop.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401557/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„SFX_Car_Engine_Outside_Start.wav“ – GiocoSound
+  https://freesound.org/people/GiocoSound/sounds/401558/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Mercedes_180D_636_low_rpm_loop.wav“ – hantorio
+  https://freesound.org/people/hantorio/sounds/274906/
+  CC BY 3.0, upraveno: https://creativecommons.org/licenses/by/3.0/
+„Mercedes_180D_636_low_medium_rpm_loop.wav“ – hantorio
+  https://freesound.org/people/hantorio/sounds/274907/
+  CC BY 3.0, upraveno: https://creativecommons.org/licenses/by/3.0/
+„Mercedes_180D_636_Start_rpm.wav“ – hantorio
+  https://freesound.org/people/hantorio/sounds/274909/
+  CC BY 3.0, upraveno: https://creativecommons.org/licenses/by/3.0/
+„Mercedes_180D_636_accelerate_up_down_rpm.wav“ – hantorio
+  https://freesound.org/people/hantorio/sounds/274910/
+  CC BY 3.0, upraveno: https://creativecommons.org/licenses/by/3.0/
+„inside car 50 km asphalt 190710_0056.wav“ – klankbeeld
+  https://freesound.org/people/klankbeeld/sounds/566284/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„inside car 90 km asphalt 190710_0056.wav“ – klankbeeld
+  https://freesound.org/people/klankbeeld/sounds/612011/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„VEHEngi-HYUNDAI KONA_Engine Start Stop Exterior 01_KVV AUDIO_FREE“ – KVV_Audio
+  https://freesound.org/people/KVV_Audio/sounds/845603/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„VEHEngi-HYUNDAI KONA_Engine Static 2000Rpm Exterior 01_KVV AUDIO_FREE“ – KVV_Audio
+  https://freesound.org/people/KVV_Audio/sounds/845607/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„VEHEngi-HYUNDAI KONA_Engine Static 2000Rpm Interior 01_KVV AUDIO_FREE“ – KVV_Audio
+  https://freesound.org/people/KVV_Audio/sounds/845608/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„VEHEngi-HYUNDAI KONA_Engine Static 3000Rpm Exterior 01_KVV AUDIO_FREE“ – KVV_Audio
+  https://freesound.org/people/KVV_Audio/sounds/845609/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„VEHEngi-HYUNDAI KONA_Engine Static 3000Rpm Interior 01_KVV AUDIO_FREE“ – KVV_Audio
+  https://freesound.org/people/KVV_Audio/sounds/845610/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„VEHEngi-HYUNDAI KONA_Engine Static Idle Exterior 01_KVV AUDIO_FREE“ – KVV_Audio
+  https://freesound.org/people/KVV_Audio/sounds/845611/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/
+„Vehicle_Car_Peugeot_308_Acceleration_Idle_Mono.wav“ – Nox_Sound
+  https://freesound.org/people/Nox_Sound/sounds/522221/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Car rolling on cobblestone.wav“ – orlandorizo
+  https://freesound.org/people/orlandorizo/sounds/591078/
+  CC0 1.0, upraveno: https://creativecommons.org/publicdomain/zero/1.0/
+„Car Engine Loop“ – qubodup
+  https://freesound.org/people/qubodup/sounds/147242/
+  CC BY 4.0, upraveno: https://creativecommons.org/licenses/by/4.0/

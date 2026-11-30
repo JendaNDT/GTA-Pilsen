@@ -12,6 +12,7 @@ let ctx,
   master,
   buffers,
   samples,
+  candidates,
   voice,
   mode = 'off',
   timer,
@@ -88,16 +89,16 @@ function playClip(name) {
 }
 
 let preview = null;
-function playLayer(name, entry) {
+function playLayer(name, entry, set) {
   preview?.stop();
   const source = ctx.createBufferSource();
-  source.buffer = samples.data.buffer;
+  source.buffer = set.data.buffer;
   source.connect(master);
-  const start = entry.zacatek + samples.data.offset;
+  const start = entry.zacatek + set.data.offset;
   if (entry.loop) {
     source.loop = true;
     source.loopStart = start;
-    source.loopEnd = entry.konec + samples.data.offset;
+    source.loopEnd = entry.konec + set.data.offset;
     source.start(0, start);
     source.stop(ctx.currentTime + 6);
   } else source.start(0, start, entry.konec - entry.zacatek);
@@ -106,20 +107,24 @@ function playLayer(name, entry) {
 }
 
 function candidateRows() {
-  const { index, sources } = samples.data;
-  const rows = [
-    ...Object.entries(index.vrstvy).map(([name, entry]) => [name, { ...entry, loop: true }]),
-    ...Object.entries(index.jednorazove).map(([name, entry]) => [name, { ...entry, loop: false }]),
-  ];
+  // Nahrávky ve hře a náhradní kandidáti, kteří se stahují jen do zkušebny.
+  const rows = [];
+  for (const set of [samples, candidates]) {
+    if (!set?.data) continue;
+    const { index } = set.data;
+    for (const [name, entry] of Object.entries(index.vrstvy)) rows.push([name, { ...entry, loop: true }, set]);
+    for (const [name, entry] of Object.entries(index.jednorazove)) rows.push([name, { ...entry, loop: false }, set]);
+  }
+  const sources = samples.data.sources;
   const body = $('candidate-rows');
   body.replaceChildren();
-  for (const [name, entry] of rows) {
+  for (const [name, entry, set] of rows) {
     const row = document.createElement('tr');
     const source = sources?.[entry.zdroj];
     const play = document.createElement('button');
     play.type = 'button';
     play.textContent = `▶ ${name}`;
-    play.addEventListener('click', () => playLayer(name, entry));
+    play.addEventListener('click', () => playLayer(name, entry, set));
     const origin = document.createElement('td');
     if (source) {
       const link = document.createElement('a');
@@ -169,7 +174,8 @@ $('unlock').addEventListener('click', async () => {
     buffers = soundBuffers(ctx);
     samples = new CarSamples(ctx, './audio/auta/');
     status.textContent = 'Načítám nahrávky…';
-    await samples.load();
+    candidates = new CarSamples(ctx, './audio/auta/', 'kandidati');
+    await Promise.all([samples.load(), candidates.load()]);
     status.textContent = samples.data
       ? 'Nahrávky jsou připravené.'
       : 'Nahrávky se nepodařilo načíst. Funguje jen původní zvuk.';

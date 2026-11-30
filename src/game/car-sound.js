@@ -57,9 +57,11 @@ export function tireMix(speed, surface, skid, braking = 0) {
 }
 
 export class CarSamples {
-  constructor(ctx, base = BASE) {
+  // pack: 'auta' pro hru, 'kandidati' jen pro zvukovou zkušebnu.
+  constructor(ctx, base = BASE, pack = 'auta') {
     this.ctx = ctx;
     this.base = base;
+    this.pack = pack;
     this.data = null;
     this.failed = false;
   }
@@ -69,7 +71,8 @@ export class CarSamples {
       const response = await fetch(this.base + 'index.json');
       if (!response.ok) throw new Error(`Zvuky aut ${response.status}`);
       const manifest = await response.json();
-      const index = manifest.auta;
+      const index = manifest[this.pack];
+      if (!index) throw new Error(`Balík ${this.pack} chybí`);
       const bytes = await fetch(this.base + index.soubor).then((r) => {
         if (!r.ok) throw new Error(`Zvuky aut ${r.status}`);
         return r.arrayBuffer();

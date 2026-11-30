@@ -254,6 +254,143 @@
           ],
           "smycka": false,
           "profil": "diesel"
+        },
+        {
+          "nazev": "kola-asfalt",
+          "zdroj": 612011,
+          "vyrez": [
+            20.0,
+            24.0
+          ],
+          "prolnuti": 0.25,
+          "druh": "kola",
+          "povrch": "asfalt"
+        },
+        {
+          "nazev": "kola-dlazba",
+          "zdroj": 591078,
+          "vyrez": [
+            10.0,
+            14.0
+          ],
+          "prolnuti": 0.25,
+          "druh": "kola",
+          "povrch": "dlazba"
+        },
+        {
+          "nazev": "kola-sterk",
+          "zdroj": 685231,
+          "vyrez": [
+            8.0,
+            12.0
+          ],
+          "prolnuti": 0.25,
+          "druh": "kola",
+          "povrch": "sterk"
+        },
+        {
+          "nazev": "piskani",
+          "zdroj": 71739,
+          "vyrez": [
+            3.5,
+            7.5
+          ],
+          "prolnuti": 0.15,
+          "druh": "piskani"
+        }
+      ]
+    },
+    "kandidati": {
+      "vrstvy": [
+        {
+          "nazev": "kandidat-kola-asfalt-50kmh",
+          "zdroj": 566284,
+          "vyrez": [
+            20.0,
+            24.0
+          ],
+          "prolnuti": 0.25,
+          "druh": "kola",
+          "povrch": "asfalt"
+        },
+        {
+          "nazev": "kandidat-kola-sterk-2",
+          "zdroj": 487827,
+          "vyrez": [
+            2.0,
+            6.0
+          ],
+          "prolnuti": 0.25,
+          "druh": "kola",
+          "povrch": "sterk"
+        },
+        {
+          "nazev": "kandidat-kola-dlazba-2",
+          "zdroj": 528562,
+          "vyrez": [
+            5.0,
+            8.0
+          ],
+          "prolnuti": 0.25,
+          "druh": "kola",
+          "povrch": "dlazba"
+        },
+        {
+          "nazev": "kandidat-piskani-2",
+          "zdroj": 71738,
+          "vyrez": [
+            6.0,
+            9.0
+          ],
+          "prolnuti": 0.15,
+          "druh": "piskani"
+        },
+        {
+          "nazev": "kandidat-smyk-volvo",
+          "zdroj": 76804,
+          "vyrez": [
+            7.0,
+            9.6
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-motor-smycka-qubodup",
+          "zdroj": 147242,
+          "vyrez": [
+            0.3,
+            3.6
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "plyn": "both"
+        },
+        {
+          "nazev": "kandidat-motor-vytoceni",
+          "zdroj": 535041,
+          "vyrez": [
+            0.0,
+            1.6
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-peugeot-308-zrychleni",
+          "zdroj": 522221,
+          "vyrez": [
+            0.0,
+            12.0
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-diesel-zrychleni",
+          "zdroj": 274910,
+          "vyrez": [
+            0.0,
+            10.0
+          ],
+          "smycka": false
         }
       ]
     }

@@ -410,52 +410,142 @@
     {
       "id": 76804,
       "ucel": "pneu-piskani",
-      "popis": "smyk s ruční brzdou"
+      "popis": "smyk s ruční brzdou",
+      "nazev": "AE0090 Volvo 740 GLE handbrake turn 01.flac",
+      "autor": "audible-edge",
+      "odkaz": "https://freesound.org/people/audible-edge/sounds/76804/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 10.37,
+      "nahled": "https://cdn.freesound.org/previews/76/76804_995351-hq.mp3"
     },
     {
       "id": 71741,
       "ucel": "pneu-piskani",
-      "popis": "smyk s ruční brzdou 2"
+      "popis": "smyk s ruční brzdou 2",
+      "nazev": "Nissan Maxima handbrake turn (04-25-2009).wav",
+      "autor": "audible-edge",
+      "odkaz": "https://freesound.org/people/audible-edge/sounds/71741/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 10.37,
+      "nahled": "https://cdn.freesound.org/previews/71/71741_995351-hq.mp3"
     },
     {
       "id": 685231,
       "ucel": "pneu-sterk",
-      "popis": "přední kolo na štěrku zblízka"
+      "popis": "přední kolo na štěrku zblízka",
+      "nazev": "Car driving on a gravel dirt road, close recording of front wheel from outside",
+      "autor": "felix.blume",
+      "odkaz": "https://freesound.org/people/felix.blume/sounds/685231/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 104.54,
+      "nahled": "https://cdn.freesound.org/previews/685/685231_1661766-hq.mp3"
     },
     {
       "id": 487827,
       "ucel": "pneu-sterk",
-      "popis": "jízda po štěrku 1"
+      "popis": "jízda po štěrku 1",
+      "nazev": "Car_Drive_Gravel_01.wav",
+      "autor": "BenDrain",
+      "odkaz": "https://freesound.org/people/BenDrain/sounds/487827/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 10.25,
+      "nahled": "https://cdn.freesound.org/previews/487/487827_4763661-hq.mp3"
     },
     {
       "id": 487828,
       "ucel": "pneu-sterk",
-      "popis": "jízda po štěrku 2"
+      "popis": "jízda po štěrku 2",
+      "nazev": "Car_Drive_Gravel_02.wav",
+      "autor": "BenDrain",
+      "odkaz": "https://freesound.org/people/BenDrain/sounds/487828/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 7.83,
+      "nahled": "https://cdn.freesound.org/previews/487/487828_4763661-hq.mp3"
     },
     {
       "id": 591078,
       "ucel": "pneu-dlazba",
-      "popis": "kola na dlažbě"
+      "popis": "kola na dlažbě",
+      "nazev": "Car rolling on cobblestone.wav",
+      "autor": "orlandorizo",
+      "odkaz": "https://freesound.org/people/orlandorizo/sounds/591078/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 42.92,
+      "nahled": "https://cdn.freesound.org/previews/591/591078_6411813-hq.mp3"
     },
     {
       "id": 528562,
       "ucel": "pneu-dlazba",
-      "popis": "přejezd dlažby"
+      "popis": "přejezd dlažby",
+      "nazev": "car drives over cobblestones",
+      "autor": "Garuda1982",
+      "odkaz": "https://freesound.org/people/Garuda1982/sounds/528562/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 192000,
+      "delka": 20.1,
+      "nahled": "https://cdn.freesound.org/previews/528/528562_2061858-hq.mp3"
     },
     {
       "id": 566284,
       "ucel": "kabina-asfalt",
-      "popis": "v kabině 50 km/h"
+      "popis": "v kabině 50 km/h",
+      "nazev": "inside car 50 km asphalt 190710_0056.wav",
+      "autor": "klankbeeld",
+      "odkaz": "https://freesound.org/people/klankbeeld/sounds/566284/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 96000,
+      "delka": 63,
+      "nahled": "https://cdn.freesound.org/previews/566/566284_1648170-hq.mp3"
     },
     {
       "id": 594125,
       "ucel": "kabina-asfalt",
-      "popis": "v kabině 70 km/h"
+      "popis": "v kabině 70 km/h",
+      "nazev": "inside car 70 km asphalt 190710_0056.wav",
+      "autor": "klankbeeld",
+      "odkaz": "https://freesound.org/people/klankbeeld/sounds/594125/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 96000,
+      "delka": 119,
+      "nahled": "https://cdn.freesound.org/previews/594/594125_1648170-hq.mp3"
     },
     {
       "id": 612011,
       "ucel": "kabina-asfalt",
-      "popis": "v kabině 90 km/h"
+      "popis": "v kabině 90 km/h",
+      "nazev": "inside car 90 km asphalt 190710_0056.wav",
+      "autor": "klankbeeld",
+      "odkaz": "https://freesound.org/people/klankbeeld/sounds/612011/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 96000,
+      "delka": 100,
+      "nahled": "https://cdn.freesound.org/previews/612/612011_1648170-hq.mp3"
     }
   ]
 }
