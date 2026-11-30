@@ -2146,12 +2146,30 @@
     {
       "id": 263583,
       "ucel": "prostredi-kovarna",
-      "popis": "vodní mlýn, kolo a žlab"
+      "popis": "vodní mlýn, kolo a žlab",
+      "nazev": "Watermill.wav",
+      "autor": "Berwitz",
+      "odkaz": "https://freesound.org/people/Berwitz/sounds/263583/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 79.9,
+      "nahled": "https://cdn.freesound.org/previews/263/263583_772944-hq.mp3"
     },
     {
       "id": 201925,
       "ucel": "prostredi-kovarna",
-      "popis": "starý vodní mlýn Gollmitz"
+      "popis": "starý vodní mlýn Gollmitz",
+      "nazev": "130921_GollmitzMill_FrontNear_R.wav",
+      "autor": "blaukreuz",
+      "odkaz": "https://freesound.org/people/blaukreuz/sounds/201925/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 40.85,
+      "nahled": "https://cdn.freesound.org/previews/201/201925_623488-hq.mp3"
     }
   ]
 }

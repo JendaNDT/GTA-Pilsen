@@ -1,5 +1,12 @@
 {
  "zdroje": {
+  "56367": {
+   "autor": "kwazi",
+   "nazev": "Deszcz (7) - loop.wav",
+   "odkaz": "https://freesound.org/people/kwazi/sounds/56367/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
   "66586": {
    "autor": "zerolagtime",
    "nazev": "car_horn-2x.mp3",
@@ -56,6 +63,34 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "167034": {
+   "autor": "soundrecorder7",
+   "nazev": "Light Rain",
+   "odkaz": "https://freesound.org/people/soundrecorder7/sounds/167034/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "175000": {
+   "autor": "altfuture",
+   "nazev": "Helicopter Fly By",
+   "odkaz": "https://freesound.org/people/altfuture/sounds/175000/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "201183": {
+   "autor": "phonoflora",
+   "nazev": "Avoncroft Blacksmith (1).wav",
+   "odkaz": "https://freesound.org/people/phonoflora/sounds/201183/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "201925": {
+   "autor": "blaukreuz",
+   "nazev": "130921_GollmitzMill_FrontNear_R.wav",
+   "odkaz": "https://freesound.org/people/blaukreuz/sounds/201925/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "221528": {
    "autor": "unfa",
    "nazev": "Glass Break",
@@ -77,6 +112,34 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "238431": {
+   "autor": "PhilllChabbb",
+   "nazev": "SuburbRain_OutdoorLoop.wav",
+   "odkaz": "https://freesound.org/people/PhilllChabbb/sounds/238431/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "241196": {
+   "autor": "presidentevil4zombie",
+   "nazev": "Heavy Rain Long",
+   "odkaz": "https://freesound.org/people/presidentevil4zombie/sounds/241196/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "250356": {
+   "autor": "rucisko",
+   "nazev": "busy city 02",
+   "odkaz": "https://freesound.org/people/rucisko/sounds/250356/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "250357": {
+   "autor": "rucisko",
+   "nazev": "busy city 01",
+   "odkaz": "https://freesound.org/people/rucisko/sounds/250357/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
   "254678": {
    "autor": "hsaunier10",
    "nazev": "Car Horn Beeps.mp3",
@@ -88,6 +151,13 @@
    "autor": "supersnd",
    "nazev": "car door opening3",
    "odkaz": "https://freesound.org/people/supersnd/sounds/260075/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "263583": {
+   "autor": "Berwitz",
+   "nazev": "Watermill.wav",
+   "odkaz": "https://freesound.org/people/Berwitz/sounds/263583/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -224,6 +294,27 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "383477": {
+   "autor": "Daphne_in_Wonderland",
+   "nazev": "Crickets, distant barks summer night.wav",
+   "odkaz": "https://freesound.org/people/Daphne_in_Wonderland/sounds/383477/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "386362": {
+   "autor": "ldezem",
+   "nazev": "Power hammer - Billeter Klunz 50kg - Forging red glow full cycle",
+   "odkaz": "https://freesound.org/people/ldezem/sounds/386362/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "399025": {
+   "autor": "MiLeuthner",
+   "nazev": "Residential neighborhood in Summer by day - Stereo Ambience",
+   "odkaz": "https://freesound.org/people/MiLeuthner/sounds/399025/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "401547": {
    "autor": "GiocoSound",
    "nazev": "SFX_Car_Engine_Inside_RPMMed.wav",
@@ -301,10 +392,31 @@
    "licence": "CC BY 4.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
   },
+  "413737": {
+   "autor": "fromesound",
+   "nazev": "Tellisford Weir Dec 2017",
+   "odkaz": "https://freesound.org/people/fromesound/sounds/413737/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "420356": {
    "autor": "CogFireStudios",
    "nazev": "Crash.wav",
    "odkaz": "https://freesound.org/people/CogFireStudios/sounds/420356/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "427841": {
+   "autor": "leonelmail",
+   "nazev": "Ambience City Quiet Night Air Tone",
+   "odkaz": "https://freesound.org/people/leonelmail/sounds/427841/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "442678": {
+   "autor": "gadzooks",
+   "nazev": "river weir",
+   "odkaz": "https://freesound.org/people/gadzooks/sounds/442678/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -336,6 +448,20 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "475867": {
+   "autor": "rionka",
+   "nazev": "street distant tram noise",
+   "odkaz": "https://freesound.org/people/rionka/sounds/475867/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "479511": {
+   "autor": "craigsmith",
+   "nazev": "R03-02-Helicopter Flying in Place.wav",
+   "odkaz": "https://freesound.org/people/craigsmith/sounds/479511/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "487827": {
    "autor": "BenDrain",
    "nazev": "Car_Drive_Gravel_01.wav",
@@ -364,6 +490,13 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "498184": {
+   "autor": "16FPanskaLan_Jiri",
+   "nazev": "1-1_river weir.WAV",
+   "odkaz": "https://freesound.org/people/16FPanskaLan_Jiri/sounds/498184/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "499420": {
    "autor": "16gpizap",
    "nazev": "10-1_t3tramdeparting,people running to it.wav",
@@ -389,6 +522,13 @@
    "autor": "Nox_Sound",
    "nazev": "Vehicle_Car_Peugeot_308_Acceleration_Idle_Mono.wav",
    "odkaz": "https://freesound.org/people/Nox_Sound/sounds/522221/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "528542": {
+   "autor": "C-V",
+   "nazev": "Helicopter blades.wav",
+   "odkaz": "https://freesound.org/people/C-V/sounds/528542/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -455,10 +595,24 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "563547": {
+   "autor": "ValentinPetiteau",
+   "nazev": "Ambience - European city park - morning - birds - light wind.wav",
+   "odkaz": "https://freesound.org/people/ValentinPetiteau/sounds/563547/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "566284": {
    "autor": "klankbeeld",
    "nazev": "inside car 50 km asphalt 190710_0056.wav",
    "odkaz": "https://freesound.org/people/klankbeeld/sounds/566284/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "567491": {
+   "autor": "klankbeeld",
+   "nazev": "calm night city 9.24PM 210317_0272.wav",
+   "odkaz": "https://freesound.org/people/klankbeeld/sounds/567491/",
    "licence": "CC BY 4.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
   },
@@ -473,6 +627,13 @@
    "autor": "SamsterBirdies",
    "nazev": "Metal drop Streetsign 1",
    "odkaz": "https://freesound.org/people/SamsterBirdies/sounds/581596/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "584270": {
+   "autor": "SamsterBirdies",
+   "nazev": "Large brook, creek, stream, water sound.",
+   "odkaz": "https://freesound.org/people/SamsterBirdies/sounds/584270/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -511,6 +672,13 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "624645": {
+   "autor": "Rubaoliva",
+   "nazev": "Heavy_Rain_Loop.wav",
+   "odkaz": "https://freesound.org/people/Rubaoliva/sounds/624645/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "635681": {
    "autor": "LaurenPonder",
    "nazev": "BusHorn_LAURENPOND.wav",
@@ -539,6 +707,13 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "677397": {
+   "autor": "AugustSandberg",
+   "nazev": "River",
+   "odkaz": "https://freesound.org/people/AugustSandberg/sounds/677397/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "683774": {
    "autor": "Elements-Library",
    "nazev": "Hard Impact on Concrete",
@@ -557,6 +732,13 @@
    "autor": "felix.blume",
    "nazev": "Car driving on a gravel dirt road, close recording of front wheel from outside",
    "odkaz": "https://freesound.org/people/felix.blume/sounds/685231/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "735315": {
+   "autor": "viv1186",
+   "nazev": "Large river flowing through Shirakawa-go village",
+   "odkaz": "https://freesound.org/people/viv1186/sounds/735315/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -732,6 +914,13 @@
    "autor": "ElevatorFan2020",
    "nazev": "Glass Break 9",
    "odkaz": "https://freesound.org/people/ElevatorFan2020/sounds/848290/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "854493": {
+   "autor": "qubodup",
+   "nazev": "UH‑60 Black Hawk Helicopter Hover Loop 1",
+   "odkaz": "https://freesound.org/people/qubodup/sounds/854493/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -1082,6 +1271,86 @@
     "zacatek": 123.16442,
     "konec": 127.16442,
     "zdroj": 768512
+   },
+   "kandidat-prostredi-ulice-klidna": {
+    "zacatek": 127.41442,
+    "konec": 137.41442,
+    "zdroj": 399025
+   },
+   "kandidat-prostredi-mesto-2": {
+    "zacatek": 137.66442,
+    "konec": 147.66442,
+    "zdroj": 250356
+   },
+   "kandidat-prostredi-tramvaj-v-dalce": {
+    "zacatek": 147.91442,
+    "konec": 157.91442,
+    "zdroj": 475867
+   },
+   "kandidat-prostredi-park-ptaci": {
+    "zacatek": 158.16442,
+    "konec": 168.16442,
+    "zdroj": 563547
+   },
+   "kandidat-prostredi-noc-2": {
+    "zacatek": 168.41442,
+    "konec": 178.41442,
+    "zdroj": 567491
+   },
+   "kandidat-prostredi-noc-cvrcci": {
+    "zacatek": 178.66442,
+    "konec": 186.66442,
+    "zdroj": 383477
+   },
+   "kandidat-prostredi-dest-predmesti": {
+    "zacatek": 186.91442,
+    "konec": 194.91442,
+    "zdroj": 238431
+   },
+   "kandidat-prostredi-dest-smycka": {
+    "zacatek": 195.16442,
+    "konec": 203.16442,
+    "zdroj": 624645
+   },
+   "kandidat-prostredi-dest-strechy": {
+    "zacatek": 203.41442,
+    "konec": 211.41442,
+    "zdroj": 56367
+   },
+   "kandidat-prostredi-reka-z-mostu": {
+    "zacatek": 211.66442,
+    "konec": 219.66442,
+    "zdroj": 735315
+   },
+   "kandidat-prostredi-potok": {
+    "zacatek": 219.91442,
+    "konec": 227.91442,
+    "zdroj": 584270
+   },
+   "kandidat-prostredi-jez-2": {
+    "zacatek": 228.16442,
+    "konec": 236.16442,
+    "zdroj": 442678
+   },
+   "kandidat-prostredi-jez-tellisford": {
+    "zacatek": 236.41442,
+    "konec": 244.41442,
+    "zdroj": 413737
+   },
+   "kandidat-prostredi-vrtulnik-blackhawk": {
+    "zacatek": 244.66442,
+    "konec": 247.06442,
+    "zdroj": 854493
+   },
+   "kandidat-prostredi-vrtulnik-zevnitr": {
+    "zacatek": 247.31442,
+    "konec": 251.31442,
+    "zdroj": 528542
+   },
+   "kandidat-prostredi-mlyn-kolo": {
+    "zacatek": 281.81442,
+    "konec": 289.81442,
+    "zdroj": 263583
    }
   },
   "jednorazove": {
@@ -1149,6 +1418,16 @@
     "zacatek": 117.03442,
     "konec": 122.91442,
     "zdroj": 769667
+   },
+   "kandidat-prostredi-vrtulnik-prulet": {
+    "zacatek": 251.56442,
+    "konec": 281.56442,
+    "zdroj": 175000
+   },
+   "kandidat-prostredi-kovar": {
+    "zacatek": 290.06442,
+    "konec": 304.76442,
+    "zdroj": 201183
    }
   }
  },
@@ -1628,5 +1907,66 @@
     "druh": "horn-mhd"
    }
   }
+ },
+ "prostredi": {
+  "soubor": "prostredi.mp3",
+  "znacka": 0.1,
+  "vrstvy": {
+   "prostredi-mesto-den": {
+    "zacatek": 0.44998,
+    "konec": 10.44998,
+    "zdroj": 250357,
+    "druh": "mesto-den"
+   },
+   "prostredi-mesto-noc": {
+    "zacatek": 10.69998,
+    "konec": 20.69998,
+    "zdroj": 427841,
+    "druh": "mesto-noc"
+   },
+   "prostredi-dest-slaby": {
+    "zacatek": 20.94998,
+    "konec": 28.94998,
+    "zdroj": 167034,
+    "druh": "dest-slaby"
+   },
+   "prostredi-dest-silny": {
+    "zacatek": 29.19998,
+    "konec": 37.19998,
+    "zdroj": 241196,
+    "druh": "dest-silny"
+   },
+   "prostredi-reka": {
+    "zacatek": 37.44998,
+    "konec": 45.44998,
+    "zdroj": 677397,
+    "druh": "reka"
+   },
+   "prostredi-jez": {
+    "zacatek": 45.69998,
+    "konec": 53.69998,
+    "zdroj": 498184,
+    "druh": "jez"
+   },
+   "prostredi-vrtulnik": {
+    "zacatek": 53.94998,
+    "konec": 57.99796,
+    "zdroj": 479511,
+    "druh": "vrtulnik"
+   },
+   "prostredi-hamr-buchar": {
+    "zacatek": 58.24796,
+    "konec": 66.12395,
+    "zdroj": 386362,
+    "druh": "kovarna"
+   },
+   "prostredi-hamr-kolo": {
+    "zacatek": 66.37395,
+    "konec": 74.37395,
+    "zdroj": 201925,
+    "druh": "kovarna"
+   }
+  },
+  "jednorazove": {}
  }
 }

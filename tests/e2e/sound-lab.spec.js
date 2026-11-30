@@ -304,3 +304,95 @@ test('E98 – tramvaj, trolejbus a autobus hrají jízdu, dveře, zvonek a klaks
   expect(fallback).toEqual({ exists: true, recorded: false });
   expect(errors).toEqual([]);
 });
+
+test('E99 – město podle denní doby, ozvěna v tunelu a změna tónu projíždějícího auta', async ({ page }) => {
+  const errors = await boot(page);
+  await page.waitForFunction(() => window.__game.audio.ambienceReady);
+  const result = await page.evaluate(() => {
+    const g = window.__game,
+      audio = g.audio,
+      p = g.player,
+      world = g.world;
+    const step = () => {
+      audio.timer = 0;
+      audio.update(0.1);
+    };
+    const out = {};
+    // Město ve dne a v noci.
+    window.__setClock(null, 12);
+    g.env.update(g.camera);
+    step();
+    out.day = { ...audio.ambience?.mix };
+    window.__setClock(null, 23);
+    g.env.update(g.camera);
+    step();
+    out.night = { ...audio.ambience?.mix };
+    // Ozvěna jen v tunelu, s vypnutou volbou žádná.
+    out.echoOutside = audio.echo.level;
+    const tunnel = world.tunnels[0];
+    const inside = tunnel.points[Math.floor(tunnel.points.length / 2)];
+    const home = { x: p.x, z: p.z };
+    p.place(inside.x, inside.z, inside.y);
+    step();
+    out.echoInside = audio.echo.level;
+    audio.setSpatial(false);
+    step();
+    out.echoOff = audio.echo.level;
+    audio.setSpatial(true);
+    p.place(home.x, home.z);
+    // Auto projíždí 6 m od postavy: při přibližování zní výš, při vzdalování níž.
+    const car = {
+      x: 0,
+      y: p.y,
+      z: p.z + 6,
+      speed: 15,
+      mode: 'ai',
+      health: 100,
+      dead: false,
+      rpm: 2600,
+      gear: 3,
+      engineLoad: 0.4,
+      skid: 0,
+      type: { id: 'hatch' },
+    };
+    g.vehicles.cars = [car];
+    // Mezi měřeními musí uplynout aspoň 20 ms, jinak hra radiální rychlost nepočítá.
+    const pitchAt = async (x0) => {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      car.x = p.x + x0;
+      step();
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      car.x = p.x + x0 + 1.8;
+      step();
+      return audio.loops.get(car)?.pitch;
+    };
+    return pitchAt(-30).then(async (approach) => {
+      out.approach = approach;
+      out.leave = await pitchAt(25);
+      audio.setSpatial(false);
+      out.flat = await pitchAt(25);
+      audio.setSpatial(true);
+      g.vehicles.cars = [];
+      audio.remove(car);
+      // Řeka a vrtulník hrají nahrávky.
+      const heli = { x: p.x + 20, y: p.y + 10, z: p.z, rotor: 30 };
+      g.helis = [heli];
+      step();
+      out.rotor = audio.loops.get(heli)?.recorded;
+      g.helis = [];
+      audio.remove(heli);
+      return out;
+    });
+  });
+  expect(result.day['mesto-den']).toBeGreaterThan(0.1);
+  expect(result.night['mesto-noc']).toBeGreaterThan(0.05);
+  expect(result.night['mesto-den']).toBeLessThan(0.05);
+  expect(result.echoOutside).toBe(0);
+  expect(result.echoInside).toBeGreaterThan(0.1);
+  expect(result.echoOff).toBe(0);
+  expect(result.approach).toBeGreaterThan(1.01);
+  expect(result.leave).toBeLessThan(0.99);
+  expect(result.flat).toBe(1);
+  expect(result.rotor).toBe(true);
+  expect(errors).toEqual([]);
+});

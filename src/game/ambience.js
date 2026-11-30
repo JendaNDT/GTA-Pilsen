@@ -55,6 +55,9 @@ export function echoLevel(listener) {
   return listener.cabin ? 0.16 : 0.3;
 }
 
+const CITY_DAY = 0.2;
+const CITY_NIGHT = 0.13;
+
 function clamp01(value) {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 }
@@ -66,7 +69,8 @@ export function ambienceMix({ night = 0, rain = 0, tube = false, cabin = false }
     r = clamp01(rain);
   const place = tube ? 0.12 : cabin ? 0.5 : 1;
   // Prolínání se stálým výkonem, aby přechod večer nezeslábl.
-  const city = { den: Math.cos((n * Math.PI) / 2) * 0.55, noc: Math.sin((n * Math.PI) / 2) * 0.5 };
+  // Město je jen tichý podklad pod zvuky s místem (řeka, auta). Noc je asi o 4 dB tišší než den.
+  const city = { den: Math.cos((n * Math.PI) / 2) * CITY_DAY, noc: Math.sin((n * Math.PI) / 2) * CITY_NIGHT };
   // Silný déšť město přehluší.
   const masked = 1 - 0.5 * r;
   const wet = tube ? 0 : place;

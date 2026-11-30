@@ -52,12 +52,16 @@ test('Ozvěna: jen v tunelu, ve vozidle slabší', () => {
 test('Město: den a noc se prolínají plynule, tunel a kabina tlumí, silný déšť město přehluší', () => {
   const day = ambienceMix({ night: 0 }),
     night = ambienceMix({ night: 1 });
-  assert.ok(day['mesto-den'] > 0.5 && day['mesto-noc'] === 0);
-  assert.ok(night['mesto-noc'] > 0.45 && night['mesto-den'] < 1e-9);
-  for (let n = 0; n <= 1; n += 0.05) {
+  assert.ok(day['mesto-den'] > 0.15 && day['mesto-noc'] === 0);
+  assert.ok(night['mesto-noc'] > 0.1 && night['mesto-den'] < 1e-9);
+  // Noc je tišší než den, přechod mezi nimi je plynulý a bez propadu.
+  assert.ok(night['mesto-noc'] < day['mesto-den'] * 0.7);
+  let previous = Infinity;
+  for (let n = 0; n <= 1.0001; n += 0.05) {
     const mix = ambienceMix({ night: n });
     const power = mix['mesto-den'] ** 2 + mix['mesto-noc'] ** 2;
-    assert.ok(power > 0.24 && power < 0.31, `${n}: ${power}`);
+    assert.ok(power <= previous + 1e-12 && power >= night['mesto-noc'] ** 2 - 1e-12, `${n}: ${power}`);
+    previous = power;
   }
   assert.ok(ambienceMix({ tube: {} })['mesto-den'] < day['mesto-den'] * 0.2);
   assert.ok(ambienceMix({ cabin: true })['mesto-den'] < day['mesto-den']);

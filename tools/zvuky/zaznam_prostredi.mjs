@@ -94,9 +94,13 @@ try {
         game.focus = p;
       };
       const setup = {
-        'mesto-den': () => place(home.x, home.z),
-        'mesto-noc': () => (game.env.night = 1),
-        dest: () => (game.env.night = 0),
+        'mesto-den': () => {
+          window.__setClock(null, 12);
+          place(home.x, home.z);
+        },
+        // Noc nastaví herní hodiny, prostředí si ji při vykreslení dopočítá samo.
+        'mesto-noc': () => window.__setClock(null, 23),
+        dest: () => window.__setClock(null, 12),
         reka: () => {
           game.weather.rain = 0;
           const ux = river.dx / Math.sqrt(river.length2),

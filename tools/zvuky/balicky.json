@@ -545,6 +545,172 @@
             5.5
           ],
           "prolnuti": 0.3
+        },
+        {
+          "nazev": "kandidat-prostredi-ulice-klidna",
+          "zdroj": 399025,
+          "vyrez": [
+            42.5,
+            52.5
+          ],
+          "prolnuti": 1.0,
+          "vyrovnat": true
+        },
+        {
+          "nazev": "kandidat-prostredi-mesto-2",
+          "zdroj": 250356,
+          "vyrez": [
+            11.25,
+            21.25
+          ],
+          "prolnuti": 1.0,
+          "vyrovnat": true
+        },
+        {
+          "nazev": "kandidat-prostredi-tramvaj-v-dalce",
+          "zdroj": 475867,
+          "vyrez": [
+            12.0,
+            22.0
+          ],
+          "prolnuti": 1.0,
+          "vyrovnat": true
+        },
+        {
+          "nazev": "kandidat-prostredi-park-ptaci",
+          "zdroj": 563547,
+          "vyrez": [
+            71.5,
+            81.5
+          ],
+          "prolnuti": 1.0
+        },
+        {
+          "nazev": "kandidat-prostredi-noc-2",
+          "zdroj": 567491,
+          "vyrez": [
+            81.25,
+            91.25
+          ],
+          "prolnuti": 1.0,
+          "vyrovnat": true
+        },
+        {
+          "nazev": "kandidat-prostredi-noc-cvrcci",
+          "zdroj": 383477,
+          "vyrez": [
+            36.5,
+            44.5
+          ],
+          "prolnuti": 1.0
+        },
+        {
+          "nazev": "kandidat-prostredi-dest-predmesti",
+          "zdroj": 238431,
+          "vyrez": [
+            31.5,
+            39.5
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-dest-smycka",
+          "zdroj": 624645,
+          "vyrez": [
+            1.25,
+            9.25
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-dest-strechy",
+          "zdroj": 56367,
+          "vyrez": [
+            5.25,
+            13.25
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-reka-z-mostu",
+          "zdroj": 735315,
+          "vyrez": [
+            6.0,
+            14.0
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-potok",
+          "zdroj": 584270,
+          "vyrez": [
+            20.0,
+            28.0
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-jez-2",
+          "zdroj": 442678,
+          "vyrez": [
+            39.25,
+            47.25
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-jez-tellisford",
+          "zdroj": 413737,
+          "vyrez": [
+            48.75,
+            56.75
+          ],
+          "prolnuti": 0.8
+        },
+        {
+          "nazev": "kandidat-prostredi-vrtulnik-blackhawk",
+          "zdroj": 854493,
+          "vyrez": [
+            0.1,
+            2.5
+          ],
+          "prolnuti": 0.1
+        },
+        {
+          "nazev": "kandidat-prostredi-vrtulnik-zevnitr",
+          "zdroj": 528542,
+          "vyrez": [
+            33.75,
+            37.75
+          ],
+          "prolnuti": 0.3
+        },
+        {
+          "nazev": "kandidat-prostredi-vrtulnik-prulet",
+          "zdroj": 175000,
+          "vyrez": [
+            0.0,
+            30.0
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-prostredi-mlyn-kolo",
+          "zdroj": 263583,
+          "vyrez": [
+            10.0,
+            18.0
+          ],
+          "prolnuti": 0.5
+        },
+        {
+          "nazev": "kandidat-prostredi-kovar",
+          "zdroj": 201183,
+          "vyrez": [
+            0.0,
+            14.7
+          ],
+          "smycka": false
         }
       ]
     },
@@ -1355,6 +1521,112 @@
           "smycka": false,
           "druh": "horn-mhd",
           "uroven": -20
+        }
+      ]
+    },
+    "prostredi": {
+      "vrstvy": [
+        {
+          "nazev": "prostredi-mesto-den",
+          "zdroj": 250357,
+          "vyrez": [
+            7.0,
+            17.0
+          ],
+          "prolnuti": 1.0,
+          "druh": "mesto-den",
+          "vyrovnat": true,
+          "uroven": -22
+        },
+        {
+          "nazev": "prostredi-mesto-noc",
+          "zdroj": 427841,
+          "vyrez": [
+            39.0,
+            49.0
+          ],
+          "prolnuti": 1.0,
+          "druh": "mesto-noc",
+          "vyrovnat": true,
+          "uroven": -24
+        },
+        {
+          "nazev": "prostredi-dest-slaby",
+          "zdroj": 167034,
+          "vyrez": [
+            15.0,
+            23.0
+          ],
+          "prolnuti": 0.8,
+          "druh": "dest-slaby",
+          "uroven": -22
+        },
+        {
+          "nazev": "prostredi-dest-silny",
+          "zdroj": 241196,
+          "vyrez": [
+            29.5,
+            37.5
+          ],
+          "prolnuti": 0.8,
+          "druh": "dest-silny",
+          "uroven": -20
+        },
+        {
+          "nazev": "prostredi-reka",
+          "zdroj": 677397,
+          "vyrez": [
+            129.0,
+            137.0
+          ],
+          "prolnuti": 0.8,
+          "druh": "reka",
+          "vyrovnat": true,
+          "uroven": -22
+        },
+        {
+          "nazev": "prostredi-jez",
+          "zdroj": 498184,
+          "vyrez": [
+            14.25,
+            22.25
+          ],
+          "prolnuti": 0.8,
+          "druh": "jez",
+          "uroven": -20
+        },
+        {
+          "nazev": "prostredi-vrtulnik",
+          "zdroj": 479511,
+          "vyrez": [
+            4.5,
+            8.548
+          ],
+          "prolnuti": 0.176,
+          "druh": "vrtulnik",
+          "uroven": -18
+        },
+        {
+          "nazev": "prostredi-hamr-buchar",
+          "zdroj": 386362,
+          "vyrez": [
+            27.74,
+            35.616
+          ],
+          "prolnuti": 0.14065,
+          "druh": "kovarna",
+          "uroven": -20
+        },
+        {
+          "nazev": "prostredi-hamr-kolo",
+          "zdroj": 201925,
+          "vyrez": [
+            3.5,
+            11.5
+          ],
+          "prolnuti": 0.8,
+          "druh": "kovarna",
+          "uroven": -27
         }
       ]
     }
