@@ -1698,7 +1698,16 @@
     {
       "id": 403980,
       "ucel": "mhd-klakson",
-      "popis": "krátký klakson autobusu"
+      "popis": "krátký klakson autobusu",
+      "nazev": "Bus horn short.wav",
+      "autor": "arundasstp",
+      "odkaz": "https://freesound.org/people/arundasstp/sounds/403980/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 16000,
+      "delka": 1.74,
+      "nahled": "https://cdn.freesound.org/previews/403/403980_7778467-hq.mp3"
     }
   ]
 }
