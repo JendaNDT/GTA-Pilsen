@@ -204,7 +204,7 @@ def credits_text(sources):
     return "\n".join(lines) + "\n"
 
 
-def encode_mp3(pcm, path, rate=RATE, bitrate="128k"):
+def encode_mp3(pcm, path, rate=RATE, bitrate="96k"):
     subprocess.run(
         [ffmpeg(), "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-",
          "-codec:a", "libmp3lame", "-b:a", bitrate, str(path)],

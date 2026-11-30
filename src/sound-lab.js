@@ -199,6 +199,7 @@ for (const [id, key] of [
   $(id).addEventListener('input', () => {
     demoStart = null;
     state[key] = Number($(id).value);
+    showValues();
   });
 $('surface').addEventListener('change', () => (state.surface = $('surface').value));
 $('drive').addEventListener('click', () => {

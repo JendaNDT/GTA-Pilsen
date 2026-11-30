@@ -3,16 +3,258 @@
   "balicky": {
     "auta": {
       "vrstvy": [
-        { "nazev": "bezny-zvenku-volnobeh", "zdroj": 401552, "vyrez": [0.1, 2.9], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both" },
-        { "nazev": "bezny-zvenku-nizke", "zdroj": 401556, "vyrez": [0.05, 1.95], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both" },
-        { "nazev": "bezny-zvenku-stredni", "zdroj": 401555, "vyrez": [0.1, 2.6], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both" },
-        { "nazev": "bezny-zvenku-vysoke", "zdroj": 401551, "vyrez": [0.1, 1.85], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both", "otacky": 2550 },
-        { "nazev": "bezny-zevnitr-volnobeh", "zdroj": 401550, "vyrez": [0.1, 2.9], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
-        { "nazev": "bezny-zevnitr-nizke", "zdroj": 401548, "vyrez": [0.05, 1.95], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
-        { "nazev": "bezny-zevnitr-stredni", "zdroj": 401547, "vyrez": [0.1, 2.6], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
-        { "nazev": "bezny-zevnitr-vysoke", "zdroj": 401549, "vyrez": [0.1, 1.85], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
-        { "nazev": "bezny-start", "zdroj": 401558, "vyrez": [0, 2.5], "smycka": false, "profil": "bezny", "pohled": "zvenku" },
-        { "nazev": "bezny-vypnuti", "zdroj": 401557, "vyrez": [0, 2.0], "smycka": false, "profil": "bezny", "pohled": "zvenku" }
+        {
+          "nazev": "bezny-zvenku-volnobeh",
+          "zdroj": 401552,
+          "vyrez": [
+            0.1,
+            2.9
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zvenku",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-zvenku-nizke",
+          "zdroj": 401556,
+          "vyrez": [
+            0.05,
+            1.95
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zvenku",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-zvenku-stredni",
+          "zdroj": 401555,
+          "vyrez": [
+            0.1,
+            2.6
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zvenku",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-zvenku-vysoke",
+          "zdroj": 401551,
+          "vyrez": [
+            0.1,
+            1.85
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zvenku",
+          "plyn": "both",
+          "otacky": 2550
+        },
+        {
+          "nazev": "bezny-zevnitr-volnobeh",
+          "zdroj": 401550,
+          "vyrez": [
+            0.1,
+            2.9
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zevnitr",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-zevnitr-nizke",
+          "zdroj": 401548,
+          "vyrez": [
+            0.05,
+            1.95
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zevnitr",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-zevnitr-stredni",
+          "zdroj": 401547,
+          "vyrez": [
+            0.1,
+            2.6
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zevnitr",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-zevnitr-vysoke",
+          "zdroj": 401549,
+          "vyrez": [
+            0.1,
+            1.85
+          ],
+          "prolnuti": 0.08,
+          "druh": "motor",
+          "profil": "bezny",
+          "pohled": "zevnitr",
+          "plyn": "both"
+        },
+        {
+          "nazev": "bezny-start",
+          "zdroj": 401558,
+          "vyrez": [
+            0,
+            2.5
+          ],
+          "smycka": false,
+          "profil": "bezny",
+          "pohled": "zvenku"
+        },
+        {
+          "nazev": "bezny-vypnuti",
+          "zdroj": 401557,
+          "vyrez": [
+            0,
+            2.0
+          ],
+          "smycka": false,
+          "profil": "bezny",
+          "pohled": "zvenku"
+        },
+        {
+          "nazev": "suv-volnobeh",
+          "zdroj": 845611,
+          "vyrez": [
+            5.0,
+            9.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "suv",
+          "plyn": "both",
+          "otacky": 720
+        },
+        {
+          "nazev": "suv-zvenku-2000",
+          "zdroj": 845607,
+          "vyrez": [
+            4.0,
+            8.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "suv",
+          "plyn": "both",
+          "pohled": "zvenku",
+          "otacky": 2000
+        },
+        {
+          "nazev": "suv-zvenku-3000",
+          "zdroj": 845609,
+          "vyrez": [
+            4.0,
+            8.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "suv",
+          "plyn": "both",
+          "pohled": "zvenku",
+          "otacky": 3000
+        },
+        {
+          "nazev": "suv-zevnitr-2000",
+          "zdroj": 845608,
+          "vyrez": [
+            4.0,
+            8.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "suv",
+          "plyn": "both",
+          "pohled": "zevnitr",
+          "otacky": 2000
+        },
+        {
+          "nazev": "suv-zevnitr-3000",
+          "zdroj": 845610,
+          "vyrez": [
+            4.0,
+            8.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "suv",
+          "plyn": "both",
+          "pohled": "zevnitr",
+          "otacky": 3000
+        },
+        {
+          "nazev": "suv-start",
+          "zdroj": 845603,
+          "vyrez": [
+            0.3,
+            2.6
+          ],
+          "smycka": false,
+          "profil": "suv"
+        },
+        {
+          "nazev": "suv-vypnuti",
+          "zdroj": 845603,
+          "vyrez": [
+            6.2,
+            7.9
+          ],
+          "smycka": false,
+          "profil": "suv"
+        },
+        {
+          "nazev": "diesel-nizke",
+          "zdroj": 274906,
+          "vyrez": [
+            1.0,
+            4.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "diesel",
+          "plyn": "both",
+          "otacky": 1150
+        },
+        {
+          "nazev": "diesel-stredni",
+          "zdroj": 274907,
+          "vyrez": [
+            1.0,
+            4.0
+          ],
+          "prolnuti": 0.1,
+          "druh": "motor",
+          "profil": "diesel",
+          "plyn": "both",
+          "otacky": 2016
+        },
+        {
+          "nazev": "diesel-start",
+          "zdroj": 274909,
+          "vyrez": [
+            0.5,
+            3.2
+          ],
+          "smycka": false,
+          "profil": "diesel"
+        }
       ]
     }
   }

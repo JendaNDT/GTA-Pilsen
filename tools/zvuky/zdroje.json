@@ -270,32 +270,86 @@
     {
       "id": 274907,
       "ucel": "motor-diesel",
-      "popis": "nízké až střední otáčky"
+      "popis": "nízké až střední otáčky",
+      "nazev": "Mercedes_180D_636_low_medium_rpm_loop.wav",
+      "autor": "hantorio",
+      "odkaz": "https://freesound.org/people/hantorio/sounds/274907/",
+      "licence": "CC BY 3.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 6.28,
+      "nahled": "https://cdn.freesound.org/previews/274/274907_1835376-hq.mp3"
     },
     {
       "id": 274909,
       "ucel": "motor-diesel",
-      "popis": "start"
+      "popis": "start",
+      "nazev": "Mercedes_180D_636_Start_rpm.wav",
+      "autor": "hantorio",
+      "odkaz": "https://freesound.org/people/hantorio/sounds/274909/",
+      "licence": "CC BY 3.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 14.46,
+      "nahled": "https://cdn.freesound.org/previews/274/274909_1835376-hq.mp3"
     },
     {
       "id": 274910,
       "ucel": "motor-diesel",
-      "popis": "zrychlení a zpomalení"
+      "popis": "zrychlení a zpomalení",
+      "nazev": "Mercedes_180D_636_accelerate_up_down_rpm.wav",
+      "autor": "hantorio",
+      "odkaz": "https://freesound.org/people/hantorio/sounds/274910/",
+      "licence": "CC BY 3.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/",
+      "atribuce": true,
+      "vzorkovani": 48000,
+      "delka": 27.99,
+      "nahled": "https://cdn.freesound.org/previews/274/274910_1835376-hq.mp3"
     },
     {
       "id": 522221,
       "ucel": "motor-kandidat",
-      "popis": "Peugeot 308 zrychlení"
+      "popis": "Peugeot 308 zrychlení",
+      "nazev": "Vehicle_Car_Peugeot_308_Acceleration_Idle_Mono.wav",
+      "autor": "Nox_Sound",
+      "odkaz": "https://freesound.org/people/Nox_Sound/sounds/522221/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 60.4,
+      "nahled": "https://cdn.freesound.org/previews/522/522221_9250976-hq.mp3"
     },
     {
       "id": 147242,
       "ucel": "motor-kandidat",
-      "popis": "smyčka motoru, možná pro sporťák"
+      "popis": "smyčka motoru, možná pro sporťák",
+      "nazev": "Car Engine Loop",
+      "autor": "qubodup",
+      "odkaz": "https://freesound.org/people/qubodup/sounds/147242/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 96000,
+      "delka": 4,
+      "nahled": "https://cdn.freesound.org/previews/147/147242_71257-hq.mp3"
     },
     {
       "id": 535041,
       "ucel": "motor-kandidat",
-      "popis": "vytočení motoru"
+      "popis": "vytočení motoru",
+      "nazev": "Revving.ogg",
+      "autor": "FreeCarSoundsGaming",
+      "odkaz": "https://freesound.org/people/FreeCarSoundsGaming/sounds/535041/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 1.56,
+      "nahled": "https://cdn.freesound.org/previews/535/535041_11894201-hq.mp3"
     },
     {
       "id": 71736,
