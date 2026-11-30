@@ -14,7 +14,7 @@ Větev `ccr-e469532a-isx89y`.
 - Klíč API Freesoundu je uložený v síťové bráně cloudového prostředí. Lokálně:
   proměnná `FREESOUND_KLIC`.
 - Poslední testy (30. 11. 2026): lint, format:check, `npm test` 541/541, `npm run test:python`,
-  `npm run build`, `sound-lab.spec.js` a `sound.spec.js` ve WebGL 2 prošly. Základní sada
-  `@zaklad` běží.
+  `npm run build`, ve WebGL 2 `@zaklad` (včetně otisku simulace), `sound-lab.spec.js`
+  a `sound.spec.js`: 15/15 prošlo.
 
 Uzavřené etapy jsou v [historii](historie.md).
