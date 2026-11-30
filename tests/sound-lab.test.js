@@ -1,4 +1,4 @@
-import { DRIVE_DEMO, driveDemoAt, labSummary } from '../src/game/sound-lab-plan.js';
+import { DRIVE_DEMO, driveDemoAt, labSummary, PASS_DEMO, passByAt } from '../src/game/sound-lab-plan.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -46,4 +46,16 @@ test('zkušebna: výběr nahrávek jako text pro AI', () => {
     'Výběr ze zvukové zkušebny:\nPonechat: a, b\nVyřadit: c',
   );
   assert.equal(labSummary({ c: 'vyradit' }), 'Výběr ze zvukové zkušebny:\nPonechat: –\nVyřadit: c');
+});
+
+test('zkušebna: ukázkový průjezd se blíží, míjí a vzdaluje', () => {
+  const before = passByAt(1),
+    closest = passByAt(3),
+    after = passByAt(5);
+  assert.ok(before.radial < -10 && after.radial > 10);
+  assert.equal(closest.distance, PASS_DEMO.offset);
+  assert.equal(closest.radial, 0);
+  assert.ok(closest.gain > before.gain && closest.gain > after.gain);
+  assert.ok(before.pan < 0 && after.pan > 0);
+  assert.ok(Math.abs(passByAt(PASS_DEMO.seconds).x - 45) < 1e-9);
 });

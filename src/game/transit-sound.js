@@ -76,7 +76,7 @@ export class SampleTransitVoice {
     this.mix = transitMix(this.type, this.layers, state.speed, state.power);
     this.mix.forEach((entry, i) => {
       this.voices[i].gain.gain.setTargetAtTime(0.5 * entry.gain, t, 0.15);
-      this.voices[i].source.playbackRate.setTargetAtTime(entry.rate, t, 0.2);
+      this.voices[i].source.playbackRate.setTargetAtTime(entry.rate * (state.pitch ?? 1), t, 0.2);
     });
   }
 

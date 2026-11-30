@@ -1,3 +1,7 @@
+# E99 · Prostředí, vrtulník, ozvěna a změna tónu z nahrávek
+
+Město ve dne a v noci, déšť, řeka, jez, vrtulník a hamr hrají nahrávky z Freesound.org (CC0 a CC BY). V tunelu je ozvěna se spočítanou odezvou, projíždějící vozidla při míjení mění tón (omezeno na ±12 %). Obojí lze vypnout novou volbou v nastavení. Hukot města je ztlumený tak, aby projíždějící auto vyčnívalo. Autor 30. 11. 2026 schválil poslechem ve zkušebně. [Protokol E99](../E99.md)
+
 # E98 · Tramvaje, trolejbusy a autobusy z nahrávek
 
 Tramvaje, trolejbusy a autobusy hrají nahrávky z Freesound.org (CC0 a CC BY): stání a jízdu podle rychlosti, dveře, zvonek tramvaje, klakson a syčení vzduchu. Tatra T3 a nízkopodlažní ForCity znějí za jízdy každá jinak, stojící tramvaj a trolejbus jsou slyšet v zastávce. Nástroj na balíky umí hlasitost v dB a vyrovnání průjezdu. Autor 30. 11. 2026 po doplnění ForCity schválil poslechem ve zkušebně. [Protokol E98](../E98.md)

@@ -57,3 +57,20 @@ export function labSummary(choices) {
     `Vyřadit: ${drop.join(', ') || '–'}`,
   ].join('\n');
 }
+
+// Ukázkový průjezd auta kolem posluchače pro zkušebnu (E99): auto jede rovně ve vzdálenosti
+// `offset` m rychlostí `speed` m/s z −45 m na +45 m. Hlasitost a strana jako v `soundField`,
+// radiální rychlost pro změnu tónu.
+export const PASS_DEMO = { seconds: 6, speed: 15, offset: 6, start: -45 };
+
+export function passByAt(t, { speed, offset, start } = PASS_DEMO) {
+  const x = start + speed * t;
+  const distance = Math.hypot(x, offset);
+  return {
+    x,
+    distance,
+    pan: Math.max(-1, Math.min(1, x / Math.max(3, distance))),
+    gain: 1 / (1 + (distance / 17) ** 1.45),
+    radial: (speed * x) / distance,
+  };
+}

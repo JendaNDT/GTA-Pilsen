@@ -158,7 +158,7 @@ export class SampleCarVoice {
     const t = ctx.currentTime;
     this.channel.apply(field, t, true);
     const target = (parameter, value, time = 0.06) => parameter.setTargetAtTime(value, t, time);
-    const { speed = 0, power = 0, engine, siren, skid = 0, gear, surface, braking = 0 } = state;
+    const { speed = 0, power = 0, engine, siren, skid = 0, gear, surface, braking = 0, pitch = 1 } = state;
     // Při přeřazení motor na okamžik ubere plyn.
     if (Number.isFinite(gear)) {
       if (this.gear !== null && gear > 0 && this.gear > 0 && gear !== this.gear) this.shiftUntil = t + 0.16;
@@ -173,7 +173,7 @@ export class SampleCarVoice {
     this.soundRpm = rpm;
     mix.forEach((entry, i) => {
       target(this.engine[i].gain.gain, entry.gain);
-      target(this.engine[i].source.playbackRate, entry.rate, 0.04);
+      target(this.engine[i].source.playbackRate, entry.rate * pitch, 0.04);
     });
     target(this.engineBus.gain, engine ? 0.5 * engineLevel(gameRpm, load, this.maxRpm) : 0, engine ? 0.06 : 0.25);
     if (this.own) {
@@ -206,8 +206,10 @@ export class SampleCarVoice {
       source.start();
       this.siren = { source, filter, gain };
     }
-    if (this.siren?.recorded) target(this.siren.gain.gain, siren ? 0.32 : 0, 0.075);
-    else if (this.siren) {
+    if (this.siren?.recorded) {
+      target(this.siren.gain.gain, siren ? 0.32 : 0, 0.075);
+      target(this.siren.source.playbackRate, pitch, 0.1);
+    } else if (this.siren) {
       target(this.siren.source.frequency, 665 + 185 * Math.sin(t * 5.8), 0.075);
       target(this.siren.gain.gain, siren ? 0.15 : 0, 0.075);
     }

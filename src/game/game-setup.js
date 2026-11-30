@@ -250,6 +250,7 @@ export function loadGame(game, start) {
     game.orthophotoEnabled = s.orthophotoEnabled !== false;
     game.audio.setMuted(s.soundEnabled === false);
     game.audio.setRecorded(s.recordedSounds !== false);
+    game.audio.setSpatial(s.spatialSound !== false);
     const w = game.world;
     if (
       Number.isFinite(s.x) &&

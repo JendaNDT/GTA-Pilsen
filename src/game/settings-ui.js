@@ -20,6 +20,14 @@ const checkboxes = [
     },
   },
   {
+    id: 'spatial-sound',
+    read: (game) => game.audio.spatial,
+    change(game, value) {
+      game.audio.setSpatial(value);
+      game.save();
+    },
+  },
+  {
     id: 'orthophoto-enabled',
     read: (game) => Boolean(game.chunks.orthophoto) && game.orthophotoEnabled,
     change: (game, value) => game.setOrthophotoEnabled(value),
