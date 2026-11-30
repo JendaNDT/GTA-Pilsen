@@ -1,6 +1,17 @@
 import { IS_MOBILE, DRIVABLE_MAX, RC } from '../config.js';
 import { forgeXZ } from '../world/mill.js';
 import { onSquarePaving } from '../world/start-area.js';
+import {
+  AmbienceVoice,
+  ambienceMix,
+  dopplerFactor,
+  echoLevel,
+  PLACE_KINDS,
+  placeLayers,
+  radialSpeed,
+  SampleLoopVoice,
+  TunnelEcho,
+} from './ambience.js';
 import { CarSamples, carProfile, SampleCarVoice } from './car-sound.js';
 import { pickEffect, RECORDED_KINDS, TRANSIT_KINDS } from './effect-sound.js';
 import { SampleTransitVoice, transitModel } from './transit-sound.js';
@@ -69,6 +80,9 @@ export class GameAudio {
     this.recorded = true;
     this.surfaceKind = 'asfalt';
     this.lastCar = null;
+    // Ozvěna v tunelu a změna tónu při míjení (E99), v nastavení lze vypnout.
+    this.spatial = true;
+    this.ambience = null;
   }
 
   start() {
@@ -82,16 +96,19 @@ export class GameAudio {
     compressor.threshold.value = -15;
     compressor.ratio.value = 4;
     this.master.connect(compressor).connect(ctx.destination);
+    this.echo = new TunnelEcho(ctx, this.master, compressor);
     this.buffers = soundBuffers(ctx);
     this.announcements = new Announcements(ctx);
     this.carSamples = new CarSamples(ctx);
     this.effectSamples = new CarSamples(ctx, undefined, 'efekty');
     this.transitSamples = new CarSamples(ctx, undefined, 'mhd');
+    this.ambienceSamples = new CarSamples(ctx, undefined, 'prostredi');
     this.effectCount = 0;
     if (this.recorded) {
       this.carSamples.load();
       this.effectSamples.load();
       this.transitSamples.load();
+      this.ambienceSamples.load();
     }
     const [ax, az] = forgeXZ(5.8, -17),
       [bx, bz] = forgeXZ(5.8, 18);
@@ -117,7 +134,9 @@ export class GameAudio {
       this.carSamples?.load();
       this.effectSamples?.load();
       this.transitSamples?.load();
+      this.ambienceSamples?.load();
     }
+    this.disposeAmbience();
     // Hlasy aut vzniknou při další aktualizaci znovu, už s novou volbou.
     for (const [source, voice] of this.loops) {
       if (voice.recordable) {
@@ -137,6 +156,20 @@ export class GameAudio {
 
   get transitReady() {
     return this.recorded && Boolean(this.transitSamples?.data);
+  }
+
+  get ambienceReady() {
+    return this.recorded && Boolean(this.ambienceSamples?.data);
+  }
+
+  setSpatial(spatial) {
+    this.spatial = spatial;
+    if (this.ctx && !spatial) this.echo.update(0, this.ctx.currentTime);
+  }
+
+  disposeAmbience() {
+    this.ambience?.dispose();
+    this.ambience = null;
   }
 
   // Nahraný jednorázový zvuk, nebo null, když balík efektů chybí nebo je vypnutý.
@@ -174,6 +207,8 @@ export class GameAudio {
   }
 
   resetWorld() {
+    this.disposeAmbience();
+    if (this.ctx) this.echo.update(0, this.ctx.currentTime);
     if (this.rainVoice) {
       this.rainVoice.source.stop();
       this.rainVoice.source.disconnect();
@@ -237,7 +272,17 @@ export class GameAudio {
       listener = soundListener(g),
       t = this.ctx.currentTime;
     const rain = g.weather?.rain ?? 0;
-    if (rain > 0.01 && !this.rainVoice) {
+    // Z nahrávek hraje město a déšť jeden podklad, syntetický déšť zůstává jako záloha.
+    if (this.ambienceReady) {
+      this.ambience ??= new AmbienceVoice(this.ctx, this.master, this.ambienceSamples);
+      this.ambience.update(
+        ambienceMix({ night: g.env?.night ?? 0, rain, tube: listener.tube, cabin: listener.cabin }),
+        t,
+      );
+    } else if (this.ambience) this.disposeAmbience();
+    this.echo.update(this.spatial ? echoLevel(listener) : 0, t);
+    const synthRain = this.ambience ? 0 : rain;
+    if (synthRain > 0.01 && !this.rainVoice) {
       const source = this.ctx.createBufferSource();
       source.buffer = this.buffers.noise;
       source.loop = true;
@@ -252,8 +297,8 @@ export class GameAudio {
       this.rainVoice = { source, filter, gain };
     }
     if (this.rainVoice) {
-      this.rainVoice.gain.gain.setTargetAtTime(rain * (g.tunnelLight?.visible ? 0.013 : 0.12), t, 0.25);
-      if (rain === 0 && this.rainVoice.gain.gain.value < 0.0001) {
+      this.rainVoice.gain.gain.setTargetAtTime(synthRain * (g.tunnelLight?.visible ? 0.013 : 0.12), t, 0.25);
+      if (synthRain === 0 && this.rainVoice.gain.gain.value < 0.0001) {
         this.rainVoice.source.stop();
         this.rainVoice.source.disconnect();
         this.rainVoice.filter.disconnect();
@@ -316,7 +361,13 @@ export class GameAudio {
       if (!field || field.gain < 0.008) continue;
       let voice = this.loops.get(source);
       const transit = kind === 'tram' || kind === 'trolleybus' || kind === 'bus';
-      const recorded = kind === 'car' ? this.samplesReady : transit && this.transitReady;
+      const place = kind in PLACE_KINDS;
+      const recorded =
+        kind === 'car'
+          ? this.samplesReady
+          : transit
+            ? this.transitReady
+            : place && this.ambienceReady && placeLayers(this.ambienceSamples.data.index, kind).length > 0;
       const own = source === g.car;
       if (voice?.recordable && (voice.recorded !== recorded || (recorded && voice.own !== own))) {
         voice.dispose();
@@ -328,13 +379,15 @@ export class GameAudio {
           ? new LoopVoice(this.ctx, this.master, this.buffers, kind)
           : transit
             ? new SampleTransitVoice(this.ctx, this.master, this.transitSamples, kind, transitModel(source))
-            : new SampleCarVoice(this.ctx, this.master, this.carSamples, {
-                typeId: source.type?.id,
-                own,
-                maxRpm: source.type?.id === 'sport' ? 7200 : 6200,
-                sirenData: this.effectsReady ? this.effectSamples.data : null,
-              });
-        voice.recordable = kind === 'car' || transit;
+            : place
+              ? new SampleLoopVoice(this.ctx, this.master, this.ambienceSamples, kind)
+              : new SampleCarVoice(this.ctx, this.master, this.carSamples, {
+                  typeId: source.type?.id,
+                  own,
+                  maxRpm: source.type?.id === 'sport' ? 7200 : 6200,
+                  sirenData: this.effectsReady ? this.effectSamples.data : null,
+                });
+        voice.recordable = kind === 'car' || transit || place;
         voice.own = own;
         voice.recorded = recorded;
         this.loops.set(source, voice);
@@ -343,6 +396,14 @@ export class GameAudio {
         state.road = this.roadSurface(source);
         state.surface = this.surfaceKind;
       }
+      // Změna tónu podle rychlosti přibližování; měří se ze vzdálenosti mezi aktualizacemi.
+      const radial = radialSpeed(voice.distance, field.distance, t - (voice.distanceTime ?? t));
+      if (voice.distanceTime === undefined || t - voice.distanceTime >= 0.02) {
+        voice.pitch = this.spatial && source !== g.focus ? dopplerFactor(radial) : 1;
+        voice.distance = field.distance;
+        voice.distanceTime = t;
+      }
+      state.pitch = voice.pitch ?? 1;
       voice.speed = state.speed;
       voice.update(state, field, this.ctx);
       active.add(source);
