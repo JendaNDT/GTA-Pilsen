@@ -1502,7 +1502,16 @@
     {
       "id": 875299,
       "ucel": "mhd-autobus",
-      "popis": "autobus volnoběh a rozjezd"
+      "popis": "autobus volnoběh a rozjezd",
+      "nazev": "bus_idle_pullaway.wav",
+      "autor": "Mihacappy",
+      "odkaz": "https://freesound.org/people/Mihacappy/sounds/875299/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 10.51,
+      "nahled": "https://cdn.freesound.org/previews/875/875299_10594370-hq.mp3"
     },
     {
       "id": 803763,
