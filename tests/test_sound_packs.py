@@ -33,6 +33,15 @@ class FundamentalTest(unittest.TestCase):
         self.assertAlmostEqual(packs.fundamental(signal), 85, delta=85 * 0.03)
 
 
+class HighpassTest(unittest.TestCase):
+    def test_dunení_pod_30_hz_zeslabi_a_ton_motoru_zachova(self):
+        t = np.arange(RATE) / RATE
+        rumble, tone = np.sin(2 * np.pi * 8 * t), np.sin(2 * np.pi * 120 * t)
+        rms = lambda x: np.sqrt(np.mean(x[RATE // 4:-RATE // 4] ** 2))  # noqa: E731
+        self.assertLess(rms(packs.highpass(rumble)), 0.1 * rms(rumble))
+        self.assertGreater(rms(packs.highpass(tone)), 0.9 * rms(tone))
+
+
 class LoopTest(unittest.TestCase):
     def test_smycka_nema_skok_na_svu(self):
         signal = engine(53.3, 3)
@@ -84,6 +93,20 @@ class PackTest(unittest.TestCase):
         self.assertAlmostEqual(index["vrstvy"]["rucne"]["zmereno"], 3000, delta=90)
         self.assertIn("start", index["jednorazove"])
         self.assertLessEqual(index["jednorazove"]["start"]["konec"] * RATE, len(pcm))
+
+
+class SourcesTest(unittest.TestCase):
+    def test_kazda_pouzita_nahravka_musi_mit_overenou_licenci(self):
+        packs_config = {"auta": {"vrstvy": [{"zdroj": 1}, {"zdroj": 2}, {"zdroj": 1}]}}
+        entry = {"autor": "A", "nazev": "N", "odkaz": "https://freesound.org/s/1/",
+                 "licence": "CC0 1.0", "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"}
+        info = packs.sources_info(packs_config, {1: {"id": 1, **entry}, 2: {"id": 2, **entry, "licence": "CC BY 4.0"}})
+        self.assertEqual(sorted(info), ["1", "2"])
+        self.assertEqual(info["2"]["licence"], "CC BY 4.0")
+        with self.assertRaises(ValueError):
+            packs.sources_info(packs_config, {1: {"id": 1, **entry}})
+        with self.assertRaises(ValueError):
+            packs.sources_info(packs_config, {1: {"id": 1, **entry}, 2: {"id": 2, **entry, "licence": "CC BY-NC"}})
 
 
 if __name__ == "__main__":

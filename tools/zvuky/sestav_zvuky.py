@@ -66,6 +66,24 @@ def rpm_from_frequency(frequency, cylinders=4):
     return frequency * 120 / cylinders
 
 
+def highpass(signal, cutoff=30.0, rate=RATE):
+    """Odstraní dunění mikrofonu pod hranicí slyšitelnosti motoru (dva průchody, bez posunu fáze)."""
+    alpha = 1 / (1 + 2 * np.pi * cutoff / rate)
+
+    def once(x):
+        out = np.empty_like(x)
+        out[0] = 0.0
+        prev_x = x[0]
+        prev_y = 0.0
+        for i in range(1, len(x)):
+            prev_y = alpha * (prev_y + x[i] - prev_x)
+            prev_x = x[i]
+            out[i] = prev_y
+        return out
+
+    return once(once(signal)[::-1])[::-1]
+
+
 def normalize(signal, target=TARGET_RMS):
     rms = np.sqrt(np.mean(signal ** 2))
     if rms <= 1e-6:
@@ -120,8 +138,12 @@ def build_pack(config, sources_dir, rate=RATE):
         source = item["zdroj"]
         if source not in cache:
             cache[source] = decode(Path(sources_dir) / f"{source}.mp3")
-        signal = cache[source]
+        # Filtruje se jen okolí výřezu, dlouhé nahrávky by se jinak počítaly zbytečně dlouho.
         start, end = item["vyrez"]
+        margin = int(0.5 * rate)
+        first = max(0, int(start * rate) - margin)
+        signal = highpass(cache[source][first:int((end + item.get("prolnuti", 0.06)) * rate) + margin])
+        start, end = start - first / rate, end - first / rate
         if item.get("smycka", True):
             fade = item.get("prolnuti", 0.06)
             clip = normalize(make_loop(signal, start, end, fade, rate), item.get("uroven", TARGET_RMS))
@@ -155,6 +177,18 @@ def build_pack(config, sources_dir, rate=RATE):
     return pcm, index
 
 
+def sources_info(packs, verified):
+    """Autor, název, odkaz a licence každé použité nahrávky. Bez ověřené licence nic nesestaví."""
+    used = sorted({item["zdroj"] for config in packs.values() for item in config["vrstvy"]})
+    info = {}
+    for source in used:
+        entry = verified.get(source)
+        if not entry or entry.get("licence") not in ("CC0 1.0", "CC BY 3.0", "CC BY 4.0"):
+            raise ValueError(f"Nahrávka {source} nemá ověřenou licenci. Spusť stahni_freesound.mjs.")
+        info[str(source)] = {key: entry[key] for key in ("autor", "nazev", "odkaz", "licence", "licenceOdkaz")}
+    return info
+
+
 def encode_mp3(pcm, path, rate=RATE, bitrate="128k"):
     subprocess.run(
         [ffmpeg(), "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-",
@@ -172,6 +206,9 @@ def main():
     out_dir = ROOT / ("public/audio/auta" if args.prevzit else "data-raw/kandidat/zvuky")
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = {}
+    verified = {entry["id"]: entry for entry in json.loads(
+        (ROOT / "tools/zvuky/zdroje.json").read_text(encoding="utf-8"))["zvuky"]}
+    manifest["zdroje"] = sources_info(packs, verified)
     for name, config in packs.items():
         pcm, index = build_pack(config, args.zdroje)
         file = f"{name}.mp3"

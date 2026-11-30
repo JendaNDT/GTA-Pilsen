@@ -1,0 +1,19 @@
+{
+  "popis": "Úseky nahrávek pro zvukové balíky. Čas výřezu je v sekundách od začátku náhledu z Freesoundu. Otáčky se měří z tónu; ruční hodnota má přednost (název nahrávky, přehlušený tón).",
+  "balicky": {
+    "auta": {
+      "vrstvy": [
+        { "nazev": "bezny-zvenku-volnobeh", "zdroj": 401552, "vyrez": [0.1, 2.9], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both" },
+        { "nazev": "bezny-zvenku-nizke", "zdroj": 401556, "vyrez": [0.05, 1.95], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both" },
+        { "nazev": "bezny-zvenku-stredni", "zdroj": 401555, "vyrez": [0.1, 2.6], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both" },
+        { "nazev": "bezny-zvenku-vysoke", "zdroj": 401551, "vyrez": [0.1, 1.85], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zvenku", "plyn": "both", "otacky": 2550 },
+        { "nazev": "bezny-zevnitr-volnobeh", "zdroj": 401550, "vyrez": [0.1, 2.9], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
+        { "nazev": "bezny-zevnitr-nizke", "zdroj": 401548, "vyrez": [0.05, 1.95], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
+        { "nazev": "bezny-zevnitr-stredni", "zdroj": 401547, "vyrez": [0.1, 2.6], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
+        { "nazev": "bezny-zevnitr-vysoke", "zdroj": 401549, "vyrez": [0.1, 1.85], "prolnuti": 0.08, "druh": "motor", "profil": "bezny", "pohled": "zevnitr", "plyn": "both" },
+        { "nazev": "bezny-start", "zdroj": 401558, "vyrez": [0, 2.5], "smycka": false, "profil": "bezny", "pohled": "zvenku" },
+        { "nazev": "bezny-vypnuti", "zdroj": 401557, "vyrez": [0, 2.0], "smycka": false, "profil": "bezny", "pohled": "zvenku" }
+      ]
+    }
+  }
+}
