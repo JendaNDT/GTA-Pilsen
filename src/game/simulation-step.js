@@ -190,7 +190,7 @@ export function updateFrame(game, dt, elapsed) {
     if (game.mode === 'foot') {
       if (game.fallDamage > 0) {
         game.falls.start(p, p.vx, -3, p.vz);
-        game.audio.crash(8, p);
+        game.audio.crash(8, p, 'fall');
         game._hurt(game.fallDamage);
       }
       if (p.health < 100) p.health = Math.min(100, p.health + dt * 0.8);

@@ -115,7 +115,7 @@ export function applyPedHit(game, ped, { car, vx, vz, speed }) {
     ped.stun = 2;
     ped.vx = vx * 0.5;
     ped.vz = vz * 0.5;
-    game.audio.crash(speed, car);
+    game.audio.crash(speed, car, 'body');
     game.shake = 0.6;
     game.falls.start(ped, vx * 0.9, Math.min(3, speed * 0.16), vz * 0.9);
     game._hurt(speed * 2.4);
@@ -140,7 +140,7 @@ export function applyPedHit(game, ped, { car, vx, vz, speed }) {
 }
 
 export function onPedHit(game, ped, car, speed) {
-  game.audio.crash(5, ped);
+  game.audio.crash(5, ped, 'body');
   if (car === game.car) {
     game.jobs.onCrash(speed);
     game.addWanted(1, 'Srazil jsi chodce', { serious: true });

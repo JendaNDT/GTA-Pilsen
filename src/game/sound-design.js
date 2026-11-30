@@ -12,6 +12,8 @@ export const effectRange = {
   close: 39,
   door: 31,
   crash: 83,
+  body: 83,
+  fall: 83,
   metal: 83,
   glass: 65,
   stone: 76,

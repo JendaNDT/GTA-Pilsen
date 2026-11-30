@@ -30,6 +30,9 @@ const ONE_SHOTS = {
   stone: (beep, air, power) => [air(0.26, 560, 0.21 + power * 0.3), beep('triangle', 110, 48, 0.16, 0.19)],
   splash: (beep, air) => [air(0.72, 1400, 0.65)],
 };
+// Srážka s postavou a pád zněly dřív jako náraz auta. Původní zvuk zůstává stejný.
+ONE_SHOTS.body = ONE_SHOTS.crash;
+ONE_SHOTS.fall = ONE_SHOTS.crash;
 
 async function checked(url) {
   const response = await fetch(url);
