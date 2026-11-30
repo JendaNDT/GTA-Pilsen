@@ -46,6 +46,7 @@ export default [
       'tools/measure_startup.mjs',
       'tools/reference_views.mjs',
       'tools/zvuky/zaznam_jizdy.mjs',
+      'tools/zvuky/zaznam_efektu.mjs',
     ],
     languageOptions: {
       globals: {

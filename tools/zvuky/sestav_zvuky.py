@@ -164,10 +164,15 @@ def build_pack(config, sources_dir, rate=RATE):
                     entry[key] = item[key]
             index["vrstvy"][item["nazev"]] = entry
         else:
-            clip = normalize(one_shot(signal, start, end), item.get("uroven", TARGET_RMS))
+            clip = one_shot(signal, start, end)
+            if "spicka" in item:
+                # Krátké nárazy se srovnají podle špičky (dB pod plnou úrovní), ne podle průměru.
+                clip = clip * (10 ** (item["spicka"] / 20) / max(np.max(np.abs(clip)), 1e-9))
+            else:
+                clip = normalize(clip, item.get("uroven", TARGET_RMS))
             index["jednorazove"][item["nazev"]] = {
                 "zacatek": position / rate, "konec": (position + len(clip)) / rate, "zdroj": source,
-                **{key: item[key] for key in ("pohled", "profil", "druh") if key in item}}
+                **{key: item[key] for key in ("pohled", "profil", "druh", "sila") if key in item}}
         pieces += [clip, np.zeros(int(GAP * rate))]
         position += len(clip) + int(GAP * rate)
     pcm = np.concatenate(pieces).astype(np.float32)

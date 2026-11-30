@@ -1,6 +1,7 @@
 // Zvuková zkušebna (zvuky.html): porovnání původních a nahraných zvuků aut a výběr nahrávek.
 import { CarSamples, SampleCarVoice } from './game/car-sound.js';
-import { LoopVoice, soundBuffers } from './game/sound-design.js';
+import { pickEffect } from './game/effect-sound.js';
+import { LoopVoice, soundBuffers, synthEffect } from './game/sound-design.js';
 import { DRIVE_DEMO, driveDemoAt, labSummary } from './game/sound-lab-plan.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +14,10 @@ let ctx,
   buffers,
   samples,
   candidates,
+  effects,
+  effectMode = 'new',
+  effectCount = 0,
+  siren = null,
   voice,
   mode = 'off',
   timer,
@@ -109,7 +114,7 @@ function playLayer(name, entry, set) {
 function candidateRows() {
   // Nahrávky ve hře a náhradní kandidáti, kteří se stahují jen do zkušebny.
   const rows = [];
-  for (const set of [samples, candidates]) {
+  for (const set of [samples, effects, candidates]) {
     if (!set?.data) continue;
     const { index } = set.data;
     for (const [name, entry] of Object.entries(index.vrstvy)) rows.push([name, { ...entry, loop: true }, set]);
@@ -175,7 +180,9 @@ $('unlock').addEventListener('click', async () => {
     samples = new CarSamples(ctx, './audio/auta/');
     status.textContent = 'Načítám nahrávky…';
     candidates = new CarSamples(ctx, './audio/auta/', 'kandidati');
-    await Promise.all([samples.load(), candidates.load()]);
+    effects = new CarSamples(ctx, './audio/auta/', 'efekty');
+    await Promise.all([samples.load(), candidates.load(), effects.load()]);
+    $('effects').hidden = false;
     status.textContent = samples.data
       ? 'Nahrávky jsou připravené.'
       : 'Nahrávky se nepodařilo načíst. Funguje jen původní zvuk.';
@@ -234,3 +241,75 @@ function profileOf() {
 }
 
 window.addEventListener('pagehide', () => clearInterval(timer));
+
+// Nárazy a efekty: nahrávka podle síly a pořadí, nebo původní syntetický zvuk.
+function showStrength() {
+  $('strength-value').textContent = `${Math.round(Number($('strength').value) * 18)} m/s`;
+}
+showStrength();
+$('strength').addEventListener('input', showStrength);
+for (const button of document.querySelectorAll('[data-effect-mode]'))
+  button.addEventListener('click', () => {
+    effectMode = button.dataset.effectMode;
+    for (const other of document.querySelectorAll('[data-effect-mode]'))
+      other.setAttribute('aria-pressed', String(other === button));
+    if (siren) toggleSiren();
+  });
+for (const button of document.querySelectorAll('[data-effect]'))
+  button.addEventListener('click', () => {
+    const kind = button.dataset.effect;
+    const strength = Number($('strength').value);
+    const pick =
+      effectMode === 'new' && effects?.data ? pickEffect(effects.data.index, kind, strength, effectCount++) : null;
+    if (pick) {
+      const source = ctx.createBufferSource();
+      source.buffer = effects.data.buffer;
+      source.playbackRate.value = pick.rate;
+      const gain = ctx.createGain();
+      gain.gain.value = pick.gain * 0.9;
+      source.connect(gain).connect(master);
+      source.start(0, pick.zacatek + effects.data.offset, pick.konec - pick.zacatek);
+      status.textContent = `Hraje: ${pick.name}`;
+    } else {
+      synthEffect(ctx, master, buffers, kind, strength, ctx.currentTime);
+      status.textContent = `Hraje: původní ${button.textContent}`;
+    }
+  });
+
+function toggleSiren() {
+  if (siren) {
+    siren.stop();
+    siren = null;
+  } else if (effectMode === 'new' && effects?.data) {
+    const entry = Object.values(effects.data.index.vrstvy).find((layer) => layer.druh === 'sirena');
+    if (entry) {
+      const source = ctx.createBufferSource();
+      source.buffer = effects.data.buffer;
+      source.loop = true;
+      source.loopStart = entry.zacatek + effects.data.offset;
+      source.loopEnd = entry.konec + effects.data.offset;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.5;
+      source.connect(gain).connect(master);
+      source.start(0, source.loopStart);
+      siren = source;
+    }
+  } else {
+    const source = ctx.createOscillator();
+    source.type = 'triangle';
+    const gain = ctx.createGain();
+    gain.gain.value = 0.15;
+    source.connect(gain).connect(master);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 5.8 / (2 * Math.PI);
+    const depth = ctx.createGain();
+    depth.gain.value = 185;
+    source.frequency.value = 665;
+    lfo.connect(depth).connect(source.frequency);
+    source.start();
+    lfo.start();
+    siren = { stop: () => (source.stop(), lfo.stop()) };
+  }
+  $('siren').setAttribute('aria-pressed', String(Boolean(siren)));
+}
+$('siren').addEventListener('click', toggleSiren);

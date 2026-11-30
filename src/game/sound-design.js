@@ -12,6 +12,8 @@ export const effectRange = {
   close: 39,
   door: 31,
   crash: 83,
+  body: 83,
+  fall: 83,
   metal: 83,
   glass: 65,
   stone: 76,
@@ -219,4 +221,43 @@ export function noise(ctx, out, buffer, time, duration, frequency, volume, type 
   filter.frequency.value = frequency;
   filter.Q.value = 0.8;
   return envelope(ctx, source, out, time, duration, volume, filter);
+}
+
+// Původní jednorázové zvuky složené z tónů a šumu (před E97). Zůstávají jako záloha a volba.
+export const ONE_SHOTS = {
+  horn: (beep) => [beep('horn', 380, 396, 0.36, 0.17, 0, 0.27), beep('horn', 463, 479, 0.35, 0.13, 0.009, 0.26)],
+  bell: (beep) => [
+    beep('sine', 1130, 1120, 0.44, 0.36),
+    beep('sine', 1735, 1729, 0.31, 0.19),
+    beep('sine', 1130, 1120, 0.39, 0.29, 0.19),
+    beep('sine', 1735, 1729, 0.28, 0.13, 0.19),
+  ],
+  open: (beep, air) => [air(0.58, 2080, 0.24, 0, 'bandpass'), beep('triangle', 122, 68, 0.125, 0.19, 0.12)],
+  close: (beep, air) => [air(0.43, 1660, 0.2, 0, 'bandpass'), beep('triangle', 106, 50, 0.15, 0.3, 0.26)],
+  door: (beep, air) => [air(0.105, 740, 0.28), beep('triangle', 100, 46, 0.11, 0.17)],
+  crash: (beep, air, power) => [
+    air(0.19 + power * 0.4, 440 + power * 1100, 0.27 + power * 0.44),
+    beep('triangle', 130, 39, 0.15 + power * 0.06, 0.2 * power),
+  ],
+  metal: (beep, air, power) => [beep('triangle', 710, 230, 0.32, 0.15 + power * 0.15), air(0.12, 1700, 0.24)],
+  glass: (beep, air, power) => [air(0.28, 4800, 0.14 + power * 0.28), beep('sine', 2300, 1400, 0.15, 0.13)],
+  stone: (beep, air, power) => [air(0.26, 560, 0.21 + power * 0.3), beep('triangle', 110, 48, 0.16, 0.19)],
+  splash: (beep, air) => [air(0.72, 1400, 0.65)],
+};
+// Srážka s postavou a pád zněly dřív jako náraz auta. Původní zvuk zůstává stejný.
+ONE_SHOTS.body = ONE_SHOTS.crash;
+ONE_SHOTS.fall = ONE_SHOTS.crash;
+
+export function synthEffect(ctx, out, buffers, kind, strength, t) {
+  let duration = 0;
+  const beep = (wave, f0, f1, seconds, level, offset = 0, hold = 0) => {
+    duration = Math.max(duration, offset + seconds);
+    return tone(ctx, out, t + offset, wave === 'horn' ? buffers.hornWave : wave, f0, f1, seconds, level, hold);
+  };
+  const air = (seconds, freq, level, offset = 0, filter) => {
+    duration = Math.max(duration, offset + seconds);
+    return noise(ctx, out, buffers.noise, t + offset, seconds, freq, level, filter);
+  };
+  const nodes = ONE_SHOTS[kind](beep, air, strength);
+  return { nodes, duration };
 }

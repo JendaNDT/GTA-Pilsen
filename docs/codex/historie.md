@@ -1,3 +1,7 @@
+# E97 · Nárazy, rozbíjení, klakson a siréna z nahrávek
+
+Nárazy podle síly, kov, sklo a kámen, srážka a pád postavy, šplouchnutí, klakson, dveře auta a policejní siréna hrají nahrávky CC0 z Freesound.org s několika variantami. Opravena chyba hledání značky MP3, která by efekty zpozdila o 0,38 s. Autor 30. 11. 2026 schválil poslechem ve zkušebně. [Protokol E97](../E97.md)
+
 # E96 · Zvuková zkušebna a jízda autem z nahrávek
 
 Motory, kola a pískání pneumatik hrají upravené nahrávky z Freesound.org (CC0 a CC BY): běžné auto, SUV a dieselová dodávka. Motor sleduje otáčky, plyn a řazení, kola povrch. Původní syntetické zvuky zůstávají jako volba v nastavení a záloha. Autor ve zkušebně 30. 11. 2026 schválil výběr beze změn. [Protokol E96](../E96.md)

@@ -16,8 +16,10 @@ export function carProfile(typeId) {
 
 // Kodér MP3 posune začátek zvuku. Balík proto začíná impulzem v čase `expected`;
 // jeho skutečná poloha v dekódovaném zvuku udává posun všech úseků.
+// Za značkou je 0,25 s ticha. Hledá se jen do 0,2 s za ní, aby značku nepřehlušil první
+// hlasitý úsek (kodér MP3 impulz zeslabí asi na polovinu).
 export function markerOffset(data, sampleRate, expected) {
-  const end = Math.min(data.length, Math.round(sampleRate * (expected + 0.4)));
+  const end = Math.min(data.length, Math.round(sampleRate * (expected + 0.2)));
   let best = 0,
     at = -1;
   for (let i = 0; i < end; i++) {
@@ -27,7 +29,7 @@ export function markerOffset(data, sampleRate, expected) {
       at = i;
     }
   }
-  return best > 0.3 ? at / sampleRate - expected : 0;
+  return best > 0.2 ? at / sampleRate - expected : 0;
 }
 
 // Vrstvy motoru pro profil a pohled. Chybějící profil nahradí běžné auto.
@@ -120,8 +122,10 @@ function loopSource(ctx, data, layer, output) {
 export class SampleCarVoice {
   // own: auto, které řídí hráč. Ostatní auta mají jen dvě vrstvy motoru a žádné pneumatiky.
   // view: 'zvenku' nebo 'zevnitr'. Hra zatím používá pohled zvenku, zkušebna oba.
-  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku' }) {
+  // sirenData: načtený balík efektů se smyčkou sirény (druh "sirena"), jinak syntetická siréna.
+  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku', sirenData = null }) {
     this.channel = soundChannel(ctx, master);
+    this.sirenData = sirenData;
     this.ctx = ctx;
     this.own = own;
     this.maxRpm = maxRpm;
@@ -184,6 +188,13 @@ export class SampleCarVoice {
       if (this.tires.piskani) target(this.tires.piskani.gain.gain, 0.42 * tires.squeal, 0.05);
       if (this.tires.vitr) target(this.tires.vitr.gain.gain, 0.3 * tires.wind, 0.3);
     }
+    if (siren && !this.siren && this.sirenData) {
+      const entry = Object.entries(this.sirenData.index.vrstvy).find(([, layer]) => layer.druh === 'sirena');
+      if (entry) {
+        const voice = loopSource(ctx, this.sirenData, { name: entry[0], ...entry[1] }, this.channel.input);
+        this.siren = { ...voice, recorded: true };
+      }
+    }
     if (siren && !this.siren) {
       const source = ctx.createOscillator();
       source.type = 'triangle';
@@ -195,7 +206,8 @@ export class SampleCarVoice {
       source.start();
       this.siren = { source, filter, gain };
     }
-    if (this.siren) {
+    if (this.siren?.recorded) target(this.siren.gain.gain, siren ? 0.32 : 0, 0.075);
+    else if (this.siren) {
       target(this.siren.source.frequency, 665 + 185 * Math.sin(t * 5.8), 0.075);
       target(this.siren.gain.gain, siren ? 0.15 : 0, 0.075);
     }
@@ -210,7 +222,9 @@ export class SampleCarVoice {
     }
     if (this.siren) {
       this.siren.source.stop();
-      for (const node of Object.values(this.siren)) node.disconnect();
+      this.siren.source.disconnect();
+      this.siren.gain.disconnect();
+      this.siren.filter?.disconnect();
     }
     this.engineBus.disconnect();
     this.channel.disconnect();
