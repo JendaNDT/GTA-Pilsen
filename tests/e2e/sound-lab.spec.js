@@ -75,6 +75,7 @@ test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle po
         loudestRpm: voice.layers[loudest].rpm,
         loudestRate: voice.mix[loudest].rate,
         roll: voice.tireLevels.roll,
+        surface: g.audio.surfaceKind === 'trava' ? 'sterk' : g.audio.surfaceKind,
         squeal: voice.tireLevels.squeal,
       };
     };
@@ -99,9 +100,35 @@ test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle po
   const nearest = fast.layers.reduce((a, b) => (Math.abs(b - fast.soundRpm) < Math.abs(a - fast.soundRpm) ? b : a));
   expect(fast.loudestRpm).toBe(nearest);
   expect(fast.loudestRate).toBeCloseTo(Math.min(2, fast.soundRpm / nearest), 2);
-  expect(idle.roll.asfalt).toBe(0);
-  expect(fast.roll.asfalt).toBeGreaterThan(0.3);
-  expect(skid.squeal).toBeGreaterThan(0.8);
+  // Auto stojí na startovním náměstí; hraje vrstva povrchu pod koly, ostatní mlčí.
+  expect(idle.roll[idle.surface]).toBe(0);
+  expect(fast.roll[fast.surface]).toBeGreaterThan(0.3);
+  for (const [kind, level] of Object.entries(fast.roll)) if (kind !== fast.surface) expect(level).toBe(0);
+  // Na asfaltu a dlažbě pneumatiky ve smyku pískají naplno, na štěrku a trávě slaběji.
+  const paved = skid.surface === 'asfalt' || skid.surface === 'dlazba';
+  expect(skid.squeal).toBeCloseTo(0.9 * (paved ? 1 : 0.25), 5);
   expect(result.original).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('E96 – bez balíku nahrávek hra hraje původní zvuky a nehlásí chybu', async ({ page }) => {
+  await page.route('**/audio/auta/**', (route) => route.abort());
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(gameUrl(`/?debug&view=620&shadows=0&date=${TEST_DATE}`));
+  await waitForGame(page);
+  await page.getByRole('button', { name: 'Hrát', exact: true }).click();
+  await page.waitForFunction(() => window.__game.audio.carSamples?.failed);
+  const voice = await page.evaluate(() => {
+    const g = window.__game,
+      car = g.player.lastCar;
+    window.__freeze(true);
+    g._enterCar(car);
+    g.audio.timer = 0;
+    g.audio.update(0.1);
+    const voice = g.audio.loops.get(car);
+    return { recorded: voice.recorded, synthetic: Boolean(voice.motor) };
+  });
+  expect(voice).toEqual({ recorded: false, synthetic: true });
   expect(errors).toEqual([]);
 });
