@@ -17,6 +17,7 @@ export const effectRange = {
   stone: 76,
   splash: 66,
   speech: 41,
+  engine: 60,
 };
 
 export function soundChannel(ctx, target) {

@@ -45,7 +45,15 @@ export default [
       'tools/measure_map.mjs',
       'tools/measure_startup.mjs',
       'tools/reference_views.mjs',
+      'tools/zvuky/zaznam_jizdy.mjs',
     ],
-    languageOptions: { globals: { window: 'readonly', document: 'readonly', requestAnimationFrame: 'readonly' } },
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        requestAnimationFrame: 'readonly',
+        KeyboardEvent: 'readonly',
+      },
+    },
   },
 ];

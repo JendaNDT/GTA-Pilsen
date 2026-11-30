@@ -11,6 +11,9 @@ Etapy E84–E95 navazují na [audit kódu z 28. 11. 2026](../audit-2026-11-28.md
 přestavují kód a zavádějí pojistky. Pořadí, závislosti a rozhodnutí autora shrnuje
 [plán refaktorizace](../plan-refaktorizace-po-auditu.md).
 
+Etapy od E96 předělávají zvuky ze syntetických na skutečné nahrávky. Pořadí shrnuje
+[plán skutečných zvuků](../plan-zvuky.md).
+
 ## Pořadí a volba modelu
 
 Model a úroveň uvažování vychází z popisu OpenAI: Astra je nejschopnější model pro náročnou
@@ -45,6 +48,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E93](E93.md) | rozdělení světa a dlaždic | Astra, High | Astra, High |
 | [E94](E94.md) | paměť, načítání a závislosti | Sol, High | Astra, Medium |
 | [E95](E95.md) | převzetí a závěrečné měření | Sol, High | Astra, High |
+| [E96](E96.md) | zvuková zkušebna a jízda autem z nahrávek | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`.

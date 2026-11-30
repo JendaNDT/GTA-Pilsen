@@ -1,3 +1,4 @@
 # Stav etap
 
-E95 je uzavřená. Výsledky a otevřené body z převzetí E84–E94 jsou v [závěrečném protokolu](../E95.md). Uzavřené etapy jsou v [historii](historie.md).
+E96 je uzavřená. Výsledky jsou v [protokolu E96](../E96.md), další zvukové etapy v
+[plánu skutečných zvuků](../plan-zvuky.md). Uzavřené etapy jsou v [historii](historie.md).

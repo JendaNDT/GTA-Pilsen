@@ -355,6 +355,7 @@
           <label class="setting"><input id="particles-enabled" type="checkbox" checked /> Jiskry, střepy, prach a kouř</label>
           <label class="setting"><input id="falls-enabled" type="checkbox" checked /> Fyzikální pády postav</label>
           <label class="setting"><input id="sound-enabled" type="checkbox" checked /> Zvuk hry</label>
+          <label class="setting"><input id="recorded-sounds" type="checkbox" checked /> Zvuky aut z nahrávek (vypnuto: původní)</label>
           <label class="setting"><input id="orthophoto-enabled" type="checkbox" checked /> Letecké snímky krajiny</label>
         </div>
       </div>
@@ -380,6 +381,7 @@
     <p><a href="http://localhost:5173/">Otevřít běžící hru</a></p>
   </main>
   <script>
+    if (new URLSearchParams(location.search).has('zvuky')) location.replace('zvuky.html');
     if (location.protocol === 'file:') {
       const launch = document.getElementById('file-launch');
       document.body.replaceChildren(launch);

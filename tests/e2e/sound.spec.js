@@ -272,6 +272,8 @@ test('odvalování na místě utichne a při stejném tempu nezávisí na otáč
   await page.evaluate(() => {
     const g = __game,
       car = g.player.lastCar;
+    // Test platí pro původní syntetický hlas auta, ten zůstává jako volba v nastavení.
+    g.audio.setRecorded(false);
     g._enterCar(car);
     Object.assign(car, { speed: 0, rpm: 4000, skid: 0 });
     g.audio.update(0.1);

@@ -1,0 +1,236 @@
+// Zvuková zkušebna (zvuky.html): porovnání původních a nahraných zvuků aut a výběr nahrávek.
+import { CarSamples, SampleCarVoice } from './game/car-sound.js';
+import { LoopVoice, soundBuffers } from './game/sound-design.js';
+import { DRIVE_DEMO, driveDemoAt, labSummary } from './game/sound-lab-plan.js';
+
+const $ = (id) => document.getElementById(id);
+const STORE = 'plzen-naplno-zkusebna-v1';
+const FIELD = { pan: 0, lowpass: 15_000, gain: 0.86 };
+const status = $('status');
+const state = { rpm: 900, power: 0, speed: 0, surface: 'asfalt', skid: 0, engine: true, gear: 1 };
+let ctx,
+  master,
+  buffers,
+  samples,
+  candidates,
+  voice,
+  mode = 'off',
+  timer,
+  demoStart = null;
+
+function readChoices() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE)) ?? {};
+  } catch {
+    return {};
+  }
+}
+const choices = readChoices();
+function saveChoices() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(choices));
+  } catch {
+    // Výběr zůstane jen v textovém poli.
+  }
+  $('summary').value = labSummary(choices);
+}
+
+function makeVoice() {
+  voice?.dispose();
+  voice = null;
+  if (mode === 'old') voice = new LoopVoice(ctx, master, buffers, 'car');
+  if (mode === 'new' && samples.data) {
+    const typeId = $('car-type').value;
+    voice = new SampleCarVoice(ctx, master, samples, {
+      typeId,
+      own: true,
+      view: $('view').value,
+      maxRpm: typeId === 'sport' ? 7200 : 6200,
+    });
+  }
+  for (const button of document.querySelectorAll('[data-voice]'))
+    button.setAttribute('aria-pressed', String(button.dataset.voice === mode));
+}
+
+function showValues() {
+  $('rpm-value').textContent = `${Math.round(state.rpm)} ot./min`;
+  $('load-value').textContent = `${Math.round(state.power * 100)} %`;
+  $('speed-value').textContent = `${Math.round(state.speed * 3.6)} km/h`;
+  $('skid-value').textContent = `${Math.round(state.skid * 100)} %`;
+}
+
+function tick() {
+  if (demoStart !== null) {
+    const t = ctx.currentTime - demoStart;
+    if (t > DRIVE_DEMO.seconds) demoStart = null;
+    else {
+      Object.assign(state, driveDemoAt(t));
+      $('rpm').value = state.rpm;
+      $('load').value = state.power;
+      $('speed').value = state.speed;
+      $('skid').value = state.skid;
+    }
+  }
+  showValues();
+  const road = state.surface === 'asfalt' || state.surface === 'dlazba' ? 'road' : 'loose';
+  voice?.update({ ...state, road, siren: false }, FIELD, ctx);
+}
+
+function playClip(name) {
+  const clip = samples.clip(name);
+  if (!clip) {
+    status.textContent = 'Tahle nahrávka v balíku není.';
+    return;
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = clip.buffer;
+  source.connect(master);
+  source.start(0, clip.offset, clip.duration);
+}
+
+let preview = null;
+function playLayer(name, entry, set) {
+  preview?.stop();
+  const source = ctx.createBufferSource();
+  source.buffer = set.data.buffer;
+  source.connect(master);
+  const start = entry.zacatek + set.data.offset;
+  if (entry.loop) {
+    source.loop = true;
+    source.loopStart = start;
+    source.loopEnd = entry.konec + set.data.offset;
+    source.start(0, start);
+    source.stop(ctx.currentTime + 6);
+  } else source.start(0, start, entry.konec - entry.zacatek);
+  preview = source;
+  status.textContent = `Hraje: ${name}`;
+}
+
+function candidateRows() {
+  // Nahrávky ve hře a náhradní kandidáti, kteří se stahují jen do zkušebny.
+  const rows = [];
+  for (const set of [samples, candidates]) {
+    if (!set?.data) continue;
+    const { index } = set.data;
+    for (const [name, entry] of Object.entries(index.vrstvy)) rows.push([name, { ...entry, loop: true }, set]);
+    for (const [name, entry] of Object.entries(index.jednorazove)) rows.push([name, { ...entry, loop: false }, set]);
+  }
+  const sources = samples.data.sources;
+  const body = $('candidate-rows');
+  body.replaceChildren();
+  for (const [name, entry, set] of rows) {
+    const row = document.createElement('tr');
+    const source = sources?.[entry.zdroj];
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.textContent = `▶ ${name}`;
+    play.addEventListener('click', () => playLayer(name, entry, set));
+    const origin = document.createElement('td');
+    if (source) {
+      const link = document.createElement('a');
+      link.href = source.odkaz;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = `${source.autor} (${source.licence})`;
+      origin.append(link);
+      if (entry.otacky) origin.append(` · ${entry.otacky} ot./min`);
+    }
+    const choice = document.createElement('td');
+    choice.className = 'choice';
+    for (const [value, label] of [
+      ['ponechat', 'ponechat'],
+      ['vyradit', 'vyřadit'],
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.setAttribute('aria-pressed', String(choices[name] === value));
+      button.addEventListener('click', () => {
+        choices[name] = choices[name] === value ? undefined : value;
+        for (const other of choice.querySelectorAll('button'))
+          other.setAttribute('aria-pressed', String(other === button && choices[name] === value));
+        saveChoices();
+      });
+      choice.append(button);
+    }
+    const first = document.createElement('td');
+    first.append(play);
+    row.append(first, origin, choice);
+    body.append(row);
+  }
+}
+
+$('unlock').addEventListener('click', async () => {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  ctx ??= new AudioContext();
+  await ctx.resume();
+  if (!master) {
+    master = ctx.createGain();
+    master.gain.value = 0.64;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -15;
+    compressor.ratio.value = 4;
+    master.connect(compressor).connect(ctx.destination);
+    buffers = soundBuffers(ctx);
+    samples = new CarSamples(ctx, './audio/auta/');
+    status.textContent = 'Načítám nahrávky…';
+    candidates = new CarSamples(ctx, './audio/auta/', 'kandidati');
+    await Promise.all([samples.load(), candidates.load()]);
+    status.textContent = samples.data
+      ? 'Nahrávky jsou připravené.'
+      : 'Nahrávky se nepodařilo načíst. Funguje jen původní zvuk.';
+    $('engine').hidden = false;
+    if (samples.data) {
+      $('candidates').hidden = false;
+      candidateRows();
+    }
+    saveChoices();
+    timer = setInterval(tick, 50);
+  }
+  $('unlock').hidden = true;
+});
+
+for (const button of document.querySelectorAll('[data-voice]'))
+  button.addEventListener('click', () => {
+    mode = button.dataset.voice;
+    makeVoice();
+  });
+for (const id of ['car-type', 'view']) $(id).addEventListener('change', () => mode === 'new' && makeVoice());
+for (const [id, key] of [
+  ['rpm', 'rpm'],
+  ['load', 'power'],
+  ['speed', 'speed'],
+  ['skid', 'skid'],
+])
+  $(id).addEventListener('input', () => {
+    demoStart = null;
+    state[key] = Number($(id).value);
+    showValues();
+  });
+$('surface').addEventListener('change', () => (state.surface = $('surface').value));
+$('drive').addEventListener('click', () => {
+  if (mode === 'off') {
+    mode = 'new';
+    makeVoice();
+  }
+  demoStart = ctx.currentTime;
+});
+$('start-clip').addEventListener('click', () => playClip(`${profileOf()}-start`));
+$('stop-clip').addEventListener('click', () => playClip(`${profileOf()}-vypnuti`));
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('summary').value);
+    status.textContent = 'Výběr je zkopírovaný. Vlož ho do chatu.';
+  } catch {
+    $('summary').select();
+    status.textContent = 'Označ text v poli a zkopíruj ho ručně.';
+  }
+});
+
+function profileOf() {
+  const type = $('car-type').value;
+  const profile = { suv: 'suv', van: 'diesel', sport: 'sport' }[type] ?? 'bezny';
+  return samples.clip(`${profile}-start`) ? profile : 'bezny';
+}
+
+window.addEventListener('pagehide', () => clearInterval(timer));

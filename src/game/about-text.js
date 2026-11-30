@@ -116,6 +116,11 @@ export const aboutHtml = (meta, rendering, version) => `
   Hra spojuje zastávky s trasami z OpenStreetMap, zkracuje trasy na hranici mapy a převádí kalendář k místnímu použití.</p>
   <p>Česká hlášení jsou syntetizovaná pro hru pomocí Piperu.
   <a href="${import.meta.env?.BASE_URL ?? './'}audio/zdroje.txt" target="_blank" rel="noopener">Autoři a licence zvukových podkladů</a>.</p>
+  <p>Zvuky motorů, pneumatik a větru pocházejí z nahrávek na
+  <a href="https://freesound.org" target="_blank" rel="noopener">Freesound.org</a>
+  (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a> a
+  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), hra je upravila.
+  <a href="${import.meta.env?.BASE_URL ?? './'}audio/auta/zdroje.txt" target="_blank" rel="noopener">Autoři a licence zvuků aut</a>.</p>
   <p>Datum mapových dat OpenStreetMap: ${
     meta.osmTimestamp
       ? `${new Date(meta.osmTimestamp).toLocaleString('cs-CZ', { timeZone: 'UTC' })} UTC`
