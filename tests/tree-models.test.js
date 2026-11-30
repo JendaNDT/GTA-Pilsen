@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { treeType, treeSeason, treeModel } from '../src/world/tree-models.js';
+import { treeType, treeSeason, treeModel, foliageBacklight } from '../src/world/tree-models.js';
 import { readFileSync } from 'node:fs';
 
 test('olistění z OSM má přednost a chybějící druh odpovídá ploše', () => {
@@ -25,11 +25,18 @@ test('čtyři období se mění podle kalendáře a opadavé modely zachovávaj�
   }
   for (let type = 0; type < 4; type++) {
     const model = treeModel(type),
-      leaf = model.attributes.foliage;
+      leaf = model.attributes.foliage,
+      shell = model.attributes.crownShell;
     assert.ok(leaf.count > 0 && leaf.count / 3 <= 230);
     const woody = Array.from(leaf.array).filter((x) => !x).length;
     assert.ok(woody > 0 && woody < leaf.count);
     assert.equal(leaf.count, model.attributes.position.count);
+    assert.equal(shell.count, leaf.count);
+    for (let k = 0; k < leaf.count; k++) {
+      const s = shell.getX(k);
+      assert.ok(s >= 0 && s <= 1, 'crownShell leží v rozsahu 0 až 1');
+      if (!leaf.getX(k)) assert.equal(s, 0, 'dřevo nemá okrajovou průsvitnost');
+    }
     model.dispose();
   }
 });
@@ -65,4 +72,44 @@ test('koruny mají oblé normály mířící od středu, kmen zůstává beze zm
   }
   assert.ok(shared > 0 && smooth / shared > 0.9, 'sdílené vrcholy mají téměř stejnou normálu');
   model.dispose();
+});
+
+test('jehličnan má správnou orientaci všech větvových ploch a stupňovitá patra', () => {
+  const model = treeModel(1);
+  const { position, normal, foliage } = model.attributes;
+  let foliageTris = 0;
+  let outwardTris = 0;
+  for (let i = 0; i < position.count; i += 3) {
+    if (!foliage.getX(i)) continue;
+    foliageTris++;
+    const ax = position.getX(i),
+      ay = position.getY(i),
+      az = position.getZ(i);
+    const bx = position.getX(i + 1) - ax,
+      by = position.getY(i + 1) - ay,
+      bz = position.getZ(i + 1) - az;
+    const cx = position.getX(i + 2) - ax,
+      cy = position.getY(i + 2) - ay,
+      cz = position.getZ(i + 2) - az;
+    const fx = by * cz - bz * cy,
+      fy = bz * cx - bx * cz,
+      fz = bx * cy - by * cx;
+    const nx = normal.getX(i) + normal.getX(i + 1) + normal.getX(i + 2);
+    const ny = normal.getY(i) + normal.getY(i + 1) + normal.getY(i + 2);
+    const nz = normal.getZ(i) + normal.getZ(i + 1) + normal.getZ(i + 2);
+    if (fx * nx + fy * ny + fz * nz > 0) outwardTris++;
+  }
+  assert.ok(foliageTris >= 100, 'jehličnan má bohatší stupňovitá patra větví');
+  assert.equal(outwardTris, foliageTris, 'všechny plochy jehličnanu míří ven');
+  model.dispose();
+});
+
+test('prosvítání listoví funguje jen ve dne proti slunci a roste k okraji koruny', () => {
+  assert.equal(foliageBacklight(1, 0.3, 1, 1), 0);
+  assert.equal(foliageBacklight(1, -0.05, 0, 1), 0);
+  assert.equal(foliageBacklight(-0.5, 0.3, 0, 1), 0);
+  assert.equal(foliageBacklight(0.9, 0.3, 0, 0), 0);
+  const inner = foliageBacklight(0.9, 0.25, 0, 0.3);
+  const outer = foliageBacklight(0.9, 0.25, 0, 0.9);
+  assert.ok(inner > 0 && outer > inner * 2.5, 'vnější okraj koruny prosvítá výrazněji než střed');
 });
