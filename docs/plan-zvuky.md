@@ -49,3 +49,7 @@ z tónů a šumu (`src/game/sound-design.js`, `src/game/audio.js`):
 | [E100](codex/E100.md) | zvuky nabídek a odměn, závěrečné vyvážení hlasitostí, nastavení hlasitosti po skupinách | E97–E99 |
 
 Autor po E96 potvrdil, že nahrávky jsou správná cesta. Zadání dalších etap vznikají postupně.
+
+E100 plán uzavírá. Kromě hlášení zastávek hrají všechny zvuky hry nahrávky z Freesound.org.
+Původní syntetické zvuky zůstávají jako záloha a volba v nastavení. Výsledky jsou v protokolech
+[E96](E96.md), [E97](E97.md), [E98](E98.md), [E99](E99.md) a [E100](E100.md).
