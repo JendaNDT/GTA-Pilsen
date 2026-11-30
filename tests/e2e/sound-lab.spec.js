@@ -17,6 +17,13 @@ test('E96 – zkušebna přehraje původní i nahraný zvuk a uloží výběr', 
   await page.getByRole('button', { name: 'Ukázková jízda (20 s)' }).click();
   await expect(page.locator('#rpm-value')).not.toHaveText('900 ot./min');
   await page.getByRole('button', { name: 'Nastartovat' }).click();
+  await page.getByRole('button', { name: 'Náraz auta', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Hraje: naraz-');
+  await page.getByRole('button', { name: 'Sklo', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Hraje: sklo-');
+  await page.getByRole('button', { name: 'Siréna policie' }).click();
+  await expect(page.getByRole('button', { name: 'Siréna policie' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Siréna policie' }).click();
   const rows = page.locator('#candidate-rows tr');
   expect(await rows.count()).toBeGreaterThan(8);
   await rows.first().getByRole('button').first().click();
@@ -130,5 +137,65 @@ test('E96 – bez balíku nahrávek hra hraje původní zvuky a nehlásí chybu'
     return { recorded: voice.recorded, synthetic: Boolean(voice.motor) };
   });
   expect(voice).toEqual({ recorded: false, synthetic: true });
+  expect(errors).toEqual([]);
+});
+
+test('E97 – nárazy, rozbíjení, klakson, dveře a siréna hrají nahrávky', async ({ page }) => {
+  const errors = await boot(page);
+  await page.waitForFunction(() => window.__game.audio.effectsReady);
+  const result = await page.evaluate(() => {
+    const g = window.__game,
+      audio = g.audio,
+      p = g.player;
+    const near = () => ({ x: p.x + 3, y: p.y, z: p.z });
+    const play = (call) => {
+      call();
+      const name = audio.lastEffect;
+      for (const effect of [...audio.effects]) audio.stopEffect(effect);
+      return name;
+    };
+    const names = {
+      weak: play(() => audio.crash(2, near())),
+      strong: [0, 1, 2].map(() => play(() => audio.crash(18, near()))),
+      metal: play(() => audio.crash(8, near(), 'metal')),
+      glass: play(() => audio.crash(8, near(), 'glass')),
+      stone: play(() => audio.crash(8, near(), 'stone')),
+      body: play(() => audio.crash(5, near(), 'body')),
+      fall: play(() => audio.crash(8, near(), 'fall')),
+      splash: play(() => audio.splash(near())),
+      horn: play(() => audio.horn(near())),
+      door: play(() => audio.door(near())),
+    };
+    const car = p.lastCar;
+    const police = g.vehicles.add(new car.constructor('police', 0x426780));
+    police.place(p.x + 12, p.z, 0);
+    police.mode = 'police';
+    g.wanted = 1;
+    audio.timer = 0;
+    audio.update(0.1);
+    const siren = audio.loops.get(police)?.siren;
+    const recordedSiren = Boolean(siren?.recorded);
+    g.vehicles.remove(police);
+    g.wanted = 0;
+    audio.setRecorded(false);
+    const original = play(() => audio.crash(18, near()));
+    return { names, recordedSiren, original };
+  });
+  const { names } = result;
+  expect(names.weak).toMatch(/^naraz-slaby-/);
+  for (const name of names.strong) expect(name).toMatch(/^naraz-silny-/);
+  expect(new Set(names.strong).size).toBeGreaterThan(1);
+  expect(names.strong[0]).not.toBe(names.strong[1]);
+  expect(names.metal).toMatch(/^kov-/);
+  expect(names.glass).toMatch(/^sklo-/);
+  expect(names.stone).toMatch(/^kamen-/);
+  expect(names.body).toMatch(/^telo-/);
+  expect(names.fall).toMatch(/^pad-/);
+  expect(names.splash).toMatch(/^splouchnuti-/);
+  expect(names.horn).toMatch(/^klakson-/);
+  expect(names.door).toMatch(/^dvere-/);
+  expect(result.recordedSiren).toBe(true);
+  // S vypnutou volbou hraje původní syntetický zvuk (lastEffect se nezmění na nahrávku).
+  expect(result.original).toBe(names.door);
   expect(errors).toEqual([]);
 });

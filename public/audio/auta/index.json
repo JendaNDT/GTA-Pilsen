@@ -1,5 +1,12 @@
 {
  "zdroje": {
+  "66586": {
+   "autor": "zerolagtime",
+   "nazev": "car_horn-2x.mp3",
+   "odkaz": "https://freesound.org/people/zerolagtime/sounds/66586/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "71738": {
    "autor": "audible-edge",
    "nazev": "Chrysler LHS tire squeal 03 (04-25-2009).wav",
@@ -28,6 +35,48 @@
    "licence": "CC BY 4.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
   },
+  "164625": {
+   "autor": "deleted_user_2104797",
+   "nazev": "Car_horn_short.wav",
+   "odkaz": "https://freesound.org/people/deleted_user_2104797/sounds/164625/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "221528": {
+   "autor": "unfa",
+   "nazev": "Glass Break",
+   "odkaz": "https://freesound.org/people/unfa/sounds/221528/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "235363": {
+   "autor": "3863",
+   "nazev": "car horn 1.wav",
+   "odkaz": "https://freesound.org/people/3863/sounds/235363/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "237375": {
+   "autor": "squareal",
+   "nazev": "Car Crash",
+   "odkaz": "https://freesound.org/people/squareal/sounds/237375/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "254678": {
+   "autor": "hsaunier10",
+   "nazev": "Car Horn Beeps.mp3",
+   "odkaz": "https://freesound.org/people/hsaunier10/sounds/254678/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "260075": {
+   "autor": "supersnd",
+   "nazev": "car door opening3",
+   "odkaz": "https://freesound.org/people/supersnd/sounds/260075/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "274906": {
    "autor": "hantorio",
    "nazev": "Mercedes_180D_636_low_rpm_loop.wav",
@@ -55,6 +104,76 @@
    "odkaz": "https://freesound.org/people/hantorio/sounds/274910/",
    "licence": "CC BY 3.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "320330": {
+   "autor": "NIkhill Kumar",
+   "nazev": "jump into water splash sound.wav",
+   "odkaz": "https://freesound.org/people/NIkhill%20Kumar/sounds/320330/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "332056": {
+   "autor": "qubodup",
+   "nazev": "Fast Collision",
+   "odkaz": "https://freesound.org/people/qubodup/sounds/332056/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "332058": {
+   "autor": "qubodup",
+   "nazev": "Collision",
+   "odkaz": "https://freesound.org/people/qubodup/sounds/332058/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "336000": {
+   "autor": "Ev-Dawg",
+   "nazev": "Metal Pole Hit",
+   "odkaz": "https://freesound.org/people/Ev-Dawg/sounds/336000/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "340539": {
+   "autor": "mickyman5000",
+   "nazev": "Car_Door_Hit.wav",
+   "odkaz": "https://freesound.org/people/mickyman5000/sounds/340539/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "346692": {
+   "autor": "deleted_user_2104797",
+   "nazev": "Body fall_04.wav",
+   "odkaz": "https://freesound.org/people/deleted_user_2104797/sounds/346692/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "346693": {
+   "autor": "deleted_user_2104797",
+   "nazev": "Body fall_03.wav",
+   "odkaz": "https://freesound.org/people/deleted_user_2104797/sounds/346693/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "346694": {
+   "autor": "deleted_user_2104797",
+   "nazev": "Body fall_02.wav",
+   "odkaz": "https://freesound.org/people/deleted_user_2104797/sounds/346694/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "346695": {
+   "autor": "deleted_user_2104797",
+   "nazev": "Body fall_01.wav",
+   "odkaz": "https://freesound.org/people/deleted_user_2104797/sounds/346695/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "364686": {
+   "autor": "alegemaate",
+   "nazev": "Metal Rail Strike",
+   "odkaz": "https://freesound.org/people/alegemaate/sounds/364686/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
   "401547": {
    "autor": "GiocoSound",
@@ -126,10 +245,31 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "420356": {
+   "autor": "CogFireStudios",
+   "nazev": "Crash.wav",
+   "odkaz": "https://freesound.org/people/CogFireStudios/sounds/420356/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "442773": {
+   "autor": "qubodup",
+   "nazev": "Big Water Splash",
+   "odkaz": "https://freesound.org/people/qubodup/sounds/442773/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "487827": {
    "autor": "BenDrain",
    "nazev": "Car_Drive_Gravel_01.wav",
    "odkaz": "https://freesound.org/people/BenDrain/sounds/487827/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "504626": {
+   "autor": "leonelmail",
+   "nazev": "BODY FALL - V HVY - DIRT",
+   "odkaz": "https://freesound.org/people/leonelmail/sounds/504626/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -147,10 +287,38 @@
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
+  "531378": {
+   "autor": "colorsCrimsonTears",
+   "nazev": "Hitting metal pole",
+   "odkaz": "https://freesound.org/people/colorsCrimsonTears/sounds/531378/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "534926": {
+   "autor": "spurioustransients",
+   "nazev": "Car horn short.wav",
+   "odkaz": "https://freesound.org/people/spurioustransients/sounds/534926/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "535041": {
    "autor": "FreeCarSoundsGaming",
    "nazev": "Revving.ogg",
    "odkaz": "https://freesound.org/people/FreeCarSoundsGaming/sounds/535041/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "536763": {
+   "autor": "egomassive",
+   "nazev": "Glass.ogg",
+   "odkaz": "https://freesound.org/people/egomassive/sounds/536763/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "545692": {
+   "autor": "Feed_",
+   "nazev": "crash",
+   "odkaz": "https://freesound.org/people/Feed_/sounds/545692/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -161,10 +329,31 @@
    "licence": "CC BY 4.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
   },
+  "581595": {
+   "autor": "SamsterBirdies",
+   "nazev": "Metal drop Streetsign 2",
+   "odkaz": "https://freesound.org/people/SamsterBirdies/sounds/581595/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "581596": {
+   "autor": "SamsterBirdies",
+   "nazev": "Metal drop Streetsign 1",
+   "odkaz": "https://freesound.org/people/SamsterBirdies/sounds/581596/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "591078": {
    "autor": "orlandorizo",
    "nazev": "Car rolling on cobblestone.wav",
    "odkaz": "https://freesound.org/people/orlandorizo/sounds/591078/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "592388": {
+   "autor": "magnuswaker",
+   "nazev": "Car Crash (with Glass)",
+   "odkaz": "https://freesound.org/people/magnuswaker/sounds/592388/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -175,10 +364,115 @@
    "licence": "CC BY 4.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
   },
+  "613879": {
+   "autor": "RangoAnimations",
+   "nazev": "window breaking",
+   "odkaz": "https://freesound.org/people/RangoAnimations/sounds/613879/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "617148": {
+   "autor": "adh.dreaming",
+   "nazev": "Metal Pole Smack",
+   "odkaz": "https://freesound.org/people/adh.dreaming/sounds/617148/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "667282": {
+   "autor": "alegemaate",
+   "nazev": "Metal Pole Hit",
+   "odkaz": "https://freesound.org/people/alegemaate/sounds/667282/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "675470": {
+   "autor": "craigsmith",
+   "nazev": "S36-07 Car crash sweetener; sideswiping fender.wav",
+   "odkaz": "https://freesound.org/people/craigsmith/sounds/675470/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "676380": {
+   "autor": "SieuAmThanh",
+   "nazev": "Văng Nước - Lớn Tiếng - Đơn Kênh",
+   "odkaz": "https://freesound.org/people/SieuAmThanh/sounds/676380/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "683774": {
+   "autor": "Elements-Library",
+   "nazev": "Hard Impact on Concrete",
+   "odkaz": "https://freesound.org/people/Elements-Library/sounds/683774/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "683775": {
+   "autor": "Elements-Library",
+   "nazev": "Light Impact on Concrete",
+   "odkaz": "https://freesound.org/people/Elements-Library/sounds/683775/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
   "685231": {
    "autor": "felix.blume",
    "nazev": "Car driving on a gravel dirt road, close recording of front wheel from outside",
    "odkaz": "https://freesound.org/people/felix.blume/sounds/685231/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "746302": {
+   "autor": "TitanKaempfer",
+   "nazev": "Police Siren",
+   "odkaz": "https://freesound.org/people/TitanKaempfer/sounds/746302/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "778418": {
+   "autor": "BlondPanda",
+   "nazev": "Car_Door_Closing_Dull_01",
+   "odkaz": "https://freesound.org/people/BlondPanda/sounds/778418/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "778419": {
+   "autor": "BlondPanda",
+   "nazev": "Car_Door_Closing_Dull_02",
+   "odkaz": "https://freesound.org/people/BlondPanda/sounds/778419/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "778420": {
+   "autor": "BlondPanda",
+   "nazev": "Car_Door_Closing_Dull_03",
+   "odkaz": "https://freesound.org/people/BlondPanda/sounds/778420/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "778421": {
+   "autor": "BlondPanda",
+   "nazev": "Car_Door_Closing_Dull_04",
+   "odkaz": "https://freesound.org/people/BlondPanda/sounds/778421/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "807437": {
+   "autor": "Logicogonist",
+   "nazev": "car crash long 1",
+   "odkaz": "https://freesound.org/people/Logicogonist/sounds/807437/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "807438": {
+   "autor": "Logicogonist",
+   "nazev": "car crash short 1",
+   "odkaz": "https://freesound.org/people/Logicogonist/sounds/807438/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "819893": {
+   "autor": "chungus43A",
+   "nazev": "European Police siren 2",
+   "odkaz": "https://freesound.org/people/chungus43A/sounds/819893/",
    "licence": "CC0 1.0",
    "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
   },
@@ -221,6 +515,34 @@
    "autor": "KVV_Audio",
    "nazev": "VEHEngi-HYUNDAI KONA_Engine Static Idle Exterior 01_KVV AUDIO_FREE",
    "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845611/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "848289": {
+   "autor": "ElevatorFan2020",
+   "nazev": "Glass Break 8",
+   "odkaz": "https://freesound.org/people/ElevatorFan2020/sounds/848289/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "848290": {
+   "autor": "ElevatorFan2020",
+   "nazev": "Glass Break 9",
+   "odkaz": "https://freesound.org/people/ElevatorFan2020/sounds/848290/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "882916": {
+   "autor": "Qvantor",
+   "nazev": "Police Siren Yelp",
+   "odkaz": "https://freesound.org/people/Qvantor/sounds/882916/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "883020": {
+   "autor": "Easzy",
+   "nazev": "US electronic siren, wail 675-1700 Hz, seamless loop",
+   "odkaz": "https://freesound.org/people/Easzy/sounds/883020/",
    "licence": "CC BY 4.0",
    "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
   }
@@ -509,6 +831,12 @@
     "zmereno": 2618,
     "plyn": "both",
     "druh": "motor"
+   },
+   "kandidat-sirena-wail": {
+    "zacatek": 46.16449,
+    "konec": 51.16449,
+    "zdroj": 883020,
+    "druh": "sirena"
    }
   },
   "jednorazove": {
@@ -531,6 +859,340 @@
     "zacatek": 35.91449,
     "konec": 45.91449,
     "zdroj": 274910
+   },
+   "kandidat-sirena-yelp": {
+    "zacatek": 51.41449,
+    "konec": 55.01449,
+    "zdroj": 882916
+   },
+   "kandidat-sirena-evropska": {
+    "zacatek": 55.26449,
+    "konec": 61.26449,
+    "zdroj": 819893
+   },
+   "kandidat-klakson-dvojity": {
+    "zacatek": 61.51449,
+    "konec": 62.64447,
+    "zdroj": 66586
+   },
+   "kandidat-dvere-otevreni": {
+    "zacatek": 62.89447,
+    "konec": 63.62444,
+    "zdroj": 260075
+   }
+  }
+ },
+ "efekty": {
+  "soubor": "efekty.mp3",
+  "znacka": 0.1,
+  "vrstvy": {
+   "sirena": {
+    "zacatek": 59.76161,
+    "konec": 65.74161,
+    "zdroj": 746302,
+    "druh": "sirena"
+   }
+  },
+  "jednorazove": {
+   "naraz-slaby-1": {
+    "zacatek": 0.44998,
+    "konec": 0.75866,
+    "zdroj": 332056,
+    "druh": "crash",
+    "sila": "slaby"
+   },
+   "naraz-slaby-2": {
+    "zacatek": 1.00866,
+    "konec": 1.36866,
+    "zdroj": 340539,
+    "druh": "crash",
+    "sila": "slaby"
+   },
+   "naraz-slaby-3": {
+    "zacatek": 1.61866,
+    "konec": 2.19465,
+    "zdroj": 545692,
+    "druh": "crash",
+    "sila": "slaby"
+   },
+   "naraz-stredni-1": {
+    "zacatek": 2.44465,
+    "konec": 3.04465,
+    "zdroj": 807438,
+    "druh": "crash",
+    "sila": "stredni"
+   },
+   "naraz-stredni-2": {
+    "zacatek": 3.29465,
+    "konec": 4.25465,
+    "zdroj": 807437,
+    "druh": "crash",
+    "sila": "stredni"
+   },
+   "naraz-stredni-3": {
+    "zacatek": 4.50465,
+    "konec": 5.41005,
+    "zdroj": 332058,
+    "druh": "crash",
+    "sila": "stredni"
+   },
+   "naraz-stredni-4": {
+    "zacatek": 5.66005,
+    "konec": 6.71007,
+    "zdroj": 675470,
+    "druh": "crash",
+    "sila": "stredni"
+   },
+   "naraz-silny-1": {
+    "zacatek": 6.96007,
+    "konec": 10.56007,
+    "zdroj": 237375,
+    "druh": "crash",
+    "sila": "silny"
+   },
+   "naraz-silny-2": {
+    "zacatek": 10.81007,
+    "konec": 13.21007,
+    "zdroj": 592388,
+    "druh": "crash",
+    "sila": "silny"
+   },
+   "naraz-silny-3": {
+    "zacatek": 13.46007,
+    "konec": 15.86007,
+    "zdroj": 420356,
+    "druh": "crash",
+    "sila": "silny"
+   },
+   "kov-slaby-1": {
+    "zacatek": 16.11007,
+    "konec": 16.43007,
+    "zdroj": 667282,
+    "druh": "metal",
+    "sila": "slaby"
+   },
+   "kov-slaby-2": {
+    "zacatek": 16.68007,
+    "konec": 17.13005,
+    "zdroj": 336000,
+    "druh": "metal",
+    "sila": "slaby"
+   },
+   "kov-slaby-3": {
+    "zacatek": 17.38005,
+    "konec": 17.98005,
+    "zdroj": 617148,
+    "druh": "metal",
+    "sila": "slaby"
+   },
+   "kov-stredni-1": {
+    "zacatek": 18.23005,
+    "konec": 20.03914,
+    "zdroj": 531378,
+    "druh": "metal",
+    "sila": "stredni"
+   },
+   "kov-stredni-2": {
+    "zacatek": 20.28914,
+    "konec": 20.88914,
+    "zdroj": 364686,
+    "druh": "metal",
+    "sila": "stredni"
+   },
+   "kov-stredni-3": {
+    "zacatek": 21.13914,
+    "konec": 21.74912,
+    "zdroj": 364686,
+    "druh": "metal",
+    "sila": "stredni"
+   },
+   "kov-silny-1": {
+    "zacatek": 21.99912,
+    "konec": 23.74912,
+    "zdroj": 581595,
+    "druh": "metal",
+    "sila": "silny"
+   },
+   "kov-silny-2": {
+    "zacatek": 23.99912,
+    "konec": 25.58912,
+    "zdroj": 581596,
+    "druh": "metal",
+    "sila": "silny"
+   },
+   "sklo-1": {
+    "zacatek": 25.83912,
+    "konec": 27.11912,
+    "zdroj": 221528,
+    "druh": "glass"
+   },
+   "sklo-2": {
+    "zacatek": 27.36912,
+    "konec": 29.22912,
+    "zdroj": 613879,
+    "druh": "glass"
+   },
+   "sklo-3": {
+    "zacatek": 29.47912,
+    "konec": 30.53814,
+    "zdroj": 848290,
+    "druh": "glass"
+   },
+   "sklo-4": {
+    "zacatek": 30.78814,
+    "konec": 31.5137,
+    "zdroj": 848289,
+    "druh": "glass"
+   },
+   "sklo-5": {
+    "zacatek": 31.7637,
+    "konec": 34.72166,
+    "zdroj": 536763,
+    "druh": "glass"
+   },
+   "kamen-slaby-1": {
+    "zacatek": 34.97166,
+    "konec": 35.61166,
+    "zdroj": 683775,
+    "druh": "stone",
+    "sila": "slaby"
+   },
+   "kamen-slaby-2": {
+    "zacatek": 35.86166,
+    "konec": 36.52168,
+    "zdroj": 683775,
+    "druh": "stone",
+    "sila": "slaby"
+   },
+   "kamen-silny-1": {
+    "zacatek": 36.77168,
+    "konec": 37.5017,
+    "zdroj": 683774,
+    "druh": "stone",
+    "sila": "silny"
+   },
+   "kamen-silny-2": {
+    "zacatek": 37.7517,
+    "konec": 38.47168,
+    "zdroj": 683774,
+    "druh": "stone",
+    "sila": "silny"
+   },
+   "kamen-silny-3": {
+    "zacatek": 38.72168,
+    "konec": 39.46168,
+    "zdroj": 683774,
+    "druh": "stone",
+    "sila": "silny"
+   },
+   "kamen-silny-4": {
+    "zacatek": 39.71168,
+    "konec": 40.42166,
+    "zdroj": 683774,
+    "druh": "stone",
+    "sila": "silny"
+   },
+   "telo-1": {
+    "zacatek": 40.67166,
+    "konec": 41.17166,
+    "zdroj": 346695,
+    "druh": "body"
+   },
+   "telo-2": {
+    "zacatek": 41.42166,
+    "konec": 42.06166,
+    "zdroj": 346694,
+    "druh": "body"
+   },
+   "telo-3": {
+    "zacatek": 42.31166,
+    "konec": 42.83166,
+    "zdroj": 346693,
+    "druh": "body"
+   },
+   "telo-4": {
+    "zacatek": 43.08166,
+    "konec": 43.63166,
+    "zdroj": 346692,
+    "druh": "body"
+   },
+   "pad-1": {
+    "zacatek": 43.88166,
+    "konec": 45.35166,
+    "zdroj": 504626,
+    "druh": "fall"
+   },
+   "pad-2": {
+    "zacatek": 45.60166,
+    "konec": 46.24166,
+    "zdroj": 346694,
+    "druh": "fall"
+   },
+   "splouchnuti-1": {
+    "zacatek": 46.49166,
+    "konec": 48.66166,
+    "zdroj": 442773,
+    "druh": "splash"
+   },
+   "splouchnuti-2": {
+    "zacatek": 48.91166,
+    "konec": 50.81166,
+    "zdroj": 676380,
+    "druh": "splash"
+   },
+   "splouchnuti-3": {
+    "zacatek": 51.06166,
+    "konec": 54.08166,
+    "zdroj": 320330,
+    "druh": "splash"
+   },
+   "klakson-1": {
+    "zacatek": 54.33166,
+    "konec": 54.76166,
+    "zdroj": 164625,
+    "druh": "horn"
+   },
+   "klakson-2": {
+    "zacatek": 55.01166,
+    "konec": 55.29166,
+    "zdroj": 534926,
+    "druh": "horn"
+   },
+   "klakson-3": {
+    "zacatek": 55.54166,
+    "konec": 56.24163,
+    "zdroj": 235363,
+    "druh": "horn"
+   },
+   "klakson-4": {
+    "zacatek": 56.49163,
+    "konec": 56.96163,
+    "zdroj": 254678,
+    "druh": "horn"
+   },
+   "dvere-1": {
+    "zacatek": 57.21163,
+    "konec": 57.61662,
+    "zdroj": 778418,
+    "druh": "door"
+   },
+   "dvere-2": {
+    "zacatek": 57.86662,
+    "konec": 58.26161,
+    "zdroj": 778419,
+    "druh": "door"
+   },
+   "dvere-3": {
+    "zacatek": 58.51161,
+    "konec": 58.89161,
+    "zdroj": 778420,
+    "druh": "door"
+   },
+   "dvere-4": {
+    "zacatek": 59.14161,
+    "konec": 59.51161,
+    "zdroj": 778421,
+    "druh": "door"
    }
   }
  }

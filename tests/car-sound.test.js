@@ -44,6 +44,11 @@ test('zvuk aut: značka v balíku určí posun kodéru MP3', () => {
   data[Math.round(0.1 * rate) + 1105] = 0.9;
   assert.ok(Math.abs(markerOffset(data, rate, 0.1) - 1105 / rate) < 1e-6);
   assert.equal(markerOffset(new Float32Array(rate), rate, 0.1), 0);
+  // Zeslabenou značku nepřehluší hlasitý náraz, který začíná po 0,25 s ticha.
+  const loud = new Float32Array(rate);
+  loud[Math.round(0.1 * rate) + 900] = 0.39;
+  loud[Math.round(0.478 * rate)] = 0.48;
+  assert.ok(Math.abs(markerOffset(loud, rate, 0.1) - 900 / rate) < 1e-6);
 });
 
 test('zvuk aut: kola sledují povrch a rychlost, pískání smyk a vítr druhou mocninu rychlosti', () => {

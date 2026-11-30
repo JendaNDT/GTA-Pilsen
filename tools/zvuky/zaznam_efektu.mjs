@@ -46,7 +46,7 @@ try {
   await page.evaluate((original) => window.__game.audio.setRecorded(!original), args.includes('--puvodni'));
   await page.waitForFunction(() => {
     const audio = window.__game.audio;
-    return !audio.recorded || audio.samplesReady || audio.carSamples.failed;
+    return !audio.recorded || audio.effectsReady || audio.effectSamples.failed;
   });
   const result = await page.evaluate(
     async ({ plan, seconds }) => {
@@ -106,7 +106,7 @@ try {
       return {
         sampleRate: ctx.sampleRate,
         pcm: btoa(binary),
-        recorded: audio.samplesReady,
+        recorded: audio.effectsReady,
         effectMs: { mean: times.reduce((a, b) => a + b, 0) / times.length, max: times.at(-1) },
       };
     },

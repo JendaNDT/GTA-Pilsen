@@ -16,8 +16,10 @@ export function carProfile(typeId) {
 
 // Kodér MP3 posune začátek zvuku. Balík proto začíná impulzem v čase `expected`;
 // jeho skutečná poloha v dekódovaném zvuku udává posun všech úseků.
+// Za značkou je 0,25 s ticha. Hledá se jen do 0,2 s za ní, aby značku nepřehlušil první
+// hlasitý úsek (kodér MP3 impulz zeslabí asi na polovinu).
 export function markerOffset(data, sampleRate, expected) {
-  const end = Math.min(data.length, Math.round(sampleRate * (expected + 0.4)));
+  const end = Math.min(data.length, Math.round(sampleRate * (expected + 0.2)));
   let best = 0,
     at = -1;
   for (let i = 0; i < end; i++) {
@@ -27,7 +29,7 @@ export function markerOffset(data, sampleRate, expected) {
       at = i;
     }
   }
-  return best > 0.3 ? at / sampleRate - expected : 0;
+  return best > 0.2 ? at / sampleRate - expected : 0;
 }
 
 // Vrstvy motoru pro profil a pohled. Chybějící profil nahradí běžné auto.
