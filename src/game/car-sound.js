@@ -123,8 +123,9 @@ export class SampleCarVoice {
   // own: auto, které řídí hráč. Ostatní auta mají jen dvě vrstvy motoru a žádné pneumatiky.
   // view: 'zvenku' nebo 'zevnitr'. Hra zatím používá pohled zvenku, zkušebna oba.
   // sirenData: načtený balík efektů se smyčkou sirény (druh "sirena"), jinak syntetická siréna.
-  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku', sirenData = null }) {
+  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku', sirenData = null, trim = 1 }) {
     this.channel = soundChannel(ctx, master);
+    this.trim = trim;
     this.sirenData = sirenData;
     this.ctx = ctx;
     this.own = own;
@@ -175,7 +176,11 @@ export class SampleCarVoice {
       target(this.engine[i].gain.gain, entry.gain);
       target(this.engine[i].source.playbackRate, entry.rate * pitch, 0.04);
     });
-    target(this.engineBus.gain, engine ? 0.5 * engineLevel(gameRpm, load, this.maxRpm) : 0, engine ? 0.06 : 0.25);
+    target(
+      this.engineBus.gain,
+      engine ? 0.5 * this.trim * engineLevel(gameRpm, load, this.maxRpm) : 0,
+      engine ? 0.06 : 0.25,
+    );
     if (this.own) {
       const tires = tireMix(speed, surface, skid, braking);
       this.tireLevels = tires;

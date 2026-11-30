@@ -711,6 +711,87 @@
             14.7
           ],
           "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-pokladna-2",
+          "zdroj": 184438,
+          "vyrez": [
+            0.0,
+            1.6
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-mince",
+          "zdroj": 878612,
+          "vyrez": [
+            0.0,
+            0.74
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-uspech",
+          "zdroj": 878601,
+          "vyrez": [
+            0.0,
+            1.5
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-chybny-vyber",
+          "zdroj": 245661,
+          "vyrez": [
+            0.0,
+            1.2
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-bzucak",
+          "zdroj": 648462,
+          "vyrez": [
+            0.0,
+            1.09
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-oznameni",
+          "zdroj": 878254,
+          "vyrez": [
+            0.0,
+            0.67
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-vibrafon",
+          "zdroj": 878602,
+          "vyrez": [
+            0.0,
+            2.4
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-klik",
+          "zdroj": 528561,
+          "vyrez": [
+            0.0,
+            0.28
+          ],
+          "smycka": false
+        },
+        {
+          "nazev": "kandidat-rozhrani-tuknuti",
+          "zdroj": 878237,
+          "vyrez": [
+            0.0,
+            0.24
+          ],
+          "smycka": false
         }
       ]
     },
@@ -1627,6 +1708,43 @@
           "prolnuti": 0.8,
           "druh": "kovarna",
           "uroven": -27
+        }
+      ]
+    },
+    "rozhrani": {
+      "vrstvy": [
+        {
+          "nazev": "rozhrani-odmena-pokladna",
+          "zdroj": 584168,
+          "vyrez": [
+            10.15,
+            11.6
+          ],
+          "smycka": false,
+          "druh": "coin",
+          "uroven": -37
+        },
+        {
+          "nazev": "rozhrani-neuspech",
+          "zdroj": 392183,
+          "vyrez": [
+            0.0,
+            1.1
+          ],
+          "smycka": false,
+          "druh": "fail",
+          "uroven": -35
+        },
+        {
+          "nazev": "rozhrani-objeveni",
+          "zdroj": 571513,
+          "vyrez": [
+            0.0,
+            0.86
+          ],
+          "smycka": false,
+          "druh": "discover",
+          "uroven": -35
         }
       ]
     }

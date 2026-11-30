@@ -18,7 +18,13 @@ export const MIX_TARGETS = {
 };
 
 // Základní zesílení skupin po vyvážení. Hráč je násobí svým nastavením 0–1.
-export const GROUP_BASE = { vozidla: 1, efekty: 1, prostredi: 1, hlaseni: 1, rozhrani: 1 };
+// Podle výchozího měření E100: hlášení o 9 dB nad cílem, efekty o 2 dB, město o 2 dB.
+export const GROUP_BASE = { vozidla: 1, efekty: 0.8, prostredi: 0.8, hlaseni: 0.355, rozhrani: 1 };
+
+// Doladění jednotlivých nahraných zvuků uvnitř skupiny podle výchozího měření E100:
+// projíždějící auto bylo o 6,7 dB pod cílem, tramvaj o 4,6 dB pod ním, klakson po úpravě
+// skupiny efektů o 2,6 dB nad ním.
+export const VOICE_TRIM = { ciziAuto: 2.15, mhd: 1.7, klakson: 0.75 };
 
 function clamp01(value) {
   return Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));

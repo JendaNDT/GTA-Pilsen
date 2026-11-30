@@ -251,6 +251,7 @@ export function loadGame(game, start) {
     game.audio.setMuted(s.soundEnabled === false);
     game.audio.setRecorded(s.recordedSounds !== false);
     game.audio.setSpatial(s.spatialSound !== false);
+    game.audio.setVolumes(s.soundVolumes);
     const w = game.world;
     if (
       Number.isFinite(s.x) &&

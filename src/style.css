@@ -279,6 +279,16 @@ body.touch #perf-toggle {
   height: 18px;
   accent-color: var(--amber);
 }
+.setting.volume input {
+  flex: 1;
+  width: auto;
+  height: 28px;
+}
+.setting.volume output {
+  min-width: 4.5ch;
+  text-align: right;
+  color: var(--amber);
+}
 .setting select,
 #game-time {
   background: #1b242c;

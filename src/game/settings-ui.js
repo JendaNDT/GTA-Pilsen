@@ -1,6 +1,7 @@
 import { QUALITY } from '../config.js';
 import { formatTime, HOUR_SECONDS } from './clock.js';
 import { fullscreenSupported, isFullscreen, toggleFullscreen } from './fullscreen.js';
+import { GROUPS } from './sound-mix.js';
 
 // U jednoduchých přepínačů zapíšeme vlastnost a uložíme hru. Vlastní obsluha ukládá sama.
 const checkboxes = [
@@ -134,8 +135,25 @@ function bindFullscreen($) {
   });
 }
 
+// Posuvníky hlasitosti skupin (E100): mění se hned při tažení, ukládá se po puštění.
+function bindVolumes($, game) {
+  for (const group of GROUPS) {
+    const slider = $(`volume-${group}`),
+      value = $(`volume-${group}-value`);
+    const show = () => (value.textContent = `${slider.value} %`);
+    slider.value = Math.round(game.audio.volumes[group] * 100);
+    show();
+    slider.addEventListener('input', () => {
+      game.audio.setVolume(group, slider.valueAsNumber / 100);
+      show();
+    });
+    slider.addEventListener('change', () => game.save());
+  }
+}
+
 export function initSettings($, game, canvas, perf, isRunning) {
   bindCheckboxes($, game, isRunning);
+  bindVolumes($, game);
   $('free-look').disabled = !canvas.requestPointerLock;
   $('orthophoto-enabled').disabled = !game.chunks.orthophoto;
   bindGraphics($, game, perf);

@@ -94,11 +94,15 @@ try {
         game.car = car;
         game.mode = 'car';
         game.focus = car;
+        // Bez zvuku startování: měří se jen jízda.
+        audio.lastCar = car;
       },
       'projizdejici-auto': () => {
         game.mode = mode;
         game.focus = focus;
         game.car = null;
+        // Bez zvuku vypnutí motoru po vystoupení.
+        audio.lastCar = null;
         game.vehicles.cars = [makeCar()];
       },
       tramvaj: () => (game.transit.vehicles = [tram]),
@@ -214,6 +218,11 @@ try {
     speech: result.speech,
     levels,
     balance: balanceReport(levels, MIX_TARGETS),
+    bounds: result.bounds.map(([name, from, to]) => [
+      name,
+      Math.round((from / result.sampleRate) * 100) / 100,
+      Math.round((to / result.sampleRate) * 100) / 100,
+    ]),
     updateMs: result.updateMs,
     errors,
   };
