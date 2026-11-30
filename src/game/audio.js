@@ -300,7 +300,8 @@ export class GameAudio {
     }
     for (const v of g.transit.vehicles)
       if (v.visible) {
-        const engine = v.route.type === 'bus' || v.v > 0.15;
+        // Z nahrávek je slyšet i stojící tramvaj a trolejbus (ventilace, kompresor).
+        const engine = v.route.type === 'bus' || v.v > 0.15 || this.transitReady;
         if (engine) add(v, v.route.type, 120, vehicleState(v, v.v, engine, false), 0.1);
       }
     for (const h of g.helis) if (h.rotor > 0.4) add(h, 'rotor', 260, { power: h.rotor / 30 }, 0.34);

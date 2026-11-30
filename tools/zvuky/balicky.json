@@ -1152,7 +1152,7 @@
           "prolnuti": 0.3,
           "druh": "stani",
           "profil": "bus",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-autobus-jizda",
@@ -1176,7 +1176,7 @@
           "smycka": false,
           "druh": "open",
           "profil": "tram",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-zavreni-tramvaj",
@@ -1188,7 +1188,7 @@
           "smycka": false,
           "druh": "close",
           "profil": "tram",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-otevreni-trolejbus",
@@ -1200,7 +1200,7 @@
           "smycka": false,
           "druh": "open",
           "profil": "trolleybus",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-zavreni-trolejbus",
@@ -1212,7 +1212,7 @@
           "smycka": false,
           "druh": "close",
           "profil": "trolleybus",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-zvonek-1",
@@ -1224,7 +1224,7 @@
           "smycka": false,
           "druh": "bell",
           "profil": "tram",
-          "uroven": -18
+          "uroven": -25
         },
         {
           "nazev": "mhd-zvonek-2",
@@ -1236,7 +1236,7 @@
           "smycka": false,
           "druh": "bell",
           "profil": "tram",
-          "uroven": -18
+          "uroven": -25
         },
         {
           "nazev": "mhd-zvonek-3",
@@ -1248,7 +1248,7 @@
           "smycka": false,
           "druh": "bell",
           "profil": "tram",
-          "uroven": -18
+          "uroven": -25
         },
         {
           "nazev": "mhd-otevreni-autobus",
@@ -1260,7 +1260,7 @@
           "smycka": false,
           "druh": "open",
           "profil": "bus",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-zavreni-autobus-1",
@@ -1272,7 +1272,7 @@
           "smycka": false,
           "druh": "close",
           "profil": "bus",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-zavreni-autobus-2",
@@ -1284,7 +1284,7 @@
           "smycka": false,
           "druh": "close",
           "profil": "bus",
-          "uroven": -22
+          "uroven": -27
         },
         {
           "nazev": "mhd-syceni-1",
@@ -1295,7 +1295,7 @@
           ],
           "smycka": false,
           "druh": "hiss",
-          "uroven": -24
+          "uroven": -30
         },
         {
           "nazev": "mhd-klakson-1",
@@ -1306,7 +1306,7 @@
           ],
           "smycka": false,
           "druh": "horn-mhd",
-          "uroven": -16
+          "uroven": -20
         },
         {
           "nazev": "mhd-klakson-2",
@@ -1317,7 +1317,7 @@
           ],
           "smycka": false,
           "druh": "horn-mhd",
-          "uroven": -16
+          "uroven": -20
         },
         {
           "nazev": "mhd-klakson-3",
@@ -1328,7 +1328,7 @@
           ],
           "smycka": false,
           "druh": "horn-mhd",
-          "uroven": -16
+          "uroven": -20
         },
         {
           "nazev": "mhd-klakson-4",
@@ -1339,7 +1339,7 @@
           ],
           "smycka": false,
           "druh": "horn-mhd",
-          "uroven": -16
+          "uroven": -20
         }
       ]
     }
