@@ -1628,7 +1628,16 @@
     {
       "id": 379375,
       "ucel": "mhd-dvere-autobus",
-      "popis": "výstraha dveří autobusu"
+      "popis": "výstraha dveří autobusu",
+      "nazev": "bus_door_alarm.wav",
+      "autor": "13FPanska_Sychra_Petr",
+      "odkaz": "https://freesound.org/people/13FPanska_Sychra_Petr/sounds/379375/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 1.04,
+      "nahled": "https://cdn.freesound.org/previews/379/379375_7024255-hq.mp3"
     },
     {
       "id": 769667,
