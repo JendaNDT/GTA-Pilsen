@@ -1642,7 +1642,16 @@
     {
       "id": 769667,
       "ucel": "mhd-dvere-autobus",
-      "popis": "autobus stojí, zavírání dveří"
+      "popis": "autobus stojí, zavírání dveří",
+      "nazev": "bus_idle_door_close1",
+      "autor": "limiik",
+      "odkaz": "https://freesound.org/people/limiik/sounds/769667/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 5.89,
+      "nahled": "https://cdn.freesound.org/previews/769/769667_16596182-hq.mp3"
     },
     {
       "id": 87316,
