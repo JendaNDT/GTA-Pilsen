@@ -1544,7 +1544,16 @@
     {
       "id": 768512,
       "ucel": "mhd-autobus",
-      "popis": "autobus volnoběh 2"
+      "popis": "autobus volnoběh 2",
+      "nazev": "bus idling sound",
+      "autor": "tymur_hryhorian",
+      "odkaz": "https://freesound.org/people/tymur_hryhorian/sounds/768512/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 6.06,
+      "nahled": "https://cdn.freesound.org/previews/768/768512_16567830-hq.mp3"
     },
     {
       "id": 540398,
