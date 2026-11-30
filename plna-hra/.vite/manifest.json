@@ -1,28 +1,47 @@
 {
+  "../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js": {
+    "file": "assets/jolt-physics.wasm-compat-D5g_wjtW.js",
+    "name": "jolt-physics.wasm-compat",
+    "src": "../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ],
+    "dynamicImports": [
+      "__vite-browser-external"
+    ]
+  },
   "__vite-browser-external": {
-    "file": "assets/__vite-browser-external-BRZ5_LgH.js",
+    "file": "assets/__vite-browser-external-CcC8uqQt.js",
     "name": "__vite-browser-external",
     "src": "__vite-browser-external",
     "isDynamicEntry": true,
     "imports": [
-      "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
+      "../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
     ]
   },
+  "_car-sound-wg1S6yXr.js": {
+    "file": "assets/car-sound-wg1S6yXr.js",
+    "name": "car-sound"
+  },
   "index.html": {
-    "file": "assets/index-Zj6b1TOj.js",
-    "name": "index",
+    "file": "assets/main-DJmfMVNw.js",
+    "name": "main",
     "src": "index.html",
     "isEntry": true,
+    "imports": [
+      "_car-sound-wg1S6yXr.js"
+    ],
     "dynamicImports": [
-      "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
+      "../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
     ],
     "css": [
-      "assets/index-BDTjVMBf.css"
+      "assets/main-BDTjVMBf.css"
     ],
     "assets": [
       "assets/modern-theatre-0mzrbqn0.svg",
-      "assets/bory-B9EkWaZT.svg",
       "assets/pavilion-DPgwSN4I.svg",
+      "assets/bory-B9EkWaZT.svg",
       "assets/povrchy-CUCZPW0Y.svg",
       "assets/station-front-D1ooTije.svg",
       "assets/theatre-front-BBVxbzFZ.svg",
@@ -34,18 +53,6 @@
       "assets/128-128-CF1HrQ9-.svg",
       "assets/town-hall-CWNSurIY.svg",
       "assets/synagogue-front-DNvtos0h.svg"
-    ]
-  },
-  "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js": {
-    "file": "assets/jolt-physics.wasm-compat-AVEAA_Kg.js",
-    "name": "jolt-physics.wasm-compat",
-    "src": "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "index.html"
-    ],
-    "dynamicImports": [
-      "__vite-browser-external"
     ]
   },
   "src/world/bory.svg": {
@@ -107,5 +114,14 @@
   "src/world/town-hall.svg": {
     "file": "assets/town-hall-CWNSurIY.svg",
     "src": "src/world/town-hall.svg"
+  },
+  "zvuky.html": {
+    "file": "assets/zvuky-BFBNB-n3.js",
+    "name": "zvuky",
+    "src": "zvuky.html",
+    "isEntry": true,
+    "imports": [
+      "_car-sound-wg1S6yXr.js"
+    ]
   }
 }

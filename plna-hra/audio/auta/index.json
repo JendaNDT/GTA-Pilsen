@@ -1,0 +1,537 @@
+{
+ "zdroje": {
+  "71738": {
+   "autor": "audible-edge",
+   "nazev": "Chrysler LHS tire squeal 03 (04-25-2009).wav",
+   "odkaz": "https://freesound.org/people/audible-edge/sounds/71738/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "71739": {
+   "autor": "audible-edge",
+   "nazev": "Chrysler LHS tire squeal 04 (04-25-2009).wav",
+   "odkaz": "https://freesound.org/people/audible-edge/sounds/71739/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "76804": {
+   "autor": "audible-edge",
+   "nazev": "AE0090 Volvo 740 GLE handbrake turn 01.flac",
+   "odkaz": "https://freesound.org/people/audible-edge/sounds/76804/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "147242": {
+   "autor": "qubodup",
+   "nazev": "Car Engine Loop",
+   "odkaz": "https://freesound.org/people/qubodup/sounds/147242/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "274906": {
+   "autor": "hantorio",
+   "nazev": "Mercedes_180D_636_low_rpm_loop.wav",
+   "odkaz": "https://freesound.org/people/hantorio/sounds/274906/",
+   "licence": "CC BY 3.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "274907": {
+   "autor": "hantorio",
+   "nazev": "Mercedes_180D_636_low_medium_rpm_loop.wav",
+   "odkaz": "https://freesound.org/people/hantorio/sounds/274907/",
+   "licence": "CC BY 3.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "274909": {
+   "autor": "hantorio",
+   "nazev": "Mercedes_180D_636_Start_rpm.wav",
+   "odkaz": "https://freesound.org/people/hantorio/sounds/274909/",
+   "licence": "CC BY 3.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "274910": {
+   "autor": "hantorio",
+   "nazev": "Mercedes_180D_636_accelerate_up_down_rpm.wav",
+   "odkaz": "https://freesound.org/people/hantorio/sounds/274910/",
+   "licence": "CC BY 3.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "401547": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_RPMMed.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401547/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401548": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_RPMLow.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401548/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401549": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_RPMHigh.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401549/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401550": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_Idle.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401550/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401551": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_RPMHigh.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401551/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401552": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_Idle.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401552/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401555": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_RPMMed.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401555/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401556": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_RPMLow.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401556/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401557": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_Stop.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401557/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401558": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_Start.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401558/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "487827": {
+   "autor": "BenDrain",
+   "nazev": "Car_Drive_Gravel_01.wav",
+   "odkaz": "https://freesound.org/people/BenDrain/sounds/487827/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "522221": {
+   "autor": "Nox_Sound",
+   "nazev": "Vehicle_Car_Peugeot_308_Acceleration_Idle_Mono.wav",
+   "odkaz": "https://freesound.org/people/Nox_Sound/sounds/522221/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "528562": {
+   "autor": "Garuda1982",
+   "nazev": "car drives over cobblestones",
+   "odkaz": "https://freesound.org/people/Garuda1982/sounds/528562/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "535041": {
+   "autor": "FreeCarSoundsGaming",
+   "nazev": "Revving.ogg",
+   "odkaz": "https://freesound.org/people/FreeCarSoundsGaming/sounds/535041/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "566284": {
+   "autor": "klankbeeld",
+   "nazev": "inside car 50 km asphalt 190710_0056.wav",
+   "odkaz": "https://freesound.org/people/klankbeeld/sounds/566284/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "591078": {
+   "autor": "orlandorizo",
+   "nazev": "Car rolling on cobblestone.wav",
+   "odkaz": "https://freesound.org/people/orlandorizo/sounds/591078/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "612011": {
+   "autor": "klankbeeld",
+   "nazev": "inside car 90 km asphalt 190710_0056.wav",
+   "odkaz": "https://freesound.org/people/klankbeeld/sounds/612011/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "685231": {
+   "autor": "felix.blume",
+   "nazev": "Car driving on a gravel dirt road, close recording of front wheel from outside",
+   "odkaz": "https://freesound.org/people/felix.blume/sounds/685231/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "845603": {
+   "autor": "KVV_Audio",
+   "nazev": "VEHEngi-HYUNDAI KONA_Engine Start Stop Exterior 01_KVV AUDIO_FREE",
+   "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845603/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "845607": {
+   "autor": "KVV_Audio",
+   "nazev": "VEHEngi-HYUNDAI KONA_Engine Static 2000Rpm Exterior 01_KVV AUDIO_FREE",
+   "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845607/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "845608": {
+   "autor": "KVV_Audio",
+   "nazev": "VEHEngi-HYUNDAI KONA_Engine Static 2000Rpm Interior 01_KVV AUDIO_FREE",
+   "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845608/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "845609": {
+   "autor": "KVV_Audio",
+   "nazev": "VEHEngi-HYUNDAI KONA_Engine Static 3000Rpm Exterior 01_KVV AUDIO_FREE",
+   "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845609/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "845610": {
+   "autor": "KVV_Audio",
+   "nazev": "VEHEngi-HYUNDAI KONA_Engine Static 3000Rpm Interior 01_KVV AUDIO_FREE",
+   "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845610/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "845611": {
+   "autor": "KVV_Audio",
+   "nazev": "VEHEngi-HYUNDAI KONA_Engine Static Idle Exterior 01_KVV AUDIO_FREE",
+   "odkaz": "https://freesound.org/people/KVV_Audio/sounds/845611/",
+   "licence": "CC BY 4.0",
+   "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/"
+  }
+ },
+ "auta": {
+  "soubor": "auta.mp3",
+  "znacka": 0.1,
+  "vrstvy": {
+   "bezny-zvenku-volnobeh": {
+    "zacatek": 0.44998,
+    "konec": 3.24998,
+    "zdroj": 401552,
+    "f0": 28.0,
+    "otacky": 840,
+    "zmereno": 840,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zvenku-nizke": {
+    "zacatek": 3.49998,
+    "konec": 5.39998,
+    "zdroj": 401556,
+    "f0": 49.25,
+    "otacky": 1478,
+    "zmereno": 1478,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zvenku-stredni": {
+    "zacatek": 5.64998,
+    "konec": 8.14998,
+    "zdroj": 401555,
+    "f0": 67.0,
+    "otacky": 2010,
+    "zmereno": 2010,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zvenku-vysoke": {
+    "zacatek": 8.39998,
+    "konec": 10.14998,
+    "zdroj": 401551,
+    "f0": 84.88,
+    "otacky": 2550,
+    "zmereno": 2546,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-volnobeh": {
+    "zacatek": 10.39998,
+    "konec": 13.19998,
+    "zdroj": 401550,
+    "f0": 27.88,
+    "otacky": 836,
+    "zmereno": 836,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-nizke": {
+    "zacatek": 13.44998,
+    "konec": 15.34998,
+    "zdroj": 401548,
+    "f0": 49.25,
+    "otacky": 1478,
+    "zmereno": 1478,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-stredni": {
+    "zacatek": 15.59998,
+    "konec": 18.09998,
+    "zdroj": 401547,
+    "f0": 67.0,
+    "otacky": 2010,
+    "zmereno": 2010,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-vysoke": {
+    "zacatek": 18.34998,
+    "konec": 20.09998,
+    "zdroj": 401549,
+    "f0": 85.0,
+    "otacky": 2550,
+    "zmereno": 2550,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "suv-volnobeh": {
+    "zacatek": 25.34998,
+    "konec": 29.34998,
+    "zdroj": 845611,
+    "f0": 72.0,
+    "otacky": 720,
+    "zmereno": 2160,
+    "plyn": "both",
+    "druh": "motor",
+    "profil": "suv"
+   },
+   "suv-zvenku-2000": {
+    "zacatek": 29.59998,
+    "konec": 33.59998,
+    "zdroj": 845607,
+    "f0": 74.25,
+    "otacky": 2000,
+    "zmereno": 2228,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "suv"
+   },
+   "suv-zvenku-3000": {
+    "zacatek": 33.84998,
+    "konec": 37.84998,
+    "zdroj": 845609,
+    "f0": 98.0,
+    "otacky": 3000,
+    "zmereno": 2940,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "suv"
+   },
+   "suv-zevnitr-2000": {
+    "zacatek": 38.09998,
+    "konec": 42.09998,
+    "zdroj": 845608,
+    "f0": 71.25,
+    "otacky": 2000,
+    "zmereno": 2138,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "suv"
+   },
+   "suv-zevnitr-3000": {
+    "zacatek": 42.34998,
+    "konec": 46.34998,
+    "zdroj": 845610,
+    "f0": 100.25,
+    "otacky": 3000,
+    "zmereno": 3008,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "suv"
+   },
+   "diesel-nizke": {
+    "zacatek": 51.06449,
+    "konec": 54.06449,
+    "zdroj": 274906,
+    "f0": 38.5,
+    "otacky": 1150,
+    "zmereno": 1155,
+    "plyn": "both",
+    "druh": "motor",
+    "profil": "diesel"
+   },
+   "diesel-stredni": {
+    "zacatek": 54.31449,
+    "konec": 57.31449,
+    "zdroj": 274907,
+    "f0": 33.5,
+    "otacky": 2016,
+    "zmereno": 1005,
+    "plyn": "both",
+    "druh": "motor",
+    "profil": "diesel"
+   },
+   "kola-asfalt": {
+    "zacatek": 60.51449,
+    "konec": 64.51449,
+    "zdroj": 612011,
+    "povrch": "asfalt",
+    "druh": "kola"
+   },
+   "kola-dlazba": {
+    "zacatek": 64.76449,
+    "konec": 68.76449,
+    "zdroj": 591078,
+    "povrch": "dlazba",
+    "druh": "kola"
+   },
+   "kola-sterk": {
+    "zacatek": 69.01449,
+    "konec": 73.01449,
+    "zdroj": 685231,
+    "povrch": "sterk",
+    "druh": "kola"
+   },
+   "piskani": {
+    "zacatek": 73.26449,
+    "konec": 77.26449,
+    "zdroj": 71739,
+    "druh": "piskani"
+   }
+  },
+  "jednorazove": {
+   "bezny-start": {
+    "zacatek": 20.34998,
+    "konec": 22.84998,
+    "zdroj": 401558,
+    "pohled": "zvenku",
+    "profil": "bezny"
+   },
+   "bezny-vypnuti": {
+    "zacatek": 23.09998,
+    "konec": 25.09998,
+    "zdroj": 401557,
+    "pohled": "zvenku",
+    "profil": "bezny"
+   },
+   "suv-start": {
+    "zacatek": 46.59998,
+    "konec": 48.89998,
+    "zdroj": 845603,
+    "profil": "suv"
+   },
+   "suv-vypnuti": {
+    "zacatek": 49.14998,
+    "konec": 50.81449,
+    "zdroj": 845603,
+    "profil": "suv"
+   },
+   "diesel-start": {
+    "zacatek": 57.56449,
+    "konec": 60.26449,
+    "zdroj": 274909,
+    "profil": "diesel"
+   }
+  }
+ },
+ "kandidati": {
+  "soubor": "kandidati.mp3",
+  "znacka": 0.1,
+  "vrstvy": {
+   "kandidat-kola-asfalt-50kmh": {
+    "zacatek": 0.44998,
+    "konec": 4.44998,
+    "zdroj": 566284,
+    "povrch": "asfalt",
+    "druh": "kola"
+   },
+   "kandidat-kola-sterk-2": {
+    "zacatek": 4.69998,
+    "konec": 8.69998,
+    "zdroj": 487827,
+    "povrch": "sterk",
+    "druh": "kola"
+   },
+   "kandidat-kola-dlazba-2": {
+    "zacatek": 8.94998,
+    "konec": 11.94998,
+    "zdroj": 528562,
+    "povrch": "dlazba",
+    "druh": "kola"
+   },
+   "kandidat-piskani-2": {
+    "zacatek": 12.19998,
+    "konec": 15.19998,
+    "zdroj": 71738,
+    "druh": "piskani"
+   },
+   "kandidat-motor-smycka-qubodup": {
+    "zacatek": 18.29995,
+    "konec": 21.59995,
+    "zdroj": 147242,
+    "f0": 87.25,
+    "otacky": 2618,
+    "zmereno": 2618,
+    "plyn": "both",
+    "druh": "motor"
+   }
+  },
+  "jednorazove": {
+   "kandidat-smyk-volvo": {
+    "zacatek": 15.44998,
+    "konec": 18.04995,
+    "zdroj": 76804
+   },
+   "kandidat-motor-vytoceni": {
+    "zacatek": 21.84995,
+    "konec": 23.41449,
+    "zdroj": 535041
+   },
+   "kandidat-peugeot-308-zrychleni": {
+    "zacatek": 23.66449,
+    "konec": 35.66449,
+    "zdroj": 522221
+   },
+   "kandidat-diesel-zrychleni": {
+    "zacatek": 35.91449,
+    "konec": 45.91449,
+    "zdroj": 274910
+   }
+  }
+ }
+}
