@@ -89,7 +89,10 @@ verze v Godotu zůstává ve stavu z 20. 11. 2026 a nové funkce ani obsah se do
   jízdního řádu. V mapě najdeš jednotlivá stanoviště a u nich odjezdy s cílem spoje. Do vozu
   nastoupíš klávesou F u otevřených dveří. Tabule zohledňuje polohu viditelných vozů.
 - **Prostorový zvuk.** Každý motor, klakson a hlášení zastávky zní od svého vozidla.
-  U aut slyšíš změnu otáček při řazení. Šum pneumatik sleduje rychlost vozu. [Poslech před a po](docs/E37/auto-pred-a-po.wav)
+  Motory aut hrají skutečné nahrávky z Freesound.org: běžné auto, SUV a dieselová dodávka mají
+  vlastní zvuk, který sleduje otáčky, plyn a řazení. Kola znějí jinak na asfaltu, dlažbě a štěrku,
+  ve smyku pneumatiky pískají a ve vyšší rychlosti je slyšet vítr. Původní syntetické zvuky lze
+  zapnout v nastavení. Nahrávky porovnáš ve [zvukové zkušebně](docs/E96.md) (adresa hry s `?zvuky`).
   U vody je slyšet tok nebo jez. U hamru zní mechanismus během práce kol. Zvuk lze vypnout v nastavení.
 - **Auta**: zaparkovaná i v provozu, osm typů, jízdní fyzika se smykem a poškozením. Od střední
   kvality mají oblou karoserii s podběhy, okny a ráfky, na nízké kvalitě zůstávají jednodušší.
@@ -282,6 +285,10 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
 
 - Pěší trasa od muzea ke Strouze a poloha zastávkových zálivů vycházejí z místního výřezu dat přispěvatelů OpenStreetMap (ODbL). Stanoviště, spoje a směry využívají již distribuovaný jízdní řád PMDP.
 
+- Zvuky motorů, pneumatik a větru jsou upravené nahrávky z [Freesound.org](https://freesound.org)
+  pod licencemi CC0 a CC BY. Autory, názvy, odkazy a licence všech nahrávek uvádí
+  [seznam zdrojů zvuků aut](public/audio/auta/zdroje.txt). Výběr a stažení s kontrolou licence
+  zajišťují [nástroje E96](tools/zvuky/).
 - Fyziku počítá [Jolt Physics 1.1.2](https://github.com/jrouwe/JoltPhysics.js) od Jorrita Rouweho ([licence MIT](https://github.com/jrouwe/JoltPhysics.js/blob/main/LICENSE)).
 - Sedan, kombi, SUV, dodávka, sportovní kupé, pick-up a výbava taxislužby a policie jsou vlastní modely projektu. [Přehled aut ve hře](docs/E29.md)
 - Karoserie herní Fabie II, disky a animace kol jsou vlastní tvorbou projektu Plzeň naplno. Tvarovou předlohou byl pětidveřový hatchback z roku 2007. [Příď a dveře před úpravou a po ní](docs/fabia/prid-a-dvere.md) · [Celý model ve hře](docs/E28.md) · [Fotografické srovnání generací výrobce](https://cdn.skoda-storyboard.com/2021/02/SKODA_FABIA_History.pdf)

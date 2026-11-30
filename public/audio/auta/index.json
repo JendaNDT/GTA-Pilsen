@@ -1,0 +1,192 @@
+{
+ "zdroje": {
+  "401547": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_RPMMed.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401547/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401548": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_RPMLow.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401548/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401549": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_RPMHigh.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401549/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401550": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Inside_Idle.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401550/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401551": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_RPMHigh.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401551/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401552": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_Idle.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401552/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401555": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_RPMMed.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401555/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401556": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_RPMLow.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401556/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401557": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_Stop.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401557/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "401558": {
+   "autor": "GiocoSound",
+   "nazev": "SFX_Car_Engine_Outside_Start.wav",
+   "odkaz": "https://freesound.org/people/GiocoSound/sounds/401558/",
+   "licence": "CC0 1.0",
+   "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/"
+  }
+ },
+ "auta": {
+  "soubor": "auta.mp3",
+  "znacka": 0.1,
+  "vrstvy": {
+   "bezny-zvenku-volnobeh": {
+    "zacatek": 0.44998,
+    "konec": 3.24998,
+    "zdroj": 401552,
+    "f0": 28.0,
+    "otacky": 840,
+    "zmereno": 840,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zvenku-nizke": {
+    "zacatek": 3.49998,
+    "konec": 5.39998,
+    "zdroj": 401556,
+    "f0": 49.25,
+    "otacky": 1478,
+    "zmereno": 1478,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zvenku-stredni": {
+    "zacatek": 5.64998,
+    "konec": 8.14998,
+    "zdroj": 401555,
+    "f0": 67.0,
+    "otacky": 2010,
+    "zmereno": 2010,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zvenku-vysoke": {
+    "zacatek": 8.39998,
+    "konec": 10.14998,
+    "zdroj": 401551,
+    "f0": 84.88,
+    "otacky": 2550,
+    "zmereno": 2546,
+    "plyn": "both",
+    "pohled": "zvenku",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-volnobeh": {
+    "zacatek": 10.39998,
+    "konec": 13.19998,
+    "zdroj": 401550,
+    "f0": 27.88,
+    "otacky": 836,
+    "zmereno": 836,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-nizke": {
+    "zacatek": 13.44998,
+    "konec": 15.34998,
+    "zdroj": 401548,
+    "f0": 49.25,
+    "otacky": 1478,
+    "zmereno": 1478,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-stredni": {
+    "zacatek": 15.59998,
+    "konec": 18.09998,
+    "zdroj": 401547,
+    "f0": 67.0,
+    "otacky": 2010,
+    "zmereno": 2010,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   },
+   "bezny-zevnitr-vysoke": {
+    "zacatek": 18.34998,
+    "konec": 20.09998,
+    "zdroj": 401549,
+    "f0": 85.0,
+    "otacky": 2550,
+    "zmereno": 2550,
+    "plyn": "both",
+    "pohled": "zevnitr",
+    "druh": "motor",
+    "profil": "bezny"
+   }
+  },
+  "jednorazove": {
+   "bezny-start": {
+    "zacatek": 20.34998,
+    "konec": 22.84998,
+    "zdroj": 401558,
+    "pohled": "zvenku",
+    "profil": "bezny"
+   },
+   "bezny-vypnuti": {
+    "zacatek": 23.09998,
+    "konec": 25.09998,
+    "zdroj": 401557,
+    "pohled": "zvenku",
+    "profil": "bezny"
+   }
+  }
+ }
+}
