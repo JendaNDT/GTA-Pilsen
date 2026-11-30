@@ -14,6 +14,6 @@ v `main`, na GitHub Pages zatím ne (autor zveřejnění nepotvrdil, veřejná h
 - Otevřené otázky: zda autorovi vyhovuje Tatra T3 pro všechny tramvaje (kandidát ForCity
   je ve zkušebně).
 - Poslední testy: `npm test` 550/550, `npm run test:python` 45 (1 přeskočená), lint,
-  format, build bez chyb. WebGL 2: E98 a E09 stereo 2/2 prošly po opravě čekání na balík.
+  format, build bez chyb. WebGL 2: `@zaklad`, zvuk a zkušebna 17/17 prošly (E98 s kontrolou návratu znovu samostatně).
 
 Uzavřené etapy jsou v [historii](historie.md).
