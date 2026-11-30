@@ -120,8 +120,10 @@ function loopSource(ctx, data, layer, output) {
 export class SampleCarVoice {
   // own: auto, které řídí hráč. Ostatní auta mají jen dvě vrstvy motoru a žádné pneumatiky.
   // view: 'zvenku' nebo 'zevnitr'. Hra zatím používá pohled zvenku, zkušebna oba.
-  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku' }) {
+  // sirenData: načtený balík efektů se smyčkou sirény (druh "sirena"), jinak syntetická siréna.
+  constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku', sirenData = null }) {
     this.channel = soundChannel(ctx, master);
+    this.sirenData = sirenData;
     this.ctx = ctx;
     this.own = own;
     this.maxRpm = maxRpm;
@@ -184,6 +186,13 @@ export class SampleCarVoice {
       if (this.tires.piskani) target(this.tires.piskani.gain.gain, 0.42 * tires.squeal, 0.05);
       if (this.tires.vitr) target(this.tires.vitr.gain.gain, 0.3 * tires.wind, 0.3);
     }
+    if (siren && !this.siren && this.sirenData) {
+      const entry = Object.entries(this.sirenData.index.vrstvy).find(([, layer]) => layer.druh === 'sirena');
+      if (entry) {
+        const voice = loopSource(ctx, this.sirenData, { name: entry[0], ...entry[1] }, this.channel.input);
+        this.siren = { ...voice, recorded: true };
+      }
+    }
     if (siren && !this.siren) {
       const source = ctx.createOscillator();
       source.type = 'triangle';
@@ -195,7 +204,8 @@ export class SampleCarVoice {
       source.start();
       this.siren = { source, filter, gain };
     }
-    if (this.siren) {
+    if (this.siren?.recorded) target(this.siren.gain.gain, siren ? 0.32 : 0, 0.075);
+    else if (this.siren) {
       target(this.siren.source.frequency, 665 + 185 * Math.sin(t * 5.8), 0.075);
       target(this.siren.gain.gain, siren ? 0.15 : 0, 0.075);
     }
@@ -210,7 +220,9 @@ export class SampleCarVoice {
     }
     if (this.siren) {
       this.siren.source.stop();
-      for (const node of Object.values(this.siren)) node.disconnect();
+      this.siren.source.disconnect();
+      this.siren.gain.disconnect();
+      this.siren.filter?.disconnect();
     }
     this.engineBus.disconnect();
     this.channel.disconnect();

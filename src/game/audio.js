@@ -2,38 +2,15 @@ import { IS_MOBILE, DRIVABLE_MAX, RC } from '../config.js';
 import { forgeXZ } from '../world/mill.js';
 import { onSquarePaving } from '../world/start-area.js';
 import { CarSamples, carProfile, SampleCarVoice } from './car-sound.js';
+import { pickEffect, RECORDED_KINDS } from './effect-sound.js';
 import { soundField, soundListener, WaterSound } from './sound-field.js';
-import { effectRange, LoopVoice, noise, soundBuffers, soundChannel, tone } from './sound-design.js';
+import { effectRange, LoopVoice, soundBuffers, soundChannel, synthEffect, tone } from './sound-design.js';
 
 const BASE = `${import.meta.env?.BASE_URL || '/'}audio/`;
 const MAX_LOOPS = IS_MOBILE ? 8 : 13;
 const MAX_EFFECTS = IS_MOBILE ? 5 : 8;
 const MAX_PACKS = IS_MOBILE ? 2 : 4;
 const SPEECH_LIFETIME = 1.8;
-const ONE_SHOTS = {
-  horn: (beep) => [beep('horn', 380, 396, 0.36, 0.17, 0, 0.27), beep('horn', 463, 479, 0.35, 0.13, 0.009, 0.26)],
-  bell: (beep) => [
-    beep('sine', 1130, 1120, 0.44, 0.36),
-    beep('sine', 1735, 1729, 0.31, 0.19),
-    beep('sine', 1130, 1120, 0.39, 0.29, 0.19),
-    beep('sine', 1735, 1729, 0.28, 0.13, 0.19),
-  ],
-  open: (beep, air) => [air(0.58, 2080, 0.24, 0, 'bandpass'), beep('triangle', 122, 68, 0.125, 0.19, 0.12)],
-  close: (beep, air) => [air(0.43, 1660, 0.2, 0, 'bandpass'), beep('triangle', 106, 50, 0.15, 0.3, 0.26)],
-  door: (beep, air) => [air(0.105, 740, 0.28), beep('triangle', 100, 46, 0.11, 0.17)],
-  crash: (beep, air, power) => [
-    air(0.19 + power * 0.4, 440 + power * 1100, 0.27 + power * 0.44),
-    beep('triangle', 130, 39, 0.15 + power * 0.06, 0.2 * power),
-  ],
-  metal: (beep, air, power) => [beep('triangle', 710, 230, 0.32, 0.15 + power * 0.15), air(0.12, 1700, 0.24)],
-  glass: (beep, air, power) => [air(0.28, 4800, 0.14 + power * 0.28), beep('sine', 2300, 1400, 0.15, 0.13)],
-  stone: (beep, air, power) => [air(0.26, 560, 0.21 + power * 0.3), beep('triangle', 110, 48, 0.16, 0.19)],
-  splash: (beep, air) => [air(0.72, 1400, 0.65)],
-};
-// Srážka s postavou a pád zněly dřív jako náraz auta. Původní zvuk zůstává stejný.
-ONE_SHOTS.body = ONE_SHOTS.crash;
-ONE_SHOTS.fall = ONE_SHOTS.crash;
-
 async function checked(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Zvuk ${url} (${response.status})`);
@@ -107,7 +84,12 @@ export class GameAudio {
     this.buffers = soundBuffers(ctx);
     this.announcements = new Announcements(ctx);
     this.carSamples = new CarSamples(ctx);
-    if (this.recorded) this.carSamples.load();
+    this.effectSamples = new CarSamples(ctx, undefined, 'efekty');
+    this.effectCount = 0;
+    if (this.recorded) {
+      this.carSamples.load();
+      this.effectSamples.load();
+    }
     const [ax, az] = forgeXZ(5.8, -17),
       [bx, bz] = forgeXZ(5.8, 18);
     const { world } = this.game;
@@ -128,7 +110,10 @@ export class GameAudio {
 
   setRecorded(recorded) {
     this.recorded = recorded;
-    if (recorded) this.carSamples?.load();
+    if (recorded) {
+      this.carSamples?.load();
+      this.effectSamples?.load();
+    }
     // Hlasy aut vzniknou při další aktualizaci znovu, už s novou volbou.
     for (const [source, voice] of this.loops) {
       if (voice.car) {
@@ -140,6 +125,26 @@ export class GameAudio {
 
   get samplesReady() {
     return this.recorded && Boolean(this.carSamples?.data);
+  }
+
+  get effectsReady() {
+    return this.recorded && Boolean(this.effectSamples?.data);
+  }
+
+  // Nahraný jednorázový zvuk, nebo null, když balík efektů chybí nebo je vypnutý.
+  recordedEffect(kind, strength) {
+    if (!this.effectsReady || !RECORDED_KINDS.has(kind)) return null;
+    const pick = pickEffect(this.effectSamples.data.index, kind, strength, this.effectCount++);
+    if (!pick) return null;
+    const { buffer, offset } = this.effectSamples.data;
+    return {
+      buffer,
+      offset: pick.zacatek + offset,
+      duration: pick.konec - pick.zacatek,
+      rate: pick.rate,
+      gain: pick.gain * 0.9,
+      name: pick.name,
+    };
   }
 
   setMapPaused(paused) {
@@ -312,6 +317,7 @@ export class GameAudio {
               typeId: source.type?.id,
               own,
               maxRpm: source.type?.id === 'sport' ? 7200 : 6200,
+              sirenData: this.effectsReady ? this.effectSamples.data : null,
             })
           : new LoopVoice(this.ctx, this.master, this.buffers, kind);
         voice.car = kind === 'car';
@@ -363,11 +369,14 @@ export class GameAudio {
     channel.apply(field, t, false);
     let nodes,
       duration = 0;
+    clip ??= this.recordedEffect(kind, strength);
     if (clip) {
       const speech = ctx.createBufferSource();
       speech.buffer = clip.buffer;
+      const rate = clip.rate ?? 1;
+      speech.playbackRate.value = rate;
       const input = ctx.createGain();
-      input.gain.value = 0.9;
+      input.gain.value = clip.gain ?? 0.9;
       speech.connect(input).connect(channel.input);
       speech.start(t, clip.offset, clip.duration);
       speech.onended = () => {
@@ -375,27 +384,10 @@ export class GameAudio {
         input.disconnect();
       };
       nodes = [speech];
-      duration = clip.duration;
+      duration = clip.duration / rate;
+      this.lastEffect = clip.name ?? kind;
     } else {
-      const beep = (wave, f0, f1, seconds, level, offset = 0, hold = 0) => {
-        duration = Math.max(duration, offset + seconds);
-        return tone(
-          ctx,
-          channel.input,
-          t + offset,
-          wave === 'horn' ? this.buffers.hornWave : wave,
-          f0,
-          f1,
-          seconds,
-          level,
-          hold,
-        );
-      };
-      const air = (seconds, freq, level, offset = 0, filter) => {
-        duration = Math.max(duration, offset + seconds);
-        return noise(ctx, channel.input, this.buffers.noise, t + offset, seconds, freq, level, filter);
-      };
-      nodes = ONE_SHOTS[kind](beep, air, strength);
+      ({ nodes, duration } = synthEffect(ctx, channel.input, this.buffers, kind, strength, t));
     }
     this.effects.add({ source, kind, channel, nodes, stop, ...scored, end: t + duration + 0.015 });
   }
