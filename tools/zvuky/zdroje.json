@@ -1684,7 +1684,16 @@
     {
       "id": 635681,
       "ucel": "mhd-klakson",
-      "popis": "klakson autobusu 2"
+      "popis": "klakson autobusu 2",
+      "nazev": "BusHorn_LAURENPOND.wav",
+      "autor": "LaurenPonder",
+      "odkaz": "https://freesound.org/people/LaurenPonder/sounds/635681/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 4.53,
+      "nahled": "https://cdn.freesound.org/previews/635/635681_5685306-hq.mp3"
     },
     {
       "id": 403980,
