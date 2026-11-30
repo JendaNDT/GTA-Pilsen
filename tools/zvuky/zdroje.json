@@ -1922,82 +1922,226 @@
     {
       "id": 677397,
       "ucel": "prostredi-reka",
-      "popis": "velká řeka u břehu"
+      "popis": "velká řeka u břehu",
+      "nazev": "River",
+      "autor": "AugustSandberg",
+      "odkaz": "https://freesound.org/people/AugustSandberg/sounds/677397/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 156.31,
+      "nahled": "https://cdn.freesound.org/previews/677/677397_1934171-hq.mp3"
     },
     {
       "id": 735315,
       "ucel": "prostredi-reka",
-      "popis": "velká řeka z mostu"
+      "popis": "velká řeka z mostu",
+      "nazev": "Large river flowing through Shirakawa-go village",
+      "autor": "viv1186",
+      "odkaz": "https://freesound.org/people/viv1186/sounds/735315/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 51.26,
+      "nahled": "https://cdn.freesound.org/previews/735/735315_15845859-hq.mp3"
     },
     {
       "id": 584270,
       "ucel": "prostredi-reka",
-      "popis": "velký potok"
+      "popis": "velký potok",
+      "nazev": "Large brook, creek, stream, water sound.",
+      "autor": "SamsterBirdies",
+      "odkaz": "https://freesound.org/people/SamsterBirdies/sounds/584270/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 65.03,
+      "nahled": "https://cdn.freesound.org/previews/584/584270_5487341-hq.mp3"
     },
     {
       "id": 608141,
       "ucel": "prostredi-reka",
-      "popis": "tok řeky, smyčka"
+      "popis": "tok řeky, smyčka",
+      "nazev": "River Flow Loop",
+      "autor": "EminYILDIRIM",
+      "odkaz": "https://freesound.org/people/EminYILDIRIM/sounds/608141/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 70,
+      "nahled": "https://cdn.freesound.org/previews/608/608141_10912485-hq.mp3"
     },
     {
       "id": 498184,
       "ucel": "prostredi-jez",
-      "popis": "jez na řece (česká nahrávka)"
+      "popis": "jez na řece (česká nahrávka)",
+      "nazev": "1-1_river weir.WAV",
+      "autor": "16FPanskaLan_Jiri",
+      "odkaz": "https://freesound.org/people/16FPanskaLan_Jiri/sounds/498184/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 73.58,
+      "nahled": "https://cdn.freesound.org/previews/498/498184_10813201-hq.mp3"
     },
     {
       "id": 442678,
       "ucel": "prostredi-jez",
-      "popis": "řeka přes jez"
+      "popis": "řeka přes jez",
+      "nazev": "river weir",
+      "autor": "gadzooks",
+      "odkaz": "https://freesound.org/people/gadzooks/sounds/442678/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 58.43,
+      "nahled": "https://cdn.freesound.org/previews/442/442678_44431-hq.mp3"
     },
     {
       "id": 413737,
       "ucel": "prostredi-jez",
-      "popis": "jez Tellisford"
+      "popis": "jez Tellisford",
+      "nazev": "Tellisford Weir Dec 2017",
+      "autor": "fromesound",
+      "odkaz": "https://freesound.org/people/fromesound/sounds/413737/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 96.38,
+      "nahled": "https://cdn.freesound.org/previews/413/413737_5050122-hq.mp3"
     },
     {
       "id": 191879,
       "ucel": "prostredi-jez",
-      "popis": "voda přes malý jez"
+      "popis": "voda přes malý jez",
+      "nazev": "Water running through weir",
+      "autor": "zachrau",
+      "odkaz": "https://freesound.org/people/zachrau/sounds/191879/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 60.8,
+      "nahled": "https://cdn.freesound.org/previews/191/191879_676927-hq.mp3"
     },
     {
       "id": 479511,
       "ucel": "prostredi-vrtulnik",
-      "popis": "malý vrtulník visí na místě, smyčka"
+      "popis": "malý vrtulník visí na místě, smyčka",
+      "nazev": "R03-02-Helicopter Flying in Place.wav",
+      "autor": "craigsmith",
+      "odkaz": "https://freesound.org/people/craigsmith/sounds/479511/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 37.44,
+      "nahled": "https://cdn.freesound.org/previews/479/479511_2524442-hq.mp3"
     },
     {
       "id": 854493,
       "ucel": "prostredi-vrtulnik",
-      "popis": "vrtulník Black Hawk visí, smyčka"
+      "popis": "vrtulník Black Hawk visí, smyčka",
+      "nazev": "UH‑60 Black Hawk Helicopter Hover Loop 1",
+      "autor": "qubodup",
+      "odkaz": "https://freesound.org/people/qubodup/sounds/854493/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.61,
+      "nahled": "https://cdn.freesound.org/previews/854/854493_71257-hq.mp3"
     },
     {
       "id": 175000,
       "ucel": "prostredi-vrtulnik",
-      "popis": "průlet vrtulníku"
+      "popis": "průlet vrtulníku",
+      "nazev": "Helicopter Fly By",
+      "autor": "altfuture",
+      "odkaz": "https://freesound.org/people/altfuture/sounds/175000/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 69.44,
+      "nahled": "https://cdn.freesound.org/previews/175/175000_3015949-hq.mp3"
     },
     {
       "id": 528542,
       "ucel": "prostredi-vrtulnik",
-      "popis": "listy rotoru zevnitř vrtulníku"
+      "popis": "listy rotoru zevnitř vrtulníku",
+      "nazev": "Helicopter blades.wav",
+      "autor": "C-V",
+      "odkaz": "https://freesound.org/people/C-V/sounds/528542/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 39.29,
+      "nahled": "https://cdn.freesound.org/previews/528/528542_8956746-hq.mp3"
     },
     {
       "id": 835994,
       "ucel": "prostredi-vrtulnik",
-      "popis": "let v Robinsonu, zadní sedadlo"
+      "popis": "let v Robinsonu, zadní sedadlo",
+      "nazev": "Helicopter fly",
+      "autor": "geoffvt",
+      "odkaz": "https://freesound.org/people/geoffvt/sounds/835994/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 44100,
+      "delka": 79.03,
+      "nahled": "https://cdn.freesound.org/previews/835/835994_3081145-hq.mp3"
     },
     {
       "id": 386362,
       "ucel": "prostredi-kovarna",
-      "popis": "buchar Billeter Klunz, celý cyklus"
+      "popis": "buchar Billeter Klunz, celý cyklus",
+      "nazev": "Power hammer - Billeter Klunz 50kg - Forging red glow full cycle",
+      "autor": "ldezem",
+      "odkaz": "https://freesound.org/people/ldezem/sounds/386362/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 37.38,
+      "nahled": "https://cdn.freesound.org/previews/386/386362_1655965-hq.mp3"
     },
     {
       "id": 386115,
       "ucel": "prostredi-kovarna",
-      "popis": "kování na kovadlině, 4 údery"
+      "popis": "kování na kovadlině, 4 údery",
+      "nazev": "Anvil - Lokomo A 100 kg - Forging hot steel 4 times",
+      "autor": "ldezem",
+      "odkaz": "https://freesound.org/people/ldezem/sounds/386115/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 96000,
+      "delka": 12,
+      "nahled": "https://cdn.freesound.org/previews/386/386115_1655965-hq.mp3"
     },
     {
       "id": 201183,
       "ucel": "prostredi-kovarna",
-      "popis": "kovář, těžké údery"
+      "popis": "kovář, těžké údery",
+      "nazev": "Avoncroft Blacksmith (1).wav",
+      "autor": "phonoflora",
+      "odkaz": "https://freesound.org/people/phonoflora/sounds/201183/",
+      "licence": "CC BY 4.0",
+      "licenceOdkaz": "https://creativecommons.org/licenses/by/4.0/",
+      "atribuce": true,
+      "vzorkovani": 44100,
+      "delka": 14.73,
+      "nahled": "https://cdn.freesound.org/previews/201/201183_401348-hq.mp3"
     },
     {
       "id": 263583,
