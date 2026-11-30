@@ -199,3 +199,65 @@ test('E97 – nárazy, rozbíjení, klakson, dveře a siréna hrají nahrávky',
   expect(result.original).toBe(names.door);
   expect(errors).toEqual([]);
 });
+
+test('E98 – tramvaj, trolejbus a autobus hrají jízdu, dveře, zvonek a klakson z nahrávek', async ({ page }) => {
+  const errors = await boot(page);
+  await page.waitForFunction(() => window.__game.audio.transitReady);
+  const result = await page.evaluate(() => {
+    const g = window.__game,
+      audio = g.audio,
+      p = g.player;
+    for (const v of [...g.transit.vehicles]) g.transit._dispose(v);
+    const out = {};
+    for (const type of ['tram', 'trolleybus', 'bus']) {
+      const v = {
+        x: p.x + 8,
+        y: p.y,
+        z: p.z,
+        v: 0,
+        visible: true,
+        isTram: type === 'tram',
+        doorsOpen: false,
+        route: { type },
+      };
+      g.transit.vehicles = [v];
+      const at = (speed) => {
+        v.v = speed;
+        audio.timer = 0;
+        audio.update(0.1);
+        const voice = audio.loops.get(v);
+        return { recorded: voice?.recorded, layers: voice?.layers?.map((layer) => layer.druh), mix: voice?.mix };
+      };
+      const still = at(0);
+      const moving = at(11);
+      const names = [];
+      const play = (call) => {
+        call();
+        names.push(audio.lastEffect);
+        for (const effect of [...audio.effects]) audio.stopEffect(effect);
+      };
+      // Po otevření dveří autobusu a trolejbusu hraje jako poslední syčení vzduchu.
+      play(() => audio.transitDoors(v, true));
+      play(() => audio.transitDoors(v, false));
+      play(() => (v.isTram ? audio.bell(v) : audio.horn(v)));
+      audio.remove(v);
+      out[type] = { still, moving, names };
+    }
+    g.transit.vehicles = [];
+    return out;
+  });
+  for (const type of ['tram', 'trolleybus', 'bus']) {
+    const { still, moving, names } = result[type];
+    expect(still.recorded, type).toBe(true);
+    expect(still.layers, type).toEqual(expect.arrayContaining(['stani', 'jizda']));
+    const drive = still.layers.indexOf('jizda');
+    expect(moving.mix[drive].gain, type).toBeGreaterThan(still.mix[drive].gain);
+    expect(names.join(' '), type).toMatch(/mhd-/);
+  }
+  expect(result.tram.names.at(-1)).toMatch(/^mhd-zvonek-/);
+  expect(result.bus.names.at(-1)).toMatch(/^mhd-klakson-/);
+  expect(result.bus.names[0]).toMatch(/^mhd-syceni-/);
+  expect(result.tram.names[0]).toMatch(/^mhd-otevreni-/);
+  expect(result.tram.names[1]).toMatch(/^mhd-zavreni-/);
+  expect(errors).toEqual([]);
+});

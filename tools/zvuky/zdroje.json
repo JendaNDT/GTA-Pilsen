@@ -1232,6 +1232,176 @@
       "vzorkovani": 44100,
       "delka": 11.08,
       "nahled": "https://cdn.freesound.org/previews/319/319395_453534-hq.mp3"
+    },
+    {
+      "id": 499427,
+      "ucel": "mhd-tramvaj",
+      "popis": "Škoda ForCity přijíždí"
+    },
+    {
+      "id": 499420,
+      "ucel": "mhd-tramvaj",
+      "popis": "Tatra T3 odjíždí"
+    },
+    {
+      "id": 621068,
+      "ucel": "mhd-tramvaj",
+      "popis": "nová tramvaj průjezd"
+    },
+    {
+      "id": 380754,
+      "ucel": "mhd-tramvaj",
+      "popis": "tramvaj uvnitř"
+    },
+    {
+      "id": 108359,
+      "ucel": "mhd-tramvaj",
+      "popis": "tramvaj uvnitř 2"
+    },
+    {
+      "id": 773531,
+      "ucel": "mhd-tramvaj",
+      "popis": "tramvaj nahrávka z terénu"
+    },
+    {
+      "id": 772490,
+      "ucel": "mhd-tramvaj",
+      "popis": "tramvaj stojí, signál dveří"
+    },
+    {
+      "id": 772492,
+      "ucel": "mhd-tramvaj",
+      "popis": "tramvaj stojí, signál dveří 2"
+    },
+    {
+      "id": 497559,
+      "ucel": "mhd-zvonek",
+      "popis": "zvonek tramvaje 1"
+    },
+    {
+      "id": 497557,
+      "ucel": "mhd-zvonek",
+      "popis": "zvonek tramvaje 2"
+    },
+    {
+      "id": 497561,
+      "ucel": "mhd-zvonek",
+      "popis": "zvonek tramvaje 3"
+    },
+    {
+      "id": 543825,
+      "ucel": "mhd-zvonek",
+      "popis": "zvonek tramvaje Berlín"
+    },
+    {
+      "id": 379362,
+      "ucel": "mhd-dvere-tramvaj",
+      "popis": "otevírání dveří tramvaje"
+    },
+    {
+      "id": 379366,
+      "ucel": "mhd-dvere-tramvaj",
+      "popis": "zavírání dveří tramvaje"
+    },
+    {
+      "id": 474142,
+      "ucel": "mhd-trolejbus",
+      "popis": "trolejbus Škoda-Solaris Ostrava, uvnitř"
+    },
+    {
+      "id": 329704,
+      "ucel": "mhd-trolejbus",
+      "popis": "trolejbus"
+    },
+    {
+      "id": 528783,
+      "ucel": "mhd-trolejbus",
+      "popis": "trolejbus 2"
+    },
+    {
+      "id": 133050,
+      "ucel": "mhd-trolejbus",
+      "popis": "dveře starého trolejbusu"
+    },
+    {
+      "id": 803762,
+      "ucel": "mhd-autobus",
+      "popis": "autobus volnoběh"
+    },
+    {
+      "id": 875299,
+      "ucel": "mhd-autobus",
+      "popis": "autobus volnoběh a rozjezd"
+    },
+    {
+      "id": 803763,
+      "ucel": "mhd-autobus",
+      "popis": "autobus rozjezd"
+    },
+    {
+      "id": 803764,
+      "ucel": "mhd-autobus",
+      "popis": "autobus dojezd do volnoběhu"
+    },
+    {
+      "id": 768512,
+      "ucel": "mhd-autobus",
+      "popis": "autobus volnoběh 2"
+    },
+    {
+      "id": 540398,
+      "ucel": "mhd-autobus",
+      "popis": "autobus volnoběh 3"
+    },
+    {
+      "id": 264551,
+      "ucel": "mhd-autobus",
+      "popis": "motor autobusu u topení"
+    },
+    {
+      "id": 773535,
+      "ucel": "mhd-autobus",
+      "popis": "autobus nahrávka z terénu"
+    },
+    {
+      "id": 451696,
+      "ucel": "mhd-dvere-autobus",
+      "popis": "dveře autobusu otevření a zavření"
+    },
+    {
+      "id": 837920,
+      "ucel": "mhd-dvere-autobus",
+      "popis": "zavírání dveří autobusu"
+    },
+    {
+      "id": 379375,
+      "ucel": "mhd-dvere-autobus",
+      "popis": "výstraha dveří autobusu"
+    },
+    {
+      "id": 769667,
+      "ucel": "mhd-dvere-autobus",
+      "popis": "autobus stojí, zavírání dveří"
+    },
+    {
+      "id": 87316,
+      "ucel": "mhd-syceni",
+      "popis": "snížení podlahy autobusu, syčení vzduchu"
+    },
+    {
+      "id": 451697,
+      "ucel": "mhd-klakson",
+      "popis": "klakson autobusu"
+    },
+    {
+      "id": 635681,
+      "ucel": "mhd-klakson",
+      "popis": "klakson autobusu 2"
+    },
+    {
+      "id": 403980,
+      "ucel": "mhd-klakson",
+      "popis": "krátký klakson autobusu"
     }
   ]
 }
