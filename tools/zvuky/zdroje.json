@@ -4,12 +4,30 @@
     {
       "id": 401550,
       "ucel": "motor-bezny",
-      "popis": "zevnitř volnoběh"
+      "popis": "zevnitř volnoběh",
+      "nazev": "SFX_Car_Engine_Inside_Idle.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401550/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 3.12,
+      "nahled": "https://cdn.freesound.org/previews/401/401550_5820033-hq.mp3"
     },
     {
       "id": 401548,
       "ucel": "motor-bezny",
-      "popis": "zevnitř nízké otáčky"
+      "popis": "zevnitř nízké otáčky",
+      "nazev": "SFX_Car_Engine_Inside_RPMLow.wav",
+      "autor": "GiocoSound",
+      "odkaz": "https://freesound.org/people/GiocoSound/sounds/401548/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 2.11,
+      "nahled": "https://cdn.freesound.org/previews/401/401548_5820033-hq.mp3"
     },
     {
       "id": 401547,
