@@ -78,6 +78,8 @@ class PackTest(unittest.TestCase):
                 {"nazev": "vysoke", "zdroj": 2, "vyrez": [0.2, 1.8], "druh": "motor", "plyn": "on"},
                 {"nazev": "rucne", "zdroj": 2, "vyrez": [0.2, 1.8], "druh": "motor", "otacky": 3100},
                 {"nazev": "start", "zdroj": 2, "vyrez": [0, 1], "smycka": False},
+                {"nazev": "naraz", "zdroj": 2, "vyrez": [1, 1.5], "smycka": False, "druh": "crash", "sila": "silny",
+                 "spicka": -6},
             ]}, "x")
         finally:
             packs.decode = original
@@ -92,6 +94,11 @@ class PackTest(unittest.TestCase):
         self.assertEqual(index["vrstvy"]["rucne"]["otacky"], 3100)
         self.assertAlmostEqual(index["vrstvy"]["rucne"]["zmereno"], 3000, delta=90)
         self.assertIn("start", index["jednorazove"])
+        self.assertEqual(index["jednorazove"]["naraz"]["sila"], "silny")
+        self.assertEqual(index["jednorazove"]["naraz"]["druh"], "crash")
+        hit = index["jednorazove"]["naraz"]
+        part = pcm[int(round(hit["zacatek"] * RATE)):int(round(hit["konec"] * RATE))]
+        self.assertAlmostEqual(float(np.max(np.abs(part))), 10 ** (-6 / 20), delta=0.01)
         self.assertLessEqual(index["jednorazove"]["start"]["konec"] * RATE, len(pcm))
 
 
