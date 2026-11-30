@@ -1,9 +1,10 @@
 // Zvuková zkušebna (zvuky.html): porovnání původních a nahraných zvuků aut a výběr nahrávek.
+import { AmbienceVoice, ambienceMix, dopplerFactor, SampleLoopVoice, TunnelEcho } from './game/ambience.js';
 import { CarSamples, SampleCarVoice } from './game/car-sound.js';
 import { pickEffect } from './game/effect-sound.js';
 import { LoopVoice, soundBuffers, synthEffect } from './game/sound-design.js';
 import { SampleTransitVoice } from './game/transit-sound.js';
-import { DRIVE_DEMO, driveDemoAt, labSummary } from './game/sound-lab-plan.js';
+import { DRIVE_DEMO, driveDemoAt, labSummary, PASS_DEMO, passByAt } from './game/sound-lab-plan.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'plzen-naplno-zkusebna-v1';
@@ -17,6 +18,12 @@ let ctx,
   candidates,
   effects,
   transit,
+  ambience,
+  envVoice = null,
+  envRain = null,
+  envMode = 'off',
+  echo = null,
+  pass = null,
   transitVoice = null,
   transitMode = 'off',
   effectMode = 'new',
@@ -82,6 +89,7 @@ function tick() {
   }
   showValues();
   tickTransit();
+  tickAmbience();
   const road = state.surface === 'asfalt' || state.surface === 'dlazba' ? 'road' : 'loose';
   voice?.update({ ...state, road, siren: false }, FIELD, ctx);
 }
@@ -119,7 +127,7 @@ function playLayer(name, entry, set) {
 function candidateRows() {
   // Nahrávky ve hře a náhradní kandidáti, kteří se stahují jen do zkušebny.
   const rows = [];
-  for (const set of [samples, effects, transit, candidates]) {
+  for (const set of [samples, effects, transit, ambience, candidates]) {
     if (!set?.data) continue;
     const { index } = set.data;
     for (const [name, entry] of Object.entries(index.vrstvy)) rows.push([name, { ...entry, loop: true }, set]);
@@ -187,9 +195,12 @@ $('unlock').addEventListener('click', async () => {
     candidates = new CarSamples(ctx, './audio/auta/', 'kandidati');
     effects = new CarSamples(ctx, './audio/auta/', 'efekty');
     transit = new CarSamples(ctx, './audio/auta/', 'mhd');
-    await Promise.all([samples.load(), candidates.load(), effects.load(), transit.load()]);
+    ambience = new CarSamples(ctx, './audio/auta/', 'prostredi');
+    await Promise.all([samples.load(), candidates.load(), effects.load(), transit.load(), ambience.load()]);
+    echo = new TunnelEcho(ctx, master, compressor);
     $('effects').hidden = false;
     $('transit').hidden = false;
+    $('ambience').hidden = false;
     status.textContent = samples.data
       ? 'Nahrávky jsou připravené.'
       : 'Nahrávky se nepodařilo načíst. Funguje jen původní zvuk.';
@@ -363,4 +374,89 @@ for (const button of document.querySelectorAll('[data-transit-effect]'))
       synthEffect(ctx, master, buffers, kind, 0.5, ctx.currentTime);
       status.textContent = `Hraje: původní ${button.textContent}`;
     }
+  });
+
+// Prostředí: město s nocí a deštěm, nebo zvuk místa (řeka, jez, vrtulník, hamr).
+function stopAmbience() {
+  envVoice?.dispose();
+  envVoice = null;
+  if (envRain) {
+    envRain.source.stop();
+    envRain.source.disconnect();
+    envRain.gain.disconnect();
+    envRain = null;
+  }
+}
+function makeAmbience() {
+  stopAmbience();
+  const place = $('env-place').value;
+  if (envMode === 'new' && ambience?.data)
+    envVoice =
+      place === 'mesto' ? new AmbienceVoice(ctx, master, ambience) : new SampleLoopVoice(ctx, master, ambience, place);
+  if (envMode === 'old' && place !== 'mesto') envVoice = new LoopVoice(ctx, master, buffers, place);
+  if (envMode === 'old' && place === 'mesto') {
+    // Původní hra měla jen déšť z filtrovaného šumu, město neznělo.
+    const source = ctx.createBufferSource();
+    source.buffer = buffers.noise;
+    source.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1700;
+    filter.Q.value = 0.45;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    source.connect(filter).connect(gain).connect(master);
+    source.start();
+    envRain = { source, gain };
+  }
+  for (const button of document.querySelectorAll('[data-env-mode]'))
+    button.setAttribute('aria-pressed', String(button.dataset.envMode === envMode));
+}
+function tickAmbience() {
+  const night = Number($('env-night').value),
+    rain = Number($('env-rain').value),
+    power = Number($('env-power').value);
+  $('env-night-value').textContent = `${Math.round(night * 100)} %`;
+  $('env-rain-value').textContent = `${Math.round(rain * 100)} %`;
+  $('env-power-value').textContent = `${Math.round(power * 100)} %`;
+  const t = ctx.currentTime;
+  if (envVoice instanceof AmbienceVoice) envVoice.update(ambienceMix({ night, rain }), t);
+  else envVoice?.update({ power, speed: 0, engine: true, road: 'road', siren: false }, FIELD, ctx);
+  envRain?.gain.gain.setTargetAtTime(rain * 0.12, t, 0.25);
+  if (pass) {
+    const time = t - pass.start;
+    if (time > PASS_DEMO.seconds) {
+      pass.voice.dispose();
+      pass = null;
+    } else {
+      const at = passByAt(time);
+      const pitch = pass.doppler ? dopplerFactor(at.radial) : 1;
+      const field = { pan: at.pan, lowpass: 15_000, gain: at.gain };
+      pass.voice.update(
+        { rpm: 2600, power: 0.4, speed: PASS_DEMO.speed, gear: 3, engine: true, road: 'road', siren: false, pitch },
+        field,
+        ctx,
+      );
+    }
+  }
+}
+for (const button of document.querySelectorAll('[data-env-mode]'))
+  button.addEventListener('click', () => {
+    envMode = button.dataset.envMode;
+    makeAmbience();
+  });
+$('env-place').addEventListener('change', makeAmbience);
+$('echo').addEventListener('click', () => {
+  const on = $('echo').getAttribute('aria-pressed') !== 'true';
+  $('echo').setAttribute('aria-pressed', String(on));
+  echo?.update(on ? 0.3 : 0, ctx.currentTime);
+});
+for (const button of document.querySelectorAll('[data-pass]'))
+  button.addEventListener('click', () => {
+    pass?.voice.dispose();
+    const voice = samples?.data
+      ? new SampleCarVoice(ctx, master, samples, { typeId: 'hatch', own: false, maxRpm: 6200 })
+      : new LoopVoice(ctx, master, buffers, 'car');
+    pass = { voice, doppler: button.dataset.pass === 'doppler', start: ctx.currentTime };
+    status.textContent = pass.doppler ? 'Hraje: průjezd se změnou tónu' : 'Hraje: průjezd bez změny tónu';
   });

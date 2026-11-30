@@ -133,6 +133,35 @@
       </div>
     </section>
 
+    <section id="ambience" hidden>
+      <h2>Prostředí, ozvěna a změna tónu</h2>
+      <div class="row">
+        <button type="button" data-env-mode="old">Původní prostředí</button>
+        <button type="button" data-env-mode="new">Prostředí z nahrávek</button>
+        <button type="button" data-env-mode="off" aria-pressed="true">Ticho</button>
+      </div>
+      <label>Místo
+        <select id="env-place">
+          <option value="mesto">Město (den, noc, déšť)</option>
+          <option value="water">Řeka</option>
+          <option value="weir">Jez</option>
+          <option value="rotor">Vrtulník</option>
+          <option value="forge">Hamr (buchar a vodní kolo)</option>
+        </select>
+      </label>
+      <label>Noc <span class="value" id="env-night-value"></span></label>
+      <input id="env-night" type="range" min="0" max="1" step="0.05" value="0" />
+      <label>Déšť <span class="value" id="env-rain-value"></span></label>
+      <input id="env-rain" type="range" min="0" max="1" step="0.05" value="0" />
+      <label>Výkon rotoru vrtulníku <span class="value" id="env-power-value"></span></label>
+      <input id="env-power" type="range" min="0" max="1" step="0.05" value="1" />
+      <div class="row">
+        <button id="echo" type="button" aria-pressed="false">Ozvěna tunelu</button>
+        <button type="button" data-pass="doppler">Průjezd auta se změnou tónu</button>
+        <button type="button" data-pass="flat">Průjezd auta bez změny tónu</button>
+      </div>
+    </section>
+
     <section id="candidates" hidden>
       <h2>Nahrávky a výběr</h2>
       <p>Každou nahrávku si můžeš pustit samotnou. Označ „ponechat“ nebo „vyřadit“.</p>
