@@ -1600,7 +1600,16 @@
     {
       "id": 451696,
       "ucel": "mhd-dvere-autobus",
-      "popis": "dveře autobusu otevření a zavření"
+      "popis": "dveře autobusu otevření a zavření",
+      "nazev": "school bus truck int front door open close.flac",
+      "autor": "kyles",
+      "odkaz": "https://freesound.org/people/kyles/sounds/451696/",
+      "licence": "CC0 1.0",
+      "licenceOdkaz": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "atribuce": false,
+      "vzorkovani": 48000,
+      "delka": 3.41,
+      "nahled": "https://cdn.freesound.org/previews/451/451696_612689-hq.mp3"
     },
     {
       "id": 837920,
