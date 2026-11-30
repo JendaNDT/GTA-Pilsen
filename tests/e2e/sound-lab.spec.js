@@ -259,5 +259,23 @@ test('E98 – tramvaj, trolejbus a autobus hrají jízdu, dveře, zvonek a klaks
   expect(result.bus.names[0]).toMatch(/^mhd-syceni-/);
   expect(result.tram.names[0]).toMatch(/^mhd-otevreni-/);
   expect(result.tram.names[1]).toMatch(/^mhd-zavreni-/);
+  // S vypnutou volbou „Zvuky z nahrávek“ hraje tramvaj původní syntetický zvuk.
+  const fallback = await page.evaluate(() => {
+    const g = window.__game,
+      audio = g.audio,
+      p = g.player;
+    audio.setRecorded(false);
+    const v = { x: p.x + 8, y: p.y, z: p.z, v: 5, visible: true, isTram: true, route: { type: 'tram' } };
+    g.transit.vehicles = [v];
+    audio.timer = 0;
+    audio.update(0.1);
+    const voice = audio.loops.get(v);
+    const out = { exists: Boolean(voice), recorded: voice?.recorded };
+    audio.remove(v);
+    g.transit.vehicles = [];
+    audio.setRecorded(true);
+    return out;
+  });
+  expect(fallback).toEqual({ exists: true, recorded: false });
   expect(errors).toEqual([]);
 });
