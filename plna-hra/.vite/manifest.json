@@ -1,23 +1,11 @@
 {
-  "../../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js": {
-    "file": "assets/jolt-physics.wasm-compat-dRB9U6bM.js",
-    "name": "jolt-physics.wasm-compat",
-    "src": "../../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "index.html"
-    ],
-    "dynamicImports": [
-      "__vite-browser-external"
-    ]
-  },
   "__vite-browser-external": {
-    "file": "assets/__vite-browser-external-BfxU3QuB.js",
+    "file": "assets/__vite-browser-external-B6IOgC5D.js",
     "name": "__vite-browser-external",
     "src": "__vite-browser-external",
     "isDynamicEntry": true,
     "imports": [
-      "../../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
+      "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
     ]
   },
   "_transit-sound-DKx9Wj8c.js": {
@@ -25,7 +13,7 @@
     "name": "transit-sound"
   },
   "index.html": {
-    "file": "assets/main-bNrpdHh5.js",
+    "file": "assets/main-CcGGAV--.js",
     "name": "main",
     "src": "index.html",
     "isEntry": true,
@@ -33,7 +21,7 @@
       "_transit-sound-DKx9Wj8c.js"
     ],
     "dynamicImports": [
-      "../../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
+      "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js"
     ],
     "css": [
       "assets/main-BjzyQYmE.css"
@@ -53,6 +41,18 @@
       "assets/128-128-CF1HrQ9-.svg",
       "assets/town-hall-CWNSurIY.svg",
       "assets/synagogue-front-DNvtos0h.svg"
+    ]
+  },
+  "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js": {
+    "file": "assets/jolt-physics.wasm-compat-CeJy5RMZ.js",
+    "name": "jolt-physics.wasm-compat",
+    "src": "node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ],
+    "dynamicImports": [
+      "__vite-browser-external"
     ]
   },
   "src/world/bory.svg": {

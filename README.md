@@ -2,7 +2,7 @@
 
 Tato větev obsahuje jen sestavené hry pro GitHub Pages:
 
-- [**Plná hra pro telefon a počítač**](https://jendandt.github.io/GTA-Pilsen/plna-hra/) – E100 z revize `e770e6f` se zvuky aut, nárazů, MHD, města a rozhraní z nahrávek, ozvěnou v tunelu, posuvníky hlasitosti, hledáním rozvozu podle pizzerie i doručovací adresy, regionálním taxi, MHD a sportovními aktivitami. Zvukovou zkušebnu otevře adresa `plna-hra/?zvuky`. Na telefonu otoč obrazovku na šířku a klepni na **Hrát**.
+- [**Plná hra pro telefon a počítač**](https://jendandt.github.io/GTA-Pilsen/plna-hra/) – E103 z revize `1448ce9` s malovanými stromy, barevnými objemovými mraky a čistými slunečními paprsky, kontaktními stíny, nočními světelnými kužely, stopami kol po smyku a ve sněhu, skutečnými zvuky a všemi aktivitami. Zvukovou zkušebnu otevře adresa `plna-hra/?zvuky`. Na telefonu otoč obrazovku na šířku a klepni na **Hrát**.
 - [**Zkouška kulečníku**](https://jendandt.github.io/GTA-Pilsen/zkouska-kulecniku/) – E63 z revize `c5255b2`. Na mapě vyhledej „kulečník“, vejdi do bowlingu U Papírny a zvol **Ke kulečníku**.
 - **kořen** – webová verze z enginu Godot (adresář `godot/`, revize d868511 větve `godot/prestavba`),
 - **`zkouska-vzhledu/`** – webová hra (three.js), revize `eb5d900` z větve `etapa/E62` s průchozími vozy na všech 51 linkách a kontrolou volného místa u dveří před výstupem.
