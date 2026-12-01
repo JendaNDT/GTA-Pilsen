@@ -36,7 +36,7 @@ export function lightConeIntensity(night, fog = 0, rain = 0) {
   return n * (0.14 + haze);
 }
 
-function makeConeMaterial(hexColor, intensityNode, invertV) {
+function makeConeMaterial(hexColor, intensityNode, invertV, farNode = null) {
   const mat = new MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
@@ -48,9 +48,11 @@ function makeConeMaterial(hexColor, intensityNode, invertV) {
   const axial = smoothstep(0.0, 0.14, along).mul(along.oneMinus().pow(1.9));
   // Fresnelův útlum rozpustí boční okraje kužele bez viditelných hran geometrie.
   const edge = normalView.normalize().dot(positionViewDirection.normalize()).abs().pow(2.2);
-  const nearFade = smoothstep(1.2, 4.5, positionView.length());
+  const viewDist = positionView.length();
+  const nearFade = smoothstep(1.2, 4.5, viewDist);
+  const farFade = farNode ? smoothstep(farNode.mul(0.65), farNode, viewDist).oneMinus() : 1;
   mat.colorNode = uniform(new Color(hexColor));
-  mat.opacityNode = axial.mul(edge, nearFade, intensityNode);
+  mat.opacityNode = axial.mul(edge, nearFade, farFade, intensityNode);
   return mat;
 }
 
@@ -60,12 +62,13 @@ export class LightCones {
     this.maxLamps = maxLamps;
     this.maxBeams = maxBeams;
     this.lampIntensity = uniform(0);
+    this.lampFar = uniform(155);
     this.beamIntensity = uniform(0);
 
     // Kužel pouliční lampy: vrchol (malý poloměr) v y = 0, základna v y = -1.
     const lampGeom = new CylinderGeometry(0.22, 1.0, 1.0, 14, 1, true);
     lampGeom.translate(0, -0.5, 0);
-    this.lampMat = makeConeMaterial(0xffcf88, this.lampIntensity, true);
+    this.lampMat = makeConeMaterial(0xffcf88, this.lampIntensity, true, this.lampFar);
     this.lampMesh = new InstancedMesh(lampGeom, this.lampMat, maxLamps);
     this.lampMesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.lampMesh.frustumCulled = false;
@@ -118,12 +121,15 @@ export class LightCones {
     const cam = camera.position;
     const pose = this._pose;
     let lampCount = 0;
+    let maxLampDistSq = 0;
     for (let i = 0; i < lamps.length && lampCount < this.maxLamps; i++) {
       const lamp = lamps[i];
       if (!lamp?.intact) continue;
       const dx = lamp.lightX - cam.x;
       const dz = lamp.lightZ - cam.z;
-      if (dx * dx + dz * dz > LAMP_RANGE_SQ) continue;
+      const distSq = dx * dx + dz * dz;
+      if (distSq > LAMP_RANGE_SQ) continue;
+      if (distSq > maxLampDistSq) maxLampDistSq = distSq;
       const height = Math.max(3.2, lamp.height - 0.15);
       const radius = height * 0.44;
       pose.position.set(lamp.lightX, lamp.y + height, lamp.lightZ);
@@ -132,6 +138,7 @@ export class LightCones {
       pose.updateMatrix();
       this.lampMesh.setMatrixAt(lampCount++, pose.matrix);
     }
+    this.lampFar.value = lampCount >= this.maxLamps ? Math.min(155, Math.max(24, Math.sqrt(maxLampDistSq))) : 155;
     this.lampMesh.count = lampCount;
     this.lampMesh.visible = lampCount > 0;
     if (lampCount > 0) this.lampMesh.instanceMatrix.needsUpdate = true;

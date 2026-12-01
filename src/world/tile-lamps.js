@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, positionLocal, step, vec3, vertexColor } from 'three/tsl';
+import { Fn, attribute, positionLocal, positionPrevious, step, vec3, vertexColor } from 'three/tsl';
 import { env, getPoolMaterial, makeBatchedSurfaceMaterial } from './materials.js';
 import { SURFACE } from './material-table.js';
 import { Parts } from '../entities/models.js';
@@ -27,12 +27,18 @@ function getLampMaterial() {
   const brightness = step(0.9, color.r).mul(env.night.mul(0.9).add(0.35));
   // positionNode běží v three.js až po instancedMesh(), takže posun ramene/lanka, svítidla
   // i skrytí stožáru (u nástěnných, podhledových a převěsných lamp) aplikujeme ve světových osách.
+  // Stejný posun zapisujeme i do positionPrevious, aby TRAA nevyrábělo falešné vektory pohybu.
   const part = attribute('aPart', 'vec3');
   const span = attribute('aSpan', 'vec4');
   const along = part.x.add(part.y.mul(span.z));
+  const positionNode = Fn((builder) => {
+    const offset = vec3(span.x.mul(along), part.z.mul(span.w), span.y.mul(along));
+    if (builder.needsPreviousData()) positionPrevious.addAssign(offset);
+    return positionLocal.add(offset);
+  })();
   lampMaterial = makeBatchedSurfaceMaterial({
     emissiveNode: color.mul(brightness),
-    positionNode: positionLocal.add(vec3(span.x.mul(along), part.z.mul(span.w), span.y.mul(along))),
+    positionNode,
   });
   return lampMaterial;
 }
