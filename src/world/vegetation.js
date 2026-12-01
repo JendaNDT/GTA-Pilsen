@@ -12,6 +12,7 @@ import {
   positionWorld,
   renderGroup,
   smoothstep,
+  struct,
   texture,
   transformNormalToView,
   uniform,
@@ -88,29 +89,56 @@ function wind(point, height, leaf, shell) {
   return sway.add(flutter);
 }
 
+const foliageSurface = struct({ albedo: 'vec3', normal: 'vec3' });
+
 function foliageNodes(leaf, shell, tint, backlightGain, seasonal) {
-  const albedo = Fn(() => {
+  const sample = Fn(() => {
     const base = seasonal ? vertexColor().rgb.mul(mix(vec3(1), tint, leaf)) : vertexColor().rgb;
     const dist = env.cam.sub(positionWorld).length();
-    const near = smoothstep(55, 130, dist).oneMinus();
-    // Malovaný vzor listových shluků zblízka; do dálky plynule mizí bez blikání.
-    const coarse = valueNoise(positionWorld.xz.mul(0.82).add(positionWorld.y.mul(0.58))).sub(0.5);
-    const fine = valueNoise(positionWorld.xz.mul(2.15).sub(positionWorld.y.mul(1.15))).sub(0.5);
-    const dapple = coarse.mul(0.7).add(fine.mul(0.3)).mul(0.24, near, leaf, foliageFx).add(1);
-    return base.mul(dapple);
+    const nearLeaf = smoothstep(42, 115, dist).oneMinus().mul(leaf, foliageFx).toVar();
+    const nearBark = smoothstep(18, 52, dist).oneMinus().mul(leaf.oneMinus(), foliageFx).toVar();
+    // Malovaný vzor listových shluků a jemná kresba kůry zblízka; do dálky plynule mizí.
+    const coarse = valueNoise(positionWorld.xz.mul(0.95).add(positionWorld.y.mul(0.62)))
+      .sub(0.5)
+      .toVar();
+    const fine = valueNoise(positionWorld.xz.mul(2.45).sub(positionWorld.y.mul(1.35)))
+      .sub(0.5)
+      .toVar();
+    const leafMix = coarse.mul(0.68).add(fine.mul(0.32)).toVar();
+    const leafGain = leafMix.mul(0.34, nearLeaf).add(1);
+    const leafWarmth = vec3(
+      leafMix.mul(0.14, nearLeaf).add(1),
+      leafMix.mul(0.06, nearLeaf).add(1),
+      leafMix.mul(-0.14, nearLeaf).add(1),
+    );
+    const bark = valueNoise(vec2(positionWorld.x.add(positionWorld.z).mul(8.5), positionWorld.y.mul(1.5)))
+      .sub(0.5)
+      .mul(0.28, nearBark)
+      .add(1);
+    const albedo = base.mul(leafGain, leafWarmth, bark);
+
+    const n = normalWorldGeometry.toVar();
+    const bump = vec3(coarse, fine.mul(0.75), coarse.sub(fine)).mul(nearLeaf, 0.36);
+    const barkBump = vec3(bark.sub(1), 0, bark.sub(1).negate()).mul(nearBark, 0.55);
+    const surfaceNormal = n.add(bump, barkBump).normalize();
+    return foliageSurface(albedo, surfaceNormal);
   })().toVar();
+
+  const albedo = sample.get('albedo');
 
   const emissive = Fn(() => {
     const viewDir = env.cam.sub(positionWorld).normalize();
-    const facing = viewDir.dot(env.sunDir.negate()).saturate().pow(3.2);
+    const facing = viewDir.dot(env.sunDir.negate()).saturate().pow(3.6);
     const sunUp = smoothstep(0.02, 0.18, env.sunDir.y).mul(env.night.oneMinus());
-    const rim = normalWorldGeometry.dot(viewDir).abs().oneMinus().pow(1.5).mul(0.55).add(0.45);
-    const strength = facing.mul(sunUp, leaf, shell, rim, foliageFx, backlightGain);
-    return albedo.mul(vec3(1.28, 1.16, 0.52), strength);
+    // Měkké prosvícení celého vnějšího okraje koruny bez ostrého světlého pruhu na hraně plošky.
+    const softRim = normalWorldGeometry.dot(viewDir).abs().oneMinus().mul(0.32).add(0.68);
+    const strength = facing.mul(sunUp, leaf, shell, softRim, foliageFx, backlightGain);
+    return albedo.mul(vec3(1.02, 1.12, 0.18), strength);
   })();
 
   return {
     colorNode: vec4(snowColor(albedo), 1),
+    normalNode: transformNormalToView(sample.get('normal')),
     emissiveNode: emissive,
   };
 }
@@ -122,11 +150,11 @@ function resources() {
   const position = positionLocal.add(wind(positionLocal, positionGeometry.y, leaf, shell));
   const green = makeSurfaceMaterial(SURFACE.grass, {
     positionNode: position,
-    ...foliageNodes(leaf, shell, seasonTint, 0.36, false),
+    ...foliageNodes(leaf, shell, seasonTint, 0.28, false),
   });
   const deciduous = makeSurfaceMaterial(SURFACE.grass, {
     positionNode: position,
-    ...foliageNodes(leaf, shell, seasonTint, 0.58, true),
+    ...foliageNodes(leaf, shell, seasonTint, 0.44, true),
     opacityNode: season.equal(3).select(leaf.oneMinus(), 1),
     alphaTest: 0.5,
   });

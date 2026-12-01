@@ -110,7 +110,7 @@ function smoothstep(a, b, x) {
 
 /** Čistý výpočet intenzity prosvítání slunce skrz korunu (shodný s uzly v vegetation.js). */
 export function foliageBacklight(viewDotNegSun, sunElevation, night, shell) {
-  const facing = Math.pow(clamp01(viewDotNegSun), 3.2);
+  const facing = Math.pow(clamp01(viewDotNegSun), 3.6);
   const sunUp = smoothstep(0.02, 0.18, sunElevation) * (1 - clamp01(night));
   return facing * sunUp * clamp01(shell);
 }
