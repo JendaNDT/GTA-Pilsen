@@ -17,11 +17,25 @@ export function windowSchedule(hour) {
   return [house, office, h >= 7 && h < 20 ? 0.87 : 0];
 }
 
+export const CLUSTER_CONFIG = { tileSize: 48, zSlices: 20, maxLightsPerCluster: 48 };
+export const LAMP_LIGHT_RANGE = 20;
+
+export function lightEdgeFade(dist, cutoff) {
+  if (!Number.isFinite(cutoff) || cutoff <= 0) return 1;
+  const inner = cutoff * 0.72;
+  if (dist <= inner) return 1;
+  if (dist >= cutoff) return 0;
+  const t = (dist - inner) / (cutoff - inner);
+  return 1 - t * t * (3 - 2 * t);
+}
+
 export function nearestLights(entries, point, limit, range = Infinity) {
   const candidates = [];
   for (const item of entries) {
     if (item.intact === false) continue;
-    const d = (item.x - point.x) ** 2 + (item.z - point.z) ** 2 + ((item.y ?? 0) - (point.y ?? 0)) ** 2;
+    const x = item.lightX ?? item.x;
+    const z = item.lightZ ?? item.z;
+    const d = (x - point.x) ** 2 + (z - point.z) ** 2 + ((item.y ?? 0) - (point.y ?? 0)) ** 2;
     if (d < range * range) candidates.push({ item, d });
   }
   candidates.sort((a, b) => a.d - b.d);
@@ -35,10 +49,15 @@ export class NightLights {
     this.group = new Group();
     this.group.visible = false;
     scene.add(this.group);
-    // Krátký dosah městských světel dovoluje hrubší členění prostoru.
-    this.clustered = new ClusteredLighting(capacity + headlights + 4, 64, 12, 16);
+    // Husté osvětlení centra potřebuje jemnější mřížku klastrů i vyšší limit světel v buňce.
+    this.clustered = new ClusteredLighting(
+      capacity + headlights + 4,
+      CLUSTER_CONFIG.tileSize,
+      CLUSTER_CONFIG.zSlices,
+      CLUSTER_CONFIG.maxLightsPerCluster,
+    );
     this.lamps = Array.from({ length: capacity }, () => {
-      const light = new PointLight(0xffd49a, 0, 24, 2);
+      const light = new PointLight(0xffd49a, 0, LAMP_LIGHT_RANGE, 2);
       light.visible = false;
       this.group.add(light);
       return light;
@@ -58,6 +77,7 @@ export class NightLights {
     this.cones = lightConesAllowed(PARAMS) ? new LightCones(scene) : null;
     this.last = -Infinity;
     this.selected = [];
+    this.poolCutoff = 440;
     this.lastX = Infinity;
     this.lastZ = Infinity;
   }
@@ -72,12 +92,23 @@ export class NightLights {
     this.group.visible = true;
     const point = camera.position,
       now = performance.now();
-    if (now - this.last >= 240 || Math.hypot(point.x - this.lastX, point.z - this.lastZ) > 8) {
+    if (now - this.last >= 100 || Math.hypot(point.x - this.lastX, point.z - this.lastZ) > 3) {
       const candidates = [];
       for (const ch of chunks.values()) {
         if (ch.lamps && Math.hypot(ch.cx - point.x, ch.cz - point.z) < 600) candidates.push(...ch.lamps.entries);
       }
       this.selected = nearestLights(candidates, point, this.lamps.length, 440);
+      if (this.selected.length >= this.lamps.length && this.selected.length > 0) {
+        const edge = this.selected[this.selected.length - 1];
+        const edgeDist = Math.hypot(
+          (edge.lightX ?? edge.x) - point.x,
+          (edge.y ?? 0) - point.y,
+          (edge.lightZ ?? edge.z) - point.z,
+        );
+        this.poolCutoff = Math.min(440, Math.max(12, edgeDist));
+      } else {
+        this.poolCutoff = 440;
+      }
       this.last = now;
       this.lastX = point.x;
       this.lastZ = point.z;
@@ -87,8 +118,9 @@ export class NightLights {
         lamp = this.selected[i];
       light.visible = !!lamp?.intact;
       if (!light.visible) continue;
+      const dist = Math.hypot(lamp.lightX - point.x, (lamp.y ?? 0) - point.y, lamp.lightZ - point.z);
       light.position.set(lamp.lightX, lamp.y + lamp.height - 0.15, lamp.lightZ);
-      light.intensity = night * (lamp.height > 7 ? 115 : 75);
+      light.intensity = night * (lamp.height > 7 ? 115 : 75) * lightEdgeFade(dist, this.poolCutoff);
     }
     const nearest = this.cars.length
       ? nearestLights(
