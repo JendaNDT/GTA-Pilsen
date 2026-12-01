@@ -34,11 +34,11 @@ export function cloudPhase(cosTheta) {
 
 /** Čistý výpočet přímého slunečního osvětlení kroku v objemovém mraku (pro testy v Node). */
 export function cloudStepLight(sunDensity, level, cosTheta, night) {
-  const transmit = Math.exp(-Math.max(0, sunDensity) * 2.1);
-  const powder = 1 - 0.35 * Math.exp(-Math.max(0, sunDensity) * 3.4);
+  const transmit = Math.exp(-Math.max(0, sunDensity) * 2.5);
+  const powder = 1 - 0.38 * Math.exp(-Math.max(0, sunDensity) * 3.6);
   const phase = cloudPhase(cosTheta);
-  const direct = transmit * powder * (0.36 + 0.48 * phase) * (1 - clamp01(night));
-  const ambient = 0.28 + 0.56 * clamp01(level);
+  const direct = transmit * powder * (0.36 + 0.56 * phase) * (1 - clamp01(night));
+  const ambient = 0.22 + 0.66 * clamp01(level);
   return { direct, ambient };
 }
 
@@ -140,11 +140,11 @@ export class CloudLayer {
             const opacity = density.mul(stride, -0.019).exp().oneMinus();
             const visible = transmittance.mul(opacity);
             // Druhý odběr směrem ke slunci dává plastické vlastní zastínění a zářící okraje.
-            const sunDensity = cloudDensityAt(at.add(sunStep)).mul(1.85).add(density.mul(0.9));
-            const sunTransmit = sunDensity.mul(-2.1).exp();
-            const powder = sunDensity.mul(-3.4).exp().mul(-0.35).add(1);
-            const ambient = mix(shadeColor, cloudColor, level.mul(0.62).add(0.24));
-            const direct = sunColor.mul(sunTransmit.mul(powder, phase.mul(0.46).add(0.32), dayFactor));
+            const sunDensity = cloudDensityAt(at.add(sunStep)).mul(2.15).add(density.mul(1.05));
+            const sunTransmit = sunDensity.mul(-2.5).exp();
+            const powder = sunDensity.mul(-3.6).exp().mul(-0.38).add(1);
+            const ambient = mix(shadeColor.mul(0.76), cloudColor, level.mul(0.72).add(0.16));
+            const direct = sunColor.mul(sunTransmit.mul(powder, phase.mul(0.56).add(0.36), dayFactor));
             lit.addAssign(visible.mul(ambient.add(direct)));
             transmittance.mulAssign(opacity.oneMinus());
           });

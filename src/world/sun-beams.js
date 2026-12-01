@@ -19,7 +19,7 @@ import { clamp01 } from '../util/math.js';
 import { env } from './materials.js';
 import { cloudCover, weatherFog } from './weather-surfaces.js';
 
-const STEPS = 12;
+const STEPS = 16;
 
 function smooth(a, b, x) {
   const t = clamp01((x - a) / (b - a));
@@ -36,16 +36,16 @@ export function sunBeamsAllowed(params) {
  * noci, oblačnosti a mlhy. Nejsilnější jsou při nízkém ranním a podvečerním slunci.
  */
 export function sunBeamStrength(viewDotSun, sunElevation, night, cloud = 0.41, fog = 0) {
-  const facing = smooth(0.24, 0.88, viewDotSun);
+  const facing = smooth(0.22, 0.86, viewDotSun);
   if (facing <= 0) return 0;
   const sunUp = smooth(0.005, 0.09, sunElevation) * (1 - clamp01(night));
   if (sunUp <= 0) return 0;
   // Zlatá hodina má výraznější paprsky, v poledne zůstanou jemné.
-  const lowSun = 1 - 0.52 * smooth(0.14, 0.58, sunElevation);
+  const lowSun = 1 - 0.54 * smooth(0.14, 0.58, sunElevation);
   // Hustá zatažená obloha paprsky tlumí, mlha a opar je lehce zvýrazní.
-  const overcast = 1 - 0.72 * clamp01((cloud - 0.65) / 0.35);
+  const overcast = 1 - 0.68 * clamp01((cloud - 0.68) / 0.32);
   const mist = 1 + 0.45 * clamp01(fog);
-  return Math.min(0.42, 0.25 * facing * sunUp * lowSun * overcast * mist);
+  return Math.min(0.62, 0.44 * facing * sunUp * lowSun * overcast * mist);
 }
 
 export class SunBeams {
@@ -103,10 +103,10 @@ export class SunBeams {
         const delta = sunUV.sub(coord).toVar();
         const dist = delta.length();
         // Měkký pokles se vzdáleností od slunce na obrazovce.
-        const radial = smoothstep(0.92, 0.0, dist);
-        // Prokládaný šum vyhladí 12 vzorků bez viditelných proužků.
+        const radial = smoothstep(0.96, 0.0, dist);
+        // Prokládaný šum vyhladí 16 vzorků bez viditelných proužků.
         const jitter = screenCoordinate.xy.dot(vec2(0.06711056, 0.00583715)).fract().mul(52.9829189).fract();
-        const step = delta.mul(0.86 / STEPS).toVar();
+        const step = delta.mul(0.9 / STEPS).toVar();
         const sampleUV = coord.add(step.mul(jitter)).toVar();
         const acc = float(0).toVar();
         const weight = float(1).toVar();
@@ -120,9 +120,11 @@ export class SunBeams {
             acc.addAssign(sky.mul(weight));
           });
           sampleUV.addAssign(step);
-          weight.mulAssign(0.87);
+          weight.mulAssign(0.9);
         });
-        const shaft = acc.div(6.2).mul(radial, gain);
+        // Nad siluetou domů a stromů necháme paprsky plně vyniknout, čistou oblohu zbytečně nepřepalujeme.
+        const hereSky = isBackgroundDepth(depth.sample(coord).r).select(0.45, 1.0);
+        const shaft = acc.div(7.6).mul(radial, gain, hereSky);
         out.addAssign(tint.mul(shaft));
       });
       return vec4(out, image.a);
