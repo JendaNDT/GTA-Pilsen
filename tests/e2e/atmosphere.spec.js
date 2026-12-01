@@ -24,14 +24,17 @@ test('E103 – kontaktní stíny, noční světelné kužely a stopy kol funguj�
 
     // 2. Zapsání stop po smyku za autem.
     const car = g.player.lastCar;
-    car.place(-30, 82, 0);
-    car.speed = 14;
-    car.skid = 0.8;
-    car.brakeLights = true;
-    car.air = false;
-    g.skidMarks.recordCar(car, g.time);
-    car.place(-30, 83.2, 0.05);
-    g.skidMarks.recordCar(car, g.time + 0.1);
+    for (const [z, yaw, dt] of [
+      [82, 0, 0],
+      [83.2, 0.05, 0.1],
+    ]) {
+      car.place(-30, z, yaw);
+      car.speed = 14;
+      car.skid = 0.8;
+      car.brakeLights = true;
+      car.air = false;
+      g.skidMarks.recordCar(car, g.time + dt);
+    }
     const skidCount = g.skidMarks.count;
     const skidVisible = g.skidMarks.mesh.visible;
 
