@@ -64,6 +64,7 @@ export class Particles {
       const state = this.output.toAttribute();
       material.positionNode = positionGeometry.mul(state.w).add(state.xyz);
     } else {
+      // Výpočet na procesoru je referenční model pohybu pro testy v Node, kde WebGPU není.
       this.state = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(DynamicDrawUsage);
       geom.setAttribute('particleState', this.state);
       const state = attribute('particleState', 'vec4');
