@@ -1,4 +1,4 @@
-// Náhrada prohlížečového prostředí pro sestavení webových dat a export do Godotu.
+// Náhrada prohlížečového prostředí pro sestavení webových dat v Node.js.
 // Původní třída World potřebuje jen pár globálních objektů a jednoduché plátno
 // pro hrubou masku povrchů (vyplnění mnohoúhelníků, sčítání barev, čtení pixelů).
 

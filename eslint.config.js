@@ -18,7 +18,7 @@ const debug = {
 };
 
 export default [
-  { ignores: ['data-raw/', 'dist/', 'godot/', 'playwright-report/', 'public/', 'test-results/', 'vendor/'] },
+  { ignores: ['data-raw/', 'dist/', 'playwright-report/', 'public/', 'test-results/', 'vendor/'] },
   js.configs.recommended,
   { rules: { 'no-unused-vars': ['error', { args: 'none' }] } },
   {
@@ -39,7 +39,6 @@ export default [
       'tools/audit_landscape.mjs',
       'tools/check_release_save.mjs',
       'tools/drive_physics_route.mjs',
-      'tools/godot/zkouska_web.mjs',
       'tools/import_bike_stations.mjs',
       'tools/measure_breakables.mjs',
       'tools/measure_map.mjs',
