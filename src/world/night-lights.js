@@ -1,5 +1,7 @@
 import { Group, PointLight, SpotLight } from 'three/webgpu';
 import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';
+import { PARAMS } from '../config.js';
+import { LightCones, lightConesAllowed } from './light-cones.js';
 
 // Pravděpodobnost rozsvíceného okna se mezi celými hodinami mění plynule.
 const home = [
@@ -53,14 +55,16 @@ export class NightLights {
       this.group.add(light, light.target);
       return light;
     });
+    this.cones = lightConesAllowed(PARAMS) ? new LightCones(scene) : null;
     this.last = -Infinity;
     this.selected = [];
     this.lastX = Infinity;
     this.lastZ = Infinity;
   }
-  update(camera, chunks, cars, night, playerCar = null) {
+  update(camera, chunks, cars, night, playerCar = null, fog = 0, rain = 0) {
     if (night < 0.035) {
       this.group.visible = false;
+      this.cones?.hide();
       this.renderer.lighting = this.standard;
       this.last = -Infinity;
       return;
@@ -121,9 +125,11 @@ export class NightLights {
       light.angle = high ? 0.26 : 0.4;
       light.intensity = night * (high ? 880 : 340);
     }
+    this.cones?.update(camera, this.selected, nearest, playerCar, night, fog, rain);
     this.renderer.lighting = this.selected.length || nearest.length || playerLights ? this.clustered : this.standard;
   }
   dispose() {
+    this.cones?.dispose();
     this.renderer.lighting = this.standard;
     this.group.removeFromParent();
     for (const light of [...this.lamps, ...this.cars, ...this.playerBeams]) light.dispose();
