@@ -65,21 +65,30 @@ export class SkidMarks {
 
     this.positions = new Float32Array(verts * 3);
     this.colors = new Float32Array(verts * 3);
-    this.tracks = new Float32Array(verts * 2);
+    this.tracks = new Float32Array(verts * 3);
 
     const geom = new BufferGeometry();
     geom.setIndex(new BufferAttribute(indices, 1));
     this.posAttr = new BufferAttribute(this.positions, 3).setUsage(DynamicDrawUsage);
     this.colAttr = new BufferAttribute(this.colors, 3).setUsage(DynamicDrawUsage);
-    this.trackAttr = new BufferAttribute(this.tracks, 2).setUsage(DynamicDrawUsage);
+    this.trackAttr = new BufferAttribute(this.tracks, 3).setUsage(DynamicDrawUsage);
     geom.setAttribute('position', this.posAttr);
     geom.setAttribute('color', this.colAttr);
     geom.setAttribute('aTrack', this.trackAttr);
     geom.setDrawRange(0, 0);
 
-    const track = attribute('aTrack', 'vec2');
+    const track = attribute('aTrack', 'vec3');
     const age = this.clock.sub(track.y).max(0);
     const fade = smoothstep(LIFETIME, FADE_START, age);
+    // Měkké okraje gumového pásu a jemný podélný náznak drážek běhounu.
+    const across = track.z;
+    const edge = smoothstep(0.0, 0.22, across).mul(smoothstep(1.0, 0.78, across));
+    const ribs = across
+      .mul(Math.PI * 5)
+      .sin()
+      .abs()
+      .mul(0.24)
+      .add(0.76);
     const mat = new MeshBasicNodeMaterial({
       vertexColors: true,
       transparent: true,
@@ -90,7 +99,7 @@ export class SkidMarks {
       polygonOffsetUnits: -8,
     });
     mat.colorNode = vertexColor();
-    mat.opacityNode = track.x.mul(fade);
+    mat.opacityNode = track.x.mul(fade, edge, ribs);
 
     this.mesh = new Mesh(geom, mat);
     this.mesh.frustumCulled = false;
@@ -138,9 +147,10 @@ export class SkidMarks {
       c[ci] = r;
       c[ci + 1] = g;
       c[ci + 2] = b;
-      const ti = (base + k) * 2;
+      const ti = (base + k) * 3;
       tr[ti] = k < 2 ? prev.alpha : alpha;
       tr[ti + 1] = time;
+      tr[ti + 2] = k % 2;
     }
 
     this.count = Math.min(this.maxSegments, this.count + 1);

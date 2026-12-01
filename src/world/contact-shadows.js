@@ -21,7 +21,7 @@ import { clamp01 } from '../util/math.js';
 import { env } from './materials.js';
 import { cloudCover } from './weather-surfaces.js';
 
-const STEPS = 6;
+const STEPS = 8;
 
 function smooth(a, b, x) {
   const t = clamp01((x - a) / (b - a));
@@ -38,7 +38,7 @@ export function contactShadowStrength(sunElevation, night, cloud = 0.41) {
   const sunUp = smooth(0.03, 0.16, sunElevation) * (1 - clamp01(night));
   if (sunUp <= 0) return 0;
   const overcast = 1 - 0.35 * clamp01((cloud - 0.55) / 0.45);
-  return 0.48 * sunUp * overcast;
+  return 0.46 * sunUp * overcast;
 }
 
 export class ContactShadows {
@@ -85,16 +85,16 @@ export class ContactShadows {
           const distFade = smoothstep(50, 24, dist).toVar();
           If(distFade.greaterThan(0.001), () => {
             const distT = smoothstep(4, 34, dist).toVar();
-            const stepLen = mix(0.055, 0.12, distT).toVar();
-            const bias = mix(0.018, 0.045, distT).toVar();
-            const thickness = mix(0.24, 0.42, distT).toVar();
+            const stepLen = mix(0.036, 0.092, distT).toVar();
+            const bias = mix(0.024, 0.055, distT).toVar();
+            const thickness = mix(0.26, 0.44, distT).toVar();
             const jitter = screenCoordinate.xy
               .dot(vec2(0.06711056, 0.00583715))
               .fract()
               .mul(52.9829189)
               .fract()
-              .mul(0.75)
-              .add(0.25);
+              .mul(0.55)
+              .add(0.45);
             const occ = float(0).toVar();
             Loop(STEPS, ({ i }) => {
               const p = pos.add(sunView.mul(float(i).add(jitter).mul(stepLen))).toVar();
@@ -113,14 +113,15 @@ export class ContactShadows {
                 If(isBackgroundDepth(sd).not(), () => {
                   const hitZ = getViewPosition(sampleUV, sd, invProj).z;
                   const delta = hitZ.sub(p.z);
-                  const hit = smoothstep(bias, bias.add(0.03), delta).mul(
+                  const hit = smoothstep(bias, bias.add(0.038), delta).mul(
                     smoothstep(thickness, thickness.mul(0.32), delta),
                   );
-                  occ.assign(occ.max(hit));
+                  occ.addAssign(hit);
                 });
               });
             });
-            const shade = mix(1, float(1).sub(strength.mul(distFade)), occ);
+            const softOcc = occ.div(2.4).clamp(0, 1);
+            const shade = mix(1, float(1).sub(strength.mul(distFade)), softOcc);
             out.mulAssign(shade);
           });
         });

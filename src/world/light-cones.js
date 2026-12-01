@@ -47,7 +47,7 @@ function makeConeMaterial(hexColor, intensityNode, invertV) {
   // Měkký nástup u zdroje světla a plynulý útlum směrem k zemi / do dálky.
   const axial = smoothstep(0.0, 0.14, along).mul(along.oneMinus().pow(1.9));
   // Fresnelův útlum rozpustí boční okraje kužele bez viditelných hran geometrie.
-  const edge = normalView.normalize().dot(positionViewDirection.normalize()).abs().pow(1.8);
+  const edge = normalView.normalize().dot(positionViewDirection.normalize()).abs().pow(2.2);
   const nearFade = smoothstep(1.2, 4.5, positionView.length());
   mat.colorNode = uniform(new Color(hexColor));
   mat.opacityNode = axial.mul(edge, nearFade, intensityNode);
@@ -63,7 +63,7 @@ export class LightCones {
     this.beamIntensity = uniform(0);
 
     // Kužel pouliční lampy: vrchol (malý poloměr) v y = 0, základna v y = -1.
-    const lampGeom = new CylinderGeometry(0.16, 1.0, 1.0, 14, 1, true);
+    const lampGeom = new CylinderGeometry(0.22, 1.0, 1.0, 14, 1, true);
     lampGeom.translate(0, -0.5, 0);
     this.lampMat = makeConeMaterial(0xffcf88, this.lampIntensity, true);
     this.lampMesh = new InstancedMesh(lampGeom, this.lampMat, maxLamps);
