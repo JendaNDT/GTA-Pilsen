@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import { RC } from '../src/config.js';
 import { allowsAutoLamp, indexLampSurvey, streetLamps, wallLamp, wireLamp } from '../src/world/lamps.js';
-import { lampArmOffset, lampSpan, lampTransform } from '../src/world/tile-lamps.js';
+import { lampArmOffset, lampHeadAntiAlias, lampSpan, lampTransform } from '../src/world/tile-lamps.js';
 
 function street(rows = []) {
   const world = {
@@ -220,4 +220,16 @@ test('nástěnná lampa se přichytí k vnější fasádě, podhled pod most a p
   assert.ok(Math.abs(wire.x + sx * headT - wire.lightX) < 1e-4);
   assert.ok(Math.abs(wire.z + sz * headT - wire.lightZ) < 1e-4);
   assert.ok(lift > 6);
+});
+
+test('vyhlazení vzdálených svítidel ve dne ani zblízka nemění velikost a do dálky tlumí jas', () => {
+  // Ve dne zůstává hlava lampy vždy v přesné fyzické velikosti.
+  assert.deepEqual(lampHeadAntiAlias(0.4, 0), { expand: 0, energy: 1 });
+  // Zblízka v noci (1 pixel = 0,03 m) také není potřeba zvětšovat.
+  assert.deepEqual(lampHeadAntiAlias(0.03, 1), { expand: 0, energy: 1 });
+  // V dálce hlava roste plynule s velikostí pixelu a úměrně tlumí jas.
+  const mid = lampHeadAntiAlias(0.18, 1);
+  const far = lampHeadAntiAlias(0.45, 1);
+  assert.ok(mid.expand > 0 && far.expand > mid.expand);
+  assert.ok(mid.energy < 1 && far.energy <= mid.energy && far.energy >= 0.24);
 });
