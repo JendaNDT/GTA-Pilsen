@@ -1,4 +1,4 @@
-import { HalfFloatType, Matrix4, NodeMaterial, QuadMesh, RenderTarget, Vector2, Vector3 } from 'three/webgpu';
+import { Color, HalfFloatType, Matrix4, NodeMaterial, QuadMesh, RenderTarget, Vector2, Vector3 } from 'three/webgpu';
 import {
   Fn,
   If,
@@ -16,9 +16,31 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
+import { clamp01 } from '../util/math.js';
 import { valueNoise } from './material-noise.js';
 import { cloudCover } from './weather-surfaces.js';
 import { env } from './materials.js';
+
+function hg(cosTheta, g) {
+  const g2 = g * g;
+  return (1 - g2) / (4 * Math.PI * Math.pow(Math.max(0.05, 1 + g2 - 2 * g * cosTheta), 1.5));
+}
+
+/** Dvousložková fázová funkce Henyey–Greenstein pro jasný okraj mraků proti slunci. */
+export function cloudPhase(cosTheta) {
+  const c = Math.max(-1, Math.min(1, cosTheta));
+  return Math.min(2.8, (0.55 * hg(c, 0.7) + 0.45 * hg(c, 0.22)) * 4 * Math.PI);
+}
+
+/** Čistý výpočet přímého slunečního osvětlení kroku v objemovém mraku (pro testy v Node). */
+export function cloudStepLight(sunDensity, level, cosTheta, night) {
+  const transmit = Math.exp(-Math.max(0, sunDensity) * 2.1);
+  const powder = 1 - 0.35 * Math.exp(-Math.max(0, sunDensity) * 3.4);
+  const phase = cloudPhase(cosTheta);
+  const direct = transmit * powder * (0.36 + 0.48 * phase) * (1 - clamp01(night));
+  const ambient = 0.28 + 0.56 * clamp01(level);
+  return { direct, ambient };
+}
 
 function footprint(xz) {
   return xz.mul(0.00094).add(vec2(env.time.mul(0.0009), env.time.mul(0.00034)));
@@ -26,8 +48,17 @@ function footprint(xz) {
 function broadDensity(xz) {
   const p = footprint(xz);
   return valueNoise(p)
-    .mul(0.72)
-    .add(valueNoise(p.mul(2.17).add(17)).mul(0.28));
+    .mul(0.68)
+    .add(valueNoise(p.mul(2.17).add(17)).mul(0.32));
+}
+
+function cloudDensityAt(at) {
+  const level = at.y.sub(680).div(440);
+  // Plošší spodek a nadýchanější vrcholky kupovitých oblaků.
+  const profile = smoothstep(0, 0.16, level).mul(smoothstep(0.64, 1, level).oneMinus());
+  const detail = valueNoise(footprint(at.xz).mul(5.1).add(at.y.mul(0.004)));
+  const wisp = valueNoise(footprint(at.xz).mul(11.3).sub(at.y.mul(0.007)));
+  return broadDensity(at.xz).add(detail.mul(0.18), wisp.mul(0.06), cloudCover.mul(0.59)).sub(0.81).max(0).mul(profile);
 }
 
 export function cloudShadow(shadow, enabled) {
@@ -45,8 +76,18 @@ function cloudShadowPosition() {
   return positionWorld.xz.add(env.sunDir.xz.mul(float(880).sub(positionWorld.y).div(env.sunDir.y.max(0.11))));
 }
 
+function hgNode(cosTheta, g) {
+  const g2 = g * g;
+  return float(1 - g2).div(
+    float(1 + g2)
+      .sub(cosTheta.mul(2 * g))
+      .max(0.05)
+      .pow(1.5),
+  );
+}
+
 export class CloudLayer {
-  constructor(renderer) {
+  constructor(renderer, skyColors = null) {
     this.renderer = renderer;
     this.enabled = uniform(true, 'bool');
     this.targets = [0, 1].map(() => new RenderTarget(1, 1, { type: HalfFloatType, depthBuffer: false }));
@@ -64,6 +105,9 @@ export class CloudLayer {
     this.frame = 0;
     this.valid = false;
     this.lastTime = 0;
+    const sunColor = skyColors?.sun ?? uniform(new Color(0xfff4e0));
+    const cloudColor = skyColors?.cloud ?? uniform(new Color(0xffffff));
+    const shadeColor = skyColors?.shade ?? uniform(new Color(0xaab6c6));
     const mat = new NodeMaterial();
     mat.depthTest = false;
     mat.depthWrite = false;
@@ -79,22 +123,38 @@ export class CloudLayer {
         const entry = float(680).sub(this.eye.y).div(rise).max(0).toVar();
         const end = float(1120).sub(this.eye.y).div(rise).max(0);
         const stride = end.sub(entry).div(10).toVar();
+        const cosTheta = ray.dot(env.sunDir).clamp(-1, 1).toVar();
+        const phase = hgNode(cosTheta, 0.7).mul(0.55).add(hgNode(cosTheta, 0.22).mul(0.45)).min(2.8).toVar();
+        const dayFactor = env.night
+          .oneMinus()
+          .mul(smoothstep(-0.08, 0.08, env.sunDir.y))
+          .toVar();
+        const sunStep = env.sunDir.mul(135).toVar();
         const transmittance = float(1).toVar(),
-          brightness = float(0).toVar();
+          lit = vec3(0).toVar();
         Loop(10, ({ i }) => {
           const at = this.eye.add(ray.mul(entry.add(stride.mul(float(i).add(this.jitter))))).toVar();
-          const level = at.y.sub(680).div(440);
-          const profile = smoothstep(0, 0.2, level).mul(smoothstep(0.68, 1, level).oneMinus());
-          const detail = valueNoise(footprint(at.xz).mul(5).add(at.y.mul(0.004)));
-          const density = broadDensity(at.xz).add(detail.mul(0.19), cloudCover.mul(0.59)).sub(0.78).max(0).mul(profile);
-          const opacity = density.mul(stride, -0.017).exp().oneMinus();
-          const visible = transmittance.mul(opacity);
-          brightness.addAssign(visible.mul(level.mul(0.39).add(0.56)));
-          transmittance.mulAssign(opacity.oneMinus());
+          const density = cloudDensityAt(at).toVar();
+          If(density.greaterThan(0.0015), () => {
+            const level = at.y.sub(680).div(440).clamp(0, 1);
+            const opacity = density.mul(stride, -0.019).exp().oneMinus();
+            const visible = transmittance.mul(opacity);
+            // Druhý odběr směrem ke slunci dává plastické vlastní zastínění a zářící okraje.
+            const sunDensity = cloudDensityAt(at.add(sunStep)).mul(1.85).add(density.mul(0.9));
+            const sunTransmit = sunDensity.mul(-2.1).exp();
+            const powder = sunDensity.mul(-3.4).exp().mul(-0.35).add(1);
+            const ambient = mix(shadeColor, cloudColor, level.mul(0.62).add(0.24));
+            const direct = sunColor.mul(sunTransmit.mul(powder, phase.mul(0.46).add(0.32), dayFactor));
+            lit.addAssign(visible.mul(ambient.add(direct)));
+            transmittance.mulAssign(opacity.oneMinus());
+          });
         });
-        const alpha = transmittance.oneMinus();
-        const shade = mix(vec3(0.16, 0.21, 0.31), vec3(0.91, 0.94, 0.98), env.night.oneMinus());
-        result.assign(vec4(shade.mul(brightness.div(alpha.max(0.001))), alpha.mul(smoothstep(0.03, 0.13, rise))));
+        const alpha = transmittance.oneMinus().toVar();
+        const rawColor = lit.div(alpha.max(0.001));
+        const horizonBlend = smoothstep(0.03, 0.16, rise);
+        // U obzoru se barva oblaků jemně propojí se vzdušnou perspektivou.
+        const cloudFinal = mix(env.sky, rawColor, horizonBlend.mul(0.75).add(0.25));
+        result.assign(vec4(cloudFinal, alpha.mul(horizonBlend)));
         const anchor = this.eye.add(ray.mul(entry.add(stride.mul(4))));
         const clip = this.oldClip.mul(vec4(anchor, 1));
         const coord = getScreenPositionFromClip(clip);
