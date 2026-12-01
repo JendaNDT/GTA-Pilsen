@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LC, RC, RF } from '../src/config.js';
 import { PATH_STAMP, stampPaths, terrainClassMask, terrainDetailMode } from '../src/world/terrain-classes.js';
+import { blendClasses } from '../src/world/terrain-detail.js';
 
 const box = (x, z, xx, zz) => [
   [x, z],
@@ -177,4 +178,43 @@ test('režim detailu terénu podle předvolby a přepínačů', () => {
   assert.equal(terrainDetailMode({ terrainDetail: true, name: 'ultra' }), 'plny');
   assert.equal(terrainDetailMode({ terrainDetail: true, name: 'high' }, 'puvodni'), 'puvodni');
   assert.equal(terrainDetailMode({ terrainDetail: true, name: 'medium' }, null, true), 'puvodni');
+});
+
+test('prolnutí dvou druhů povrchu podle vah rohů buňky mřížky', () => {
+  assert.deepEqual(blendClasses([1, 1, 1, 1], 0.3, 0.7), { a: 1, b: 1, blend: 0 });
+  const edge = blendClasses([1, 1, 6, 6], 0.5, 0.25);
+  assert.equal(edge.a, 1);
+  assert.equal(edge.b, 6);
+  assert.ok(Math.abs(edge.blend - 0.25) < 1e-9);
+  assert.ok(Math.abs(blendClasses([1, 1, 6, 6], 0.2, 0.5).blend - 0.5) < 1e-9);
+  // Tři druhy: prolne se převládající s druhým nejsilnějším, nejslabší se vynechá.
+  const three = blendClasses([1, 6, 4, 6], 0.6, 0.2);
+  assert.equal(three.a, 6);
+  assert.equal(three.b, 1);
+  // Přechod je spojitý: malý posun v buňce mění podíl jen málo.
+  const before = blendClasses([1, 6, 1, 6], 0.49, 0.5).blend,
+    after = blendClasses([1, 6, 1, 6], 0.51, 0.5).blend;
+  assert.ok(Math.abs(before - after) < 0.05);
+});
+
+test('materiál terénu má pro každý režim detailu vlastní sdílené uzly', async () => {
+  const { makeTerrainMaterial } = await import('../src/world/materials.js');
+  const { Texture } = await import('three/webgpu');
+  const mask = new Texture(),
+    map = new Texture();
+  const nodes = new Map();
+  for (const mode of ['puvodni', 'zakladni', 'plny']) {
+    const a = makeTerrainMaterial(map, [], 0, true, mask, null, mode);
+    const b = makeTerrainMaterial(new Texture(), [], 0, true, new Texture(), null, mode);
+    assert.equal(a.normalNode, b.normalNode, mode);
+    assert.equal(a.terrainClasses, mask);
+    nodes.set(mode, a.normalNode);
+    a.dispose();
+    b.dispose();
+  }
+  assert.equal(new Set(nodes.values()).size, 3);
+  // Bez masky se režim nepoužije.
+  const plain = makeTerrainMaterial(map, [], 0, true, null, null, 'plny');
+  assert.equal(plain.terrainClasses, undefined);
+  plain.dispose();
 });

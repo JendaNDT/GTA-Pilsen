@@ -228,7 +228,15 @@ export class ChunkManager {
         QUALITY.waterDetail || w.improvedWater ? waterTile(this, ci, x0, z0, CHUNK, pilot, QUALITY.waterDetail) : null;
       const water = field && { field, detail: QUALITY.waterDetail, pilot, riverFlow: w.improvedWater };
       if (field) ch.disposables.push(field);
-      ch.terrainMat = makeTerrainMaterial(ch.tex, portals, pavingChunk(x0, z0), QUALITY.heritageDetail, mask, water);
+      ch.terrainMat = makeTerrainMaterial(
+        ch.tex,
+        portals,
+        pavingChunk(x0, z0),
+        QUALITY.heritageDetail,
+        mask,
+        water,
+        this.detailMode,
+      );
       const m = new THREE.Mesh(geo, ch.terrainMat);
       m.receiveShadow = true;
       m.renderOrder = 5;

@@ -213,6 +213,7 @@ function addPaving(landColor, profile, local, worldPosition, noise, detail) {
 const terrainNodes = new Map();
 const terrainSurface = struct({ color: 'vec3', glint: 'float', roughness: 'float' });
 function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail, pilot, riverFlow) {
+  // terrainDetail: '' bez masky, jinak režim detailu terénu (terrainDetailMode v terrain-classes.js)
   const key = `${paving}/${detail}/${portalCount}/${terrainDetail}/${waterDetail}/${pilot}/${riverFlow}`;
   const cached = terrainNodes.get(key);
   if (cached) return cached;
@@ -222,7 +223,7 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
   const portalProfiles = materialReference('portalProfiles', 'vec3');
   const portalBounds = materialReference('portalBounds', 'vec3');
   const profile = PAVING[paving];
-  const close = terrainDetail ? terrainDetailNodes(env.cam) : null;
+  const close = terrainDetail ? terrainDetailNodes(env.cam, terrainDetail) : null;
   const waterField = waterDetail || riverFlow ? materialReference('waterField', 'texture') : null;
   const field = waterDetail ? waterField : null;
   const optics = pilot && field ? waterOptics(positionWorld.xz, field, env) : null;
@@ -381,8 +382,19 @@ export function makeMillraceMaterial(detail) {
   return makeSurfaceMaterial(SURFACE.water, { colorNode });
 }
 
-/** Materiál terénu jedné dlaždice (textura země s vodou v průhlednosti). */
-export function makeTerrainMaterial(tex, portals = [], paving = 0, detail = false, mask = null, water = null) {
+/**
+ * Materiál terénu jedné dlaždice (textura země s vodou v průhlednosti). detailMode určuje
+ * vzhled detailu zblízka, když dlaždice má masku (viz terrainDetailMode).
+ */
+export function makeTerrainMaterial(
+  tex,
+  portals = [],
+  paving = 0,
+  detail = false,
+  mask = null,
+  water = null,
+  detailMode = 'puvodni',
+) {
   const waterDetail = Boolean(water?.detail),
     riverFlow = Boolean(water?.riverFlow);
   const mat = makeSurfaceMaterial(SURFACE.grass, {
@@ -391,7 +403,7 @@ export function makeTerrainMaterial(tex, portals = [], paving = 0, detail = fals
       paving,
       detail,
       portals.length,
-      Boolean(mask),
+      mask ? detailMode : '',
       waterDetail,
       Boolean(waterDetail && water.pilot),
       riverFlow,

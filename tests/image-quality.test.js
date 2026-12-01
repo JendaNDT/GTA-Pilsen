@@ -98,3 +98,21 @@ test('sousední dlaždice mají pevné pořadí plochých povrchů a druhy povrc
     assert.ok(decalOrder(16, ci, cols) >= 16 && decalOrder(16, ci, cols) < 17);
   }
 });
+
+test('atlasy terénu a fasád přebírají anizotropní filtrování předvolby', async () => {
+  const { layerAtlas, setAtlasAnisotropy } = await import('../src/world/layer-atlas.js');
+  setAtlasAnisotropy(groundAnisotropy('medium', 16));
+  // Načtení obrázků v Node selže a atlas zůstane u neutrálních vrstev; filtrování se nastaví hned.
+  const maps = layerAtlas(
+    { directory: 'zkouska', columns: 1, rows: 1, layers: 2, sourceSide: 4 },
+    { barva: [128, 128, 128] },
+  );
+  assert.equal(maps.barva.anisotropy, 8);
+  const version = maps.barva.version;
+  setAtlasAnisotropy(groundAnisotropy('high', 16));
+  assert.equal(maps.barva.anisotropy, 16);
+  assert.ok(maps.barva.version > version, 'změna se znovu nahraje do grafické karty');
+  setAtlasAnisotropy(groundAnisotropy('low', 2));
+  assert.equal(maps.barva.anisotropy, 2);
+  setAtlasAnisotropy(1);
+});
