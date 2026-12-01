@@ -211,6 +211,7 @@ export function spawnStarterCar(game) {
     const y = w.heightAt(x, z);
     // Před nárazníkem nech místo, aby řidič mohl od obrubníku vyjet.
     const lampInPath = lamps.some((lamp) => {
+      if (lamp.mount && lamp.mount !== 'pole') return false;
       const dx = lamp.x - x,
         dz = lamp.z - z;
       const along = dx * at.dx + dz * at.dz;

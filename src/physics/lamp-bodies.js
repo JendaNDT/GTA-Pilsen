@@ -24,6 +24,7 @@ export class LampBodies {
 
   load(lamps) {
     for (const lamp of lamps) {
+      if (lamp.mount && lamp.mount !== 'pole') continue;
       this.nearby.set(lamp.id, lamp);
       this.pending.add(lamp.id);
     }
@@ -31,6 +32,7 @@ export class LampBodies {
 
   unload(lamps) {
     for (const lamp of lamps) {
+      if (lamp.mount && lamp.mount !== 'pole') continue;
       this.nearby.delete(lamp.id);
       this.pending.add(lamp.id);
     }

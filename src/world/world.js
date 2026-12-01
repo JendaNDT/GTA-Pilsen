@@ -47,6 +47,8 @@ export class World {
     this.rows = Math.ceil((this.maxZ - this.minZ) / CHUNK);
     this.districts = new Districts(data.heritage?.districts ?? []);
     this.lampSurvey = indexLampSurvey(this, data.lampSurvey?.lamps ?? []);
+    this.wallLampSurvey = indexLampSurvey(this, data.lampSurvey?.wallLamps ?? [], 'wall');
+    this.wireLampSurvey = indexLampSurvey(this, data.lampSurvey?.wireLamps ?? [], 'wire');
     this.lampSurveyPlzen = data.lampSurvey?.coverage === 'plzen' && this.districts.areas.length > 0;
     this.streetDetails = data.streetDetails;
     this.streetFixtures = new Map();

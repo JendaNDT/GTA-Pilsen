@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import { RC } from '../src/config.js';
-import { allowsAutoLamp, indexLampSurvey, streetLamps } from '../src/world/lamps.js';
-import { lampArmOffset, lampTransform } from '../src/world/tile-lamps.js';
+import { allowsAutoLamp, indexLampSurvey, streetLamps, wallLamp, wireLamp } from '../src/world/lamps.js';
+import { lampArmOffset, lampSpan, lampTransform } from '../src/world/tile-lamps.js';
 
 function street(rows = []) {
   const world = {
@@ -141,4 +141,83 @@ test('výložník i matice lampy míří ve světovém směru do silnice na vše
       assert.ok(Math.abs(dir.z - ez / len) < 1e-5);
     }
   }
+});
+
+test('nástěnná lampa se přichytí k vnější fasádě, podhled pod most a převěs mezi dvě protější zdi', () => {
+  // Jedna budova [0..20] x [-12..-4] vysoká 14 m, ulice mezi z = -4 a z = +6, druhá budova [0..20] x [6..14]
+  const bx = [0, 20, 20, 0, 0, 20, 20, 0];
+  const bz = [-12, -12, -4, -4, 6, 6, 14, 14];
+  const inBox = (x, z) => {
+    if (x >= 0 && x <= 20 && z >= -12 && z <= -4) return 0;
+    if (x >= 0 && x <= 20 && z >= 6 && z <= 14) return 1;
+    return -1;
+  };
+  const world = {
+    minX: -64,
+    minZ: -64,
+    gcols: 4,
+    grows: 4,
+    b: { bRing: [0, 1, 2], ringStart: [0, 4, 8] },
+    bvx: bx,
+    bvz: bz,
+    bTop: [14, 14],
+    bMinX: [0, 0],
+    bMaxX: [20, 20],
+    bMinZ: [-12, 6],
+    bMaxZ: [-4, 14],
+    bCellStart: Array.from({ length: 17 }, (_, i) => i * 2),
+    bCellItems: Array.from({ length: 32 }, (_, i) => i % 2),
+    heightAt: () => 2,
+    deckAt: (x) => (x > 30 && x < 40 ? 8.2 : -1e9),
+    buildingAt: inBox,
+    isWater: () => false,
+    nearestRoad: (x, z) => ({ road: 0, x, z: 1, dx: 1, dz: 0, dist: Math.abs(z - 1) }),
+    raycast: (x0, z0, x1, z1) => {
+      const dz = z1 - z0;
+      if (Math.abs(dz) < 1e-6) return 1;
+      const tNorth = (-4 - z0) / dz;
+      const tSouth = (6 - z0) / dz;
+      let best = 1;
+      for (const t of [tNorth, tSouth]) {
+        if (t > 0 && t < best) {
+          const hx = x0 + (x1 - x0) * t;
+          if (hx >= 0 && hx <= 20) best = t;
+        }
+      }
+      return best;
+    },
+  };
+
+  // Nástěnná lampa u jižní fasády severního domu (z = -4) míří ven na jih (z = -3.1).
+  const wall = wallLamp(world, { id: 'lamp/0/wall-1', x: 10, z: -3.5 });
+  assert.equal(wall.mount, 'wall');
+  assert.ok(Math.abs(wall.z - -4) < 1e-5);
+  assert.ok(Math.abs(wall.lightZ - -3.1) < 1e-5);
+  assert.equal(inBox(wall.lightX, wall.lightZ), -1);
+
+  // Podhledové svítidlo pod mostovkou (x = 35, deck = 8.2) má mount === 'ceiling' a žádný výložník.
+  const ceiling = wallLamp(world, { id: 'lamp/0/wall-2', x: 35, z: 0 });
+  assert.equal(ceiling.mount, 'ceiling');
+  assert.equal(ceiling.reach, 0);
+  assert.ok(ceiling.height > 3.2 && ceiling.y + ceiling.height < 8.2 - 0.8);
+
+  // Bod bez budovy i bez mostu nevisí ve vzduchu.
+  assert.equal(wallLamp(world, { id: 'lamp/0/wall-3', x: 55, z: 50 }), null);
+
+  // Převěsná lampa nad středem ulice (z = 1) se zavěsí na lanko mezi z = -4 a z = 6.
+  const wire = wireLamp(world, { id: 'lamp/0/wire-1', x: 10, z: 1 });
+  assert.equal(wire.mount, 'wire');
+  assert.ok(Math.abs(wire.reach - 10) < 1e-3);
+  assert.ok(Math.abs(wire.x + (wire.endX - wire.x) * wire.headT - 10) < 1e-4);
+  assert.ok(Math.abs(wire.z + (wire.endZ - wire.z) * wire.headT - 1) < 1e-4);
+  assert.equal(wireLamp(world, { id: 'lamp/0/wire-2', x: 55, z: 1 }), null);
+
+  // lampSpan skryje stožár pro wall/ceiling/wire a zachová ho pro pole.
+  assert.equal(lampSpan({ mount: 'pole', x: 0, y: 0, z: 0, height: 6.2, lightX: 1.6, lightZ: 0 })[3], 0);
+  assert.ok(lampSpan(wall)[3] > 5);
+  assert.ok(lampSpan(ceiling)[3] > 3);
+  const [sx, sz, headT, lift] = lampSpan(wire);
+  assert.ok(Math.abs(wire.x + sx * headT - wire.lightX) < 1e-4);
+  assert.ok(Math.abs(wire.z + sz * headT - wire.lightZ) < 1e-4);
+  assert.ok(lift > 6);
 });
