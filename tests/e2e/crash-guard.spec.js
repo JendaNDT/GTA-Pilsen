@@ -254,20 +254,12 @@ test('neošetřená chyba při startu zůstane vidět na načítací obrazovce',
 test('bez ladění přepínač chyby nevyvolá a po skutečné chybě skryje podrobnosti', async ({ page }) => {
   await openGame(page, 'chyba=trvala');
   await page.evaluate(() => {
-    const draw = WebGL2RenderingContext.prototype.drawElements;
-    WebGL2RenderingContext.prototype.drawElements = function (...args) {
+    const submit = GPUQueue.prototype.submit;
+    GPUQueue.prototype.submit = function (...args) {
       if (window.failRender) throw new Error('Zkušební chyba běžného vykreslení');
       window.lastRenderAt = performance.now();
-      return draw.apply(this, args);
+      return submit.apply(this, args);
     };
-    if (window.GPUQueue) {
-      const submit = GPUQueue.prototype.submit;
-      GPUQueue.prototype.submit = function (...args) {
-        if (window.failRender) throw new Error('Zkušební chyba běžného vykreslení');
-        window.lastRenderAt = performance.now();
-        return submit.apply(this, args);
-      };
-    }
     document.querySelector('#btn-play').addEventListener(
       'click',
       () => {

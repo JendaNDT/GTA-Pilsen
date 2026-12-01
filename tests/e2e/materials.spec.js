@@ -14,25 +14,18 @@ async function averageRegion(page, clip) {
   return page.evaluate(async ({ x, y, width, height }) => {
     const game = window.__game;
     const { renderer } = game;
+    // Čtení výstupní textury počká na dokončení obrazu na WebGPU.
+    const Target = game.postfx.scenePass.renderTarget.constructor;
+    const target = new Target(renderer.domElement.width, renderer.domElement.height);
+    const previous = renderer.getRenderTarget();
     let data;
-    if (renderer.backend.isWebGPUBackend) {
-      // Čtení výstupní textury počká na dokončení obrazu i na WebGPU.
-      const Target = game.postfx.scenePass.renderTarget.constructor;
-      const target = new Target(renderer.domElement.width, renderer.domElement.height);
-      const previous = renderer.getRenderTarget();
-      try {
-        renderer.setRenderTarget(target);
-        game.render();
-        data = await renderer.readRenderTargetPixelsAsync(target, x, y, width, height);
-      } finally {
-        renderer.setRenderTarget(previous);
-        target.dispose();
-      }
-    } else {
-      const ctx = new OffscreenCanvas(width, height).getContext('2d');
+    try {
+      renderer.setRenderTarget(target);
       game.render();
-      ctx.drawImage(renderer.domElement, x, y, width, height, 0, 0, width, height);
-      data = ctx.getImageData(0, 0, width, height).data;
+      data = await renderer.readRenderTargetPixelsAsync(target, x, y, width, height);
+    } finally {
+      renderer.setRenderTarget(previous);
+      target.dispose();
     }
     const rgb = [0, 0, 0];
     for (let i = 0; i < data.length; i += 4) {

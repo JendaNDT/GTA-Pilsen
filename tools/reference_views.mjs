@@ -100,8 +100,6 @@ async function capture(address, output, flags) {
     await openReferenceGame(page, address);
     if (flags.includes('--vzdy-jasno')) await page.evaluate(() => window.__game.setWeatherMode('clear'));
     const useTexture = await page.evaluate(() => Boolean(window.__game.postfx?.scenePass?.renderTarget));
-    const backend = await page.evaluate(() => (window.__game.renderer.backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL 2'));
-    console.log(`Vykreslování ${backend}`);
     await page.addStyleTag({ content: '#menu, #hud { visibility: hidden }' });
     await mkdir(output, { recursive: true });
     for (const view of reference.views) {

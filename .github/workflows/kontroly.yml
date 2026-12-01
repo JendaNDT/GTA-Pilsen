@@ -37,7 +37,7 @@ jobs:
     if: github.event_name == 'pull_request'
     needs: rychle
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       PLAYWRIGHT_HTML_OPEN: never
     steps:
@@ -49,8 +49,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - name: Základní zkoušky hry ve WebGL 2
-        run: npx playwright test --grep @zaklad --project=webgl2 --trace off --reporter=github,html
+      # Na Linuxu se WebGPU spouští v Chromiu s virtuální obrazovkou.
+      - name: Základní zkoušky hry ve WebGPU
+        run: xvfb-run -a npx playwright test --grep @zaklad --project=webgpu --headed --trace off --reporter=github,html
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

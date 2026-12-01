@@ -2,13 +2,18 @@
 import { resolve } from 'node:path';
 import { preview } from 'vite';
 import { chromium } from '@playwright/test';
+import { webgpuFlags } from '../tests/e2e/browser-flags.js';
 
 const args = process.argv.slice(2);
 const directories = args.filter((arg) => !arg.startsWith('--'));
 if (directories.length !== 2) throw new Error('Zadej adresář původního a nového sestavení.');
 const quality = args.find((arg) => arg.startsWith('--quality='))?.slice('--quality='.length) ?? 'low';
 if (!['low', 'high'].includes(quality)) throw new Error('Vyber --quality=low nebo --quality=high.');
-const browser = await chromium.launch({ channel: 'chromium' });
+// Hra běží jen přes WebGPU. Na stroji bez grafické karty přidej --software-webgpu.
+const browser = await chromium.launch({
+  channel: 'chromium',
+  ...(args.includes('--software-webgpu') && { args: webgpuFlags }),
+});
 
 async function measure(directory, limited) {
   const server = await preview({
@@ -21,9 +26,7 @@ async function measure(directory, limited) {
   try {
     const page = await context.newPage();
     const url =
-      'http://127.0.0.1:' +
-      server.httpServer.address().port +
-      `/?debug&adapt=0&quality=${quality}&renderer=webgl&weather=clear`;
+      'http://127.0.0.1:' + server.httpServer.address().port + `/?debug&adapt=0&quality=${quality}&weather=clear`;
     if (limited) {
       const cdp = await context.newCDPSession(page);
       await cdp.send('Network.enable');

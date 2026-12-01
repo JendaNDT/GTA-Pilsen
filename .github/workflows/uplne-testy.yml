@@ -10,13 +10,12 @@ permissions:
 
 jobs:
   uplne:
-    name: ${{ matrix.projekt }} · ${{ matrix.cast }}/4
+    name: webgpu · ${{ matrix.cast }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        projekt: [webgl2, webgpu]
         cast: [1, 2, 3, 4]
     env:
       PLAYWRIGHT_HTML_OPEN: never
@@ -30,17 +29,13 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build
-      - name: Prohlížečové zkoušky ve WebGL 2
-        if: matrix.projekt == 'webgl2'
-        run: npx playwright test --project=webgl2 --shard=${{ matrix.cast }}/4 --trace off --reporter=github,html,junit
       # Na Linuxu se WebGPU spouští v Chromiu s virtuální obrazovkou.
       - name: Prohlížečové zkoušky ve WebGPU
-        if: matrix.projekt == 'webgpu'
         run: xvfb-run -a npx playwright test --project=webgpu --shard=${{ matrix.cast }}/4 --headed --trace off --reporter=github,html,junit
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: vysledky-${{ matrix.projekt }}-${{ matrix.cast }}
+          name: vysledky-webgpu-${{ matrix.cast }}
           path: |
             vysledky.xml
             test-results/

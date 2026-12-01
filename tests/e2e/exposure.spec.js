@@ -14,8 +14,7 @@ test('E17 – expozice reaguje na jas uvnitř a venku u Valíku', { tag: '@webgp
   const observed = await page.evaluate(async () => {
     const game = window.__game,
       eye = game.postfx.exposure;
-    const backend = game.renderer.backend;
-    const queue = backend.isWebGPUBackend ? backend.device.queue : null;
+    const queue = game.renderer.backend.device.queue;
     const afterFrame = () => new Promise(requestAnimationFrame);
     const read = async () => {
       // Odečet měří nový snímek až po dokončení předchozího pohledu a jeho stínů.

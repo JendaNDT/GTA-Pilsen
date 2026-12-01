@@ -2,34 +2,53 @@ import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 import { PCFShadowMap } from 'three/webgpu';
 
-test('E15 – hra ukazuje vynucené vykreslování přes WebGL 2 v menu i v měření', { tag: '@webgpu' }, async ({ page }) => {
-  await page.goto(gameUrl('/?debug&quality=low&renderer=webgl', { defaultRenderer: true }));
+for (const [label, mode] of [
+  ['chybějící rozhraní', 'missing'],
+  ['nedostupný adaptér', 'no-adapter'],
+]) {
+  test(
+    `bez WebGPU (${label}) hra vysvětlí, co potřebuje, a nepřejde na WebGL 2`,
+    { tag: '@zaklad' },
+    async ({ page }) => {
+      await page.addInitScript((kind) => {
+        if (kind === 'missing') {
+          Object.defineProperty(navigator, 'gpu', { value: undefined });
+        } else {
+          Object.defineProperty(navigator, 'gpu', {
+            value: { requestAdapter: async () => null },
+            configurable: true,
+          });
+        }
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          if (this.id === 'game' && /webgl/.test(type)) window.__webglUsed = true;
+          return getContext.call(this, type, ...args);
+        };
+      }, mode);
+      await page.goto(gameUrl('/?debug&quality=low'));
+      await expect(page.locator('#loadtext')).toContainText(
+        'Hru se nepodařilo spustit: Hra vyžaduje prohlížeč s podporou WebGPU',
+      );
+      await expect(page.locator('#btn-play')).toBeHidden();
+      expect(await page.evaluate(() => [window.__ready === true, window.__webglUsed === true])).toEqual([false, false]);
+    },
+  );
+}
+
+test('starý přepínač ?renderer=webgl hru nepřepne na WebGL 2', async ({ page }) => {
+  await page.goto(gameUrl('/?debug&quality=low&renderer=webgl'));
   await page.waitForFunction(() => window.__ready);
-  await page.getByRole('button', { name: 'O hře', exact: true }).click();
-  await expect(page.locator('#panel-about')).toContainText('Aktuální vykreslování: WebGL 2');
-  expect(await page.evaluate(() => window.__game.renderer.backend.isWebGLBackend)).toBe(true);
-  await page.getByRole('button', { name: 'Hrát', exact: true }).click();
-  await page.keyboard.press('F9');
-  await expect(page.getByRole('textbox', { name: 'Výsledky měření výkonu' })).toHaveValue(/Vykreslování WebGL 2/);
+  expect(await page.evaluate(() => window.__game.renderer.backend.isWebGPUBackend)).toBe(true);
 });
 
-test('E15 – hra bez WebGPU automaticky spustí WebGL 2', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-  await page.goto(gameUrl('/?debug&quality=low', { defaultRenderer: true }));
-  await page.waitForFunction(() => window.__ready);
-  expect(await page.evaluate(() => window.__game.renderer.backend.isWebGLBackend)).toBe(true);
-  await page.getByRole('button', { name: 'O hře', exact: true }).click();
-  await expect(page.locator('#panel-about')).toContainText('Aktuální vykreslování: WebGL 2');
-});
-
-test('E14 – start a minuta hraní ve dne i v noci bez varování vykreslovače', async ({ page }) => {
+test('E14 – start a minuta hraní ve dne i v noci bez varování vykreslovače WebGPU', async ({ page }) => {
   test.setTimeout(Math.max(test.info().timeout, 150_000));
   const messages = [];
   page.on('console', (message) => {
     if (['warning', 'error'].includes(message.type())) messages.push(message.text());
   });
   page.on('pageerror', (error) => messages.push(error.message));
-  await page.goto(gameUrl('/?debug&adapt=0&date=2026-11-17&hour=10&renderer=webgl', { defaultRenderer: true }));
+  await page.goto(gameUrl('/?debug&adapt=0&date=2026-11-17&hour=10'));
   await page.waitForFunction(() => window.__ready);
   expect(messages).toEqual([]);
   expect(await page.evaluate(() => window.__game.renderer.shadowMap.type)).toBe(PCFShadowMap);
