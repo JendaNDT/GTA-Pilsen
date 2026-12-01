@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three/webgpu';
 import { RC } from '../src/config.js';
 import { allowsAutoLamp, indexLampSurvey, streetLamps } from '../src/world/lamps.js';
+import { lampArmOffset, lampTransform } from '../src/world/tile-lamps.js';
 
 function street(rows = []) {
   const world = {
@@ -65,6 +67,9 @@ test('sloup ve vozovce ustoupí za obrubník, vynechá vybavení i nepoužiteln�
     corrected = lamps.find((l) => l.id.endsWith('osm-10'));
   assert.equal(corrected.z, 4);
   assert.ok(Math.hypot(corrected.x - 38, corrected.z - 4) >= 2.4);
+  // I po posunu podél ulice míří výložník kolmo k vozovce.
+  assert.ok(Math.abs(corrected.lightX - corrected.x) < 1e-6);
+  assert.ok(corrected.lightZ < corrected.z);
   assert.ok(!lamps.some((l) => l.id.endsWith('osm-11')));
   assert.ok(lamps.some((l) => !l.id.includes('osm-')));
 });
@@ -102,4 +107,38 @@ test('s plzeňským pasportem nevznikají automatické lampy v Plzni ani podél 
   assert.equal(allowsAutoLamp(w, 0, RC.LIVING, 150, 4), true);
   w.bChunks = [Array(12).fill(0)];
   assert.equal(allowsAutoLamp(w, 0, RC.PRIMARY, 150, 4), true);
+});
+
+test('výložník i matice lampy míří ve světovém směru do silnice na všechny světové strany', () => {
+  const entries = [
+    { id: 'lamp/0/w', x: 10, y: 2, z: 20, height: 6.2, head: 0.5, lightX: 8.4, lightZ: 20, radius: 10 },
+    { id: 'lamp/0/e', x: 10, y: 2, z: 20, height: 6.2, head: 0.5, lightX: 11.6, lightZ: 20, radius: 10 },
+    { id: 'lamp/0/n', x: 30, y: 2, z: 40, height: 9, head: 0.7, lightX: 30, lightZ: 37, radius: 14 },
+    { id: 'lamp/0/s', x: 50, y: 2, z: 60, height: 6.2, head: 0.5, lightX: 50, lightZ: 61.6, radius: 10 },
+    { id: 'lamp/0/p', x: 70, y: 2, z: 80, height: 6.2, head: 0.5, lightX: 70, lightZ: 80, radius: 10 },
+  ];
+  const dir = new THREE.Vector3();
+  const origin = new THREE.Vector3();
+
+  for (const l of entries) {
+    const [ax, az] = lampArmOffset(l);
+    const ex = l.lightX - l.x,
+      ez = l.lightZ - l.z;
+    assert.ok(Math.abs(ax - ex) < 1e-5);
+    assert.ok(Math.abs(az - ez) < 1e-5);
+    const matrix = lampTransform(l);
+    origin.set(0, 6.2, 0).applyMatrix4(matrix);
+    assert.ok(Math.abs(origin.x - l.x) < 1e-5);
+    assert.ok(Math.abs(origin.y - (l.y + l.height)) < 1e-5);
+    assert.ok(Math.abs(origin.z - l.z) < 1e-5);
+    // Výsledná světová poloha středu svítidla po posunu v shaderu musí přesně ležet nad (lightX, lightZ).
+    assert.ok(Math.abs(origin.x + ax - l.lightX) < 1e-5);
+    assert.ok(Math.abs(origin.z + az - l.lightZ) < 1e-5);
+    const len = Math.hypot(ex, ez);
+    if (len > 0) {
+      dir.set(1, 0, 0).transformDirection(matrix);
+      assert.ok(Math.abs(dir.x - ex / len) < 1e-5);
+      assert.ok(Math.abs(dir.z - ez / len) < 1e-5);
+    }
+  }
 });

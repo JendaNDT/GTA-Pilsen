@@ -76,7 +76,7 @@ function surveyedLamp(world, entry) {
   if (entry.lamp !== undefined) return entry.lamp;
   let { x, z } = entry;
   let y = poleGround(world, x, z);
-  const road = world.nearestRoad(x, z, 18, DRIVABLE_MAX);
+  let road = world.nearestRoad(x, z, 18, DRIVABLE_MAX, 0, undefined, y ?? undefined);
   if (y === null && road && !(world.r.flags[road.road] & (RF.BRIDGE | RF.TUNNEL))) {
     // Herní vozovka má vlastní šířku. Sloup z jejího okraje posuneme nanejvýš o šest metrů.
     const side = (x - road.x) * -road.dz + (z - road.z) * road.dx >= 0 ? 1 : -1;
@@ -86,7 +86,11 @@ function surveyedLamp(world, entry) {
       z = road.z + road.dx * offset + road.dz * along;
       if (Math.hypot(x - entry.x, z - entry.z) > 6) continue;
       y = poleGround(world, x, z);
-      if (y !== null) break;
+      if (y !== null) {
+        // Po posunu přepočítáme kolmý směr k vozovce z výsledné polohy paty sloupu.
+        road = world.nearestRoad(x, z, 18, DRIVABLE_MAX, 0, undefined, y) ?? road;
+        break;
+      }
     }
   }
   if (y === null) return (entry.lamp = null);

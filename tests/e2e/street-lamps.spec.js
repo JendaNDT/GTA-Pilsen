@@ -17,11 +17,30 @@ for (const mapped of [true, false]) {
           for (let col = -1; col <= 1; col++) {
             lamps.push(...w.lampsInTile(ci + row * w.cols + col));
           }
+        const tile = __game.chunks.chunks.get(w.chunkIndex(0, 0));
+        const batch = tile?.lamps?.poles?.children?.[0];
+        const armVec = batch?.geometry?.getAttribute('aArmVec');
+        let westFacing = 0,
+          eastFacing = 0,
+          mismatches = 0;
+        if (armVec && tile?.lamps?.entries) {
+          for (let i = 0; i < tile.lamps.entries.length; i++) {
+            const l = tile.lamps.entries[i];
+            const ax = armVec.getX(i),
+              az = armVec.getY(i);
+            if (Math.hypot(ax - (l.lightX - l.x), az - (l.lightZ - l.z)) > 1e-3) mismatches++;
+            if (ax < -0.5) westFacing++;
+            if (ax > 0.5) eastFacing++;
+          }
+        }
         return {
           imported: w.lampSurvey.size > 0,
           plzenMappedOnly: !w.lampSurveyPlzen || lamps.every((l) => l.id.includes('osm-')),
           distance: Math.min(...lamps.map((l) => Math.hypot(l.x - s.x, l.z - s.z))),
           inRoad: lamps.some((l) => w.insideOtherCarriageway(-1, l.x, l.z, 0)),
+          westFacing,
+          eastFacing,
+          mismatches,
         };
       });
       expect(result.imported).toBe(mapped);
@@ -29,6 +48,9 @@ for (const mapped of [true, false]) {
       expect(result.distance).toBeGreaterThanOrEqual(1.5);
       expect(result.distance).toBeLessThan(100);
       expect(result.inRoad).toBe(false);
+      expect(result.mismatches).toBe(0);
+      expect(result.westFacing).toBeGreaterThan(0);
+      expect(result.eastFacing).toBeGreaterThan(0);
     },
   );
 }
