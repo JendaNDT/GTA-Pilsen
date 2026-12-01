@@ -1,3 +1,7 @@
+# E102 · Obloha, mraky a sluneční paprsky
+
+Objemová oblaka (`CloudLayer`) nově reagují na skutečný směr a barvy slunce i oblohy (vlastní zastínění uvnitř mraků a fázová funkce Henyey–Greenstein pro zářící okraje při východu a západu slunce), záložní procedurální mraky dostaly jemné prosvícení u slunce a přibyl čistý TSL průchod slunečních paprsků v obrazovém prostoru (`SunBeams`), který se láme o siluety budov a stromů bez pruhů přes karoserii auta a jde vypnout v nastavení i přes `?paprsky=0`. Všechny čtyři předvolby prošly rozpočtem vykreslování i kontrolami `rychle` a `prohlizec` na GitHubu. [Protokol E102](../E102.md)
+
 # E101 · Stromy a zeleň v bohatším malovaném stylu
 
 Čtyři druhy stromů mají členité malované koruny (6–8 organických trsů listoví, u jehličnanů 5+1 stupňovitých zubatých pater větví, rozšířená pata kmene a viditelné větvení) v původním limitu do 230 trojúhelníků. Přibyla kresba listoví a kůry zblízka, prosvítání slunce v protisvětle, poryvy větru po krajině, přepínač v nastavení a přegenerovaný atlas `stromy.png` s plynulým stínováním. Všechny čtyři předvolby prošly rozpočtem vykreslování i kontrolami `rychle` a `prohlizec` na GitHubu. [Protokol E101](../E101.md)

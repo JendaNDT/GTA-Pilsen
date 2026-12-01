@@ -32,5 +32,5 @@ nejrychleji: zeleň, oblohu se světlem a noční/jízdní atmosféru.
 | Etapa | Obsah | Předpoklad |
 | --- | --- | --- |
 | [E101](codex/E101.md) | stromy a zeleň v bohatším malovaném stylu · [protokol](E101.md) (sloučeno) | – |
-| [E102](codex/E102.md) | obloha, mraky a sluneční paprsky: barevná objemová oblaka podle směru a barvy slunce, oprava slunečních paprsků za jízdy a volba v nastavení · [protokol](E102.md) | E101 |
-| E103 | ukotvení na zemi a noční atmosféra: kontaktní stíny pod koly a chodci, světelné kužely lamp a světlometů v noci a mlze, stopy po smyku a brzdění | E102 |
+| [E102](codex/E102.md) | obloha, mraky a sluneční paprsky: barevná objemová oblaka podle směru a barvy slunce, oprava slunečních paprsků za jízdy a volba v nastavení · [protokol](E102.md) (sloučeno) | E101 |
+| [E103](codex/E103.md) | ukotvení na zemi a noční atmosféra: kontaktní stíny pod koly a chodci, světelné kužely lamp a světlometů v noci a mlze, stopy po smyku a brzdění | E102 |
