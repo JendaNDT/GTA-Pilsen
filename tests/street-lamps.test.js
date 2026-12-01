@@ -168,7 +168,7 @@ test('nástěnná lampa se přichytí k vnější fasádě, podhled pod most a p
     bCellStart: Array.from({ length: 17 }, (_, i) => i * 2),
     bCellItems: Array.from({ length: 32 }, (_, i) => i % 2),
     heightAt: () => 2,
-    deckAt: (x) => (x > 30 && x < 40 ? 8.2 : -1e9),
+    deckAt: (x, _z, max = Infinity) => (x > 30 && x < 40 && max >= 8.2 ? 8.2 : -1e9),
     buildingAt: inBox,
     isWater: () => false,
     nearestRoad: (x, z) => ({ road: 0, x, z: 1, dx: 1, dz: 0, dist: Math.abs(z - 1) }),

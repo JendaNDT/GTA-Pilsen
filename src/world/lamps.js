@@ -48,7 +48,7 @@ function poleGround(world, x, z) {
 function lowestDeckAbove(world, x, z, minY, maxY = Infinity) {
   let lowest = Infinity;
   let deck = world.deckAt(x, z, maxY);
-  while (deck > minY) {
+  while (deck > minY && deck < lowest) {
     lowest = deck;
     deck = world.deckAt(x, z, deck - 0.001);
   }
