@@ -59,6 +59,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E101](E101.md) | stromy a zeleň v bohatším malovaném stylu · [protokol](../E101.md) | Astra, High | Astra, Medium |
 | [E102](E102.md) | obloha, mraky a sluneční paprsky · [protokol](../E102.md) | Astra, High | Astra, Medium |
 | [E103](E103.md) | kontaktní stíny, noční kužely a stopy po smyku · [protokol](../E103.md) | Astra, High | Astra, Medium |
+| [E104](E104.md) | skutečné polohy lamp veřejného osvětlení v Plzni · [protokol](../E104.md) | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`.

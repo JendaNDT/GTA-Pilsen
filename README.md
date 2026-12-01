@@ -15,6 +15,8 @@ verze v Godotu zůstává ve stavu z 20. 11. 2026 a nové funkce ani obsah se do
 
 ## Co ve hře je
 
+- **Skutečné polohy lamp veřejného osvětlení v Plzni.** Všech deset městských obvodů Plzně má přes 23 tisíc sloupů na skutečných zaměřených místech podle technické mapy města (ulice, náměstí i parky) bez vymyšlených lamp. Mimo Plzeň hra používá mapované sloupy OpenStreetMap a doplňuje osvětlení jen v obcích. [Srovnání před a po a ověření](docs/E104.md)
+
 - **Hustší provoz na hlavních tazích.** Klatovskou, Domažlickou a další hlavní silnice ve špičce doplňují další auta. Jejich počet závisí na denní době, blízkosti tahu a nastavené kvalitě. [Porovnání dvou ulic](docs/E83.md)
 
 - **Řidiči v koloně.** Když se auto vpředu rozjede, další řidič reaguje na zvětšující se mezeru. Pokud dvě auta stojí v jeho výjezdovém pruhu a za křižovatkou už není místo, může po deseti sekundách čekání zvolit volné povolené odbočení. [Zkouška v Božkovské a rozjezd deseti aut](docs/E82.md)
@@ -287,7 +289,7 @@ Zdroje mapy a postup sestavení distribuovaných souborů popisuje [návod k obn
 - Dvojvěží, portály a kresba rozet kostela sv. Jana Nepomuckého jsou vlastní tvorba projektu podle dvou fotografií od autora hry a městského zaměření Plzně. [Nové pohledy z ulice a z vrtulníku](docs/E44.md)
 - Exteriéry dvanácti dominant, kresba fasád, krytin a nápisů jsou vlastní tvorba projektu Plzeň naplno. Vycházejí ze stávajícího zaměření Plzně 2024, půdorysů OpenStreetMap (ODbL) a terénu ČÚZK. [Fotografické předlohy jednotlivých modelů a snímky ze hry](docs/E43.md)
 
-- Mapované sloupy veřejného osvětlení pocházejí z OpenStreetMap (ODbL). Hra v mezerách osvětlení doplňuje vlastní lampy. [Ověření osvětlení](docs/E41.md)
+- Polohy sloupů veřejného osvětlení v Plzni vycházejí z otevřených dat města Plzně – technické mapy sítě veřejného osvětlení [Světelná místa (SVSMP / Město Plzeň, 6. 10. 2026)](https://opendata.plzen.eu/dataset/gis-technicka-mapa-site-verejne-osvetleni-svetelna-mista-svetelna-mista), zveřejněných v katalogu otevřených dat města pro volné užití. Mimo Plzeň hra používá mapované sloupy OpenStreetMap (ODbL) a doplňuje osvětlení v zastavěném území obcí. [Ověření osvětlení (E41)](docs/E41.md) · [Skutečné polohy lamp v Plzni (E104)](docs/E104.md)
 
 Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Snímky z ulice a shora](docs/E39.md)
 

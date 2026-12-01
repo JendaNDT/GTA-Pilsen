@@ -68,7 +68,7 @@ const FILES = [
   ['landscape', 'data/landscape.bin', 1_354_000],
   ['gradeSeparations', 'data/grade-separations.json', 460_000],
   ['underpasses', 'data/underpasses.json', 492_000],
-  ['lampSurvey', 'data/lamp-survey.json', 75_000],
+  ['lampSurvey', 'data/lamp-survey.json', 568_000],
   ['stopSurvey', 'data/stop-survey.json', 18500],
   ['soundPlaces', 'data/sound-places.json', 2_000],
   ['streetDetails', 'detail/streets/index.json', 600],

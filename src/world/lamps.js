@@ -116,6 +116,15 @@ function nearSurvey(world, x, z) {
   });
 }
 
+// Uvnitř Plzně při načteném městském pasportu nevymýšlíme žádné automatické sloupy.
+// Mimo Plzeň doplňujeme osvětlení jen v obcích a obytných ulicích, nikoli podél prázdných polí.
+export function allowsAutoLamp(world, ci, cls, x, z) {
+  if (!world.lampSurveyPlzen) return true;
+  if (world.districts?.at(x, z)) return false;
+  if (cls === RC.RESIDENTIAL || cls === RC.LIVING) return true;
+  return (world.bChunks?.[ci]?.length ?? 0) >= 8;
+}
+
 // Vlastníkem je dlaždice zdrojového úseku. Pata lampy může přesahovat k sousedům.
 export function streetLamps(world, ci) {
   const pieces = world.rPieces[ci] ?? [];
@@ -167,6 +176,7 @@ export function streetLamps(world, ci) {
           inwardZ = -dx * side;
         acc += spacing;
         if (!tall) side = -side;
+        if (!allowsAutoLamp(world, ci, cls, x, z)) continue;
         if (nearSurvey(world, x, z)) continue;
         const y = poleGround(world, x, z);
         if (y === null) continue;

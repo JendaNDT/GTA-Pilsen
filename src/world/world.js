@@ -11,6 +11,7 @@ import { createColumnSite } from './plague-column-site.js';
 import { stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
 import { indexLampSurvey, streetLamps } from './lamps.js';
+import { Districts } from './districts.js';
 import { breakableId, Breakables } from '../physics/breakables.js';
 import { PARAMS, CHUNK, COLL_CELL, RF, RC } from '../config.js';
 import { measuredRailDeck } from './rail-deck.js';
@@ -44,7 +45,9 @@ export class World {
     this.playMaxZ = b.maxZ;
     this.cols = Math.ceil((this.maxX - this.minX) / CHUNK);
     this.rows = Math.ceil((this.maxZ - this.minZ) / CHUNK);
+    this.districts = new Districts(data.heritage?.districts ?? []);
     this.lampSurvey = indexLampSurvey(this, data.lampSurvey?.lamps ?? []);
+    this.lampSurveyPlzen = data.lampSurvey?.coverage === 'plzen' && this.districts.areas.length > 0;
     this.streetDetails = data.streetDetails;
     this.streetFixtures = new Map();
     this.streetPaving = new Map();

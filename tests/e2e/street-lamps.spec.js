@@ -19,11 +19,13 @@ for (const mapped of [true, false]) {
           }
         return {
           imported: w.lampSurvey.size > 0,
+          plzenMappedOnly: !w.lampSurveyPlzen || lamps.every((l) => l.id.includes('osm-')),
           distance: Math.min(...lamps.map((l) => Math.hypot(l.x - s.x, l.z - s.z))),
           inRoad: lamps.some((l) => w.insideOtherCarriageway(-1, l.x, l.z, 0)),
         };
       });
       expect(result.imported).toBe(mapped);
+      expect(result.plzenMappedOnly).toBe(true);
       expect(result.distance).toBeGreaterThanOrEqual(1.5);
       expect(result.distance).toBeLessThan(100);
       expect(result.inRoad).toBe(false);
@@ -31,7 +33,7 @@ for (const mapped of [true, false]) {
   );
 }
 
-test('pod oběma konci mostu Generála Pattona zůstanou lampy celé pod deskou', async ({ page }) => {
+test('pod mosty zůstanou zaměřené lampy celé pod deskou', async ({ page }) => {
   await page.goto(gameUrl('/?debug&quality=low&view=300&hour=22'));
   await page.waitForFunction(() => window.__ready);
   const lamps = await page.evaluate(() => {
@@ -52,7 +54,8 @@ test('pod oběma konci mostu Generála Pattona zůstanou lampy celé pod deskou'
         collisionHeight: body && 2 * (body.GetPosition().GetY() - y),
       };
     };
-    return [pole(-215.98, -315.72), pole(-193.78, -460.47)];
+    // Skutečné zaměřené sloupy pod severním koncem mostu Generála Pattona a pod mostem Milénia.
+    return [pole(-187.01, -455.98), pole(360.86, 688.38)];
   });
   for (const lamp of lamps) {
     expect(lamp).not.toBeNull();
