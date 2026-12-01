@@ -21,6 +21,7 @@ test('přepínače uloží volbu jednou, překreslí optiku v pauze a uplatní v
   const game = {
     flareEnabled: false,
     foliageFxEnabled: true,
+    sunBeamsEnabled: true,
     audio: { muted: true },
     chunks: {},
     particles: { enabled: true, mesh: { visible: true } },
@@ -49,17 +50,20 @@ test('přepínače uloží volbu jednou, překreslí optiku v pauze a uplatní v
   assert.equal(element('sound-enabled').checked, false);
   assert.equal(element('orthophoto-enabled').checked, false);
   assert.equal(element('foliage-fx').checked, true);
+  assert.equal(element('sun-beams').checked, true);
   toggle('sun-flare');
   assert.deepEqual([game.flareEnabled, saves, renders, optics], [true, 1, 1, 1]);
   toggle('foliage-fx');
   assert.deepEqual([game.foliageFxEnabled, saves, renders, optics], [false, 2, 2, 2]);
+  toggle('sun-beams');
+  assert.deepEqual([game.sunBeamsEnabled, saves, renders, optics], [false, 3, 3, 3]);
   running = true;
   toggle('sun-flare');
-  assert.deepEqual([game.flareEnabled, saves, renders, optics], [false, 3, 2, 3]);
+  assert.deepEqual([game.flareEnabled, saves, renders, optics], [false, 4, 3, 4]);
   toggle('particles-enabled');
   toggle('falls-enabled');
   assert.deepEqual(
     [game.particles.mesh.visible, game.particles.enabled, game.falls.enabled, limit, saves],
-    [false, false, false, 0, 5],
+    [false, false, false, 0, 6],
   );
 });

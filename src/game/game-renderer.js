@@ -19,7 +19,10 @@ export function renderGame(game) {
     !game.particles.enabled ||
       ((game.weather.rain || game.weather.flakes) && game.world.tunnelAt(cam.x, cam.z, cam.y)?.inside),
   );
-  if (game.postfx) game.postfx.motion.value = game.motionEnabled;
+  if (game.postfx) {
+    game.postfx.motion.value = game.motionEnabled;
+    if (game.postfx.sunBeams) game.postfx.sunBeams.enabled = game.sunBeamsEnabled;
+  }
   game.env.clouds?.render(game.camera);
   game.env.updateSkyLight();
   game.nightLights?.update(

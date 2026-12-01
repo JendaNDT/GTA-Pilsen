@@ -130,6 +130,7 @@ export function initPopulation(game, data, physics) {
   game.orthophotoEnabled = true;
   game.flareEnabled = game.motionEnabled = false;
   game.foliageFxEnabled = true;
+  game.sunBeamsEnabled = true;
   game.fullscreenEnabled = true;
   game.player = new Player(game.scene, game.world, physics, game.colliders);
   // vrtulníky: heliporty z mapy (FN Lochotín, pivovar, Bory) a jeden na náměstí Republiky
@@ -246,6 +247,7 @@ export function loadGame(game, start) {
     game.flareEnabled = s.flareEnabled === true;
     game.motionEnabled = s.motionEnabled === true;
     game.foliageFxEnabled = s.foliageFxEnabled !== false;
+    game.sunBeamsEnabled = s.sunBeamsEnabled !== false;
     game.fullscreenEnabled = s.fullscreenEnabled !== false;
     game.falls.enabled = s.fallsEnabled !== false;
     game.weather.mode = s.weatherMode === 'clear' ? 'clear' : 'variable';

@@ -36,6 +36,7 @@ import { blendLutData, loadColorLuts, lutTexture } from './color-luts.js';
 import { makeAirPerspective } from './air-perspective.js';
 import { EyeAdaptation } from './exposure.js';
 import { temporalSharpness } from './image-quality.js';
+import { SunBeams, sunBeamsAllowed } from './sun-beams.js';
 
 function buffers(waterReflections) {
   // Průhledné lampy a značky se přimíchají pouze do barvy. Normála a pohyb
@@ -144,6 +145,11 @@ export class PostFX {
       this.glow.smoothWidth.value = 0.14;
       this.effects.push(this.glow);
       image = vec4(image.rgb.add(this.glow.rgb), image.a);
+    }
+
+    if (QUALITY.shadowCascades > 0 && environment && sunBeamsAllowed(PARAMS)) {
+      this.sunBeams = new SunBeams(this.depth, camera, environment);
+      image = this.sunBeams.apply(image);
     }
 
     // Při jízdě vrhá objemový průchod přes auto ostré pásy. Zapíná se jen pro srovnávací snímek.
@@ -270,6 +276,7 @@ export class PostFX {
 
   render() {
     this.updateGrade();
+    this.sunBeams?.update();
     const { position, quaternion } = this.camera;
     if (this.temporal) {
       if (
