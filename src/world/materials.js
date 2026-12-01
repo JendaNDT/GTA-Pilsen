@@ -58,7 +58,7 @@ export function makeSurfaceMaterial(surface, opts = {}) {
 
 /**
  * Pevné díly s barvou ve vrcholech: chodníky, obrubníky, mostovky, zdi, pilíře. Za deště
- * vodorovné plochy ztmavnou a jsou hladší, sníh se drží jen na vodorovných plochách. Svislé
+ * vodorovné plochy ztmavnou (× 0,78) a jsou hladší, sníh se drží jen na vodorovných plochách. Svislé
  * zdi zůstávají beze změny. Barvu vrcholů bere materiál sám, aby sníh nebyl zabarvený.
  */
 export function makeSolidMaterial(original = ORIGINAL_IMAGE) {
@@ -66,7 +66,9 @@ export function makeSolidMaterial(original = ORIGINAL_IMAGE) {
   // Plochy chodníků mají různé pořadí rohů; normálu natočíme ke kameře.
   const up = normalWorldGeometry.y.mul(faceDirection).max(0);
   const wet = env.wetPaving.mul(up);
-  const color = vertexColor().rgb.mul(wet.mul(-0.14).add(1));
+  // Mokrý beton a dlažba tmavnou podobně jako mokrý asfalt (asphalt.js, × 0,77); slabší ztmavnutí
+  // terénu (× 0,86) na chodníku vyrovnal odlesk oblohy a rozdíl nebyl vidět.
+  const color = vertexColor().rgb.mul(wet.mul(-0.22).add(1));
   return makeSurfaceMaterial(SURFACE.concrete, {
     side: THREE.DoubleSide,
     colorNode: vec4(snowColor(color, 1, up), 1),

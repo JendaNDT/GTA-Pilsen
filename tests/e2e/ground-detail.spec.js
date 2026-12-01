@@ -1,0 +1,140 @@
+import { expect, test } from '@playwright/test';
+import { waitForGame } from './ready.js';
+import { gameUrl } from './game-url.js';
+
+// E106: jemná maska s vyraženými cestami a počasí na chodnících. Snímky se čtou z cílové textury
+// vykreslení (stejně jako tests/e2e/structure-photo.js), ne z plátna stránky.
+
+async function openGame(page, quality) {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (msg) => {
+    if (/(shader.*error|error.*shader|validation error|invalid shader module)/i.test(msg.text()))
+      errors.push(msg.text());
+  });
+  await page.setViewportSize({ width: 480, height: 320 });
+  // Pevná expozice: automatická by vyrovnala jas zasněženého i suchého obrazu.
+  await page.goto(gameUrl(`/?debug&adapt=0&exposure=0&quality=${quality}&view=350&date=2026-06-17&hour=11&seed=1729`));
+  await waitForGame(page);
+  return errors;
+}
+
+/** Postaví okolí bodu, umístí kameru a vrátí jas (0–255) obdélníků obrazu [x0, y0, x1, y1] v podílech. */
+function renderRegions(page, { focus, camera, target, regions, setup }) {
+  return page.evaluate(
+    async ({ focus, camera, target, regions, setup }) => {
+      const g = window.__game;
+      window.__freeze(true);
+      // Postava stojí stranou, aby nezakryla zkoumané místo.
+      g.player.place(focus[0] + 30, focus[1] + 30);
+      for (let i = 0; i < 4000 && (g.chunks.update(...focus, 400, 40, camera[1]) || g.chunks.pending); i++)
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      if (setup === 'snow' || setup === 'rain') {
+        // Počasí se nastaví přímo; hodiny stojí, takže ho nic nepřepíše.
+        g.weather.update = () => {};
+        Object.assign(g.weather, setup === 'snow' ? { snow: 1, wet: 0 } : { snow: 0, wet: 1 });
+      }
+      if (setup === 'clear') {
+        g.weather.update = () => {};
+        Object.assign(g.weather, { snow: 0, wet: 0 });
+      }
+      g.updateWeather();
+      window.__view(...camera, ...target);
+      const renderer = g.renderer,
+        { width, height } = renderer.domElement;
+      const Target = g.postfx.scenePass.renderTarget.constructor;
+      const output = new Target(width, height);
+      renderer.setRenderTarget(output);
+      g.render();
+      const pixels = await renderer.readRenderTargetPixelsAsync(output, 0, 0, width, height);
+      renderer.setRenderTarget(null);
+      output.dispose();
+      return regions.map(([x0, y0, x1, y1]) => {
+        const values = [];
+        for (let y = Math.floor(y0 * height); y < y1 * height; y++)
+          for (let x = Math.floor(x0 * width); x < x1 * width; x++) {
+            const k = 4 * (y * width + x);
+            values.push(0.2126 * pixels[k] + 0.7152 * pixels[k + 1] + 0.0722 * pixels[k + 2]);
+          }
+        const mean = values.reduce((a, b) => a + b, 0) / values.length;
+        const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
+        return { mean, variance };
+      });
+    },
+    { focus, camera, target, regions, setup },
+  );
+}
+
+test('E106 – jemná maska s vyraženou pěšinou ve Smetanových sadech @webgpu', async ({ page }) => {
+  const errors = await openGame(page, 'high');
+  // Pěšina 390 vede ve Smetanových sadech skoro přesně k severu mezi body (-234, 276) a (-233, 263).
+  const mask = await page.evaluate(async () => {
+    const g = window.__game,
+      w = g.world;
+    window.__freeze(true);
+    g.player.place(-203.5, 299.5);
+    for (let i = 0; i < 4000 && (g.chunks.update(-233.5, 269.5, 400, 40, 10) || g.chunks.pending); i++)
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    const ci = w.chunkIndex(-233.5, 269.5),
+      tile = g.chunks.chunks.get(ci);
+    const texture = tile.terrainMat.terrainClasses,
+      { width, data } = texture.image;
+    const x0 = tile.cx - 128,
+      z0 = tile.cz - 128;
+    const code = (x, z) => data[Math.floor(((z - z0) * width) / 256) * width + Math.floor(((x - x0) * width) / 256)];
+    return { width, path: code(-233.5, 269.5), lawn: [code(-238, 269.5), code(-229, 269.5)] };
+  });
+  expect(mask.width).toBe(512);
+  expect(mask.path).toBe(0);
+  expect(mask.lawn).toContain(1);
+  // Pohled shora: pěšina svisle uprostřed, trávník po stranách. Na pěšině není fotografie trávy.
+  const y = await page.evaluate(() => window.__game.world.heightAt(-233.5, 269.5));
+  const [path, left, right] = await renderRegions(page, {
+    focus: [-233.5, 269.5],
+    camera: [-233.5, y + 3.2, 269.5],
+    target: [-233.5, y, 269.51],
+    regions: [
+      [0.46, 0.3, 0.54, 0.7],
+      [0.08, 0.3, 0.2, 0.7],
+      [0.8, 0.3, 0.92, 0.7],
+    ],
+    setup: 'clear',
+  });
+  const lawn = Math.min(left.variance, right.variance);
+  expect(path.variance).toBeLessThan(lawn);
+  expect(errors).toEqual([]);
+});
+
+test('E106 – chodník zasněží a zmokne spolu se silnicí @webgpu', async ({ page }) => {
+  const errors = await openGame(page, 'medium');
+  // Koterovská (silnice 337) míří k severovýchodu; chodník leží 4,6 m od osy.
+  const spot = await page.evaluate(() => {
+    const w = window.__game.world;
+    for (const side of [1, -1]) {
+      const x = 850 + 0.6887 * 4.6 * side,
+        z = 719 - 0.7245 * 4.6 * side;
+      const y = w.sidewalkY(x, z);
+      if (Number.isFinite(y)) return [x, y, z];
+    }
+    return null;
+  });
+  expect(spot).not.toBeNull();
+  const [x, y, z] = spot;
+  const view = (setup) =>
+    renderRegions(page, {
+      focus: [x, z],
+      camera: [x, y + 2.4, z],
+      target: [x, y, z + 0.01],
+      regions: [[0.4, 0.4, 0.6, 0.6]],
+      setup,
+    }).then(([region]) => region.mean);
+  const clear = await view('clear'),
+    snow = await view('snow'),
+    rain = await view('rain');
+  console.log(`Jas chodníku: jasno ${clear.toFixed(1)}, sníh ${snow.toFixed(1)}, déšť ${rain.toFixed(1)}`);
+  expect(snow).toBeGreaterThan(clear * 1.15);
+  // Před E106 se jas chodníku nezměnil ani o desetinu bodu. Mokro ztmaví barvu o 22 %, v obraze
+  // po převodu na obrazovku a s odleskem oblohy zbude zhruba 7 % (protokol E106).
+  expect(rain).toBeLessThan(clear * 0.95);
+  expect(errors).toEqual([]);
+});
