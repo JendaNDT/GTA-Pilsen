@@ -57,7 +57,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E99](E99.md) | prostředí, vrtulník, ozvěna a změna tónu z nahrávek | Astra, High | Astra, Medium |
 | [E100](E100.md) | zvuky rozhraní, vyvážení a hlasitost po skupinách | Astra, High | Astra, Medium |
 | [E101](E101.md) | stromy a zeleň v bohatším malovaném stylu · [protokol](../E101.md) | Astra, High | Astra, Medium |
-| [E102](E102.md) | obloha, mraky a sluneční paprsky | Astra, High | Astra, Medium |
+| [E102](E102.md) | obloha, mraky a sluneční paprsky · [protokol](../E102.md) | Astra, High | Astra, Medium |
 | E103 | kontaktní stíny, noční kužely a stopy po smyku | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli

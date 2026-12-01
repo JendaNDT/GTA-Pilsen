@@ -138,8 +138,8 @@ ověřené v three.js 0.187.
 | G21 | Auta | metalický lak, odrazy, chrom, světla, brzdová a couvací světla, špína a promáčknutí | `MeshPhysicalNodeMaterial` s clearcoatem, vyzařující světla navázaná na fyziku (brzda, couvání), světlomety jako bodová světla pro hráče a nejbližší auta | U V S N | Implementováno · [E24](E24.md) |
 | G22 | MHD a postavy | materiály tramvají a autobusů, rozsvícené interiéry a cedule, pestřejší chodci | uzlové materiály, vyzařující panely, varianty oblečení | U V S N | Implementováno · [E24](E24.md) |
 | G23 | Počasí | déšť, mokré ulice s kalužemi, sníh v zimě, mlha; počasí mění přilnavost aut | stav počasí podle data a náhody; déšť jako částice; dynamická vlhkost (rozšíření `?wet=1`) se schnutím; sněhová pokrývka podle sezóny; tření pneumatik podle F04 | U V S N | Implementováno · [E24](E24.md) |
-| G24 | Oblaka | objemová oblaka a jejich stíny na krajině | raymarching v nižším rozlišení s časovou reprojekcí; N a S zůstávají u dnešních mraků | U V | Implementováno · [E24](E24.md) |
-| G25 | Sluneční paprsky a odlesky | paprsky mezi domy a stromy, odlesk slunce | `GodraysNode` (U), `LensflareMesh` (volitelně v nastavení) | U | Implementováno · [E24](E24.md) |
+| G24 | Oblaka | barevná plastická objemová oblaka podle směru a barvy slunce, jejich stíny na krajině | raymarching v nižším rozlišení se slunečním zastíněním, fázovou funkcí a časovou reprojekcí; N a S mají procedurální mraky s prosvícením u slunce | U V | Implementováno · [E24](E24.md) · [E102](E102.md) |
+| G25 | Sluneční paprsky a odlesky | čisté paprsky mezi domy a stromy i při jízdě, odlesk slunce | obrazový TSL uzel `SunBeams` (U V S, vypínatelný v nastavení i `?paprsky=0`), `GodraysNode` na `?rays=1` (U), `LensflareMesh` | U V S | Implementováno · [E24](E24.md) · [E102](E102.md) |
 | G26 | Fotorežim | volná kamera, hloubka ostrosti, skrytí HUD, uložení snímku | `DepthOfFieldNode`, zastavení času | U V S | Implementováno · [E24](E24.md) |
 | G27 | Pohybové rozmazání | pocit rychlosti při jízdě a letu (výchozí vypnuto) | `MotionBlur` z vektorů pohybu, které vytváří TRAA | U V | Implementováno · [E24](E24.md) |
 

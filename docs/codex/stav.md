@@ -6,11 +6,11 @@
 
 ## Kroky
 
-- [ ] 1. Výchozí snímky před změnou, přesun E101 do historie a zadání E102
-- [ ] 2. Barevná a plastická objemová oblaka (`src/world/cloud-layer.js`, `src/world/scene.js`) + testy
-- [ ] 3. Čisté sluneční paprsky (`src/world/sun-beams.js`), napojení do `postfx.js`, nastavení a uložení + testy
-- [ ] 4. Ověření ve WebGL 2 i WebGPU, snímky po změně a rozpočet vykreslování
-- [ ] 5. Protokol `docs/E102.md`, aktualizace `README.md` a `docs/fyzika-a-grafika.md`, PR a sloučení
+- [x] 1. Výchozí snímky před změnou, přesun E101 do historie a zadání E102
+- [x] 2. Barevná a plastická objemová oblaka (`src/world/cloud-layer.js`, `src/world/scene.js`) + testy
+- [x] 3. Čisté sluneční paprsky (`src/world/sun-beams.js`), napojení do `postfx.js`, nastavení a uložení + testy
+- [x] 4. Ověření ve WebGL 2 i WebGPU, snímky po změně a rozpočet vykreslování
+- [x] 5. Protokol `docs/E102.md`, aktualizace `README.md` a `docs/fyzika-a-grafika.md`, připraveno k PR a sloučení
 
 ## Otevřené otázky
 
@@ -18,4 +18,12 @@
 
 ## Poslední testy
 
-Výchozí stav odpovídá sloučené `main` (`5a1af1f`).
+- `npm run lint` – 0 varování
+- `npm run format:check` – prošlo
+- `node tools/code_metrics.mjs` – prošlo (`randomCalls: 0`)
+- `npm test` – 573/573 prošlo
+- `npm run build` – prošlo
+- `tests/e2e/clouds.spec.js` (WebGL 2 + WebGPU) – 4/4 prošlo
+- `tests/e2e/postfx.spec.js` (WebGPU, všechny předvolby) – prošlo
+- `tests/e2e/photo-mode.spec.js` (WebGPU) – 3/3 prošlo
+- `tests/e2e/budget.spec.js` (WebGPU, `ultra`, `high`, `medium`, `low`) – prošlo
