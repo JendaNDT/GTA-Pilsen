@@ -22,15 +22,19 @@ export function renderGame(game) {
   if (game.postfx) {
     game.postfx.motion.value = game.motionEnabled;
     if (game.postfx.sunBeams) game.postfx.sunBeams.enabled = game.sunBeamsEnabled;
+    if (game.postfx.contactShadows) game.postfx.contactShadows.enabled = game.atmosphereFxEnabled;
   }
   game.env.clouds?.render(game.camera);
   game.env.updateSkyLight();
+  if (game.nightLights?.cones) game.nightLights.cones.enabled = game.atmosphereFxEnabled;
   game.nightLights?.update(
     game.camera,
     game.chunks.chunks,
     game.vehicles.cars,
     game.env.night,
     game.mode === 'car' ? game.car : null,
+    Math.max(game.weather.fog, game.env.morningFog?.value ?? 0),
+    game.weather.rain,
   );
   if (game.postfx) game.postfx.render();
   else game.renderer.render(game.scene, game.camera);
@@ -127,6 +131,8 @@ export async function rebuildGraphics(game, profile) {
   game.env.setHour(game.hour, game.clock.day);
   game.env.update(game.camera);
   game.postfx = createPostFX(game.renderer, game.scene, game.camera, game.world, game.env);
+  if (game.skidMarks && QUALITY.shadowCascades === 0) game.skidMarks.mesh.visible = false;
+  game.applyOptics();
   await game.chunks.prepareStart(game.focus, QUALITY.view);
   await game.env.prepareSkyLight();
   if (game.postfx) await game.postfx.prepare();

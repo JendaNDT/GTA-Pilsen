@@ -3,6 +3,7 @@ import { attachContactEvents, attachDamageEvents } from './contact-events.js';
 import { wheelTrail } from '../fx/wheel-trails.js';
 import { NightLights } from '../world/night-lights.js';
 import { Particles } from '../fx/particles.js';
+import { SkidMarks, skidMarksAllowed } from '../fx/skid-marks.js';
 import { CarFragments } from '../physics/car-fragments.js';
 import { LampBodies } from '../physics/lamp-bodies.js';
 import { TrafficFurnitureBodies } from '../physics/traffic-furniture.js';
@@ -68,6 +69,7 @@ export function initScene(game, renderer, physics) {
   game.renderer = renderer;
   game.scene = new THREE.Scene();
   game.particles = new Particles(game.scene, renderer, () => QUALITY.particles);
+  game.skidMarks = skidMarksAllowed(PARAMS) ? new SkidMarks(game.scene) : null;
   game.fragments = new CarFragments(physics, game.scene);
   physics.onCarFragment = game.fragments.queue.bind(game.fragments);
   game.camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.4, QUALITY.view * 1.35);
@@ -131,6 +133,7 @@ export function initPopulation(game, data, physics) {
   game.flareEnabled = game.motionEnabled = false;
   game.foliageFxEnabled = true;
   game.sunBeamsEnabled = true;
+  game.atmosphereFxEnabled = true;
   game.fullscreenEnabled = true;
   game.player = new Player(game.scene, game.world, physics, game.colliders);
   // vrtulníky: heliporty z mapy (FN Lochotín, pivovar, Bory) a jeden na náměstí Republiky
@@ -248,6 +251,7 @@ export function loadGame(game, start) {
     game.motionEnabled = s.motionEnabled === true;
     game.foliageFxEnabled = s.foliageFxEnabled !== false;
     game.sunBeamsEnabled = s.sunBeamsEnabled !== false;
+    game.atmosphereFxEnabled = s.atmosphereFxEnabled !== false;
     game.fullscreenEnabled = s.fullscreenEnabled !== false;
     game.falls.enabled = s.fallsEnabled !== false;
     game.weather.mode = s.weatherMode === 'clear' ? 'clear' : 'variable';

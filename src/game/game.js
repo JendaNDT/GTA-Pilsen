@@ -125,6 +125,15 @@ export class Game {
     if (this.postfx) {
       this.postfx.motion.value = this.motionEnabled;
       if (this.postfx.sunBeams) this.postfx.sunBeams.enabled = this.sunBeamsEnabled;
+      if (this.postfx.contactShadows) this.postfx.contactShadows.enabled = this.atmosphereFxEnabled;
+    }
+    if (this.nightLights?.cones) {
+      this.nightLights.cones.enabled = this.atmosphereFxEnabled;
+      if (!this.atmosphereFxEnabled) this.nightLights.cones.hide();
+    }
+    if (this.skidMarks) {
+      this.skidMarks.enabled = this.atmosphereFxEnabled;
+      if (!this.atmosphereFxEnabled) this.skidMarks.mesh.visible = false;
     }
   }
 
@@ -199,6 +208,7 @@ export class Game {
         motionEnabled: this.motionEnabled,
         foliageFxEnabled: this.foliageFxEnabled,
         sunBeamsEnabled: this.sunBeamsEnabled,
+        atmosphereFxEnabled: this.atmosphereFxEnabled,
         fullscreenEnabled: this.fullscreenEnabled,
         weatherMode: this.weather.mode,
         particlesEnabled: this.particles.enabled,
