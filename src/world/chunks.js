@@ -470,7 +470,7 @@ export class ChunkManager {
       }
       if (ch.heritage) this.heritage.update(ch.heritage, x, z, y);
       if (ch.lamps) {
-        ch.lamps.poles.visible = d < 560;
+        ch.lamps.poles.visible = d < (QUALITY.name === 'low' ? 380 : 560);
         ch.lamps.pools.visible = night && d < 1100;
       }
       // v dálce stačí silnice nakreslené v textuře země; přesná síť a čáry jen poblíž

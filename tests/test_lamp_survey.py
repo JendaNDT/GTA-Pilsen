@@ -7,7 +7,10 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from build_lamp_survey import (
+    WALL_CELLS,
+    WIRE_CELLS,
     decode_rad50,
+    dedup_dgn_rows,
     merge_lamp_sources,
     pole_row,
     read_dgn_cells,
@@ -111,3 +114,21 @@ class LampSurveyTest(unittest.TestCase):
             [2, 105.0, 0.0],
             [5003, 500.0, 500.0],
         ])
+
+    def test_nastenne_a_prevesne_bunky_z_dgn(self):
+        payload = _build_test_dgn([
+            ("LA", -821900.0, -1070500.0, False),
+            ("LAO", -821910.0, -1070510.0, False),
+            ("LAP", -821920.0, -1070520.0, False),
+            ("LAZE", -821930.0, -1070530.0, False),
+        ])
+        with tempfile.TemporaryDirectory() as tmp:
+            dgn_path = Path(tmp) / "test.dgn"
+            dgn_path.write_bytes(payload)
+            wall_cells = read_dgn_cells(dgn_path, WALL_CELLS)
+            wire_cells = read_dgn_cells(dgn_path, WIRE_CELLS)
+        self.assertEqual([c[0] for c in wall_cells], ["LAO"])
+        self.assertEqual([c[0] for c in wire_cells], ["LAP"])
+        bounds = dict(minX=-100, maxX=100, minZ=-100, maxZ=100)
+        deduped = dedup_dgn_rows([(5.0, 5.0), (5.5, 5.4), (20.0, -10.0), (500.0, 0.0)], bounds)
+        self.assertEqual(deduped, [[1, 5.0, 5.0], [2, 20.0, -10.0]])

@@ -68,7 +68,7 @@ const FILES = [
   ['landscape', 'data/landscape.bin', 1_354_000],
   ['gradeSeparations', 'data/grade-separations.json', 460_000],
   ['underpasses', 'data/underpasses.json', 492_000],
-  ['lampSurvey', 'data/lamp-survey.json', 568_000],
+  ['lampSurvey', 'data/lamp-survey.json', 580_000],
   ['stopSurvey', 'data/stop-survey.json', 18500],
   ['soundPlaces', 'data/sound-places.json', 2_000],
   ['streetDetails', 'detail/streets/index.json', 600],
@@ -236,11 +236,16 @@ const gradeProfiles = (rows) =>
       row[2].every(Number.isFinite),
   );
 
+const uniqueLampRows = (rows) =>
+  rowsOf(rows, 3) &&
+  rows.every(([id]) => Number.isSafeInteger(id) && id > 0) &&
+  new Set(rows.map((row) => row[0])).size === rows.length;
+
 const optionalLayers = {
   lampSurvey: (data) =>
-    rowsOf(data?.lamps, 3) &&
-    data.lamps.every(([id]) => Number.isSafeInteger(id) && id > 0) &&
-    new Set(data.lamps.map((row) => row[0])).size === data.lamps.length,
+    uniqueLampRows(data?.lamps) &&
+    (!data.wallLamps || uniqueLampRows(data.wallLamps)) &&
+    (!data.wireLamps || uniqueLampRows(data.wireLamps)),
   stopSurvey: (data) =>
     data?.platforms && typeof data.platforms === 'object' && rowsOf(Object.values(data.platforms), 4),
   soundPlaces: (data) => rowsOf(data?.weirs, 2),

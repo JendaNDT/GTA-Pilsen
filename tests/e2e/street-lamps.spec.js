@@ -19,27 +19,47 @@ for (const mapped of [true, false]) {
           }
         const tile = __game.chunks.chunks.get(w.chunkIndex(0, 0));
         const batch = tile?.lamps?.poles?.children?.[0];
-        const armVec = batch?.geometry?.getAttribute('aArmVec');
+        const span = batch?.geometry?.getAttribute('aSpan');
         let westFacing = 0,
           eastFacing = 0,
+          wallCount = 0,
           mismatches = 0;
-        if (armVec && tile?.lamps?.entries) {
+        if (span && tile?.lamps?.entries) {
           for (let i = 0; i < tile.lamps.entries.length; i++) {
             const l = tile.lamps.entries[i];
-            const ax = armVec.getX(i),
-              az = armVec.getY(i);
-            if (Math.hypot(ax - (l.lightX - l.x), az - (l.lightZ - l.z)) > 1e-3) mismatches++;
-            if (ax < -0.5) westFacing++;
-            if (ax > 0.5) eastFacing++;
+            const sx = span.getX(i),
+              sz = span.getY(i),
+              headT = span.getZ(i),
+              lift = span.getW(i);
+            const ex = (l.endX ?? l.lightX) - l.x,
+              ez = (l.endZ ?? l.lightZ) - l.z;
+            if (Math.hypot(sx - ex, sz - ez) > 1e-3) mismatches++;
+            if (Math.hypot(l.x + sx * headT - l.lightX, l.z + sz * headT - l.lightZ) > 1e-3) mismatches++;
+            const isPole = !l.mount || l.mount === 'pole';
+            if (isPole ? lift !== 0 : lift <= 0) mismatches++;
+            if (l.mount === 'wall') wallCount++;
+            if (isPole && sx < -0.5) westFacing++;
+            if (isPole && sx > 0.5) eastFacing++;
           }
         }
+        const koterovskaTile = w.chunkIndex(816, 688);
+        const wireCount = w.lampsInTile(koterovskaTile).filter((l) => l.mount === 'wire').length;
+        const wallSample = tile?.lamps?.entries?.find((l) => l.mount === 'wall');
+        const wallHasBody = wallSample ? __game.lampBodies.bodies.has(wallSample.id) : false;
         return {
           imported: w.lampSurvey.size > 0,
-          plzenMappedOnly: !w.lampSurveyPlzen || lamps.every((l) => l.id.includes('osm-')),
-          distance: Math.min(...lamps.map((l) => Math.hypot(l.x - s.x, l.z - s.z))),
-          inRoad: lamps.some((l) => w.insideOtherCarriageway(-1, l.x, l.z, 0)),
+          plzenMappedOnly: !w.lampSurveyPlzen || lamps.every((l) => !l.id.includes('.')),
+          distance: Math.min(
+            ...lamps.filter((l) => !l.mount || l.mount === 'pole').map((l) => Math.hypot(l.x - s.x, l.z - s.z)),
+          ),
+          inRoad: lamps
+            .filter((l) => !l.mount || l.mount === 'pole')
+            .some((l) => w.insideOtherCarriageway(-1, l.x, l.z, 0)),
           westFacing,
           eastFacing,
+          wallCount,
+          wireCount,
+          wallHasBody,
           mismatches,
         };
       });
@@ -51,6 +71,11 @@ for (const mapped of [true, false]) {
       expect(result.mismatches).toBe(0);
       expect(result.westFacing).toBeGreaterThan(0);
       expect(result.eastFacing).toBeGreaterThan(0);
+      if (mapped) {
+        expect(result.wallCount).toBeGreaterThan(0);
+        expect(result.wireCount).toBeGreaterThan(0);
+        expect(result.wallHasBody).toBe(false);
+      }
     },
   );
 }

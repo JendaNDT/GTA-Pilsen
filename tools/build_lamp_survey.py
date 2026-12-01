@@ -11,8 +11,11 @@ from osm_source import read_pbf_timestamp
 
 # Samostatné stojící stožáry v technické mapě města Plzně (SVSMP – Světelná místa):
 # LA = standardní stožár, LAPR = stožár u přechodu pro chodce, LATAB = stožár s tabulí/značkou.
-# Vynecháváme LAO (nástěnná/podhledová), LAP (převěsová na lanku), LAZE (zemní), SVO a LAONEV.
+# LAO = nástěnné nebo podhledové svítidlo na fasádě / pod mostem, LAP = převěsové svítidlo na lanku.
+# Vynecháváme LAZE (zemní), SVO a LAONEV.
 POLE_CELLS = frozenset({"LA", "LAPR", "LATAB"})
+WALL_CELLS = frozenset({"LAO"})
+WIRE_CELLS = frozenset({"LAP"})
 
 _RAD50 = " ABCDEFGHIJKLMNOPQRSTUVWXYZ$.%0123456789"
 _PYPROJ_TRANSFORMER = None
@@ -221,28 +224,19 @@ def _in_bounds(x, z, bounds):
     return bounds["minX"] <= x <= bounds["maxX"] and bounds["minZ"] <= z <= bounds["maxZ"]
 
 
-def merge_lamp_sources(dgn_xz, osm_rows, bounds, districts=None, dgn_dedup=1.2, osm_dedup=3.0):
-    """Sloučit zaměřené sloupy Plzně (DGN) s mapovanými sloupy OSM mimo Plzeň."""
-    areas = prepare_districts(districts)
-    cell_size = max(dgn_dedup, osm_dedup, 1.0)
+def dedup_dgn_rows(dgn_xz, bounds, dedup=1.2):
+    """Vyfiltrovat a deterministicky deduplikovat zaměřené body DGN uvnitř mezí mapy."""
+    cell_size = max(dedup, 1.0)
     grid = {}
-    dgn_rows = []
-    used_ids = set()
-
-    # Deterministické pořadí zajistí stejný výsledek bez ohledu na řazení záznamů v DGN.
-    dgn_clean = sorted(
-        (round(x, 2), round(z, 2))
-        for x, z in dgn_xz
-        if _in_bounds(x, z, bounds)
-    )
-    dgn_r2 = dgn_dedup * dgn_dedup
-    for x, z in dgn_clean:
+    rows = []
+    r2 = dedup * dedup
+    for x, z in sorted((round(x, 2), round(z, 2)) for x, z in dgn_xz if _in_bounds(x, z, bounds)):
         gx, gz = math.floor(x / cell_size), math.floor(z / cell_size)
         dup = False
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 for px, pz in grid.get((gx + dx, gz + dz), ()):
-                    if (px - x) ** 2 + (pz - z) ** 2 < dgn_r2:
+                    if (px - x) ** 2 + (pz - z) ** 2 < r2:
                         dup = True
                         break
                 if dup:
@@ -252,8 +246,19 @@ def merge_lamp_sources(dgn_xz, osm_rows, bounds, districts=None, dgn_dedup=1.2, 
         if dup:
             continue
         grid.setdefault((gx, gz), []).append((x, z))
-        lamp_id = len(dgn_rows) + 1
-        dgn_rows.append([lamp_id, x, z])
+        rows.append([len(rows) + 1, x, z])
+    return rows
+
+
+def merge_lamp_sources(dgn_xz, osm_rows, bounds, districts=None, dgn_dedup=1.2, osm_dedup=3.0):
+    """Sloučit zaměřené sloupy Plzně (DGN) s mapovanými sloupy OSM mimo Plzeň."""
+    areas = prepare_districts(districts)
+    cell_size = max(dgn_dedup, osm_dedup, 1.0)
+    dgn_rows = dedup_dgn_rows(dgn_xz, bounds, dedup=dgn_dedup)
+    grid = {}
+    used_ids = set()
+    for lamp_id, x, z in dgn_rows:
+        grid.setdefault((math.floor(x / cell_size), math.floor(z / cell_size)), []).append((x, z))
         used_ids.add(lamp_id)
 
     osm_r2 = osm_dedup * osm_dedup
@@ -333,12 +338,16 @@ def main():
         parser.error("Zadejte buď soubor OSM PBF, nebo --dgn (případně --existing-osm).")
 
     if args.dgn:
-        cells = read_dgn_cells(args.dgn, POLE_CELLS)
-        dgn_xz = [to_xz(*sjtsk_to_wgs84(ox, oy)) for _name, ox, oy in cells]
+        all_cells = read_dgn_cells(args.dgn, POLE_CELLS | WALL_CELLS | WIRE_CELLS)
+        pole_xz = [to_xz(*sjtsk_to_wgs84(ox, oy)) for name, ox, oy in all_cells if name in POLE_CELLS]
+        wall_xz = [to_xz(*sjtsk_to_wgs84(ox, oy)) for name, ox, oy in all_cells if name in WALL_CELLS]
+        wire_xz = [to_xz(*sjtsk_to_wgs84(ox, oy)) for name, ox, oy in all_cells if name in WIRE_CELLS]
         districts = None
         if args.districts and args.districts.exists():
             districts = json.loads(args.districts.read_text(encoding="utf-8")).get("districts")
-        lamps = merge_lamp_sources(dgn_xz, osm_rows, bounds, districts=districts)
+        lamps = merge_lamp_sources(pole_xz, osm_rows, bounds, districts=districts)
+        wall_lamps = dedup_dgn_rows(wall_xz, bounds)
+        wire_lamps = dedup_dgn_rows(wire_xz, bounds)
         plzen_date = args.plzen_date
         if not plzen_date:
             mtime = datetime.fromtimestamp(args.dgn.stat().st_mtime, tz=timezone.utc)
@@ -348,14 +357,18 @@ def main():
             "plzen": plzen_date,
             "coverage": "plzen",
             "lamps": lamps,
+            "wallLamps": wall_lamps,
+            "wireLamps": wire_lamps,
         }
+        summary = f"{len(lamps)} sloupů, {len(wall_lamps)} nástěnných/podhledových, {len(wire_lamps)} převěsných"
     else:
         lamps = osm_rows
         payload = {"osm": timestamp, "lamps": lamps}
+        summary = f"{len(lamps)} samostatných sloupů"
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(len(lamps), "samostatných sloupů")
+    print(summary)
 
 
 if __name__ == "__main__":

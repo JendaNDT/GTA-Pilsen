@@ -25,12 +25,14 @@ function getLampMaterial() {
   if (lampMaterial) return lampMaterial;
   const color = vertexColor().rgb;
   const brightness = step(0.9, color.r).mul(env.night.mul(0.9).add(0.35));
-  // positionNode běží v three.js až po instancedMesh(), takže posun výložníku a hlavy
-  // musíme přičíst už v otočeném světovém směru (lightX - x, lightZ - z).
-  const armOffset = attribute('aArmVec', 'vec2').mul(attribute('aArm', 'float'));
+  // positionNode běží v three.js až po instancedMesh(), takže posun ramene/lanka, svítidla
+  // i skrytí stožáru (u nástěnných, podhledových a převěsných lamp) aplikujeme ve světových osách.
+  const part = attribute('aPart', 'vec3');
+  const span = attribute('aSpan', 'vec4');
+  const along = part.x.add(part.y.mul(span.z));
   lampMaterial = makeBatchedSurfaceMaterial({
     emissiveNode: color.mul(brightness),
-    positionNode: positionLocal.add(vec3(armOffset.x, 0, armOffset.y)),
+    positionNode: positionLocal.add(vec3(span.x.mul(along), part.z.mul(span.w), span.y.mul(along))),
   });
   return lampMaterial;
 }
@@ -39,12 +41,13 @@ function getLampGeometry() {
   if (lampGeometry) return lampGeometry;
   const parts = new Parts(SURFACE.metal, lampSurfaces);
   const pole = lampTube(0.1, 6.7, 3, false, 0, 2.85);
-  const poleVerts = pole.attributes.position.count;
+  const polePos = pole.attributes.position;
+  const poleVerts = polePos.count;
   parts.mesh(pole, LAMP_POLE);
 
-  // Výložník má oba konce v lokálním x = 0; v shaderu se vzdálený konec (aArm = 1)
-  // posune o světový vektor výložníku aArmVec. U parkových lamp (0, 0) má nulovou plochu.
-  const arm = lampTube(0.08, 1.6, 3, true, 0.8, 6.14);
+  // Výložník nebo převěsné lanko má oba konce v lokálním x = 0; v shaderu se vzdálený konec
+  // (aPart.x = 1) posune o světový vektor aSpan.xy. U parkových a podhledových lamp má nulovou plochu.
+  const arm = lampTube(0.032, 1.6, 3, true, 0.8, 6.14);
   const armPos = arm.attributes.position;
   const armFlags = new Float32Array(armPos.count);
   for (let i = 0; i < armPos.count; i++) {
@@ -58,10 +61,18 @@ function getLampGeometry() {
   parts.mesh(head, LAMP_HEAD);
 
   const geometry = parts.geometry();
-  const aArm = new Float32Array(poleVerts + armPos.count + headVerts);
-  aArm.set(armFlags, poleVerts);
-  aArm.fill(1, poleVerts + armPos.count);
-  geometry.setAttribute('aArm', new THREE.BufferAttribute(aArm, 1));
+  const totalVerts = poleVerts + armPos.count + headVerts;
+  const aPart = new Float32Array(totalVerts * 3);
+  for (let i = 0; i < poleVerts; i++) {
+    if (polePos.getY(i) < 0) aPart[i * 3 + 2] = 1;
+  }
+  for (let i = 0; i < armPos.count; i++) {
+    aPart[(poleVerts + i) * 3] = armFlags[i];
+  }
+  for (let i = 0; i < headVerts; i++) {
+    aPart[(poleVerts + armPos.count + i) * 3 + 1] = 1;
+  }
+  geometry.setAttribute('aPart', new THREE.BufferAttribute(aPart, 3));
   // Obalový kvádr zahrnuje i maximální výložník (3 m), aby frustum culling neřezal svítidla.
   geometry.boundingBox = new THREE.Box3(new THREE.Vector3(-0.4, -0.5, -0.4), new THREE.Vector3(3.4, 6.5, 0.4));
   geometry.boundingSphere = geometry.boundingBox.getBoundingSphere(new THREE.Sphere());
@@ -120,12 +131,21 @@ function lampHead(rx, ry, rz, y) {
 }
 
 export function lampArmOffset(lamp) {
-  return [lamp.lightX - lamp.x, lamp.lightZ - lamp.z];
+  return [(lamp.endX ?? lamp.lightX) - lamp.x, (lamp.endZ ?? lamp.lightZ) - lamp.z];
+}
+
+export function lampSpan(lamp) {
+  const [sx, sz] = lampArmOffset(lamp);
+  const headT = lamp.headT ?? (sx || sz ? 1 : 0);
+  const hasPole = !lamp.mount || lamp.mount === 'pole';
+  const poleLift = hasPole ? 0 : (6.7 * lamp.height) / 6.2;
+  return [sx, sz, headT, poleLift];
 }
 
 export function lampTransform(lamp) {
-  const yaw = Math.atan2(lamp.z - lamp.lightZ, lamp.lightX - lamp.x);
-  // Výložník a polohu hlavy řídí instancovaný atribut aArmVec, takže stožár se nedeformuje.
+  const [sx, sz] = lampArmOffset(lamp);
+  const yaw = Math.atan2(-sz, sx);
+  // Výložník, převěsné lanko i skrytí stožáru řídí instancovaný atribut aSpan, stožár se nedeformuje.
   lampScale.set(1, lamp.height / 6.2, lamp.head / 0.5);
   return lampMatrix.makeRotationY(yaw).scale(lampScale).setPosition(lamp.x, lamp.y, lamp.z);
 }
@@ -149,24 +169,37 @@ export function buildLamps(world, ci) {
   for (const key of sharedKeys) geometry.setAttribute(key, base.attributes[key]);
   geometry.boundingBox = base.boundingBox;
   geometry.boundingSphere = base.boundingSphere;
-  const armVectors = new Float32Array(entries.length * 2);
+  const spans = new Float32Array(entries.length * 4);
   for (let i = 0; i < entries.length; i++) {
     const lamp = entries[i];
-    const [ax, az] = lampArmOffset(lamp);
-    lamp.reach ??= Math.hypot(ax, az);
-    armVectors[i * 2] = ax;
-    armVectors[i * 2 + 1] = az;
+    const [sx, sz, headT, poleLift] = lampSpan(lamp);
+    lamp.reach ??= Math.hypot(lamp.lightX - lamp.x, lamp.lightZ - lamp.z);
+    spans[i * 4] = sx;
+    spans[i * 4 + 1] = sz;
+    spans[i * 4 + 2] = headT;
+    spans[i * 4 + 3] = poleLift;
   }
-  const armVecAttr = new THREE.InstancedBufferAttribute(armVectors, 2);
-  geometry.setAttribute('aArmVec', armVecAttr);
-  // Všechny stožáry v dlaždici (uliční i parkové) se kreslí jedním vykreslovacím voláním.
+  const spanAttr = new THREE.InstancedBufferAttribute(spans, 4);
+  geometry.setAttribute('aSpan', spanAttr);
+  // Stožáry, nástěnné konzoly, podhledy i převěsná lanka v dlaždici sdílejí jediné vykreslovací volání.
   const batch = new THREE.InstancedMesh(geometry, getLampMaterial(), entries.length);
+  const bounds = new THREE.Box3();
+  const corner = new THREE.Vector3();
   for (let i = 0; i < entries.length; i++) {
-    entries[i].instance = i;
-    batch.setMatrixAt(i, lampTransform(entries[i]));
+    const lamp = entries[i];
+    lamp.instance = i;
+    batch.setMatrixAt(i, lampTransform(lamp));
+    bounds.expandByPoint(corner.set(lamp.x, lamp.y, lamp.z));
+    bounds.expandByPoint(corner.set(lamp.lightX, lamp.y + lamp.height + 0.4, lamp.lightZ));
+    if (lamp.endX !== undefined) bounds.expandByPoint(corner.set(lamp.endX, lamp.y + lamp.height + 0.4, lamp.endZ));
   }
-  // Pevné meze zahrnují i sloupy, které při návratu do dlaždice čekají na opravu.
+  // Pevné meze zahrnují sloupy čekající na opravu i celé rozpětí převěsných lanek.
   batch.computeBoundingSphere();
+  if (!bounds.isEmpty()) {
+    const spanSphere = bounds.getBoundingSphere(new THREE.Sphere());
+    spanSphere.radius += 1;
+    batch.boundingSphere.union(spanSphere);
+  }
   poles.add(batch);
   const pp = [],
     pu = [],
@@ -194,18 +227,25 @@ export function buildLamps(world, ci) {
   const pools = new THREE.Mesh(pg, getPoolMaterial());
   pools.renderOrder = 18;
   pools.matrixAutoUpdate = false;
-  const visuals = entries.map((lamp, index) => {
+  const visuals = [];
+  for (let index = 0; index < entries.length; index++) {
+    const lamp = entries[index];
+    // Nástěnné, podhledové a převěsné lampy nemají stožár u země a nejsou pozemní překážkou.
+    if (lamp.mount && lamp.mount !== 'pole') {
+      lamp.intact = true;
+      continue;
+    }
     const obstacle = [lamp.x, lamp.z, 0.14];
     let shown = false;
-    return {
+    visuals.push({
       id: lamp.id,
       show(intact) {
         lamp.intact = intact;
         batch.setMatrixAt(lamp.instance, intact ? lampTransform(lamp) : hiddenLamp);
         batch.instanceMatrix.needsUpdate = true;
-        const [ax, az] = intact ? lampArmOffset(lamp) : [0, 0];
-        armVecAttr.setXY(lamp.instance, ax, az);
-        armVecAttr.needsUpdate = true;
+        const [sx, sz, headT, poleLift] = intact ? lampSpan(lamp) : [0, 0, 0, 0];
+        spanAttr.setXYZW(lamp.instance, sx, sz, headT, poleLift);
+        spanAttr.needsUpdate = true;
         const start = index * 54;
         for (let i = start; i < start + 54; i++) pg.index.array[i] = intact ? pi[i] : pi[start];
         pg.index.needsUpdate = true;
@@ -216,8 +256,8 @@ export function buildLamps(world, ci) {
       remove() {
         if (shown) world.removeObstacles(obstacle);
       },
-    };
-  });
+    });
+  }
   return {
     poles,
     pools,
