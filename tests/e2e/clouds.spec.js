@@ -75,3 +75,39 @@ test('E24 – vysoká předvolba přeprojektuje čtvrtinový obraz oblaků @webg
   expect(result.swapped && result.dimensions).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('E102 – sluneční paprsky fungují proti nízkému slunci a reagují na přepínač i ?paprsky=0 @webgpu', async ({
+  page,
+}) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (/invalid shader module|validation error|error.*shader|shader.*error/i.test(m.text())) errors.push(m.text());
+  });
+  await page.setViewportSize({ width: 400, height: 280 });
+  await page.goto(gameUrl('/?debug&quality=medium&view=300&adapt=0&weather=clear&date=2026-07-15&hour=20.2'));
+  await waitForGame(page);
+  const state = await page.evaluate(async () => {
+    __freeze(true);
+    const g = __game;
+    const eye = g.camera.position,
+      d = g.env.sunDir;
+    __view(eye.x, eye.y + 4, eye.z, eye.x + d.x * 120, eye.y + 4 + d.y * 120, eye.z + d.z * 120);
+    g.render();
+    const activeGain = g.postfx?.sunBeams?.gain.value ?? 0;
+    const toggle = document.getElementById('sun-beams');
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event('change'));
+    g.render();
+    const disabledGain = g.postfx?.sunBeams?.gain.value ?? -1;
+    await g.renderer.backend.device?.queue.onSubmittedWorkDone();
+    return { activeGain, disabledGain, enabled: g.sunBeamsEnabled };
+  });
+  expect(state.activeGain).toBeGreaterThan(0.02);
+  expect(state.disabledGain).toBe(0);
+  expect(state.enabled).toBe(false);
+  await page.goto(gameUrl('/?debug&quality=medium&view=300&adapt=0&paprsky=0'));
+  await waitForGame(page);
+  expect(await page.evaluate(() => Boolean(window.__game.postfx?.sunBeams))).toBe(false);
+  expect(errors).toEqual([]);
+});

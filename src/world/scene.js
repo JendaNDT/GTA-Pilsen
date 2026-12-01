@@ -91,7 +91,8 @@ function makeSky(colors, atmosphere, volume) {
           0.92,
         );
         const thick = smoothstep(0.55, 0.9, cloud).mul(0.75);
-        const cloudColor = mix(colors.cloud, colors.shade, thick).add(colors.sun.mul(sunlight.pow(6), 0.25));
+        const rim = sunlight.pow(8).mul(0.38).add(sunlight.pow(2.5).mul(0.12)).mul(thick.oneMinus().mul(0.6).add(0.4));
+        const cloudColor = mix(colors.cloud, colors.shade, thick).add(colors.sun.mul(rim));
         color.assign(mix(color, cloudColor, cover));
       });
     };
@@ -121,7 +122,8 @@ export class Environment {
       shade: uniform(new THREE.Color()).setGroup(renderGroup),
       atmosphere: uniform(0).setGroup(renderGroup),
     };
-    this.clouds = QUALITY.shadowCascades >= 3 && PARAMS.get('clouds') !== '0' ? new CloudLayer(renderer) : null;
+    this.clouds =
+      QUALITY.shadowCascades >= 3 && PARAMS.get('clouds') !== '0' ? new CloudLayer(renderer, this.skyColors) : null;
     this.sky = makeSky(this.skyColors, atmosphere, this.clouds);
     this.skyLight = atmosphere ? new SkyLight(renderer, scene, { ground: LOOK === 'novy' }) : null;
     this.facadeEnvironment = null;

@@ -122,7 +122,10 @@ export class Game {
   applyOptics() {
     this.env.setFlare(this.flareEnabled);
     setFoliageEffects(this.foliageFxEnabled);
-    if (this.postfx) this.postfx.motion.value = this.motionEnabled;
+    if (this.postfx) {
+      this.postfx.motion.value = this.motionEnabled;
+      if (this.postfx.sunBeams) this.postfx.sunBeams.enabled = this.sunBeamsEnabled;
+    }
   }
 
   updateWeather() {
@@ -195,6 +198,7 @@ export class Game {
         flareEnabled: this.flareEnabled,
         motionEnabled: this.motionEnabled,
         foliageFxEnabled: this.foliageFxEnabled,
+        sunBeamsEnabled: this.sunBeamsEnabled,
         fullscreenEnabled: this.fullscreenEnabled,
         weatherMode: this.weather.mode,
         particlesEnabled: this.particles.enabled,

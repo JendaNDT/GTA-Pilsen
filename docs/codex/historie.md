@@ -1,3 +1,7 @@
+# E101 · Stromy a zeleň v bohatším malovaném stylu
+
+Čtyři druhy stromů mají členité malované koruny (6–8 organických trsů listoví, u jehličnanů 5+1 stupňovitých zubatých pater větví, rozšířená pata kmene a viditelné větvení) v původním limitu do 230 trojúhelníků. Přibyla kresba listoví a kůry zblízka, prosvítání slunce v protisvětle, poryvy větru po krajině, přepínač v nastavení a přegenerovaný atlas `stromy.png` s plynulým stínováním. Všechny čtyři předvolby prošly rozpočtem vykreslování i kontrolami `rychle` a `prohlizec` na GitHubu. [Protokol E101](../E101.md)
+
 # E100 · Zvuky rozhraní, vyvážení hlasitostí a hlasitost po skupinách
 
 Osm typických situací je změřených a vyvážených podle skutečných hlasitostí, každá do 1 dB od cíle. V nastavení je pět posuvníků hlasitosti skupin s uložením. Odměna, neúspěch a objevení místa hrají nahrávky CC0. Plán skutečných zvuků je uzavřený. Autor 30. 11. 2026 schválil poslechem ve zkušebně. [Protokol E100](../E100.md)
