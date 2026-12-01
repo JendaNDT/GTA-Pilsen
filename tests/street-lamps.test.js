@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RC } from '../src/config.js';
-import { indexLampSurvey, streetLamps } from '../src/world/lamps.js';
+import { allowsAutoLamp, indexLampSurvey, streetLamps } from '../src/world/lamps.js';
 
 function street(rows = []) {
   const world = {
@@ -78,4 +78,28 @@ test('svítidlo se vejde pod spodní desku i když pod most zasahuje jen výlož
   w.deckAt = (x, z, max) => (z < 3 && max >= 5 ? 5 : -1e9);
   w.lampSurvey = indexLampSurvey(w, [[42, 70, 4]]);
   assert.ok(!streetLamps(w, 0).some((l) => l.id.endsWith('osm-42')));
+});
+
+test('s plzeňským pasportem nevznikají automatické lampy v Plzni ani podél prázdných polí', () => {
+  const w = street([[1, 20, 4]]);
+  w.lampSurveyPlzen = true;
+  w.districts = { at: (x) => (x < 100 ? 3 : 0) };
+  w.bChunks = [Array(4).fill(0)];
+
+  // Uvnitř Plzně se žádná automatická lampa negeneruje, zůstane jen zaměřený sloup.
+  assert.equal(allowsAutoLamp(w, 0, RC.RESIDENTIAL, 50, 4), false);
+  const plzenOnly = streetLamps(w, 0).filter((l) => l.x < 100);
+  assert.deepEqual(
+    plzenOnly.map((l) => [l.x, l.z]),
+    [[20, 4]],
+  );
+
+  // Mimo Plzeň: prázdná silnice I.–III. třídy v polích bez budov nemá automatické lampy.
+  assert.equal(allowsAutoLamp(w, 0, RC.PRIMARY, 150, 4), false);
+  assert.equal(allowsAutoLamp(w, 0, RC.TERTIARY, 150, 4), false);
+  // Obytná ulice nebo zastavěná dlaždice obce (>= 8 budov) mimo Plzeň osvětlení dostane.
+  assert.equal(allowsAutoLamp(w, 0, RC.RESIDENTIAL, 150, 4), true);
+  assert.equal(allowsAutoLamp(w, 0, RC.LIVING, 150, 4), true);
+  w.bChunks = [Array(12).fill(0)];
+  assert.equal(allowsAutoLamp(w, 0, RC.PRIMARY, 150, 4), true);
 });
