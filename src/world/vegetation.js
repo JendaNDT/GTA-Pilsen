@@ -1,12 +1,18 @@
 import { graphicAsset } from './graphic-asset.js';
 import * as THREE from 'three/webgpu';
 import {
+  Fn,
   attribute,
   cameraPosition,
   float,
   mix,
+  normalWorldGeometry,
   positionGeometry,
   positionLocal,
+  positionWorld,
+  renderGroup,
+  smoothstep,
+  struct,
   texture,
   transformNormalToView,
   uniform,
@@ -17,14 +23,42 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
+import { PARAMS } from '../config.js';
 import { SEASON_TINT, TREE_FRAME, TREE_PIVOT, TREE_TYPES, treeModel, treeSeason } from './tree-models.js';
 import { snowColor, snowDepth } from './weather-surfaces.js';
 import { env, makeSurfaceMaterial } from './materials.js';
 import { SURFACE } from './material-table.js';
+import { valueNoise } from './material-noise.js';
 
-const season = uniform(1),
-  seasonTint = uniform(new THREE.Vector3(1, 1, 1));
+const season = uniform(1).setGroup(renderGroup),
+  seasonTint = uniform(new THREE.Vector3(1, 1, 1)).setGroup(renderGroup);
+const foliageFx = uniform(1).setGroup(renderGroup);
 let currentDay, assets;
+
+/** Určuje, zda je z adresy hry vyžádán původní vzhled stromů bez prosvítání a chvění listoví. */
+export function foliageEffectsAllowed(params = PARAMS) {
+  return params?.get?.('stromy') !== 'puvodni';
+}
+
+export function setFoliageEffects(enabled) {
+  foliageFx.value = enabled && foliageEffectsAllowed() ? 1 : 0;
+}
+
+export function getFoliageEffects() {
+  return foliageFx.value > 0.5;
+}
+
+/** Deterministická botanická rozmanitost odstínu pro jednotlivé stromy (bez blikání a náhody). */
+export function treeInstanceTint(rotation) {
+  const shade = 0.8 + rotation * 0.36;
+  const warmth = ((rotation * 7.13) % 1) - 0.5;
+  return [
+    shade * (0.94 + warmth * 0.22 + rotation * 0.14),
+    shade * (1.0 + warmth * 0.06),
+    shade * (0.86 - warmth * 0.14),
+  ];
+}
+
 export function updateTreeSeason(day) {
   if (currentDay === day) return;
   currentDay = day;
@@ -32,21 +66,95 @@ export function updateTreeSeason(day) {
   season.value = value;
   seasonTint.value.fromArray(SEASON_TINT[value]);
 }
-function wind(point, height) {
-  const phase = point.x.mul(0.19).add(point.z.mul(0.27), env.time.mul(1.45));
-  return vec3(phase.sin(), 0, phase.mul(0.71).sin().mul(0.55)).mul(height.max(0).pow2(), 0.0025);
+
+function wind(point, height, leaf, shell) {
+  // Poryvy větru se přelévají po krajině ve vlnách (~35 m), kmen se jen jemně kývá.
+  const gustPhase = point.x.mul(0.045).add(point.z.mul(0.032), env.time.mul(0.95));
+  const gust = gustPhase.sin().mul(0.62).add(gustPhase.mul(0.43).add(1.3).sin().mul(0.38));
+  const crossPhase = point.x.mul(0.036).sub(point.z.mul(0.048)).add(env.time.mul(0.71));
+  const bendScale = height
+    .max(0)
+    .pow2()
+    .mul(mix(0.0022, 0.0033, foliageFx));
+  const sway = vec3(gust, 0, crossPhase.sin().mul(0.55)).mul(bendScale);
+
+  // Vnější trsy listí se v poryvech jemně chvějí, kmen a větve zůstávají pevné.
+  const flutterPhase = point.x.mul(1.35).add(point.z.mul(1.15), point.y.mul(0.9), env.time.mul(3.35));
+  const flutter = vec3(flutterPhase.sin(), flutterPhase.mul(1.37).cos().mul(0.42), flutterPhase.mul(0.83).cos()).mul(
+    leaf,
+    shell,
+    foliageFx,
+    0.052,
+  );
+  return sway.add(flutter);
 }
+
+const foliageSurface = struct({ albedo: 'vec3', normal: 'vec3' });
+
+function foliageNodes(leaf, shell, tint, backlightGain, seasonal) {
+  const sample = Fn(() => {
+    const base = seasonal ? vertexColor().rgb.mul(mix(vec3(1), tint, leaf)) : vertexColor().rgb;
+    const dist = env.cam.sub(positionWorld).length();
+    const nearLeaf = smoothstep(42, 115, dist).oneMinus().mul(leaf, foliageFx).toVar();
+    const nearBark = smoothstep(18, 52, dist).oneMinus().mul(leaf.oneMinus(), foliageFx).toVar();
+    // Malovaný vzor listových shluků a jemná kresba kůry zblízka; do dálky plynule mizí.
+    const coarse = valueNoise(positionWorld.xz.mul(0.95).add(positionWorld.y.mul(0.62)))
+      .sub(0.5)
+      .toVar();
+    const fine = valueNoise(positionWorld.xz.mul(2.45).sub(positionWorld.y.mul(1.35)))
+      .sub(0.5)
+      .toVar();
+    const leafMix = coarse.mul(0.68).add(fine.mul(0.32)).toVar();
+    const leafGain = leafMix.mul(0.34, nearLeaf).add(1);
+    const leafWarmth = vec3(
+      leafMix.mul(0.14, nearLeaf).add(1),
+      leafMix.mul(0.06, nearLeaf).add(1),
+      leafMix.mul(-0.14, nearLeaf).add(1),
+    );
+    const bark = valueNoise(vec2(positionWorld.x.add(positionWorld.z).mul(8.5), positionWorld.y.mul(1.5)))
+      .sub(0.5)
+      .mul(0.28, nearBark)
+      .add(1);
+    const albedo = base.mul(leafGain, leafWarmth, bark);
+
+    const n = normalWorldGeometry.toVar();
+    const bump = vec3(coarse, fine.mul(0.75), coarse.sub(fine)).mul(nearLeaf, 0.36);
+    const barkBump = vec3(bark.sub(1), 0, bark.sub(1).negate()).mul(nearBark, 0.55);
+    const surfaceNormal = n.add(bump, barkBump).normalize();
+    return foliageSurface(albedo, surfaceNormal);
+  })().toVar();
+
+  const albedo = sample.get('albedo');
+
+  const emissive = Fn(() => {
+    const viewDir = env.cam.sub(positionWorld).normalize();
+    const facing = viewDir.dot(env.sunDir.negate()).saturate().pow(3.6);
+    const sunUp = smoothstep(0.02, 0.18, env.sunDir.y).mul(env.night.oneMinus());
+    // Měkké prosvícení celého vnějšího okraje koruny bez ostrého světlého pruhu na hraně plošky.
+    const softRim = normalWorldGeometry.dot(viewDir).abs().oneMinus().mul(0.32).add(0.68);
+    const strength = facing.mul(sunUp, leaf, shell, softRim, foliageFx, backlightGain);
+    return albedo.mul(vec3(1.02, 1.12, 0.18), strength);
+  })();
+
+  return {
+    colorNode: vec4(snowColor(albedo), 1),
+    normalNode: transformNormalToView(sample.get('normal')),
+    emissiveNode: emissive,
+  };
+}
+
 function resources() {
   if (assets) return assets;
   const leaf = attribute('foliage', 'float');
-  const position = positionLocal.add(wind(positionLocal, positionGeometry.y));
+  const shell = attribute('crownShell', 'float');
+  const position = positionLocal.add(wind(positionLocal, positionGeometry.y, leaf, shell));
   const green = makeSurfaceMaterial(SURFACE.grass, {
-    colorNode: vec4(snowColor(vertexColor().rgb), 1),
     positionNode: position,
+    ...foliageNodes(leaf, shell, seasonTint, 0.28, false),
   });
   const deciduous = makeSurfaceMaterial(SURFACE.grass, {
     positionNode: position,
-    colorNode: vec4(snowColor(vertexColor().rgb.mul(mix(vec3(1), seasonTint, leaf))), 1),
+    ...foliageNodes(leaf, shell, seasonTint, 0.44, true),
     opacityNode: season.equal(3).select(leaf.oneMinus(), 1),
     alphaTest: 0.5,
   });
@@ -80,13 +188,17 @@ function resources() {
   const right = facing.y.greaterThan(0.999).select(vec3(1, 0, 0), vec3(facing.z, 0, facing.x.negate()).normalize());
   const top = facing.cross(right);
   const offset = right.mul(positionGeometry.x).add(top.mul(positionGeometry.y)).mul(TREE_FRAME);
-  const point = center.add(
-    vec3(
-      offset.x.mul(cs).add(offset.z.mul(sn)).mul(root.w),
-      offset.y.mul(layout.y),
-      offset.z.mul(cs).sub(offset.x.mul(sn)).mul(root.w),
-    ),
-  );
+  const farGust = root.x.mul(0.045).add(root.z.mul(0.032), env.time.mul(0.95)).sin();
+  const farSway = vec3(farGust, 0, farGust.mul(0.55)).mul(uv().y.pow2(), layout.y, foliageFx, 0.14);
+  const point = center
+    .add(
+      vec3(
+        offset.x.mul(cs).add(offset.z.mul(sn)).mul(root.w),
+        offset.y.mul(layout.y),
+        offset.z.mul(cs).sub(offset.x.mul(sn)).mul(root.w),
+      ),
+    )
+    .add(farSway);
   const atlasCell = varying(vec2(layout.z.mul(5).add(frame.x), season.mul(5).add(frame.y)));
   const sample = texture(
     atlas,
@@ -98,10 +210,17 @@ function resources() {
       )
       .div(20),
   );
+  const farBacklight = Fn(() => {
+    const viewDir = env.cam.sub(positionWorld).normalize();
+    const facingSun = viewDir.dot(env.sunDir.negate()).saturate().pow(3.2);
+    const sunUp = smoothstep(0.02, 0.18, env.sunDir.y).mul(env.night.oneMinus());
+    return sample.rgb.mul(vec3(1.24, 1.14, 0.54), facingSun.mul(sunUp, uv().y, foliageFx, 0.24));
+  })();
   const far = makeSurfaceMaterial(SURFACE.grass, {
     positionNode: point,
     normalNode: transformNormalToView(vec3(0, 1, 0)),
     colorNode: vec4(mix(sample.rgb, vec3(0.78, 0.83, 0.87), snowDepth.mul(uv().y, 0.74)), sample.a),
+    emissiveNode: farBacklight,
     alphaTest: 0.4,
     side: THREE.DoubleSide,
   });
@@ -165,8 +284,8 @@ export function vegetationBatch(rows) {
         dummy.scale.set(t.size, sy, t.size);
         dummy.updateMatrix();
         m.setMatrixAt(i, dummy.matrix);
-        const g = 0.82 + t.rotation * 0.36;
-        m.setColorAt(i, color.setRGB(g * (0.9 + t.rotation * 0.25), g, g * 0.85));
+        const [r, g, b] = treeInstanceTint(t.rotation);
+        m.setColorAt(i, color.setRGB(r, g, b));
       }
     }
     geometry.instanceCount = n;

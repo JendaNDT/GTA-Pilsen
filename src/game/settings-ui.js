@@ -8,6 +8,7 @@ const checkboxes = [
   { id: 'fullscreen-play', property: 'fullscreenEnabled' },
   { id: 'sun-flare', property: 'flareEnabled', after: (game) => game.applyOptics(), render: true },
   { id: 'motion-blur', property: 'motionEnabled', after: (game) => game.applyOptics(), render: true },
+  { id: 'foliage-fx', property: 'foliageFxEnabled', after: (game) => game.applyOptics(), render: true },
   { id: 'heli-assist', property: 'heliAssist' },
   { id: 'free-look', property: 'freeLook' },
   { id: 'show-clock', property: 'clockVisible', change: (game, value) => game.setClockVisible(value) },

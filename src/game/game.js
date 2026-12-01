@@ -31,6 +31,7 @@ import { arrestDestination } from './police-stations.js';
 import { RC, IS_TOUCH, DEBUG, PARAMS } from '../config.js';
 import { env } from '../world/materials.js';
 import { waterLevelAt } from '../world/water-profile.js';
+import { setFoliageEffects } from '../world/vegetation.js';
 import { snowDepth, weatherFog, cloudCover } from '../world/weather-surfaces.js';
 import { TRANSIT_NAME } from '../entities/transit.js';
 import { Jobs } from './missions.js';
@@ -120,6 +121,7 @@ export class Game {
 
   applyOptics() {
     this.env.setFlare(this.flareEnabled);
+    setFoliageEffects(this.foliageFxEnabled);
     if (this.postfx) this.postfx.motion.value = this.motionEnabled;
   }
 
@@ -192,6 +194,7 @@ export class Game {
         orthophotoEnabled: this.orthophotoEnabled,
         flareEnabled: this.flareEnabled,
         motionEnabled: this.motionEnabled,
+        foliageFxEnabled: this.foliageFxEnabled,
         fullscreenEnabled: this.fullscreenEnabled,
         weatherMode: this.weather.mode,
         particlesEnabled: this.particles.enabled,

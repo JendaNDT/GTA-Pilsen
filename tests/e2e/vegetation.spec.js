@@ -61,3 +61,31 @@ test('E23 – les u Dobříva střídá modely a vzdálené pohledy a zachová k
   expect(sample.tags).toBeGreaterThan(6000);
   expect(errors).toEqual([]);
 });
+
+test('E101 – efekty listoví reagují na přepínač v nastavení i parametr adresy @webgpu', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (/shader.*error|error.*shader|validation error|invalid shader module/i.test(m.text())) errors.push(m.text());
+  });
+  await page.setViewportSize({ width: 480, height: 320 });
+  await page.goto(gameUrl('/?debug&quality=medium&view=320&adapt=0&date=2026-07-15&hour=18'));
+  await page.waitForFunction(() => window.__ready);
+  await page.locator('#btn-settings').click();
+  const toggle = page.locator('#foliage-fx');
+  await expect(toggle).toBeChecked();
+  expect(await page.evaluate(() => window.__game.foliageFxEnabled)).toBe(true);
+  await toggle.uncheck();
+  expect(await page.evaluate(() => window.__game.foliageFxEnabled)).toBe(false);
+  await page.evaluate(async () => {
+    window.__game.render();
+    await window.__game.renderer.backend.device?.queue.onSubmittedWorkDone();
+  });
+  await page.goto(gameUrl('/?debug&quality=medium&view=320&adapt=0&stromy=puvodni'));
+  await page.waitForFunction(() => window.__ready);
+  await page.evaluate(async () => {
+    window.__game.render();
+    await window.__game.renderer.backend.device?.queue.onSubmittedWorkDone();
+  });
+  expect(errors).toEqual([]);
+});
