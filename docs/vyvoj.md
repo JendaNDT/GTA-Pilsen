@@ -31,9 +31,9 @@ limit +10 % zůstává. Autor v obou ručních měřeních dosáhl přibližně 
 pozorovaného zadrhávání; vyšší některé časy a mírné překročení meze GPU jsou
 popsané v [měření E14](E14/mereni.md).
 
-[E15 převádí hru na WebGPU](E15.md). Když prohlížeč WebGPU nepodporuje,
-hra automaticky použije WebGL 2. Otevřením adresy s `?renderer=webgl` můžeš
-WebGL 2 vynutit. Použitou cestu uvidíš v **O hře** i v panelu **Měření**.
+[E15 převádí hru na WebGPU](E15.md). Od 1. 12. 2026 hra běží [jen přes WebGPU](jen-webgpu.md).
+Prohlížeč bez WebGPU místo hry ukáže vysvětlení; záložní WebGL 2 ani přepínač
+`?renderer=webgl` už nejsou.
 [Porovnání osmi pohledů na obou cestách](E15/snimky.md).
 
 [E16 přidává letecké snímky otevřené krajiny](E16.md). Snímky ČÚZK z roku 2025
@@ -92,9 +92,10 @@ npm run build
 npm run test:e2e -- --trace off
 ```
 
-Testy si samy spustí lokální server nad `dist/`. Projekty `webgl2` a `webgpu` zkoušejí hru
-v obou režimech vykreslování. Pro místní spuštění šesti základních zkoušek přidej
-`--project=webgl2 --grep @zaklad`.
+Testy si samy spustí lokální server nad `dist/`. Jediný projekt `webgpu` zkouší hru
+v softwarovém WebGPU (SwiftShader). Na Linuxu bez obrazovky spouštěj testy s virtuální
+obrazovkou: `xvfb-run -a npm run test:e2e -- --headed --trace off`. Pro místní spuštění
+základních zkoušek přidej `--grep @zaklad`.
 
 Kontroly projektu spouštíme místně před nahráním změn na GitHub. Pro ověření
 kompatibility spusť na Node.js 20.19, 22.12 a 24 příkazy `npm ci`, `npm test`,

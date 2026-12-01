@@ -20,7 +20,7 @@ a p95 GPU je mírně nad pracovní mezí. [Protokol a známé odchylky](E14.md).
 Navržené grafické položky tím nejsou označené za dokončené; čekají na své etapy.
 
 **Přechod na WebGPU (E15) je hotový.** Vlastní materiály oblohy, světa a modelů
-používají TSL. Hra při chybějící podpoře WebGPU přechází na WebGL 2.
+používají TSL. Od 1. 12. 2026 hra běží jen přes WebGPU a záložní WebGL 2 nemá ([rozhodnutí](jen-webgpu.md)).
 Rozpočet vykreslování hlídají oba prohlížečové projekty. [Protokol E15](E15.md).
 
 **Ortofoto otevřené krajiny (E16) je hotové.** Pole, louky, travnaté plochy a křoviny
@@ -36,7 +36,7 @@ sleduje datum a čas v Plzni. Čtyři předvolby určují kvalitu stínů, zář
 - **Fyzika:** auto se otáčí podle natočení kol a boční skluz se tlumí. Nemá hmotnost,
   zavěšení ani pneumatiky (`stepDynamic()` ve `vehicles.js`). Náklony jsou vizuální,
   kolize řeší tři kruhy. Vrtulník a chodci mají zjednodušený pohyb. Krok se mění se snímkem.
-- **Grafika** používá three.js 0.187.0 s WebGPU a záložním WebGL 2, fyzikálně založené
+- **Grafika** používá three.js 0.187.0 jen s WebGPU, fyzikálně založené
   povrchy, stíny podle předvolby a samostatný průchod obrazových efektů. Vnitřní
   rozlišení se řídí naměřenou prací snímku (`Game.adapt()`).
 
@@ -126,7 +126,7 @@ ověřené v three.js 0.187.
 | G14 | Stromy | různé druhy, členité malované koruny, prosvítání proti slunci, vítr, podzimní barvy podle data ve hře | malované trsy korun a stupňovité jehličnany blízko, plynulé impostory v dálce, prosvítání a poryvy větru v TSL (vypínatelné v nastavení), sezónní barva a opad | U V S N | Implementováno · [E23](E23.md) · [E101](E101.md) |
 | G15 | Tráva | louky a parky s trávou u kamery | instancovaná stébla do U 80 m, V 50 m, S 30 m, s větrem | U V S | Implementováno · [E23](E23.md) |
 | G16 | Noční město | lampy opravdu svítí na ulici a auta, v noci a mlze mají měkké světelné kužely, okna se rozsvěcují podle času | `ClusteredLighting`: U 256, V 128, S 48 světel u kamery, dál zůstávají světelné skvrny; instancované kužely `LightCones` (E103); rozvrh oken podle hodiny | U V S | Implementováno · [E23](E23.md) · [E103](E103.md) |
-| G17 | Částice | prach z polí, jiskry při drhnutí, kouř z rozbitých aut, střepy, šplouchnutí | částice na GPU (výpočet v TSL) se společným rozpočtem; na záložním WebGL 2 jednodušší instancované částice | U V S N | Implementováno · [E23](E23.md) |
+| G17 | Částice | prach z polí, jiskry při drhnutí, kouř z rozbitých aut, střepy, šplouchnutí | částice na GPU (výpočet v TSL) se společným rozpočtem | U V S N | Implementováno · [E23](E23.md) |
 
 ### Budovy, vozidla a počasí (E24)
 

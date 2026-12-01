@@ -53,6 +53,8 @@ Ověřeno 17. listopadu 2026 nad kódem revize `baa7595` (do `a58c3dc` se měnil
 
 ### 3.1 Vykreslování (od E15)
 
+- *Změna 1. 12. 2026: záložní WebGL 2 a `?renderer=webgl` byly odstraněny, hra běží jen přes
+  WebGPU ([rozhodnutí](jen-webgpu.md)).*
 - `THREE.WebGPURenderer` z `three/webgpu`. Parametr `?renderer=webgl` vynutí záložní WebGL 2
   (`forceWebGL`). Starý `WebGLRenderer` po E15 končí; návrat zajišťuje předchozí vydání.
 - Materiály jsou uzlové (TSL). Sdílené parametry (čas, obloha, slunce, noc, mokro) jsou

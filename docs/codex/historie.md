@@ -1,3 +1,7 @@
+# Rozhodnutí 1. 12. 2026 · Jen WebGPU, bez WebGL 2 a bez Godotu
+
+Hra vykresluje výhradně přes WebGPU. Odstraněn byl přepínač `?renderer=webgl`, tichý přechod `three.js` na WebGL 2 (`renderer._getFallback = null`), záložní časování GPU pro WebGL i větve WebGL 2 v `PostFX`, nástrojích a prohlížečových testech. Prohlížeč bez WebGPU zobrazí srozumitelnou českou zprávu s přehledem podporovaných prohlížečů. Z repozitáře zmizela zmrazená verze v enginu Godot (`godot/`, `tools/godot/`, testy Godotu), která zůstává v historii pod značkou `godot-archiv-2026-11-20`. Prohlížečové zkoušky v Playwrightu a automatické kontroly na GitHubu běží už jen v projektu `webgpu`. [Záznam rozhodnutí](../jen-webgpu.md)
+
 # E105 · Nástěnné, podhledové a převěsné lampy veřejného osvětlení v Plzni
 
 Do Plzně přibyla skutečná svítidla bez stožárů ze stejného městského podkladu (`svetelnamista.DGN`, SVSMP / Město Plzeň, 6. 10. 2026): 300 fasádních nástěnných lamp (`LAO`, konzola 0,9 m kolmo od vnější zdi), 14 podhledových světel pod mosty (vč. 8 pod mostem Generála Pattona) a 69 převěsných lamp na ocelovém lanku napnutém mezi protějšími fasádami (`LAP`, Koterovská, Úslavská, Škroupova aj.). Všechny čtyři druhy svítidel dlaždice sdílejí jediný `InstancedMesh` přes TSL atributy `aPart` a `aSpan` (+0 vykreslovacích volání), nástěnné a převěsné lampy nemají pozemní překážku ani kolizní těleso Jolt. Rozpočty vykreslování `low` i `medium`, otisky simulace i dlaždic (0 změn mimo lampy) a všechny jednotkové i prohlížečové testy prošly. [Protokol E105](../E105.md)
