@@ -37,6 +37,7 @@ import { makeAirPerspective } from './air-perspective.js';
 import { EyeAdaptation } from './exposure.js';
 import { temporalSharpness } from './image-quality.js';
 import { SunBeams, sunBeamsAllowed } from './sun-beams.js';
+import { ContactShadows, contactShadowsAllowed } from './contact-shadows.js';
 
 function buffers(waterReflections) {
   // Průhledné lampy a značky se přimíchají pouze do barvy. Normála a pohyb
@@ -120,6 +121,10 @@ export class PostFX {
         this.waterReflection = reflection;
         this.effects.push(reflection);
         lit = vec4(lit.rgb.add(reflection.rgb.mul(mask)), lit.a);
+      }
+      if (environment && contactShadowsAllowed(PARAMS)) {
+        this.contactShadows = new ContactShadows(this.depth, camera, environment);
+        lit = this.contactShadows.apply(lit);
       }
       if (this.air) lit = this.air.color(lit, this.depth);
       if (lit !== this.color) {
@@ -276,6 +281,7 @@ export class PostFX {
 
   render() {
     this.updateGrade();
+    this.contactShadows?.update();
     this.sunBeams?.update();
     const { position, quaternion } = this.camera;
     if (this.temporal) {
