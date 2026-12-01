@@ -1,3 +1,7 @@
+# E103 · Ukotvení na zemi, noční kužely a stopy po smyku
+
+Přibyly krátké obrazové kontaktní stíny směrem ke slunci (`ContactShadows`, 8 prokládaných kroků v `PostFX` na `high` a `ultra`, 0 nových vykreslovacích volání), měkké objemové světelné kužely pouličních lamp a světlometů v noci a mlze (`LightCones`, dvě `InstancedMesh` vrstvy ve dne skryté) a stopy pneumatik po smyku, prudkém brzdění i ve sněhu (`SkidMarks`, kruhový zásobník s kresbou běhounu a vyblednutím v TSL). Přepínač v nastavení i parametry `?efekty=0`/`?kontakty=0`/`?kuzely=0`/`?stopy=0` dovolí vrstvy okamžitě vypnout. Všechny testy (`atmosphere.spec.js`, otisky dlaždic i simulace, rozpočet vykreslování pro všechny čtyři předvolby) prošly beze změny limitů. Plán vzhledu a atmosféry (E101–E103) je uzavřený. [Protokol E103](../E103.md)
+
 # E102 · Obloha, mraky a sluneční paprsky
 
 Objemová oblaka (`CloudLayer`) nově reagují na skutečný směr a barvy slunce i oblohy (vlastní zastínění uvnitř mraků a fázová funkce Henyey–Greenstein pro zářící okraje při východu a západu slunce), záložní procedurální mraky dostaly jemné prosvícení u slunce a přibyl čistý TSL průchod slunečních paprsků v obrazovém prostoru (`SunBeams`), který se láme o siluety budov a stromů bez pruhů přes karoserii auta a jde vypnout v nastavení i přes `?paprsky=0`. Všechny čtyři předvolby prošly rozpočtem vykreslování i kontrolami `rychle` a `prohlizec` na GitHubu. [Protokol E102](../E102.md)
