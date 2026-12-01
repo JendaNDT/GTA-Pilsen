@@ -7,7 +7,7 @@ import * as THREE from 'three/webgpu';
 import { Grass } from './grass.js';
 import { waterTile } from './water.js';
 import { waterPilotTile } from './water-profile.js';
-import { terrainClassMask } from './terrain-classes.js';
+import { stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
 import { terrainMaskTexture } from './terrain-detail.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
@@ -27,6 +27,7 @@ import { detailRequestLimit, Heritage, pavingChunk } from './heritage.js';
 import { Districts } from './districts.js';
 import { roadVerge } from './road-verge.js';
 import { Orthophoto, orthophotoTile } from './orthophoto.js';
+import { setAtlasAnisotropy } from './layer-atlas.js';
 import { decalOrder, groundAnisotropy, ORIGINAL_IMAGE } from './image-quality.js';
 import { buildBuildings } from './tile-buildings.js';
 import { LAND_GROUP, ORTHOPHOTO_LAND, buildDensity, buildLandIndex, drawGround } from './ground-texture.js';
@@ -111,6 +112,8 @@ export class ChunkManager {
     this.scratch = new Map();
     this.orthoScratch = new Map();
     this.aniso = groundAnisotropy(QUALITY.name, renderer.getMaxAnisotropy());
+    this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
+    setAtlasAnisotropy(ORIGINAL_IMAGE ? 1 : this.aniso);
     this.texNear = QUALITY.groundTex;
     this.texFar = QUALITY.groundTexFar;
     this.lastCenter = -1;
@@ -139,6 +142,8 @@ export class ChunkManager {
     this.texNear = QUALITY.groundTex;
     this.texFar = QUALITY.groundTexFar;
     this.aniso = groundAnisotropy(QUALITY.name, this.renderer.getMaxAnisotropy());
+    this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
+    setAtlasAnisotropy(ORIGINAL_IMAGE ? 1 : this.aniso);
     this.orthophotoPrepared = false;
     if (this.orthophoto) this.orthophoto.capacity = QUALITY.groundTex === 256 ? 12 : 24;
     if (this.paintedBuildings !== this.buildingMat) this.paintedBuildings.dispose();
@@ -161,6 +166,22 @@ export class ChunkManager {
     tex.anisotropy = this.aniso;
     this.renderer.initTexture(tex); // nahraje se hned, sdílené plátno pak slouží další dlaždici
     return tex;
+  }
+
+  /**
+   * Maska druhu povrchu pro detail terénu. Od E106 má rozlišení textury země dlaždice (0,5 m
+   * blízko, 1 m dál) a jsou v ní vyražené cesty; ?teren=puvodni vrací 64 bodů bez cest.
+   */
+  _terrainMask(ci, ch) {
+    if (this.detailMode === 'vypnuto') return null;
+    const w = this.world;
+    const x0 = w.minX + (ci % w.cols) * CHUNK,
+      z0 = w.minZ + Math.floor(ci / w.cols) * CHUNK;
+    const original = this.detailMode === 'puvodni';
+    const pixels = original ? 64 : ch.texSize;
+    const stamp = original ? null : (mask) => stampPaths(mask, w, x0, z0, CHUNK, pixels);
+    const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp);
+    return classes ? terrainMaskTexture(classes) : null;
   }
 
   _buildBuildings(ci, ch) {
@@ -201,10 +222,8 @@ export class ChunkManager {
       ch.texSize = ch.dist < 420 ? this.texNear : this.texFar;
       ch.tex = this._texture(ci, ch, ch.texSize);
       const portals = terrainCuts(w, x0, z0, CHUNK);
-      const classes =
-        QUALITY.terrainDetail && terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK);
-      const mask = classes ? terrainMaskTexture(classes) : null;
-      if (mask) ch.disposables.push(mask);
+      const mask = this._terrainMask(ci, ch);
+      ch.mask = mask;
       const field =
         QUALITY.waterDetail || w.improvedWater ? waterTile(this, ci, x0, z0, CHUNK, pilot, QUALITY.waterDetail) : null;
       const water = field && { field, detail: QUALITY.waterDetail, pilot, riverFlow: w.improvedWater };
@@ -333,6 +352,7 @@ export class ChunkManager {
     if (ch.vegetation) ch.vegetation.dispose();
     else for (const m of ch.trees) m.dispose();
     if (ch.tex) ch.tex.dispose();
+    ch.mask?.dispose();
     if (ch.terrainMat) ch.terrainMat.dispose();
     ch.traffic?.dispose();
     for (const visual of ch.stopBoards ?? []) this.world.breakables.detach(visual);
@@ -552,6 +572,15 @@ export class ChunkManager {
       ch.tex = tex;
       ch.texSize = rebake[3];
       ch.terrainMat.map = tex;
+      // Maska detailu má rozlišení textury země. Materiál bez masky ji nezíská (jiný shader).
+      if (ch.mask && this.detailMode !== 'puvodni') {
+        const mask = this._terrainMask(rebake[1], ch);
+        if (mask) {
+          ch.mask.dispose();
+          ch.mask = mask;
+          ch.terrainMat.terrainClasses = mask;
+        }
+      }
     }
     if (sidewalkJob && done < budget && performance.now() < deadline) {
       this._buildSidewalks(sidewalkJob.ci, sidewalkJob);
