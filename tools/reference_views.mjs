@@ -117,9 +117,14 @@ async function capture(address, output, flags) {
       if (only && !only.includes(view.id)) continue;
       const { calls, triangles } = await renderReferenceView(page, view, views.date);
       const path = join(output, `${view.id}.jpg`);
-      const bytes = useTexture
-        ? await saveStructurePhoto(page, path)
-        : (await page.screenshot({ path, type: 'jpeg', quality: 85 })).length;
+      // Členitý pohled z výšky se do limitu vejde až s nižší kvalitou JPEG.
+      let bytes = Infinity;
+      for (const quality of [85, 75, 65]) {
+        if (bytes <= 250_000) break;
+        bytes = useTexture
+          ? await saveStructurePhoto(page, path, quality / 100)
+          : (await page.screenshot({ path, type: 'jpeg', quality })).length;
+      }
       if (bytes > 250_000) throw new Error(`${path} překračuje limit 250 kB.`);
       console.log(`${path} (${bytes} B) · ${calls} volání · ${triangles} trojúhelníků`);
     }
