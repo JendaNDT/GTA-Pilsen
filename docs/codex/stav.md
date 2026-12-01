@@ -10,11 +10,11 @@ podle [plánu povrchu země](../plan-povrch-zeme.md).
 
 | Krok | Stav |
 | --- | --- |
-| 1. Zadání, `tools/ground-views.json`, volby `--pohledy`, `--jen`, `--okno` v `tools/reference_views.mjs`, snímky před | rozpracováno |
-| 2. Filtrování atlasů, maska v rozlišení textury země, cesty v masce | čeká |
-| 3. Přirozené hranice a bez opakování v shaderu | čeká |
-| 4. Mokro a sníh na pevných plochách | čeká |
-| 5. Snímky po, měření, otisky, protokol `docs/E106.md` | čeká |
+| 1. Zadání, `tools/ground-views.json`, volby `--pohledy`, `--jen`, `--okno` v `tools/reference_views.mjs`, snímky před | hotovo (`f194851`, snímky v `docs/E106/pred`) |
+| 2. Filtrování atlasů, maska v rozlišení textury země, cesty v masce | hotovo (`3876671`) |
+| 3. Přirozené hranice a bez opakování v shaderu | hotovo (`7510e28`) |
+| 4. Mokro a sníh na pevných plochách | hotovo (`4e78ee6`) |
+| 5. Snímky po, měření, prohlížečové zkoušky, protokol `docs/E106.md` | rozpracováno |
 
 ## Prostředí
 
@@ -25,5 +25,7 @@ virtuální obrazovkou funguje: `CI=1 xvfb-run -a npx playwright test … --head
 
 ## Poslední testy
 
-- `node --test tests/reference-views.test.js`: prošlo.
+- `npm test`: 592/592, `npm run lint` a `npm run format:check` prošly, sestavení prošlo.
+- Stavba masky 512 bodů s cestami: medián 2,50 ms na 20 nejhustších dlaždicích (cíl ≤ 3 ms).
+- Shader detailu na vysoké předvolbě se v prohlížeči sestaví bez chyb.
 - `tests/e2e/webgpu-start.spec.js` pod `xvfb-run` s `--headed` a `CI=1`: prošlo (2,0 min).
