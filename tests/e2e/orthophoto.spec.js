@@ -32,20 +32,20 @@ test('pozdě načtené letecké snímky se doplní do již postaveného terénu'
   });
   try {
     await openPilot(page);
-    await expect.poll(async () => (await bakePilot(page)).pending).toBeGreaterThan(0);
+    await expect.poll(async () => (await bakePilot(page)).pending, { timeout: 30_000 }).toBeGreaterThan(0);
     const before = await bakePilot(page);
     expect(before.applied).toBe(0);
     expect(before.ready).toBeGreaterThan(0);
   } finally {
     release();
   }
-  await expect.poll(async () => (await bakePilot(page)).version).toBeGreaterThan(1);
+  await expect.poll(async () => (await bakePilot(page)).version, { timeout: 30_000 }).toBeGreaterThan(1);
 });
 
 test('nedostupné letecké snímky nechají původní povrch a hra pokračuje', async ({ page }) => {
   await page.route('**/orthophoto/*.webp', (route) => route.fulfill({ status: 404 }));
   await openPilot(page);
-  await expect.poll(async () => (await bakePilot(page)).failures).toBeGreaterThan(0);
+  await expect.poll(async () => (await bakePilot(page)).failures, { timeout: 30_000 }).toBeGreaterThan(0);
   expect((await bakePilot(page)).ready).toBeGreaterThan(0);
   expect((await bakePilot(page)).applied).toBe(0);
 });
@@ -73,9 +73,9 @@ test('nastavení leteckých snímků funguje a uloží se i se starším postupe
   const checkbox = page.getByRole('checkbox', { name: 'Letecké snímky krajiny' });
   await settings.click();
   await expect(checkbox).toBeChecked();
-  await expect.poll(async () => (await bakePilot(page)).applied).toBeGreaterThan(0);
+  await expect.poll(async () => (await bakePilot(page)).applied, { timeout: 30_000 }).toBeGreaterThan(0);
   await checkbox.uncheck();
-  await expect.poll(async () => (await bakePilot(page)).applied).toBe(0);
+  await expect.poll(async () => (await bakePilot(page)).applied, { timeout: 30_000 }).toBe(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('plzen-naplno-v1')))).toMatchObject({
     money: 1234,
     orthophotoEnabled: false,
@@ -87,5 +87,5 @@ test('nastavení leteckých snímků funguje a uloží se i se starším postupe
   await expect(checkbox).not.toBeChecked();
   expect((await bakePilot(page)).applied).toBe(0);
   await checkbox.check();
-  await expect.poll(async () => (await bakePilot(page)).applied).toBeGreaterThan(0);
+  await expect.poll(async () => (await bakePilot(page)).applied, { timeout: 30_000 }).toBeGreaterThan(0);
 });

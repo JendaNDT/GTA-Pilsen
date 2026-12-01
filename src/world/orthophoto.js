@@ -87,17 +87,18 @@ export class Orthophoto {
   }
 
   async load() {
-    if (this.blocks !== undefined) return;
-    this.blocks = null;
+    if (this.blocks !== undefined || this.loading) return;
     this.loading = true;
     try {
       const response = await this.fetchFile(`${this.base}index.json`, {
-        signal: AbortSignal.timeout(8000),
+        // Katalog se načítá souběžně s přípravou světa a shaderů na stejném vlákně.
+        signal: AbortSignal.timeout(60_000),
         cache: 'no-cache',
       });
-      if (response.ok) this.blocks = orthophotoBlocks(await response.json(), this.grid);
-    } catch {
-      // Původní povrch zůstane k dispozici i bez katalogu.
+      this.blocks = response.ok ? orthophotoBlocks(await response.json(), this.grid) : null;
+    } catch (error) {
+      // Původní povrch zůstane k dispozici i bez katalogu; vypršený přenos jde zkusit znovu.
+      if (error?.name !== 'TimeoutError') this.blocks = null;
     } finally {
       this.loading = false;
     }

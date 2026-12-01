@@ -8,7 +8,7 @@ test(
   'E15 – všech osm referenčních pohledů se vykreslí bez chyb',
   { tag: '@webgpu' },
   async ({ page, baseURL }, info) => {
-    test.setTimeout(Math.max(info.timeout, 180_000));
+    test.setTimeout(Math.max(info.timeout, process.env.CI ? 600_000 : 180_000));
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {

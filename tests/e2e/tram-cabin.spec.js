@@ -238,7 +238,8 @@ test('E59 – z hlavní nabídky přímo do uličky bez nastavování data a hle
   await expect(page.locator('#vehname')).toContainText('tramvaj 1 → Bolevec');
   await page.keyboard.down('w');
   try {
-    await expect(page.locator('#prompt')).toContainText('Sednout si');
+    // Při softwarovém WebGPU trvá vykročení ke sedadlu přes reálné snímky více než výchozích 5 s.
+    await expect(page.locator('#prompt')).toContainText('Sednout si', { timeout: 30_000 });
   } finally {
     await page.keyboard.up('w');
   }

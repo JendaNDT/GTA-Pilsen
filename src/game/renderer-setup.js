@@ -12,6 +12,21 @@ export function hasWebGPU(nav = globalThis.navigator) {
   return Boolean(nav?.gpu && typeof nav.gpu.requestAdapter === 'function');
 }
 
+/**
+ * Chromium (Dawn) při obnovení nebo zavření stránky odmítne rozpracovaný
+ * device.popErrorScope() ze three.js chybou „Instance dropped in popErrorScope“.
+ * Nejde o chybu vykreslování, ale o rušení grafického kontextu stránky.
+ */
+export function ignoreDroppedErrorScope(device) {
+  if (!device || typeof device.popErrorScope !== 'function') return;
+  const pop = device.popErrorScope.bind(device);
+  device.popErrorScope = () =>
+    pop().catch((error) => {
+      if (/Instance dropped/i.test(error?.message)) return null;
+      throw error;
+    });
+}
+
 export async function setupRenderer(canvas, hasFailed) {
   if (!hasWebGPU()) throw new Error(WEBGPU_REQUIRED);
   const renderer = new THREE.WebGPURenderer({
@@ -29,6 +44,7 @@ export async function setupRenderer(canvas, hasFailed) {
   }
   if (!renderer.backend.isWebGPUBackend) throw new Error(WEBGPU_REQUIRED);
   if (hasFailed()) return;
+  ignoreDroppedErrorScope(renderer.backend.device);
   renderer.info.autoReset = false;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profilePixelRatio(QUALITY.pixelRatio, IS_MOBILE)));
   renderer.setSize(innerWidth, innerHeight);
