@@ -1,6 +1,25 @@
 import * as THREE from 'three/webgpu';
-import { Fn, attribute, positionLocal, positionPrevious, step, vec3, vertexColor } from 'three/tsl';
-import { env, getPoolMaterial, makeBatchedSurfaceMaterial } from './materials.js';
+import {
+  Fn,
+  attribute,
+  cameraPosition,
+  cameraProjectionMatrix,
+  float,
+  mix,
+  normalWorld,
+  positionGeometry,
+  positionLocal,
+  positionPrevious,
+  pow,
+  screenSize,
+  smoothstep,
+  step,
+  varying,
+  vec3,
+  vec4,
+  vertexColor,
+} from 'three/tsl';
+import { env, getPoolMaterial } from './materials.js';
 import { SURFACE } from './material-table.js';
 import { Parts } from '../entities/models.js';
 import { SURF } from './world.js';
@@ -9,6 +28,10 @@ import { lin } from './tile-buildings.js';
 // ---------------------------------------------------------------- lampy ----
 const LAMP_POLE = lin(0x3a3f45),
   LAMP_HEAD = lin(SURFACE.lamp.emissive);
+
+const LAMP_HEAD_BASE_RADIUS = 0.14;
+const LAMP_HEAD_MIN_PIXELS = 2.2;
+const LAMP_HEAD_MAX_EXPAND = 1.35;
 
 const lampSurfaces = new Map([[LAMP_HEAD, SURFACE.lamp]]);
 
@@ -21,23 +44,69 @@ const lampScale = new THREE.Vector3();
 
 const hiddenLamp = new THREE.Matrix4().makeScale(0, 0, 0);
 
+/**
+ * Čistý výpočet zvětšení a energetického útlumu svítidla do dálky, aby ani vzdálené
+ * lampy nepadaly pod jeden pixel a nepoblikávaly při stání ani za pohybu.
+ */
+export function lampHeadAntiAlias(pixelWorld, night) {
+  const n = Math.max(0, Math.min(1, (night - 0.02) / 0.18));
+  const raw = Math.max(0, pixelWorld * LAMP_HEAD_MIN_PIXELS - LAMP_HEAD_BASE_RADIUS);
+  const expand = Math.min(LAMP_HEAD_MAX_EXPAND, raw) * n;
+  const ratio = (LAMP_HEAD_BASE_RADIUS + expand) / LAMP_HEAD_BASE_RADIUS;
+  const energy = Math.max(0.24, Math.pow(ratio, -1.45));
+  return { expand, energy };
+}
+
 function getLampMaterial() {
   if (lampMaterial) return lampMaterial;
   const color = vertexColor().rgb;
-  const brightness = step(0.9, color.r).mul(env.night.mul(0.9).add(0.35));
+  const isHead = step(0.9, color.r);
   // positionNode běží v three.js až po instancedMesh(), takže posun ramene/lanka, svítidla
   // i skrytí stožáru (u nástěnných, podhledových a převěsných lamp) aplikujeme ve světových osách.
   // Stejný posun zapisujeme i do positionPrevious, aby TRAA nevyrábělo falešné vektory pohybu.
   const part = attribute('aPart', 'vec3');
   const span = attribute('aSpan', 'vec4');
   const along = part.x.add(part.y.mul(span.z));
+  const baseOffset = vec3(span.x.mul(along), part.z.mul(span.w), span.y.mul(along));
+
+  // Vzdálené hlavy lamp se v noci drží nad velikostí ~3 pixelů na výšku, aby nevypadávaly mezi vzorky,
+  // a zároveň úměrně ztlumí jas, takže celková svítivost zůstane vyrovnaná.
+  const nightMask = smoothstep(0.02, 0.2, env.night);
+  const worldPos = positionLocal.add(baseOffset);
+  const dist = worldPos.sub(cameraPosition).length();
+  const projY = cameraProjectionMatrix.element(1).element(1).abs().max(0.01);
+  const pixelWorld = dist.mul(2).div(projY.mul(screenSize.y).max(1));
+  const expand = pixelWorld
+    .mul(LAMP_HEAD_MIN_PIXELS)
+    .sub(LAMP_HEAD_BASE_RADIUS)
+    .clamp(0, LAMP_HEAD_MAX_EXPAND)
+    .mul(nightMask, part.y);
+  const ratio = expand.add(LAMP_HEAD_BASE_RADIUS).div(LAMP_HEAD_BASE_RADIUS);
+  const headEnergy = varying(pow(ratio, float(-1.45)).max(0.24), 'vLampHeadEnergy');
+
+  const spanLen = span.xy.length();
+  const hasSpan = spanLen.greaterThan(1e-4);
+  const cosY = hasSpan.select(span.x.div(spanLen.max(1e-4)), float(1));
+  const sinNegY = hasSpan.select(span.y.div(spanLen.max(1e-4)), float(0));
+  const rel = positionGeometry.sub(vec3(0, 6.2, 0));
+  const rawDir = vec3(rel.x.mul(cosY).sub(rel.z.mul(sinNegY)), rel.y.mul(3.5), rel.x.mul(sinNegY).add(rel.z.mul(cosY)));
+  const headDir = rawDir.div(rawDir.length().max(1e-4));
+
   const positionNode = Fn((builder) => {
-    const offset = vec3(span.x.mul(along), part.z.mul(span.w), span.y.mul(along));
-    if (builder.needsPreviousData()) positionPrevious.addAssign(offset);
-    return positionLocal.add(offset);
+    const totalOffset = baseOffset.add(headDir.mul(expand));
+    if (builder.needsPreviousData()) positionPrevious.addAssign(totalOffset);
+    return positionLocal.add(totalOffset);
   })();
-  lampMaterial = makeBatchedSurfaceMaterial({
-    emissiveNode: color.mul(brightness),
+
+  // Lampy samy nepřijímají blízká bodová světla (vlastní světlo 15 cm pod hlavou a výložníkem
+  // házelo subpixelové HDR záblesky do bloomu). Stožár se stíní podle slunce a oblohy, hlava svítí čistě.
+  const sunLift = normalWorld.dot(env.sunDir).clamp(0, 1).mul(env.night.oneMinus());
+  const skyShade = normalWorld.y.mul(0.25).add(0.75);
+  const poleColor = color.mul(skyShade.mul(mix(0.65, 0.14, env.night)).add(sunLift.mul(0.85)));
+  const headColor = color.mul(env.night.mul(1.15).add(0.45)).mul(mix(1, headEnergy, env.night));
+  lampMaterial = new THREE.MeshBasicNodeMaterial({
+    vertexColors: true,
+    colorNode: vec4(mix(poleColor, headColor, isHead), 1),
     positionNode,
   });
   return lampMaterial;
