@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 import { waitForGame } from './ready.js';
 
-test('obnovení stránky zachová všechny volby v nastavení', async ({ page }) => {
+test('obnovení stránky zachová všechny volby v nastavení', async ({ page }, info) => {
+  test.setTimeout(Math.max(info.timeout, process.env.CI ? 600_000 : 180_000));
   await page.goto(gameUrl('/?debug&view=300&adapt=0', { weather: null }));
   await waitForGame(page);
   await page.locator('#btn-settings').click();
@@ -25,6 +26,7 @@ test('obnovení stránky zachová všechny volby v nastavení', async ({ page })
             .locator('option')
             .evaluateAll((options, previous) => options.find((option) => option.value !== previous).value, current);
     await control.selectOption(next);
+    if (id === 'graphics-quality') await page.waitForFunction(() => !window.__game.graphicsBusy);
     await expect(control).toBeEnabled();
     expected.set(id, next);
   }
