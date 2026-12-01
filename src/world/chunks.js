@@ -505,8 +505,9 @@ export class ChunkManager {
     if (orthoRequests) {
       orthophoto.prefetch([...orthoRequests].sort((a, b) => a[1] - b[1]).map(([key]) => key));
       this.orthophotoPrepared = true;
-    } else if (this.orthophotoEnabled) {
-      orthophoto.pump();
+    } else if (this.orthophotoEnabled && orthophoto) {
+      if (orthophoto.blocks === undefined) void orthophoto.load();
+      else orthophoto.pump();
     }
     if (orthophoto && orthophoto.revision !== this.orthophotoDrawnRevision && budget > 0) {
       for (const ch of this.chunks.values()) {

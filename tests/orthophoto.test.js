@@ -96,3 +96,32 @@ test('časově vypršený přenos se zkusí znovu jednou, další chyba uvolní 
   await setImmediate();
   assert.equal(attempts.get('0_0.webp'), 4);
 });
+
+test('vypršený katalog ortofota se při dalším pokusu načte, chyba HTTP jej vypne', async () => {
+  let indexAttempts = 0;
+  const ortho = new Orthophoto(grid, 2, {
+    base: '',
+    fetchFile: async () => {
+      indexAttempts++;
+      if (indexAttempts === 1) throw new DOMException('Přenos vypršel', 'TimeoutError');
+      return { ok: true, json: () => manifest };
+    },
+  });
+  await ortho.load();
+  assert.equal(ortho.blocks, undefined);
+  await ortho.load();
+  assert.equal(ortho.blocks.size, keys.length);
+
+  let missingAttempts = 0;
+  const missing = new Orthophoto(grid, 2, {
+    base: '',
+    fetchFile: async () => {
+      missingAttempts++;
+      return { ok: false, status: 404 };
+    },
+  });
+  await missing.load();
+  await missing.load();
+  assert.equal(missing.blocks, null);
+  assert.equal(missingAttempts, 1);
+});
