@@ -245,6 +245,7 @@ export function updateFrame(game, dt, elapsed) {
     game._updateCamera(dt);
     game.chunks.heritage.updateTime(game.hour, dt);
     game.particles.update(dt, game.vehicles.cars, game.focus, QUALITY.waterDetail);
+    game.skidMarks?.update(game.vehicles.cars, game.focus, game.time, game.weather.snow, QUALITY.shadowCascades > 0);
     game.audio.update(dt);
     game.env.update(game.camera);
     const fast = Math.hypot(game.focus.vx || 0, game.focus.vz || 0) > 18;
