@@ -6,4 +6,4 @@ V oddělené kopii portu zůstal původní automatický řidič rozvozu stát. K
 
 Fotorežim při běžném čase prošel. Pět dalších vstupů a návratů vykázalo v každém cyklu 13 535 objektů, v jiné sérii deset cyklů po 13 505. V druhém běhu Godot při ukončení ohlásil 26 neuvolněných instancí. Zrychlená zkouška s pevným časem skončila na časovém limitu s 18 instancemi. V měřených cyklech počet objektů nerostl. Původ výstupního varování zůstává otevřený.
 
-[Katalog 52 funkcí portu](../godot/FUNKCE.md) eviduje 33 hotových, 18 částečných a jednu chybějící. Rozsah převodu přechodů chodců, semaforů MHD a portálu Valíku popisuje katalog.
+[Katalog 52 funkcí portu](https://github.com/JendaNDT/GTA-Pilsen/blob/godot-archiv-2026-11-20/godot/FUNKCE.md) eviduje 33 hotových, 18 částečných a jednu chybějící. Rozsah převodu přechodů chodců, semaforů MHD a portálu Valíku popisuje katalog.

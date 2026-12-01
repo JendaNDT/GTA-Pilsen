@@ -24,10 +24,7 @@ export async function saveStructurePhoto(page, file) {
     const ctx = copy.getContext('2d'),
       frame = ctx.createImageData(width, height);
     const data = frame.data;
-    for (let y = 0; y < height; y++) {
-      const row = renderer.backend.isWebGPUBackend ? y : height - y - 1;
-      data.set(pixels.subarray(row * width * 4, (row + 1) * width * 4), y * width * 4);
-    }
+    data.set(pixels);
     ctx.putImageData(frame, 0, 0);
     const colors = new Set();
     for (let i = 0; i < data.length; i += 4 * 113) {

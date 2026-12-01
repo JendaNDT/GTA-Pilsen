@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { webglFlags, webgpuFlags } from './tests/e2e/browser-flags.js';
+import { webgpuFlags } from './tests/e2e/browser-flags.js';
 import { testTimeout } from './tests/e2e/test-timeout.js';
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
@@ -15,7 +15,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'webgl2', grepInvert: /@jen-webgpu\b/, use: { launchOptions: { executablePath, args: webglFlags } } },
     {
       name: 'webgpu',
       use: { channel: 'chromium', launchOptions: { executablePath, args: webgpuFlags } },

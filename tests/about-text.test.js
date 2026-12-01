@@ -11,9 +11,9 @@ test('nápověda vybere ovládání a ladicí klávesy podle režimu', () => {
 });
 
 test('O hře uvádí knihovny, zdroje dat a verzi hry', () => {
-  const html = aboutHtml({}, 'WebGL 2', 'zkouška');
+  const html = aboutHtml({}, 'WebGPU', 'zkouška');
   assert.match(html, /verze zkouška/);
-  assert.match(html, /WebGL 2/);
+  assert.match(html, /Aktuální vykreslování: <strong>WebGPU<\/strong>/);
   const names = { three: 'three.js', 'jolt-physics': 'Jolt Physics' };
   for (const [name, version] of Object.entries(pkg.dependencies)) {
     assert.ok(html.includes((names[name] ?? name) + ' ' + version), name);

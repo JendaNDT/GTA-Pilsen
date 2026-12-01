@@ -95,11 +95,10 @@ try {
     // I pomalý první start je výsledek měření. Doba přípravy nepatří do desetisekundového vzorku jízdy.
     await page.waitForFunction(() => window.readyAt, null, { timeout: 300_000 });
     const startup = await page.evaluate(async () => {
-      const webgpu = window.__game.renderer.backend?.isWebGPUBackend === true;
-      const adapter = webgpu ? await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }) : null;
+      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
       const info = adapter?.info;
       const label = info?.description || [info?.vendor, info?.architecture].filter(Boolean).join(' / ');
-      return { ms: Math.round(window.readyAt), renderer: webgpu ? 'WebGPU' : 'WebGL 2', adapter: label || null };
+      return { ms: Math.round(window.readyAt), renderer: 'WebGPU', adapter: label || null };
     });
     report.coldStartMs.push(startup.ms);
     report.renderer = startup.renderer;

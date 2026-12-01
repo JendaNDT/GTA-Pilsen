@@ -16,9 +16,7 @@ test(
     });
     // Snímky se porovnávají s nástrojem tools/reference_views.mjs, proto stejné počasí podle pevného data.
     await openReferenceGame(page, gameUrl(baseURL, { weather: null, seed: null }));
-    expect(await page.evaluate(() => window.__game.renderer.backend.isWebGPUBackend === true)).toBe(
-      info.project.name === 'webgpu',
-    );
+    expect(await page.evaluate(() => window.__game.renderer.backend.isWebGPUBackend === true)).toBe(true);
     const stats = {};
     for (const view of reference.views) {
       await test.step(view.name, async () => {

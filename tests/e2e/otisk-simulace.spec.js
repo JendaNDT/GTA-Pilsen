@@ -81,17 +81,16 @@ test('adresa zkoušky má výchozí semínko a respektuje jeho volbu', () => {
   expect(seed('/', { seed: null })).toBeNull();
 });
 
-test('otisk simulace po minutě chůze a jízdy odpovídá vzoru', { tag: '@zaklad' }, async ({ page }, info) => {
+test('otisk simulace po minutě chůze a jízdy odpovídá vzoru', { tag: '@zaklad' }, async ({ page }) => {
   await page.goto(gameUrl('/?debug&seed=1&date=2026-11-09&hour=7.5&weather=clear&quality=low&adapt=0'));
   await waitForGame(page);
-  const webgpu = info.project.name === 'webgpu';
-  expect(await page.evaluate(() => window.__game.renderer.backend.isWebGPUBackend === true)).toBe(webgpu);
-  const actual = await page.evaluate(runScenario, webgpu);
+  expect(await page.evaluate(() => window.__game.renderer.backend.isWebGPUBackend === true)).toBe(true);
+  const actual = await page.evaluate(runScenario, true);
   const [startX, , startZ] = actual[0].car;
   const [endX, , endZ] = actual.at(-1).car;
   expect(Math.hypot(endX - startX, endZ - startZ)).toBeGreaterThan(20_000);
 
-  if (process.env.OTISK_ZAPSAT === '1' && info.project.name === 'webgl2') {
+  if (process.env.OTISK_ZAPSAT === '1') {
     await mkdir(directory, { recursive: true });
     await writeFile(fixture, JSON.stringify(actual, null, 2) + '\n');
   }

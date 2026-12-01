@@ -51,9 +51,8 @@ test('E51 – pěnové stopy na nízkou kvalitu tečou po Radbuze a na Boleváku
         renderer.setRenderTarget(previous);
         const light = new Float32Array(width * height);
         for (let y = 0; y < height; y++) {
-          const row = renderer.backend.isWebGPUBackend ? y : height - y - 1;
           for (let x = 0; x < width; x++) {
-            const i = (row * width + x) * 4;
+            const i = (y * width + x) * 4;
             light[y * width + x] = 0.21 * rgba[i] + 0.72 * rgba[i + 1] + 0.07 * rgba[i + 2];
           }
         }

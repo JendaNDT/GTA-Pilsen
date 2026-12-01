@@ -8,10 +8,11 @@ Skutečná Plzeň jako otevřený svět v prohlížeči. Chodíš, jezdíš aute
 létáš vrtulníkem, rozvážíš jídlo, vozíš zákazníky a ujíždíš policii – to vše v ulicích postavených ze skutečných
 otevřených dat. Běží na počítači i na mobilu, bez instalace.
 
-Ve složce [godot/](godot/README.md) vzniká verze v herním enginu **Godot 4.7.2** ze stejných dat,
-s editorem pro úpravy míst a zastávek. Co z této hry už převedla a jak je to ověřené, ukazuje
-[godot/FUNKCE.md](godot/FUNKCE.md). Autor 23. 11. 2026 rozhodl, že dál se rozvíjí webová hra popsaná níže;
-verze v Godotu zůstává ve stavu z 20. 11. 2026 a nové funkce ani obsah se do ní nepřevádějí.
+Hra vykresluje výhradně přes **WebGPU**. Potřebuje aktuální Chrome nebo Edge (od verze 113,
+na Androidu od 121), Safari 26 nebo Firefox 141 a novější. Prohlížeč bez WebGPU ukáže místo hry
+vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nejsou součástí hry
+([rozhodnutí z 1. 12. 2026](docs/jen-webgpu.md)). Archivovanou verzi v Godotu najdeš pod značkou
+[`godot-archiv-2026-11-20`](https://github.com/JendaNDT/GTA-Pilsen/tree/godot-archiv-2026-11-20/godot).
 
 ## Co ve hře je
 
@@ -253,14 +254,14 @@ Příkazy pro ověření hry, měření výkonu a kontroly etap najdeš v [návo
 
 V záložce [Actions](https://github.com/JendaNDT/GTA-Pilsen/actions) otevři běh **Kontroly**.
 Po každém nahrání změny GitHub spustí testy JavaScriptu, sestavení hry a testy datových nástrojů.
-U pull requestu do `main` po nich následuje šest zkoušek hry ve WebGL 2. Najdeš je dole v pull
+U pull requestu do `main` po nich následují základní zkoušky hry ve WebGPU. Najdeš je dole v pull
 requestu pod názvy `rychle` a `prohlizec`. Zelená značka znamená, že kontrola prošla. U červené
 značky otevři **Details** a rozbal krok, který selhal. Snímky a report prohlížeče jsou v části
 **Artifacts** ke stažení sedm dní.
 
 **Úplné testy** se po převzetí do `main` spouštějí každou noc ve 2.37 UTC, tedy ve 3.37 zimního
 nebo 4.37 letního času v Plzni. Pro ruční spuštění otevři **Actions → Úplné testy → Run workflow**,
-vyber větev a potvrď. Výsledky WebGL 2 a WebGPU jsou rozdělené do čtyř částí pro každý režim.
+vyber větev a potvrď. Výsledky WebGPU jsou rozdělené do čtyř částí.
 
 **Ochrana hlavní větve** platí i pro správce. GitHub vyžaduje pull request a zelené kontroly
 `rychle` a `prohlizec`. Pravidlo pro `main` najdeš v repozitáři v **Settings → Branches**.

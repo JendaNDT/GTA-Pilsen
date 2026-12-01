@@ -51,7 +51,11 @@ npm run test:e2e     # testy v Chromiu nad dist/ (nejdřív npm run build)
 - **Vykreslování:** three.js 0.187 přes `three/webgpu` a TSL (`three/tsl`) od etapy E15.
   Všechny moduly importují stejnou cestu. Nepoužívej `onBeforeCompile`, `ShaderMaterial`,
   `EffectComposer` ani knihovnu `postprocessing`. Efekty skládej přes `THREE.RenderPipeline`;
-  `PostProcessing` je od r183 zastaralý název. Bez WebGPU se vykreslovač sám přepne na WebGL 2.
+  `PostProcessing` je od r183 zastaralý název. Hra běží **jen přes WebGPU** (rozhodnutí autora
+  z 1. 12. 2026). Záložní WebGL 2 ani přepínač `?renderer=webgl` nepřidávej; prohlížeč bez WebGPU
+  dostane srozumitelnou zprávu. Prohlížečové testy běží jen v projektu `webgpu`.
+- **Žádný Godot:** hra se vyvíjí jen jako webová. Verzi v enginu Godot ani nástroje pro export
+  do něj nevracej; archiv je pod značkou `godot-archiv-2026-11-20`.
 - **Fyzika:** Jolt (`jolt-physics`, sestavení `wasm-compat`, jedno vlákno) od etapy E18.
   Dočasné objekty Jolt uvolňuj přes `Jolt.destroy`. V herní smyčce nevytvářej nové objekty
   Jolt; znovu používej předem vytvořené `Vec3` a `RVec3`. Krok simulace je pevný (1/60 s).

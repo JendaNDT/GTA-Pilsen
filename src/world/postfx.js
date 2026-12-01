@@ -313,11 +313,6 @@ export class PostFX {
 
 export function createPostFX(renderer, scene, camera, world, environment) {
   if (PARAMS.get('postfx') === '0') return null;
-  const webgpu = renderer.backend.isWebGPUBackend;
-  const gl = webgpu ? null : renderer.backend.getContext();
-  if (gl && !gl.getExtension('EXT_color_buffer_float')) return null;
-  const independentBlending = webgpu
-    ? !renderer.backend.compatibilityMode
-    : Boolean(gl.getExtension('OES_draw_buffers_indexed'));
+  const independentBlending = !renderer.backend.compatibilityMode;
   return new PostFX(renderer, scene, camera, world, independentBlending, environment);
 }

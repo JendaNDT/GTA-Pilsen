@@ -108,7 +108,6 @@ for (const quality of ['low', 'high']) {
       });
     }
     if (record) {
-      if (info.project.name !== 'webgl2') throw Error('Vzor se zaznamenává v jednom vykreslovači.');
       await writeFile(info.outputPath('dlazdice-' + quality + '.json'), JSON.stringify(actual) + '\n');
     }
   });

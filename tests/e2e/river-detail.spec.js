@@ -28,7 +28,7 @@ for (const quality of ['medium', 'ultra']) {
       await g.renderer.backend.device?.queue.onSubmittedWorkDone();
       const supportsMRT = !!g.postfx?.velocity;
       let reflectivePixels = null;
-      if (g.postfx?.waterReflection && g.renderer.backend.isWebGPUBackend) {
+      if (g.postfx?.waterReflection) {
         const target = g.postfx.scenePass.renderTarget;
         const index = target.textures.findIndex((t) => t.name === 'velocity');
         const bytes = await g.renderer.readRenderTargetPixelsAsync(target, 0, 0, target.width, target.height, index);

@@ -6,7 +6,7 @@ Vstupem je `boot()` v [src/main.js](../src/main.js). Získá právo zapisovat ul
 připraví vykreslovač three.js a souběžně načte data světa a knihovnu Jolt.
 [loadAll](../src/data.js) sestaví data z balíčků a ověří vrstvy, jejichž seznam obsahuje
 kontrolní otisky. Chybějící volitelná vrstva může použít náhradní vzhled. Bez povinných
-dat start skončí chybou. WebGPU a záložní WebGL 2 používají stejné moduly three.js.
+dat start skončí chybou. Hra vykresluje jen přes WebGPU; bez něj start skončí srozumitelnou zprávou.
 
 `boot()` vytvoří fyzikální svět a předá jej spolu s vykreslovačem a daty konstruktoru
 [Game](../src/game/game.js). Příprava fyziky, scény, světa, obyvatel a počátečního stavu probíhá v tomto pořadí. Stejný modul umí obnovit polohu a uložené auto. [Sestavení hry](../src/game/game-setup.js)
