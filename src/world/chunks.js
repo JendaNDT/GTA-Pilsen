@@ -15,7 +15,7 @@ import {
   makeBuildingMaterial,
   makeDecalMaterial,
   makeAsphaltMaterial,
-  makeSurfaceMaterial,
+  makeSolidMaterial,
   makeTerrainMaterial,
   env,
 } from './materials.js';
@@ -78,7 +78,7 @@ export class ChunkManager {
       { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 },
       SURFACE.roadPaint,
     );
-    this.solidMat = makeSurfaceMaterial(SURFACE.concrete, { vertexColors: true, side: THREE.DoubleSide });
+    this.solidMat = makeSolidMaterial();
     this.siteContext = {
       world,
       quality: QUALITY,
