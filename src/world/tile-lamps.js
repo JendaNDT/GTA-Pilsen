@@ -25,10 +25,12 @@ function getLampMaterial() {
   if (lampMaterial) return lampMaterial;
   const color = vertexColor().rgb;
   const brightness = step(0.9, color.r).mul(env.night.mul(0.9).add(0.35));
-  const armOffset = attribute('aArm', 'float').mul(attribute('aReach', 'float'));
+  // positionNode běží v three.js až po instancedMesh(), takže posun výložníku a hlavy
+  // musíme přičíst už v otočeném světovém směru (lightX - x, lightZ - z).
+  const armOffset = attribute('aArmVec', 'vec2').mul(attribute('aArm', 'float'));
   lampMaterial = makeBatchedSurfaceMaterial({
     emissiveNode: color.mul(brightness),
-    positionNode: positionLocal.add(vec3(armOffset, 0, 0)),
+    positionNode: positionLocal.add(vec3(armOffset.x, 0, armOffset.y)),
   });
   return lampMaterial;
 }
@@ -41,7 +43,7 @@ function getLampGeometry() {
   parts.mesh(pole, LAMP_POLE);
 
   // Výložník má oba konce v lokálním x = 0; v shaderu se vzdálený konec (aArm = 1)
-  // posune o délku výložníku aReach. U parkových lamp (aReach = 0) má nulovou plochu.
+  // posune o světový vektor výložníku aArmVec. U parkových lamp (0, 0) má nulovou plochu.
   const arm = lampTube(0.08, 1.6, 3, true, 0.8, 6.14);
   const armPos = arm.attributes.position;
   const armFlags = new Float32Array(armPos.count);
@@ -117,9 +119,13 @@ function lampHead(rx, ry, rz, y) {
   return geo;
 }
 
-function lampTransform(lamp) {
+export function lampArmOffset(lamp) {
+  return [lamp.lightX - lamp.x, lamp.lightZ - lamp.z];
+}
+
+export function lampTransform(lamp) {
   const yaw = Math.atan2(lamp.z - lamp.lightZ, lamp.lightX - lamp.x);
-  // Výložník a polohu hlavy řídí instancovaný atribut aReach, takže stožár se nedeformuje.
+  // Výložník a polohu hlavy řídí instancovaný atribut aArmVec, takže stožár se nedeformuje.
   lampScale.set(1, lamp.height / 6.2, lamp.head / 0.5);
   return lampMatrix.makeRotationY(yaw).scale(lampScale).setPosition(lamp.x, lamp.y, lamp.z);
 }
@@ -143,13 +149,16 @@ export function buildLamps(world, ci) {
   for (const key of sharedKeys) geometry.setAttribute(key, base.attributes[key]);
   geometry.boundingBox = base.boundingBox;
   geometry.boundingSphere = base.boundingSphere;
-  const reaches = new Float32Array(entries.length);
+  const armVectors = new Float32Array(entries.length * 2);
   for (let i = 0; i < entries.length; i++) {
     const lamp = entries[i];
-    lamp.reach ??= Math.hypot(lamp.lightX - lamp.x, lamp.lightZ - lamp.z);
-    reaches[i] = lamp.reach;
+    const [ax, az] = lampArmOffset(lamp);
+    lamp.reach ??= Math.hypot(ax, az);
+    armVectors[i * 2] = ax;
+    armVectors[i * 2 + 1] = az;
   }
-  geometry.setAttribute('aReach', new THREE.InstancedBufferAttribute(reaches, 1));
+  const armVecAttr = new THREE.InstancedBufferAttribute(armVectors, 2);
+  geometry.setAttribute('aArmVec', armVecAttr);
   // Všechny stožáry v dlaždici (uliční i parkové) se kreslí jedním vykreslovacím voláním.
   const batch = new THREE.InstancedMesh(geometry, getLampMaterial(), entries.length);
   for (let i = 0; i < entries.length; i++) {
@@ -194,6 +203,9 @@ export function buildLamps(world, ci) {
         lamp.intact = intact;
         batch.setMatrixAt(lamp.instance, intact ? lampTransform(lamp) : hiddenLamp);
         batch.instanceMatrix.needsUpdate = true;
+        const [ax, az] = intact ? lampArmOffset(lamp) : [0, 0];
+        armVecAttr.setXY(lamp.instance, ax, az);
+        armVecAttr.needsUpdate = true;
         const start = index * 54;
         for (let i = start; i < start + 54; i++) pg.index.array[i] = intact ? pi[i] : pi[start];
         pg.index.needsUpdate = true;
