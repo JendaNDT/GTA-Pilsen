@@ -17,6 +17,12 @@
     { "id": "vily-vrtulnik", "name": "Vilová čtvrť z vrtulníku ve 120 m", "hour": 10,
       "focus": [2944, -640], "camera": [2854, 134.6, -550], "target": [2944, 14.6, -640] },
     { "id": "lochotin-zeme", "name": "Trávník mezi domy na Lochotíně", "hour": 10,
-      "focus": [-910, -2425], "camera": [-898.1, 56.6, -2429.9], "target": [-934, 55.8, -2416] }
+      "focus": [-910, -2425], "camera": [-898.1, 56.6, -2429.9], "target": [-934, 55.8, -2416] },
+    { "id": "bezrucova", "name": "Chodníky v Bezručově ulici", "hour": 10,
+      "focus": [-160, 198], "camera": [-169.8, 2.8, 195.5], "target": [-134.8, 0.6, 197.8] },
+    { "id": "nadrazi", "name": "Předprostor hlavního nádraží", "hour": 10,
+      "focus": [715, 488], "camera": [699.6, 4.4, 494], "target": [727, 3, 482] },
+    { "id": "koterovska-noc", "name": "Koterovská ve 22:00", "hour": 22,
+      "focus": [865, 730], "camera": [851.9, 12.1, 717], "target": [878.5, 10.9, 739.8] }
   ]
 }
