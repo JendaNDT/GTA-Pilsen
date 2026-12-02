@@ -280,6 +280,25 @@ const basins = features
 
 const leknin = features.find((site) => site.id === 'leknin');
 
+/**
+ * Překážky trávy v parku (E111): opsané čtverce vodních nádrží (inParkFountain) jako
+ * [x0, z0, x1, z1] a úseky vycházkových cest s dosahem poloviny šířky a padding (onSadyWalk)
+ * jako [ax, az, bx, bz, dosah]. Tráva podle nich pozná místa, kde body kontrolovat nemusí.
+ */
+export function sadyObstacles(padding = 0) {
+  const site = features[0];
+  const boxes = [
+    [site.x, site.z, 6.5],
+    [leknin.x, leknin.z, 1.6],
+    ...basins.map((basin) => [basin.x, basin.z, Math.max(basin.rx, basin.rz) + 0.35]),
+  ].map(([x, z, r]) => [x - r, z - r, x + r, z + r]);
+  const segments = [];
+  for (const walk of sadyPathLayout.walks)
+    for (let k = 0; k + 1 < walk.points.length; k++)
+      segments.push([...walk.points[k], ...walk.points[k + 1], walk.half + padding]);
+  return { boxes, segments };
+}
+
 export function inParkFountain(x, z) {
   if (x < -261 || x > 151 || z < 251 || z > 318) return false;
   if (inRusalka(x, z)) return true;

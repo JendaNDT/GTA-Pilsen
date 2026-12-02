@@ -58,3 +58,13 @@ test('předvolby omezují počet současně padajících postav', () => {
     [4, 4, 2, 1],
   );
 });
+
+test('blízký prstenec trávy je ve všech předvolbách a nízká je bez trávy (E111)', () => {
+  assert.deepEqual(
+    ['ultra', 'high', 'medium', 'low'].map((name) => PROFILES[name].grassNear),
+    [25, 20, 12, 0],
+  );
+  for (const name of ['ultra', 'high', 'medium'])
+    assert.ok(PROFILES[name].grassNear < PROFILES[name].grassRadius, `${name}: blízký prstenec je uvnitř vzdáleného`);
+  assert.equal(PROFILES.low.grassRadius, 0);
+});

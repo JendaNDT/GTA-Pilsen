@@ -44,7 +44,7 @@ Ověřeno čtením kódu, výpočtem nad daty v `public/data/` (testovací svět
 | [E108](codex/E108.md) | data z OSM: povrch cest, chodníky po stranách ulic, druh pěšiny (bez změny vzhledu) · [protokol](E108.md) (hotovo) | – (doporučeno po E107) |
 | [E109](codex/E109.md) | ostré pěšiny a cesty podle mapy vzdáleností, správný povrch a opotřebený okraj · [protokol](E109.md) (hotovo) | E106, E107, E108 |
 | [E110](codex/E110.md) | chodníky podle mapy bez zdvojení, šířka podle skutečnosti, odsazené chodníky · [protokol](E110.md) (hotovo) | E108, E109 |
-| [E111](codex/E111.md) | hustší a přirozenější tráva u kamery | E106 |
+| [E111](codex/E111.md) | hustší a přirozenější tráva u kamery · [protokol](E111.md) (hotovo) | E106 |
 | [E112](codex/E112.md) | zeleň a zpevněné plochy ve městě podle ortofota · [protokol](E112.md) (hotovo) | E106 |
 
 Doporučené pořadí je E106 → E112 podle čísel. E111 a E112 na sebe nezávisí a mohou přijít

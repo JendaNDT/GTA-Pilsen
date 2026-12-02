@@ -1,0 +1,12 @@
+{
+  "date": "2026-06-17",
+  "viewport": { "width": 1280, "height": 720 },
+  "views": [
+    { "id": "sady-chodec", "name": "Trávník ve Smetanových sadech z výšky chodce", "hour": 10, "focus": [-264,254], "camera": [-264,6.7,254], "target": [-255.7,4.4,259.6] },
+    { "id": "sady-3m", "name": "Trávník ve Smetanových sadech ze 3 m nad zemí", "hour": 10, "focus": [-264,254], "camera": [-264,8,254], "target": [-250.7,4.5,262.9] },
+    { "id": "klabava-chodec", "name": "Louka v údolí Klabavy z výšky chodce", "hour": 10, "focus": [12096,-1004], "camera": [12096,58.7,-1004], "target": [12106,57.1,-1004] },
+    { "id": "klabava-3m", "name": "Louka v údolí Klabavy ze 3 m nad zemí", "hour": 10, "focus": [12096,-1004], "camera": [12096,60,-1004], "target": [12112,57.1,-1004] },
+    { "id": "lochotin-chodec", "name": "Trávník na sídlišti Lochotín z výšky chodce", "hour": 10, "focus": [-934,-2305], "camera": [-934,53.5,-2305], "target": [-943.8,52.2,-2303] },
+    { "id": "lochotin-3m", "name": "Trávník na sídlišti Lochotín ze 3 m nad zemí", "hour": 10, "focus": [-934,-2305], "camera": [-934,54.8,-2305], "target": [-949.7,52.1,-2301.9] }
+  ]
+}

@@ -10,7 +10,7 @@ import { HEX, roadHex } from './tile-roads.js';
 import { FIELD_PIXELS, PATH_SURFACE, pathSurfaceCode, pathWidth } from './path-field.js';
 import { GREEN_COVER_LAND } from './ground-cover.js';
 
-const LAND_HEX = {
+export const LAND_HEX = {
   [LC.FARMLAND]: '#b5b47a',
   [LC.MEADOW]: '#9bb36a',
   [LC.GRASS]: '#8fb25e',
