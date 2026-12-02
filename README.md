@@ -88,10 +88,11 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
   fotografie trávy se neopakuje, pěšiny nesou hlínu nebo štěrk místo trávy a chodníky
   zmoknou i zasněží spolu se silnicí. Chodníky, obrubníky, náměstí a pěší zóny mají dlažbu
   z fotografií: mozaiku v centru, žulové kostky na náměstí a betonové dlaždice u nádraží.
-  Hra už zná i povrch každé cesty a strany ulic s chodníkem podle OpenStreetMap; vzhled podle
-  nich přijde v dalších etapách.
+  Pěšiny, cyklostezky a polní cesty mají zblízka ostrý, mírně nepravidelný okraj a povrch
+  podle OpenStreetMap (asfalt, dlažba, mlat, štěrk nebo hlína) se sešlapanou trávou kolem;
+  tráva na ně neleze. Hra zná i strany ulic s chodníkem podle mapy.
   [Detail terénu (E106)](docs/E106.md) · [Dlážděné povrchy (E107)](docs/E107.md) ·
-  [Povrch cest z mapy (E108)](docs/E108.md)
+  [Povrch cest z mapy (E108)](docs/E108.md) · [Ostré pěšiny (E109)](docs/E109.md)
 - **Počasí, oblaka, paprsky a fotorežim.** Déšť prodlužuje brzdnou dráhu, sníh pokrývá střechy a dlažbu. Počasí můžeš v nastavení přepnout na vždy jasno. Objemová oblaka reagují na směr a barvu slunce (při východu a západu zlátnou a mají prosvícené okraje) a sluneční paprsky mezi domy a stromy fungují čistě i za jízdy autem s přepínačem v nastavení. Fotorežim zastaví čas a uloží vlastní snímek PNG. Na předvolbě Ultra lze pro fotografii zapnout objemové sluneční paprsky parametrem `rays=1` v adrese hry. [Ovládání a ověření E24](docs/E24.md) · [Obloha a paprsky E102](docs/E102.md)
 
 - **Tři úseky města při chůzi.** Na Americké, v Dřevěné a u hlavního nádraží mají vybraná průčelí vlastní přízemí. Dlažba a městský mobiliář respektují prostor pro dopravu a pěší. U hlavního nádraží čtyři modré označníky ukazují čísla stanovišť z herního jízdního řádu. Ke čtyřce se přichází od severního přechodu. Před hlavní budovou vede souvislá dlažba od Mikulášské až ke spodním dveřím. Průčelí poznáš podle zelených kupolí, velkého obloukového okna a názvu nádraží nad vchodem. Pod otevřenými mapovými přístřešky lze projít i jinde ve městě. [Denní a noční pohled na průčelí](docs/E25/pruceli-nadrazi.md) · [Snímky přednádraží](docs/E25/prednadrazi.md) [Rozsah a předlohy E25](docs/E25.md)
