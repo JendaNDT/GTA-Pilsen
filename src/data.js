@@ -73,7 +73,7 @@ const FILES = [
   ['lampSurvey', 'data/lamp-survey.json', 580_000],
   ['stopSurvey', 'data/stop-survey.json', 18500],
   ['roadSurfaces', 'data/road-surfaces.json', 337_000],
-  ['canopyTrees', 'data/canopy-trees.bin', 2_500_000],
+  ['canopyTrees', 'data/canopy-trees.bin', 2_320_000],
   ['soundPlaces', 'data/sound-places.json', 2_000],
   ['streetDetails', 'detail/streets/index.json', 600],
   ['heritage', 'detail/city/index.json', 75_000],

@@ -222,15 +222,29 @@ def merge_osm(trees, osm_x, osm_z):
     return trees[keep], heights
 
 
-def encode(trees, osm_heights):
-    """Pole vrstvy: x, z po 0,1 m (int32), výška po 0,2 m a poloměr po 0,1 m (uint8),
-    výšky OSM po 0,2 m (uint8, 0 = neznámá)."""
+TILE = 256
+# Poloha v dlaždici po 1/256 m (uint16).
+LOCAL_STEPS = 256
+
+
+def encode(trees, osm_heights, origin, cols, rows):
+    """Pole vrstvy seřazená po dlaždicích 256 m: start = první strom dlaždice (cols × rows + 1),
+    lx, lz = poloha v dlaždici po 1/256 m (uint16), výška po 0,2 m a poloměr po 0,1 m (uint8),
+    výšky OSM po 0,2 m (uint8, 0 = neznámá). Stromy mimo mřížku se vynechají."""
     trees = np.asarray(trees, dtype=np.float64).reshape(-1, 4)
-    order = np.lexsort((trees[:, 0], trees[:, 1]))
-    trees = trees[order]
+    cx = np.floor((trees[:, 0] - origin[0]) / TILE).astype(np.int64)
+    cz = np.floor((trees[:, 1] - origin[1]) / TILE).astype(np.int64)
+    inside = (cx >= 0) & (cx < cols) & (cz >= 0) & (cz < rows)
+    trees, cx, cz = trees[inside], cx[inside], cz[inside]
+    cell = cz * cols + cx
+    order = np.lexsort((trees[:, 0], trees[:, 1], cell))
+    trees, cx, cz, cell = trees[order], cx[order], cz[order], cell[order]
+    start = np.searchsorted(cell, np.arange(cols * rows + 1)).astype(np.uint32)
+    local = lambda value, corner: np.clip(np.floor((value - corner) * LOCAL_STEPS), 0, 65535).astype(np.uint16)
     return {
-        "x": np.rint(trees[:, 0] * 10).astype(np.int32),
-        "z": np.rint(trees[:, 1] * 10).astype(np.int32),
+        "start": start,
+        "lx": local(trees[:, 0], origin[0] + cx * TILE),
+        "lz": local(trees[:, 1], origin[1] + cz * TILE),
         "height": np.clip(np.rint(trees[:, 2] / LEVEL), 1, 255).astype(np.uint8),
         "crown": np.clip(np.rint(trees[:, 3] * 10), 10, 80).astype(np.uint8),
         "osmHeight": np.clip(np.rint(np.asarray(osm_heights) / LEVEL), 0, 255).astype(np.uint8),
@@ -269,9 +283,15 @@ def main():
         found.extend(trees)
         print(f"{n}/{len(keys)} {key}: {len(trees)} stromů", flush=True)
     trees, osm_heights = merge_osm(found, osm["x"] * 0.1, osm["z"] * 0.1)
-    arrays = encode(trees, osm_heights)
+    cols, rows = width * grid["meters"] // TILE, height * grid["meters"] // TILE
+    arrays = encode(trees, osm_heights, origin, cols, rows)
     header = {
-        "count": int(len(arrays["x"])),
+        "count": int(len(arrays["lx"])),
+        "origin": origin,
+        "tile": TILE,
+        "cols": int(cols),
+        "rows": int(rows),
+        "localSteps": LOCAL_STEPS,
         "osmCount": int(len(arrays["osmHeight"])),
         "levelMeters": LEVEL,
         "sources": {name: fingerprint(DATA / f"{name}.bin") for name in ("trees", "buildings", "land")},

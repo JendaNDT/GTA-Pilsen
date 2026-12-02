@@ -82,14 +82,17 @@ class TestCanopyTrees(unittest.TestCase):
         self.assertEqual(heights[1], 0, "daleko od vrcholu výška neznámá")
 
     def test_layer_round_trip(self):
-        arrays = canopy.encode([(12.34, -5.67, 13.4, 3.2)], [0.0, 18.2])
+        trees = [(12.34, 5.67, 13.4, 3.2), (300.5, 10.0, 6.0, 2.0), (-5.0, 1.0, 9.0, 3.0)]
+        arrays = canopy.encode(trees, [0.0, 18.2], (0, 0), 2, 1)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "canopy-trees.bin"
-            write_pack(path, {"count": 1}, arrays)
+            write_pack(path, {"count": 2}, arrays)
             header, read = read_pack(path)
-        self.assertEqual(header["count"], 1)
-        self.assertEqual(int(read["x"][0]), 123)
-        self.assertEqual(int(read["z"][0]), -57)
+        self.assertEqual(header["count"], 2)
+        self.assertEqual(list(read["start"]), [0, 1, 2], "jeden strom v každé dlaždici, třetí mimo mřížku")
+        self.assertAlmostEqual(read["lx"][0] / 256, 12.34, delta=0.004)
+        self.assertAlmostEqual(read["lz"][0] / 256, 5.67, delta=0.004)
+        self.assertAlmostEqual(256 + read["lx"][1] / 256, 300.5, delta=0.004)
         self.assertAlmostEqual(read["height"][0] * canopy.LEVEL, 13.4, delta=0.1)
         self.assertEqual(int(read["crown"][0]), 32)
         self.assertEqual(list(read["osmHeight"]), [0, 91])

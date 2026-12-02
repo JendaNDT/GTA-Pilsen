@@ -33,42 +33,60 @@ export function treeScale(type, height, crown = 0) {
 }
 
 /**
- * Vrstva pro svět: polohy, výška a poloměr v metrech a seznam stromů po dlaždicích.
- * chunkIndex(x, z) = index dlaždice nebo −1. Stromy nižší než minHeight se vynechají.
+ * Vrstva pro svět: polohy, výška a poloměr v metrech a seznam stromů po dlaždicích hry.
+ * Soubor má stromy seřazené po dlaždicích 256 m (start) s polohou v dlaždici po 1/256 m.
+ * chunkIndex(x, z) = index dlaždice hry nebo −1. Stromy nižší než minHeight se vynechají.
  */
 export function canopyIndex(pack, chunkIndex, cells, minHeight = 0) {
-  const count = pack?.header?.count ?? 0,
-    level = pack?.header?.levelMeters ?? 0.2;
+  const header = pack?.header ?? {},
+    count = header.count ?? 0,
+    level = header.levelMeters ?? 0.2,
+    tile = header.tile ?? 256,
+    steps = header.localSteps ?? 256,
+    [ox, oz] = header.origin ?? [0, 0];
   const x = new Float32Array(count),
     z = new Float32Array(count),
     height = new Float32Array(count),
     crown = new Float32Array(count),
     chunks = new Array(cells);
   let kept = 0;
-  for (let i = 0; i < count; i++) {
-    x[i] = pack.x[i] * 0.1;
-    z[i] = pack.z[i] * 0.1;
-    height[i] = pack.height[i] * level;
-    crown[i] = pack.crown[i] * 0.1;
-    if (height[i] < minHeight) continue;
-    const ci = chunkIndex(x[i], z[i]);
-    if (ci < 0) continue;
-    (chunks[ci] ??= []).push(i);
-    kept++;
+  for (let cell = 0; cell < (header.cols ?? 0) * (header.rows ?? 0); cell++) {
+    const x0 = ox + (cell % header.cols) * tile,
+      z0 = oz + Math.floor(cell / header.cols) * tile;
+    for (let i = pack.start[cell]; i < pack.start[cell + 1]; i++) {
+      x[i] = x0 + (pack.lx[i] + 0.5) / steps;
+      z[i] = z0 + (pack.lz[i] + 0.5) / steps;
+      height[i] = pack.height[i] * level;
+      crown[i] = pack.crown[i] * 0.1;
+      if (height[i] < minHeight) continue;
+      const ci = chunkIndex(x[i], z[i]);
+      if (ci < 0) continue;
+      (chunks[ci] ??= []).push(i);
+      kept++;
+    }
   }
   const osmHeight = new Float32Array(pack?.osmHeight?.length ?? 0);
   for (let i = 0; i < osmHeight.length; i++) osmHeight[i] = pack.osmHeight[i] * level;
   return { x, z, height, crown, chunks, osmHeight, kept };
 }
 
-/** Platná vrstva: pole správných typů a délek a stejný počet výšek jako stromů v OSM. */
+/**
+ * Platná vrstva: pole správných typů a délek, neklesající začátky dlaždic končící počtem stromů
+ * a stejný počet výšek jako stromů v OSM.
+ */
 export function validCanopy(pack, osmCount) {
-  const count = pack?.header?.count;
+  const header = pack?.header,
+    count = header?.count;
   if (!Number.isSafeInteger(count) || count < 0) return false;
+  if (!Number.isSafeInteger(header.cols) || !Number.isSafeInteger(header.rows) || !Array.isArray(header.origin))
+    return false;
   const typed = (name, Type, length) => pack[name] instanceof Type && pack[name].length === length;
+  const cells = header.cols * header.rows;
+  if (!typed('start', Uint32Array, cells + 1) || pack.start[0] !== 0 || pack.start[cells] !== count) return false;
+  for (let i = 0; i < cells; i++) if (pack.start[i] > pack.start[i + 1]) return false;
   return (
-    typed('x', Int32Array, count) &&
-    typed('z', Int32Array, count) &&
+    typed('lx', Uint16Array, count) &&
+    typed('lz', Uint16Array, count) &&
     typed('height', Uint8Array, count) &&
     typed('crown', Uint8Array, count) &&
     (osmCount === undefined || typed('osmHeight', Uint8Array, osmCount))
