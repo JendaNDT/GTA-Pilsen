@@ -65,7 +65,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E104](E104.md) | skutečné polohy lamp veřejného osvětlení v Plzni · [protokol](../E104.md) | Astra, High | Astra, Medium |
 | [E105](E105.md) | nástěnné, podhledové a převěsné lampy veřejného osvětlení v Plzni · [protokol](../E105.md) | Astra, High | Astra, Medium |
 | [E106](E106.md) | detail terénu: jemnější maska, přirozené hranice, mokro a sníh na chodnících · [protokol](../E106.md) | Astra, High | Astra, Medium |
-| [E107](E107.md) | dlážděné povrchy: chodníky, obrubníky, náměstí a pěší zóny | Astra, High | Astra, Medium |
+| [E107](E107.md) | dlážděné povrchy: chodníky, obrubníky, náměstí a pěší zóny · [protokol](../E107.md) | Astra, High | Astra, Medium |
 | [E108](E108.md) | povrch cest a chodníky z OpenStreetMap (data) | Sol, High | Astra, Medium |
 | [E109](E109.md) | ostré pěšiny a cesty | Astra, High | Astra, Medium |
 | [E110](E110.md) | chodníky podle mapy bez zdvojení | Astra, High | Astra, High |
