@@ -68,7 +68,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E107](E107.md) | dlážděné povrchy: chodníky, obrubníky, náměstí a pěší zóny · [protokol](../E107.md) | Astra, High | Astra, Medium |
 | [E108](E108.md) | povrch cest a chodníky z OpenStreetMap (data) · [protokol](../E108.md) | Sol, High | Astra, Medium |
 | [E109](E109.md) | ostré pěšiny a cesty · [protokol](../E109.md) | Astra, High | Astra, Medium |
-| [E110](E110.md) | chodníky podle mapy bez zdvojení | Astra, High | Astra, High |
+| [E110](E110.md) | chodníky podle mapy bez zdvojení · [protokol](../E110.md) | Astra, High | Astra, High |
 | [E111](E111.md) | hustší a přirozenější tráva | Astra, High | Astra, Medium |
 | [E112](E112.md) | zeleň a zpevněné plochy ve městě podle ortofota | Astra, High | Astra, Medium |
 

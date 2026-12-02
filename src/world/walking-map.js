@@ -92,6 +92,8 @@ export class WalkingMap {
             flags = w.r.flags[road];
           if (flags & RF.PRIVATE || cls === RC.CYCLEWAY) continue;
           if (cls >= RC.LIVING) {
+            // Pěšina pohlcená do chodníku u obrubníku (E110) by byla druhou souběžnou trasou.
+            if (w.absorbedPaths?.has(k)) continue;
             const roadPoint = (i) => net.vertex(w.rpx[i], w.rpz[i], w.roadSurfaceY(road, k, i - k, w.rpx[i], w.rpz[i]));
             net.segment(roadPoint(k), roadPoint(k + 1));
           } else if (w.walkingWidths?.[road]) {
@@ -99,7 +101,8 @@ export class WalkingMap {
             for (const side of sidewalkSections(w, road, k, k + 1, w.walkingWidths)) {
               let prev;
               for (const s of side) {
-                if (!s.valid) {
+                // Strana jen s obrubníkem nemá chodník, chodci jdou po odsazené pěšině.
+                if (!s.valid || s.curbOnly) {
                   prev = null;
                   continue;
                 }

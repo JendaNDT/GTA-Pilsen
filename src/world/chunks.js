@@ -13,6 +13,7 @@ import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './
 import { pathFieldTexture, terrainMaskTexture } from './terrain-detail.js';
 import { createPathField, FIELD_PIXELS, pathFieldsEnabled, pathWidths } from './path-field.js';
 import { sadyPathLayout } from './sady-layout.js';
+import { buildSidewalkSides, sidewalkSidesEnabled } from './sidewalk-sides.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
 import {
@@ -112,6 +113,15 @@ export class ChunkManager {
     world.walkingWidths = Float32Array.from(this.roadVerge, (context, i) =>
       sidewalkWidth(world.r.cls[i], world.r.flags[i], context),
     );
+    // Chodníky po stranách podle mapy (E110): pohlcené pěšiny, odsazené chodníky, strany bez
+    // chodníku. ?chodnikyMapa=0 vrací dosavadní chodníky. Platí pro vykreslení, fyziku i chodce.
+    if (sidewalkSidesEnabled(world, PARAMS.get('chodnikyMapa')) && !world.sidewalkSides) {
+      const sides = buildSidewalkSides(world, world.walkingWidths);
+      world.sidewalkSides = sides.sides;
+      world.sidewalkKinds = sides.kinds;
+      world.absorbedPaths = sides.absorbed;
+      world.walkingWidths = world.sidewalkWidthsByMap = sides.widths;
+    } else if (world.sidewalkSides) world.walkingWidths = world.sidewalkWidthsByMap;
     if (QUALITY.roadDetail && PARAMS.get('chodniky') !== '0' && world.sidewalks === undefined) {
       world.sidewalks = world.walkingWidths;
       world.sidewalkPaving = Uint8Array.from(this.roadVerge, (context) => (context === 2 ? 1 : 0));
