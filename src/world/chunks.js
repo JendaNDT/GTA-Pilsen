@@ -1,5 +1,7 @@
 import { START_RADIUS, inStartArea } from './start-area.js';
-import { SolidBuf } from './solid-buffer.js';
+import { SolidBuf, WalkBuf } from './solid-buffer.js';
+import { makeSidewalkMaterial } from './paving.js';
+import { pavingEnabled } from './paving-layers.js';
 import { buildStopBoards } from './stop-boards.js';
 import { attachRoadFurniture } from './road-furniture.js';
 import { roadStations } from './road-surface.js';
@@ -79,6 +81,9 @@ export class ChunkManager {
       SURFACE.roadPaint,
     );
     this.solidMat = makeSolidMaterial();
+    // Dlažba chodníků, náměstí a pěších zón z atlasu fotografií (E107), ?dlazba=0 ji vypne.
+    this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
+    this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
     this.siteContext = {
       world,
       quality: QUALITY,
@@ -137,6 +142,9 @@ export class ChunkManager {
     this.chunks.clear();
     this.asphaltMat.dispose();
     this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail);
+    this.sidewalkMat?.dispose();
+    this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
+    this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
     this.roadStations = QUALITY.roadDetail ? (this.roadStations ?? roadStations(this.world)) : null;
     this.lastCenter = -1;
     this.texNear = QUALITY.groundTex;
@@ -329,7 +337,7 @@ export class ChunkManager {
     ch.sidewalkPending = false;
     const w = this.world,
       pieces = w.rPieces[ci] ?? [];
-    const solid = new SolidBuf();
+    const solid = this.sidewalkMat ? new WalkBuf() : new SolidBuf();
     for (let q = 0; q < pieces.length; q += 3) {
       const i = pieces[q];
       if (!w.sidewalks[i] || w.tunnelRoads.has(i) || w.rondel?.trackAccess.has(i) || w.elevatedWidths?.has(i)) continue;
@@ -341,7 +349,7 @@ export class ChunkManager {
     }
     const geometry = solid.geometry();
     if (!geometry) return;
-    const mesh = new THREE.Mesh(geometry, this.solidMat);
+    const mesh = new THREE.Mesh(geometry, this.sidewalkMat ?? this.solidMat);
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     mesh.visible = ch.dist < SIDEWALK_VIEW;

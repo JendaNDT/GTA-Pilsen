@@ -9,6 +9,7 @@ import { SURF } from './world.js';
 import { gradeBlend, gradeCross } from './road-grade.js';
 import { cornerSidewalkSections, sidewalkQuads, sidewalkSections, TRAM_BED_HALF_WIDTH } from './sidewalks.js';
 import { TUNNEL_HEIGHT } from './tunnels.js';
+import { PAVING_LAYER } from './paving-layers.js';
 import { ORIGINAL_IMAGE } from './image-quality.js';
 import { lin, DecalBuf, RoadBuf } from './tile-buildings.js';
 
@@ -185,14 +186,30 @@ export const SIDEWALK_VIEW = 380,
 export function drawSidewalks(world, solid, road, s, e, corner = null) {
   const sides = corner ? [cornerSidewalkSections(world, corner)].filter(Boolean) : sidewalkSections(world, road, s, e);
   if (!sides?.length) return;
-  const walk = world.sidewalkPaving?.[road] ? SIDEWALK_COLORS.paving : SIDEWALK_COLORS.asphalt;
+  const paved = Boolean(world.sidewalkPaving?.[road]);
+  const walk = paved ? SIDEWALK_COLORS.paving : SIDEWALK_COLORS.asphalt;
+  // Dlažba chodníku (E107): v měřených čtvrtích drobná mozaika, jinde asfaltový chodník.
+  const layer = paved ? PAVING_LAYER.mozaika : PAVING_LAYER.asfalt;
   for (const sections of sides) {
-    sidewalkQuads(sections, (a, b, c, d, part) => {
+    sidewalkQuads(sections, (a, b, c, d, part, section, next) => {
       const color = part === 'walk' ? walk : SIDEWALK_COLORS[part];
-      solid.quad(a, b, c, d, color, part === 'face' || part === 'skirt' ? 0.85 : 1);
+      const shade = part === 'face' || part === 'skirt' ? 0.85 : 1;
+      if (!solid.walkQuad) return solid.quad(a, b, c, d, color, shade);
+      const after = next ?? section;
+      solid.walkQuad(
+        [a, b, c, d],
+        [section, after, after, section],
+        color,
+        shade,
+        part === 'walk' ? layer : -1,
+        WALK_PART[part],
+      );
     });
   }
 }
+
+/** Díly chodníku v atributu walkInfo (viz WalkBuf). */
+const WALK_PART = { face: 0, cap: 0, skirt: 0, curb: 1, walk: 2 };
 
 /** Pás položený na terén (nebo na mostovku). center = přidat středovou řadu bodů (lépe kopíruje terén). */
 /** Pás podél osy D. covered[k] = bod osy leží pod jiným povrchem; úsek mezi dvěma takovými body se vynechá. */

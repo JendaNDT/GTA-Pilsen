@@ -183,3 +183,15 @@ test('pevné díly zmoknou a zasněží jen navrchu, původní obraz zůstává 
   weather.dispose();
   original.dispose();
 });
+
+test('chodník s dlažbou čte barvu vrcholů sám a má drsnost i normálu z dlažby', async () => {
+  const { makeSidewalkMaterial } = await import('../src/world/paving.js');
+  const { env } = await import('../src/world/materials.js');
+  const material = makeSidewalkMaterial(env);
+  assert.ok(material.colorNode);
+  assert.ok(material.roughnessNode);
+  assert.ok(material.normalNode);
+  assert.equal(material.vertexColors, false);
+  assert.equal(material.side, DoubleSide);
+  material.dispose();
+});
