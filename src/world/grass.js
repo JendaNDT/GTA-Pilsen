@@ -1,5 +1,6 @@
 import { inParkFountain, onSadyWalk } from './sady-layout.js';
 import { TRODDEN_EDGE } from './path-field.js';
+import { GREEN_COVER_LAND, grassGreenness } from './ground-cover.js';
 import * as THREE from 'three/webgpu';
 import { attribute, cameraPosition, mix, positionGeometry, smoothstep, vec3 } from 'three/tsl';
 import { CHUNK, LC } from '../config.js';
@@ -16,6 +17,8 @@ const density = new Map([
   [LC.PARK, 0.48],
 ]);
 const pixels = new WeakMap();
+/** Hustota trávy v zástavbě na plné zeleni (E112), násobí se maskou zeleně. */
+export const URBAN_DENSITY = 0.35;
 
 function thumbnail(bitmap) {
   if (pixels.has(bitmap)) return pixels.get(bitmap);
@@ -27,16 +30,16 @@ function thumbnail(bitmap) {
   pixels.set(bitmap, image);
   return image;
 }
-export function grassGreenness(red, green, blue) {
-  return Math.max(0.2, Math.min(1, (green - red * 0.73 - blue * 0.18) / 55 + 0.38));
-}
+// Zelenost bodu ortofota sdílí tráva s maskou zeleně ve městě (E112).
+export { grassGreenness };
 export function grassPatch(manager, cx, cz, bitmap) {
   const w = manager.world,
     x0 = cx * CELL,
     z0 = cz * CELL,
     result = [];
   // Dlaždice mají počátek nezávislý na mřížce porostu. Buňka může přesahovat na sousední.
-  const vegetation = new Map();
+  const vegetation = new Map(),
+    urban = new Map();
   for (let j = 0; j < SIDE; j++)
     for (let i = 0; i < SIDE; i++) {
       const key = (cx * SIDE + i) * 8191 + cz * SIDE + j;
@@ -49,10 +52,23 @@ export function grassPatch(manager, cx, cz, bitmap) {
           ci,
           (manager.landIndex.polys[ci] ?? []).filter((id) => density.has(w.l.cls[id])),
         );
-      const area = vegetation.get(ci).findLast((id) => w.landContains(id, x, z));
+      let area = vegetation.get(ci).findLast((id) => w.landContains(id, x, z));
+      // E112: v zástavbě se trsy sázejí jen na zeleni podle ortofota (park nebo louka v ní mají přednost).
+      let cover = 1;
+      if (area === undefined && manager.greenery && manager.orthophotoEnabled) {
+        if (!urban.has(ci))
+          urban.set(
+            ci,
+            (manager.landIndex.polys[ci] ?? []).filter((id) => GREEN_COVER_LAND.has(w.l.cls[id])),
+          );
+        area = urban.get(ci).findLast((id) => w.landContains(id, x, z));
+        cover = area === undefined ? 0 : manager.groundCover(x, z) / 255;
+        if (!cover) continue;
+      }
       if (area === undefined || w.isWater(x, z) || w.buildingAt(x, z) >= 0) continue;
       let green = 1;
-      const block = bitmap(x, z, ci);
+      // V zástavbě už zeleň určila maska; náhled ortofota ji nenásobí podruhé.
+      const block = density.has(w.l.cls[area]) ? bitmap(x, z, ci) : null;
       if (block) {
         const bx = Math.floor((x - w.minX) / (4 * CHUNK)),
           bz = Math.floor((z - w.minZ) / (4 * CHUNK));
@@ -62,7 +78,7 @@ export function grassPatch(manager, cx, cz, bitmap) {
           rgb = thumbnail(block);
         green = grassGreenness(rgb[offset], rgb[offset + 1], rgb[offset + 2]);
       }
-      if (hash(key, 3) > density.get(w.l.cls[area]) * green) continue;
+      if (hash(key, 3) > (density.get(w.l.cls[area]) ?? URBAN_DENSITY * cover) * green) continue;
       const y = w.heightAt(x, z);
       // S ostrými pěšinami (E109) platí jejich šířka podle mapy a trs stojí aspoň za sešlapaným okrajem.
       if (w.onCarriageway(x, z, y, TRODDEN_EDGE, 99, undefined, manager.pathWidths)) continue;
