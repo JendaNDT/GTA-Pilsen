@@ -8,6 +8,7 @@ import { surfaceContext } from './road-verge.js';
 import { pick } from './tile-buildings.js';
 import { HEX, roadHex } from './tile-roads.js';
 import { FIELD_PIXELS, PATH_SURFACE, pathSurfaceCode, pathWidth } from './path-field.js';
+import { GREEN_COVER_LAND } from './ground-cover.js';
 
 const LAND_HEX = {
   [LC.FARMLAND]: '#b5b47a',
@@ -272,6 +273,8 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
     g.drawImage(overlay.canvas, cx0, cz0, CHUNK, CHUNK);
     g.restore();
   }
+  // Zeleň ve městě podle ortofota (E112): trávníky a zahrady v zástavbě a mimo mapové plochy.
+  if (mgr.greenery && bitmap && tile) paintGreenCover(mgr, g, ci, S, tile, cx0, cz0, polys, polyPath);
   const forgeBasin =
     cx0 < FORGE.x + 126 && cx0 + CHUNK > FORGE.x - 126 && cz0 < FORGE.z + 126 && cz0 + CHUNK > FORGE.z - 126;
   if (forgeBasin) {
@@ -477,4 +480,114 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
     g.globalCompositeOperation = 'source-over';
   }
   return sc.cv;
+}
+
+/** Barva trávníku v zástavbě podle okolí (2 měřené čtvrti, 1 hustá zástavba, 0 krajina). */
+export const LAWN_HEX = Object.freeze(['#8aae62', '#86aa5f', '#7fa35c']);
+
+/** Barva trávníku plochy i: podle okolí a mírně proměnlivá podle plochy (±6 % jasu). */
+export function lawnColor(context, variation) {
+  const hex = LAWN_HEX[context] ?? LAWN_HEX[0];
+  const scale = 0.94 + 0.12 * variation;
+  const channel = (k) => Math.round(Math.min(255, parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16) * scale));
+  return `rgb(${channel(0)},${channel(1)},${channel(2)})`;
+}
+
+/**
+ * Zeleň ve městě (E112). Maska zeleně bloku ortofota (2 m na bod) dá průhlednost barvě trávníku,
+ * po zvětšení na polovinu rozlišení textury s vyhlazením má měkké okraje. Plochy zástavby dostanou
+ * vlastní odstín, ostatní mapové plochy a půdorysy budov se z vrstvy vyjmou.
+ */
+function paintGreenCover(mgr, g, ci, S, tile, cx0, cz0, polys, polyPath) {
+  const ortho = mgr.orthophoto,
+    mask = ortho?.coverMask(tile.key);
+  if (!mask) return;
+  const world = mgr.world,
+    L = world.l,
+    n = tile.pixels,
+    R = S / 2;
+  let scratch = mgr.greenScratch?.get(S);
+  if (!scratch) {
+    const small = document.createElement('canvas').getContext('2d');
+    small.canvas.width = small.canvas.height = n;
+    const large = document.createElement('canvas').getContext('2d');
+    large.canvas.width = large.canvas.height = R;
+    scratch = { small, large, image: small.createImageData(n, n) };
+    (mgr.greenScratch ??= new Map()).set(S, scratch);
+  }
+  const { small, large, image } = scratch;
+  const data = image.data,
+    dimension = ortho.dimension;
+  const [r, gr, b] = [1, 3, 5].map((k) => parseInt(LAWN_HEX[0].slice(k, k + 2), 16));
+  let any = 0;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const k = 4 * (y * n + x),
+        alpha = mask[(tile.top + y) * dimension + tile.left + x];
+      data[k] = r;
+      data[k + 1] = gr;
+      data[k + 2] = b;
+      data[k + 3] = alpha;
+      any |= alpha;
+    }
+  if (!any) return;
+  small.putImageData(image, 0, 0);
+  large.setTransform(1, 0, 0, 1, 0, 0);
+  large.globalCompositeOperation = 'source-over';
+  large.clearRect(0, 0, R, R);
+  large.imageSmoothingEnabled = true;
+  large.drawImage(small.canvas, 0, 0, R, R);
+  const k = R / CHUNK;
+  large.setTransform(k, 0, 0, k, -cx0 * k, -cz0 * k);
+  for (const i of polys ?? []) {
+    polyPath(i, large);
+    if (GREEN_COVER_LAND.has(L.cls[i])) {
+      // Odstín trávníku plochy; průhlednost zůstává z masky.
+      large.globalCompositeOperation = 'source-atop';
+      large.fillStyle = lawnColor(mgr.landIndex.polyContext[i], hash(i, 31));
+    } else {
+      large.globalCompositeOperation = 'destination-out';
+      large.fillStyle = '#000';
+    }
+    large.fill('evenodd');
+  }
+  // Pod domy zeleň nepatří (ortofoto tam může mít zelenou střechu nebo stín stromu).
+  large.globalCompositeOperation = 'destination-out';
+  large.fillStyle = '#000';
+  const B = world.b;
+  const cols = world.cols,
+    cx = ci % cols,
+    cz = Math.floor(ci / cols);
+  const seen = new Set();
+  for (let dz = -1; dz <= 1; dz++)
+    for (let dx = -1; dx <= 1; dx++) {
+      if (cx + dx < 0 || cz + dz < 0 || cx + dx >= cols || cz + dz >= world.rows) continue;
+      for (const i of world.bChunks[(cz + dz) * cols + cx + dx] ?? []) {
+        if (seen.has(i)) continue;
+        seen.add(i);
+        if (
+          world.bMaxX[i] < cx0 ||
+          world.bMinX[i] > cx0 + CHUNK ||
+          world.bMaxZ[i] < cz0 ||
+          world.bMinZ[i] > cz0 + CHUNK
+        )
+          continue;
+        large.beginPath();
+        for (let rg = B.bRing[i], r1 = B.bRing[i + 1]; rg < r1; rg++) {
+          for (let v = B.ringStart[rg], v1 = B.ringStart[rg + 1]; v < v1; v++) {
+            if (v === B.ringStart[rg]) large.moveTo(world.bvx[v], world.bvz[v]);
+            else large.lineTo(world.bvx[v], world.bvz[v]);
+          }
+          large.closePath();
+        }
+        large.fill('evenodd');
+      }
+    }
+  large.globalCompositeOperation = 'source-over';
+  g.save();
+  g.beginPath();
+  g.rect(world.playMinX, world.playMinZ, world.playMaxX - world.playMinX, world.playMaxZ - world.playMinZ);
+  g.clip();
+  g.drawImage(large.canvas, cx0, cz0, CHUNK, CHUNK);
+  g.restore();
 }

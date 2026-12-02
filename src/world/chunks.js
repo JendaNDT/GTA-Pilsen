@@ -13,6 +13,7 @@ import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './
 import { pathFieldTexture, terrainMaskTexture } from './terrain-detail.js';
 import { createPathField, FIELD_PIXELS, pathFieldsEnabled, pathWidths } from './path-field.js';
 import { sadyPathLayout } from './sady-layout.js';
+import { coverAt, greenCoverEligible, greenCoverEnabled, stampGreenCover } from './ground-cover.js';
 import { buildSidewalkSides, sidewalkSidesEnabled } from './sidewalk-sides.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
@@ -132,6 +133,8 @@ export class ChunkManager {
     this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
     this.pathFields = pathFieldsEnabled(this.detailMode, PARAMS.get('pesiny'));
     this.pathWidths = this.pathFields ? pathWidths(world) : null;
+    // Zeleň ve městě podle ortofota (E112); ?zelen=0 a ?obraz=puvodni ji vypnou.
+    this.greenery = greenCoverEnabled(this.orthophoto, PARAMS.get('zelen'), ORIGINAL_IMAGE);
     // Okolí cesty pro výchozí povrch (2 měřené čtvrti, 1 hustá zástavba, 0 krajina); počítá se při první potřebě.
     const pathContext = new Int8Array(world.rCount).fill(-1);
     this.pathContext = (road) => {
@@ -219,8 +222,55 @@ export class ChunkManager {
       original || !this.paving
         ? null
         : (id) => (this.landIndex.polyContext[id] === 2 ? PLAZA_CODES.kostky : PLAZA_CODES.beton);
-    const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp, plaza);
+    const cover = original ? null : this._greenCover(ci, ch, x0, z0, pixels);
+    const classes = terrainClassMask(
+      w.l,
+      this.landIndex.polys[ci],
+      LAND_GROUP,
+      x0,
+      z0,
+      CHUNK,
+      pixels,
+      stamp,
+      plaza,
+      cover,
+    );
     return classes ? terrainMaskTexture(classes) : null;
+  }
+
+  /** Zeleň z ortofota v bodě (x, z): 0–255, 0 bez ortofota nebo s vypnutou zelení (E112). */
+  groundCover(x, z) {
+    if (!this.greenery || !this.orthophotoEnabled) return 0;
+    const w = this.world,
+      ci = w.chunkIndex(x, z);
+    if (ci < 0) return 0;
+    const tile = orthophotoTile(ci, w.cols, CHUNK);
+    const mask = this.orthophoto.coverMask(tile.key);
+    if (!mask) return 0;
+    const x0 = w.minX + (ci % w.cols) * CHUNK,
+      z0 = w.minZ + Math.floor(ci / w.cols) * CHUNK;
+    return coverAt(mask, this.orthophoto.dimension, tile, x - x0, z - z0);
+  }
+
+  /**
+   * Doplnění trávy do masky detailu podle zeleně z ortofota (E112): v zástavbě a mimo mapové
+   * plochy, kde zeleň přesahuje 50 %. null bez ortofota dlaždice.
+   */
+  _greenCover(ci, ch, x0, z0, pixels) {
+    if (!this.greenery || !this.orthophotoEnabled || !ch.orthoTile) return null;
+    const mask = this.orthophoto.coverMask(ch.orthoTile.key);
+    if (!mask) return null;
+    const w = this.world,
+      L = w.l,
+      step = CHUNK / pixels,
+      tile = ch.orthoTile,
+      dimension = this.orthophoto.dimension;
+    return (classes) => {
+      const eligible = greenCoverEligible(L, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels);
+      stampGreenCover(classes, eligible, pixels, (i, j) =>
+        coverAt(mask, dimension, tile, (i + 0.5) * step, (j + 0.5) * step),
+      );
+    };
   }
 
   /**
@@ -251,6 +301,17 @@ export class ChunkManager {
     ch.pathJob = null;
     ch.pathField = job.empty ? null : pathFieldTexture(job.data, FIELD_PIXELS);
     return true;
+  }
+
+  /** Po příchodu ortofota přepočítá masku detailu s trávou podle zeleně (E112). */
+  _refreshGreenMask(ch) {
+    if (!ch.terrainMat || !ch.terrainArgs || this.detailMode === 'vypnuto' || this.detailMode === 'puvodni') return;
+    const previous = ch.mask;
+    ch.mask = this._terrainMask(ch.ci, ch);
+    // Materiál bez detailu a s ním mají jiný shader; mapa cest (E109) detail zapíná vždy.
+    if (!ch.pathField && Boolean(previous) !== Boolean(ch.mask)) this._refreshTerrainMaterial(ch);
+    else if (ch.mask) ch.terrainMat.terrainClasses = ch.mask;
+    previous?.dispose();
   }
 
   /** Nový materiál terénu podle současné textury, masky a mapy cest dlaždice. */
@@ -644,6 +705,7 @@ export class ChunkManager {
         drawGround(this, ch.ci, ch.texSize, ch.orthoTile, ch.orthoBitmap);
         ch.tex.needsUpdate = true;
         this.renderer.initTexture(ch.tex);
+        if (this.greenery) this._refreshGreenMask(ch);
       } else {
         this.orthophotoDrawnRevision = orthophoto.revision;
       }

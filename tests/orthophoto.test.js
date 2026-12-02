@@ -125,3 +125,30 @@ test('vypršený katalog ortofota se při dalším pokusu načte, chyba HTTP jej
   assert.equal(missing.blocks, null);
   assert.equal(missingAttempts, 1);
 });
+
+test('maska zeleně se spočítá jednou na blok a uvolní se spolu s blokem (E112)', async () => {
+  let reads = 0;
+  const ortho = new Orthophoto(grid, 2, {
+    base: '',
+    fetchFile: async (file) =>
+      file === 'index.json' ? { ok: true, json: () => manifest } : { ok: true, blob: () => file },
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+    readPixels: () => {
+      reads++;
+      // Celý blok je trávník.
+      return new Uint8Array(512 * 512 * 4).map((_, k) => [70, 140, 60, 255][k % 4]);
+    },
+  });
+  await ortho.load();
+  assert.equal(ortho.coverMask('0_0'), null, 'blok ještě není načtený');
+  ortho.prefetch(['0_0']);
+  while (ortho.requests) await setImmediate();
+  const mask = ortho.coverMask('0_0');
+  assert.equal(mask.length, 512 * 512, 'jeden bajt na bod, 256 kB na blok');
+  assert.equal(mask[1000], 255);
+  assert.equal(ortho.coverMask('0_0'), mask);
+  assert.equal(reads, 1, 'maska se spočítá jen jednou');
+  ortho.prefetch(['1_0']);
+  while (ortho.requests) await setImmediate();
+  assert.equal(ortho.masks.has('0_0'), false, 's blokem se uvolní i maska');
+});

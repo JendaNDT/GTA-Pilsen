@@ -1,5 +1,6 @@
 // Mapové bloky se slaďují se stejným počátkem a stejnými podklady jako terén.
 import { fetchGraphicResponse } from './graphic-asset.js';
+import { vegetationMask } from './ground-cover.js';
 
 const CHUNKS_PER_BLOCK = 4;
 const METERS_PER_PIXEL = 2;
@@ -63,6 +64,7 @@ export class Orthophoto {
       fetchFile = (url, options) => fetchGraphicResponse('detail/orthophoto/' + url.slice(base.length), url, options),
       decode = (blob) => createImageBitmap(blob),
       availableRequests = () => REQUEST_LIMIT,
+      readPixels = readBitmapPixels,
     } = {},
   ) {
     this.grid = grid;
@@ -71,6 +73,9 @@ export class Orthophoto {
     this.fetchFile = fetchFile;
     this.decode = decode;
     this.availableRequests = availableRequests;
+    this.readPixels = readPixels;
+    // Masky zeleně (E112) k blokům v mezipaměti; uvolní se spolu s blokem.
+    this.masks = new Map();
     this.dimension = (grid.chunk * CHUNKS_PER_BLOCK) / METERS_PER_PIXEL;
     this.blocks = undefined;
     this.cache = new Map();
@@ -104,6 +109,20 @@ export class Orthophoto {
     }
   }
 
+  /**
+   * Maska zeleně bloku (Uint8Array dimension × dimension, 0–255), spočítaná jednou při první
+   * potřebě. null, dokud blok není načtený.
+   */
+  coverMask(key) {
+    const cached = this.masks.get(key);
+    if (cached) return cached;
+    const bitmap = this.cache.get(key);
+    if (!bitmap) return null;
+    const mask = vegetationMask(this.readPixels(bitmap), bitmap.width, bitmap.height);
+    this.masks.set(key, mask);
+    return mask;
+  }
+
   get(key) {
     const bitmap = this.cache.get(key);
     if (!bitmap) return null;
@@ -125,6 +144,7 @@ export class Orthophoto {
       if (wanted.has(key)) continue;
       bitmap.close();
       this.cache.delete(key);
+      this.masks.delete(key);
       this.revision++;
     }
     for (const key of this.failed) {
@@ -166,6 +186,7 @@ export class Orthophoto {
         const [oldest, unused] = this.cache.entries().next().value;
         unused.close();
         this.cache.delete(oldest);
+        this.masks.delete(oldest);
       }
     } catch (error) {
       if (this.wanted.has(key)) {
@@ -177,4 +198,12 @@ export class Orthophoto {
       this.pump();
     }
   }
+}
+
+/** Body bloku ortofota jako RGBA (v prohlížeči přes plátno). */
+function readBitmapPixels(bitmap) {
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(bitmap, 0, 0);
+  return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
 }
