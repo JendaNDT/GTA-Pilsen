@@ -69,7 +69,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E108](E108.md) | povrch cest a chodníky z OpenStreetMap (data) · [protokol](../E108.md) | Sol, High | Astra, Medium |
 | [E109](E109.md) | ostré pěšiny a cesty · [protokol](../E109.md) | Astra, High | Astra, Medium |
 | [E110](E110.md) | chodníky podle mapy bez zdvojení · [protokol](../E110.md) | Astra, High | Astra, High |
-| [E111](E111.md) | hustší a přirozenější tráva | Astra, High | Astra, Medium |
+| [E111](E111.md) | hustší a přirozenější tráva · [protokol](../E111.md) | Astra, High | Astra, Medium |
 | [E112](E112.md) | zeleň a zpevněné plochy ve městě podle ortofota · [protokol](../E112.md) | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
