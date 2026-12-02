@@ -1,5 +1,6 @@
 // Načítání herních dat (binární balíčky vyrobené skriptem tools/build_data.py).
 import { assetFingerprint } from './fingerprint.js';
+import { canopyEnabled, validCanopy } from './world/canopy-trees.js';
 import { matchesGraphicAsset } from './world/graphic-asset.js';
 export { assetFingerprint } from './fingerprint.js';
 import { validRailSections } from './world/rail-deck.js';
@@ -72,6 +73,7 @@ const FILES = [
   ['lampSurvey', 'data/lamp-survey.json', 580_000],
   ['stopSurvey', 'data/stop-survey.json', 18500],
   ['roadSurfaces', 'data/road-surfaces.json', 337_000],
+  ['canopyTrees', 'data/canopy-trees.bin', 2_500_000],
   ['soundPlaces', 'data/sound-places.json', 2_000],
   ['streetDetails', 'detail/streets/index.json', 600],
   ['heritage', 'detail/city/index.json', 75_000],
@@ -222,6 +224,7 @@ export async function loadStructureCore(
   }
 }
 
+const searchParam = (name) => new URLSearchParams(globalThis.location?.search).get(name);
 const signedLayers = new Set(['heritage', 'streetDetails', 'collisionRoofs']);
 const rowsOf = (rows, length) =>
   Array.isArray(rows) && rows.every((row) => Array.isArray(row) && row.length === length && row.every(Number.isFinite));
@@ -249,6 +252,7 @@ const optionalLayers = {
     (!data.wallLamps || uniqueLampRows(data.wallLamps)) &&
     (!data.wireLamps || uniqueLampRows(data.wireLamps)),
   roadSurfaces: validRoadSurfaces,
+  canopyTrees: (pack) => validCanopy(pack),
   stopSurvey: (data) =>
     data?.platforms && typeof data.platforms === 'object' && rowsOf(Object.values(data.platforms), 4),
   soundPlaces: (data) => rowsOf(data?.weirs, 2),
@@ -304,6 +308,9 @@ export async function loadAll(onProgress, request = fetch) {
       // ?povrchy=0 vrstvu povrchu cest (E108) nenačte.
       if (name === 'roadSurfaces' && new URLSearchParams(globalThis.location?.search).get('povrchy') === '0')
         return null;
+      // ?stromy=puvodni a ?obraz=puvodni vrstvu stromů podle výšky (E113) nenačtou.
+      if (name === 'canopyTrees' && !canopyEnabled(searchParam('stromy'), searchParam('obraz') === 'puvodni'))
+        return null;
       try {
         const buffer = await fetchBuffer(base + url, bump, validate ? AbortSignal.timeout(12000) : undefined, request);
         if (signedLayers.has(name) && !matchesGraphicAsset(url, buffer)) throw new Error('nesouhlasí otisk');
@@ -349,6 +356,12 @@ export async function loadAll(onProgress, request = fetch) {
     delete out.gradeSeparations;
   if (out.underpasses && (!out.gradeSeparations || out.underpasses.source !== fingerprint('gradeSeparations')))
     delete out.underpasses;
+  if (
+    out.canopyTrees &&
+    (!validCanopy(out.canopyTrees, out.trees.header.count) ||
+      !['trees', 'buildings', 'land'].every((name) => out.canopyTrees.header.sources?.[name] === fingerprint(name)))
+  )
+    delete out.canopyTrees;
   if (
     out.treeTypes &&
     (out.treeTypes.osm !== out.meta.osmTimestamp ||

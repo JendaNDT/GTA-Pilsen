@@ -271,7 +271,8 @@ export function vegetationBatch(rows) {
     for (const m of near) if (m) m.count = 0;
     let n = 0;
     for (const t of rows) {
-      const sy = t.size * (0.9 + t.rotation * 0.3),
+      // Výška podle měření (E113), jinak podle velikosti a náhodného pootočení.
+      const sy = t.sy ?? t.size * (0.9 + t.rotation * 0.3),
         angle = t.rotation * 2 * Math.PI;
       if (shared.ready && (band === 'far' || (t.x - x) ** 2 + (t.z - z) ** 2 > 150 ** 2)) {
         roots.setXYZW(n, t.x, t.y, t.z, t.size);
