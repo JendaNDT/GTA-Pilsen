@@ -25,7 +25,7 @@
     { "id": "lochotin-park", "name": "Mlatová cesta v Lochotínském parku", "hour": 10,
       "focus": [-865, -1496], "camera": [-848, 11.5, -1498.3], "target": [-885, 9.9, -1496] },
     { "id": "radbuza-cyklo", "name": "Cyklostezka podél Radbuzy", "hour": 10,
-      "focus": [180, 560], "camera": [174.6, -7.5, 532], "target": [182.5, -6.1, 575] },
+      "focus": [465, 880], "camera": [489.6, -3.1, 902.9], "target": [445, -5.3, 862] },
     { "id": "klabava-pesina", "name": "Lesní pěšina v údolí Klabavy", "hour": 10,
       "focus": [11973, -1140], "camera": [11970.2, 67, -1117], "target": [11975, 66.6, -1160] },
     { "id": "koterovska-noc", "name": "Koterovská ve 22:00", "hour": 22,

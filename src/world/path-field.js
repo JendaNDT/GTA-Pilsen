@@ -22,6 +22,45 @@ export const FIELD_EMPTY = 255;
 const SCALE = 255 / (2 * FIELD_RANGE);
 const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
+/**
+ * Barvy povrchů pěšin a cest podle kódů ROAD_SURFACE (E108): textura země i shader terénu
+ * (E109) používají stejné odstíny, aby se blízký a vzdálený vzhled nelišil.
+ */
+export const PATH_SURFACE = Object.freeze([
+  '#8a7a5e', // 0 neznámo
+  '#5f6165', // 1 asfalt
+  '#a19e97', // 2 beton
+  '#a39f95', // 3 dlažba
+  '#8f8a80', // 4 kostky
+  '#ab9f84', // 5 štěrk a mlat
+  '#86745a', // 6 hlína
+  '#8ea35e', // 7 tráva
+  '#cdbb8e', // 8 písek
+  '#7d6248', // 9 dřevo
+  '#9a978f', // 10 jiný zpevněný
+  '#8e8064', // 11 jiný nezpevněný
+]);
+
+/**
+ * Vrstva atlasu dlažby (PAVING_LAYER) pro kód povrchu; −1 = bez kresby (tráva). Kresbu kamenů,
+ * zrna a štěrku přidá shader, barvu určuje PATH_SURFACE.
+ */
+export const PATH_LAYER = Object.freeze([4, 3, 1, 1, 2, 4, 5, -1, 4, 3, 1, 5]);
+/** Zpevněné povrchy: za deště se lesknou jako dlažba. */
+export const PATH_HARD = Object.freeze([0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0]);
+/** Šířka sešlapaného okraje trávy za hranou cesty (m). */
+export const TRODDEN_EDGE = 0.3;
+/** Posun okraje šumem (±m). */
+export const EDGE_JITTER = 0.12;
+
+/**
+ * Zda se staví mapy vzdáleností: s detailem terénu od E106 (střední a vyšší předvolba), ne
+ * s ?pesiny=0, ?teren=puvodni ani ?obraz=puvodni (ty dávají detailMode 'puvodni').
+ */
+export function pathFieldsEnabled(detailMode, param = null) {
+  return (detailMode === 'zakladni' || detailMode === 'plny') && param !== '0';
+}
+
 /** Vzdálenost v metrech na bajt kanálu R. */
 export function encodeDistance(d) {
   return Math.round((Math.max(-FIELD_RANGE, Math.min(FIELD_RANGE, d)) + FIELD_RANGE) * SCALE);
@@ -59,8 +98,10 @@ export function isFieldPath(world, road) {
  * Úseky cest, které zasahují do dlaždice (roh x, z, strana size) včetně pásu FIELD_BAND, ze
  * stejné a sousedních dlaždic. Vrací ploché pole [ax, az, bx, bz, polovina šířky, kód, …]
  * v místních souřadnicích dlaždice. contextOf(road) dává okolí pro výchozí povrch.
+ * layout = { skip(x, z), walks: [{ points, half, code }] } nahradí cesty mapy ručně navrženými
+ * (Smetanovy sady): úsek mapy se středem, kde skip platí, se vynechá a přidají se walks.
  */
-export function fieldSegments(world, x, z, size, contextOf = () => 0) {
+export function fieldSegments(world, x, z, size, contextOf = () => 0, layout = null) {
   const col = Math.floor((x - world.minX) / size),
     row = Math.floor((z - world.minZ) / size);
   const out = [];
@@ -86,10 +127,23 @@ export function fieldSegments(world, x, z, size, contextOf = () => 0) {
             bz = world.rpz[p + 1] - z;
           if (Math.max(ax, bx) < -reach || Math.min(ax, bx) > size + reach) continue;
           if (Math.max(az, bz) < -reach || Math.min(az, bz) > size + reach) continue;
+          if (layout?.skip(x + (ax + bx) / 2, z + (az + bz) / 2)) continue;
           out.push(ax, az, bx, bz, half, code);
         }
       }
     }
+  for (const walk of layout?.walks ?? []) {
+    const reach = walk.half + FIELD_BAND;
+    for (let k = 0; k + 1 < walk.points.length; k++) {
+      const ax = walk.points[k][0] - x,
+        az = walk.points[k][1] - z,
+        bx = walk.points[k + 1][0] - x,
+        bz = walk.points[k + 1][1] - z;
+      if (Math.max(ax, bx) < -reach || Math.min(ax, bx) > size + reach) continue;
+      if (Math.max(az, bz) < -reach || Math.min(az, bz) > size + reach) continue;
+      out.push(ax, az, bx, bz, walk.half, walk.code);
+    }
+  }
   return out;
 }
 
@@ -182,8 +236,8 @@ export function stampFieldSegment(data, pixels, spacing, ax, az, bx, bz, half, c
  * když je mapa hotová; mezitím kontroluje čas, aby stavba nepřekročila rozpočet snímku.
  * Pole data má kanály R, G a je hotové po posledním kroku; empty říká, že v dlaždici cesta není.
  */
-export function createPathField(world, x, z, size, pixels = FIELD_PIXELS, contextOf) {
-  const segments = fieldSegments(world, x, z, size, contextOf);
+export function createPathField(world, x, z, size, pixels = FIELD_PIXELS, contextOf, layout = null) {
+  const segments = fieldSegments(world, x, z, size, contextOf, layout);
   const data = new Uint8Array(pixels * pixels * 2);
   // Dvojice bajtů R, G naráz: R = FIELD_EMPTY, G = 0 (pořadí bajtů little-endian).
   new Uint16Array(data.buffer).fill(LITTLE_ENDIAN ? FIELD_EMPTY : FIELD_EMPTY << 8);
@@ -210,8 +264,8 @@ export function createPathField(world, x, z, size, pixels = FIELD_PIXELS, contex
 }
 
 /** Celá mapa najednou (testy a měření). */
-export function buildPathField(world, x, z, size, pixels = FIELD_PIXELS, contextOf) {
-  const job = createPathField(world, x, z, size, pixels, contextOf);
+export function buildPathField(world, x, z, size, pixels = FIELD_PIXELS, contextOf, layout = null) {
+  const job = createPathField(world, x, z, size, pixels, contextOf, layout);
   job.step();
   return job;
 }

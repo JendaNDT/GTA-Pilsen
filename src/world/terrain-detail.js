@@ -4,6 +4,7 @@ import {
   Fn,
   If,
   float,
+  ivec2,
   materialReference,
   mix,
   normalWorldGeometry,
@@ -21,6 +22,15 @@ import { valueNoise } from './material-noise.js';
 import { pavingDelta, pavingSample } from './paving.js';
 import { PAVING_LAYER } from './paving-layers.js';
 import { PLAZA_CODES } from './terrain-classes.js';
+import {
+  EDGE_JITTER,
+  FIELD_PIXELS,
+  FIELD_RANGE,
+  PATH_HARD,
+  PATH_LAYER,
+  PATH_SURFACE,
+  TRODDEN_EDGE,
+} from './path-field.js';
 
 const layers = 6;
 let atlases;
@@ -36,6 +46,52 @@ function textures() {
 }
 
 const sampleType = struct({ gain: 'vec3', normal: 'vec3' });
+const pathSampleType = struct({
+  gain: 'vec3',
+  normal: 'vec3',
+  pathColor: 'vec3',
+  pathCover: 'float',
+  pathHard: 'float',
+});
+
+// Prázdná mapa vzdáleností (E109): všude daleko od cesty.
+let fieldPlaceholder;
+function pathFieldPlaceholder() {
+  if (!fieldPlaceholder) {
+    fieldPlaceholder = pathFieldTexture(new Uint8Array([255, 0]), 1);
+  }
+  return fieldPlaceholder;
+}
+
+/** Textura mapy vzdáleností dlaždice: R vzdálenost, G kód povrchu (path-field.js). */
+export function pathFieldTexture(data, pixels) {
+  const field = new THREE.DataTexture(data, pixels, pixels, THREE.RGFormat);
+  field.minFilter = field.magFilter = THREE.LinearFilter;
+  field.generateMipmaps = false;
+  field.needsUpdate = true;
+  return field;
+}
+
+/** Barva povrchu cesty (lineární) podle kódu ROAD_SURFACE. */
+function surfaceColor(code) {
+  let color = vec3(...linear(PATH_SURFACE[0]));
+  for (let k = 1; k < PATH_SURFACE.length; k++) color = code.equal(k).select(vec3(...linear(PATH_SURFACE[k])), color);
+  return color;
+}
+
+function linear(hex) {
+  const color = new THREE.Color(hex);
+  return [color.r, color.g, color.b];
+}
+
+function tableValue(code, table) {
+  let value = float(table[0]);
+  for (let k = 1; k < table.length; k++) if (table[k] !== table[0]) value = code.equal(k).select(table[k], value);
+  return value;
+}
+
+/** Sešlapaná tráva u okraje cesty: světlejší a hnědší, bez kresby trávy. */
+export const TRODDEN_TINT = Object.freeze([0.98, 0.93, 0.78]);
 
 // Prázdná maska stejného druhu jako masky dlaždic (jeden kanál, nejbližší bod).
 let placeholder;
@@ -79,10 +135,13 @@ export function blendClasses(codes, fx, fz) {
  * před E106, 'zakladni' v bodě posunutém šumem, 'plny' navíc prolne dva druhy povrchu v pásu
  * kolem hranice a fotografii čte dvakrát v jiném měřítku a natočení, aby se neopakovala.
  */
-export function terrainDetailNodes(camera, mode = 'puvodni', atlas = false) {
+export function terrainDetailNodes(camera, mode = 'puvodni', atlas = false, paths = false) {
   const maps = textures();
   const mask = materialReference('terrainClasses', 'texture');
   if (mode === 'puvodni') return originalNodes(maps, mask, camera);
+  const fieldTexture = paths
+    ? texture(pathFieldPlaceholder()).onObjectUpdate(({ material }) => material?.pathField ?? pathFieldPlaceholder())
+    : null;
   // Masku čteme i v jiných bodech než v uzlu sítě. Uzel si před kreslením každé dlaždice vezme
   // její masku z materiálu; kopie pro čtení v jiných bodech sdílí jeho hodnotu.
   const maskTexture = texture(maskPlaceholder()).onObjectUpdate(
@@ -171,9 +230,83 @@ export function terrainDetailNodes(camera, mode = 'puvodni', atlas = false) {
       gain.assign(mix(vec3(1), tint.mul(2), fade.mul(0.85)));
       surfaceNormal.assign(n.add(delta.mul(fade, 0.48)).normalize());
     });
-    return sampleType(gain, surfaceNormal);
+    if (!fieldTexture) return sampleType(gain, surfaceNormal);
+    const path = pathLayer(fieldTexture, fade, n);
+    // Sešlapaný okraj ztratí kresbu trávy; na cestě normálu určí povrch cesty.
+    gain.assign(mix(gain, path.troddenGain, path.trodden));
+    surfaceNormal.assign(mix(surfaceNormal, n, path.trodden));
+    surfaceNormal.assign(mix(surfaceNormal, path.normal, path.cover).normalize());
+    return pathSampleType(gain, surfaceNormal, path.color, path.cover, path.hard);
   })();
-  return { gain: sample.get('gain'), normal: transformNormalToView(sample.get('normal')) };
+  const nodes = { gain: sample.get('gain'), normal: transformNormalToView(sample.get('normal')) };
+  if (fieldTexture) {
+    nodes.pathColor = sample.get('pathColor');
+    nodes.pathCover = sample.get('pathCover');
+    nodes.pathHard = sample.get('pathHard');
+  }
+  return nodes;
+}
+
+/**
+ * Ostrý okraj pěšin a cest z mapy vzdáleností (E109). Vzdálenost se čte s hladkým filtrováním,
+ * kód povrchu v nejbližším bodě. Okraj se posune šumem o ±EDGE_JITTER a vyhladí přes fwidth,
+ * vnější pás TRODDEN_EDGE je sešlapaná tráva. Detail povrchu z atlasu dlažby jen do 120 m (fade).
+ */
+function pathLayer(fieldTexture, fade, n) {
+  const color = vec3(0).toVar(),
+    cover = float(0).toVar(),
+    trodden = float(0).toVar(),
+    troddenGain = vec3(...TRODDEN_TINT).toVar(),
+    hard = float(0).toVar(),
+    normal = vec3(n).toVar();
+  const ground = positionWorld.xz.toVar();
+  const corner = ground.sub(uv().mul(CHUNK));
+  // Body mapy leží na hranách dlaždice: bod i je ve vzdálenosti i · CHUNK / (FIELD_PIXELS − 1).
+  const texel = ground
+    .sub(corner)
+    .div(CHUNK)
+    .clamp(0, 1)
+    .mul(FIELD_PIXELS - 1)
+    .toVar();
+  const distance = fieldTexture
+    .sample(texel.add(0.5).div(FIELD_PIXELS))
+    .r.mul(2 * FIELD_RANGE)
+    .sub(FIELD_RANGE)
+    .toVar();
+  If(distance.lessThan(1), () => {
+    const code = fieldTexture.load(ivec2(texel.round())).g.mul(255).round().toVar();
+    hard.assign(tableValue(code, PATH_HARD));
+    // Zpevněná cesta má rovnější hranu než hliněná pěšina nebo polní cesta.
+    const jitter = valueNoise(ground.mul(1.7))
+      .sub(0.5)
+      .mul(1.4 * EDGE_JITTER)
+      .add(
+        valueNoise(ground.mul(5.3))
+          .sub(0.5)
+          .mul(0.6 * EDGE_JITTER),
+      )
+      .mul(hard.mul(-0.65).add(1));
+    const edge = distance.add(jitter).toVar();
+    const pixel = edge.fwidth().max(0.004).toVar();
+    const inside = smoothstep(pixel.negate(), pixel, edge).oneMinus().toVar();
+    const grassy = code.equal(7);
+    const band = smoothstep(TRODDEN_EDGE * 0.4, pixel.add(TRODDEN_EDGE), edge).oneMinus();
+    cover.assign(grassy.select(0, inside));
+    trodden.assign(grassy.select(band, band.mul(inside.oneMinus())));
+    color.assign(surfaceColor(code));
+    const layer = tableValue(code, PATH_LAYER).toVar();
+    If(fade.greaterThan(0).and(trodden.greaterThan(0.01)), () => {
+      // Sešlapaný okraj: místo kresby trávy slabá kresba hlíny.
+      const soil = pavingSample(PAVING_LAYER.hlina, ground);
+      troddenGain.mulAssign(mix(vec3(1), soil.tint.mul(2), fade.mul(0.6)));
+    });
+    If(fade.greaterThan(0).and(cover.greaterThan(0)).and(layer.greaterThanEqual(0)), () => {
+      const paving = pavingSample(layer, ground);
+      color.mulAssign(mix(vec3(1), paving.tint.mul(2), fade.mul(0.85)));
+      normal.assign(n.add(pavingDelta(paving.normal, vec2(1, 0)).mul(fade, 0.45)).normalize());
+    });
+  });
+  return { color, cover, trodden, troddenGain, hard, normal };
 }
 
 /**

@@ -7,6 +7,7 @@ import { FORGE, forgeXZ } from './mill.js';
 import { surfaceContext } from './road-verge.js';
 import { pick } from './tile-buildings.js';
 import { HEX, roadHex } from './tile-roads.js';
+import { FIELD_PIXELS, PATH_SURFACE, pathSurfaceCode, pathWidth } from './path-field.js';
 
 const LAND_HEX = {
   [LC.FARMLAND]: '#b5b47a',
@@ -355,6 +356,10 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
   const R = world.r,
     px = world.rpx,
     pz = world.rpz;
+  // E109: pěšiny mají barvu podle povrchu; kde dlaždice má mapu vzdáleností, kreslí se užší,
+  // aby rozmazaný okraj zůstal uvnitř ostré hrany ze shaderu.
+  const surfaces = Boolean(mgr.pathFields),
+    sharp = surfaces && S === FIELD_PIXELS && mgr.texNear !== mgr.texFar;
   const stroke = (pass) => {
     for (const c of near) {
       const pieces = world.rPieces[c];
@@ -383,6 +388,10 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
           if (cls <= RC.PEDESTRIAN) continue;
           width = R.w[i];
           style = roadHex(cls);
+          if (surfaces) {
+            style = PATH_SURFACE[pathSurfaceCode(world, i, mgr.pathContext(i))];
+            if (sharp) width = Math.max(0.5 * pathWidth(world, i), pathWidth(world, i) - 1);
+          }
         } else {
           // podklad vozovek (přesnou geometrii kreslí síť silnic)
           if (cls > RC.PEDESTRIAN) continue;

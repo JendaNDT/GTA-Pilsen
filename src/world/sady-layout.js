@@ -187,6 +187,15 @@ export function inSady(x, z) {
   return lawns.some((outline) => inLawn(outline, x, z));
 }
 
+/**
+ * Cesty Smetanových a Kopeckého sadů pro mapu vzdáleností (E109): ručně navržené pěšiny
+ * (vnitřní pruh 2,9 m jako v paintSady, mlat) nahradí uvnitř sadů pěšiny z mapy.
+ */
+export const sadyPathLayout = Object.freeze({
+  skip: inSady,
+  walks: [...gardenWalks, ...easternWalks].map((points) => ({ points, half: 1.45, code: 5 })),
+});
+
 export function paintSady(ctx, x, z, span) {
   const west = x + span >= -291 && x <= 130 && z + span >= 242 && z <= 321;
   const east = x + span >= 116 && x <= 419 && z + span >= -173 && z <= 305;
