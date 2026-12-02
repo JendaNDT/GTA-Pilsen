@@ -64,7 +64,7 @@ export const aboutHtml = (meta, rendering, version) => `
   se seznamy prostředí z balíčku <a href="https://github.com/sindresorhus/globals" target="_blank" rel="noopener">globals</a> (licence MIT).</p>
   <p>Zápis kódu sjednocuje <a href="https://github.com/prettier/prettier" target="_blank" rel="noopener">Prettier</a> (licence MIT).</p>
   <p>Mapová data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a>
-  (licence ODbL). Terén vychází z digitálního modelu reliéfu DMR 5G, výšky budov z rozdílu modelu povrchu
+  (licence ODbL). Z OpenStreetMap pocházejí i povrch cest a chodníky po stranách ulic. Terén vychází z digitálního modelu reliéfu DMR 5G, výšky budov z rozdílu modelu povrchu
   DMP 1G a DMR 5G © <a href="https://www.cuzk.gov.cz" target="_blank" rel="noopener">ČÚZK</a>.</p>
   <p>Cyklistická navigace používá cesty, povolené směry a omezení z herního výřezu OpenStreetMap (ODbL).</p>
   <p>Trasa chodců od muzea ke Strouze a zastávkové zálivy vycházejí z OpenStreetMap (ODbL). Názvy, čísla stanovišť a linky na označnících vycházejí z jízdního řádu PMDP. Polohy sloupů veřejného osvětlení v Plzni vycházejí z otevřených dat města Plzně (<a href="https://opendata.plzen.eu/dataset/gis-technicka-mapa-site-verejne-osvetleni-svetelna-mista-svetelna-mista" target="_blank" rel="noopener">Světelná místa, SVSMP / Město Plzeň</a>), mimo Plzeň z OpenStreetMap (ODbL). Polohy a údaje o lavičkách a přístřešcích čerpáme z OpenStreetMap (ODbL). Modely vybavení a kresbu tabulí vytvořil projekt.</p>

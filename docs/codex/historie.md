@@ -1,3 +1,7 @@
+# E108 · Povrch cest a chodníky z OpenStreetMap
+
+Nová datová vrstva `public/data/road-surfaces.json` (337 kB) uvádí pro každou ze 41 347 silnic hry povrch (asfalt, beton, dlažba, kostky, štěrk, hlína, tráva, písek, dřevo, jiný), chodník vlevo a vpravo (ano, ne, zakreslen zvlášť), druh pěšiny a šířku z mapy. Sestavuje ji `tools/build_road_surfaces.py` z výtahu OSM Plzeňského kraje (Overpass nebyl dostupný); silnice přiřazuje podle uzlů a pokryje 99,8 % délky. Hra vrstvu načte jako volitelnou s kontrolou otisku silnic, `?povrchy=0` ji vypne; svět má dotazy `roadSurface`, `sidewalkTag`, `footwayKind`, `roadTaggedWidth` a výchozí povrch `defaultSurface`. Ověření potvrdilo odhad zdvojených chodníků: 150 z 231 km souběžných pěšin je `footway=sidewalk`. Vzhled hry se nemění. [Protokol E108](../E108.md)
+
 # E107 · Dlážděné povrchy: chodníky, obrubníky, náměstí a pěší zóny
 
 Chodníky v měřených čtvrtích mají drobnou mozaiku z fotografie, jinde asfaltový chodník se zrnem; řady vedou podél obrubníku a navazují přes hranice dlaždic, obrubník je žulový se spárami po 1 m. Náměstí Republiky a hamr mají žulové kostky, předprostor nádraží betonové dlaždice, plochy PLAZA betonovou dlažbu nebo kostky a pěší zóny kostky v řadách podél ulice (v síti asfaltu, bez nového vykreslovacího volání). Vzor do dálky plynule zjemní, za deště dlažba ztmavne a ve sněhu zbělá. Atlas šesti fotografií Poly Haven (CC0) sestavuje `tools/build_terrain_textures.py --atlas dlazba`. `?dlazba=0` vrací dřívější vzhled, nízká předvolba je bod po bodu beze změny. [Protokol E107](../E107.md)
