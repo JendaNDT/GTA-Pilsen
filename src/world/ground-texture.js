@@ -412,7 +412,7 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
   stroke(0);
   paintStreetPaving(g, world.streetPaving?.get(ci));
   stroke(1);
-  if (world.sady) paintSady(g, cx0, cz0, CHUNK);
+  if (world.sady) paintSady(g, cx0, cz0, CHUNK, sharp);
   stroke(2);
   // zaoblené rohy v textuře země (v dálce, kde se asfaltová síť nekreslí)
   for (const c of near) {

@@ -196,7 +196,28 @@ export const sadyPathLayout = Object.freeze({
   walks: [...gardenWalks, ...easternWalks].map((points) => ({ points, half: 1.45, code: 5 })),
 });
 
-export function paintSady(ctx, x, z, span) {
+/** Zda bod leží na ručně navržené pěšině sadů včetně okraje padding (m). */
+export function onSadyWalk(x, z, padding = 0) {
+  for (const walk of sadyPathLayout.walks) {
+    const reach = walk.half + padding;
+    for (let k = 0; k + 1 < walk.points.length; k++) {
+      const [ax, az] = walk.points[k],
+        [bx, bz] = walk.points[k + 1];
+      const dx = bx - ax,
+        dz = bz - az,
+        length2 = dx * dx + dz * dz;
+      const t = length2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / length2)) : 0;
+      if ((ax + dx * t - x) ** 2 + (az + dz * t - z) ** 2 <= reach * reach) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Trávníky, pěšiny a záhony sadů v textuře země. narrow: dlaždice má ostré pěšiny z mapy
+ * vzdáleností (E109), pěšina se proto kreslí o metr užší, aby rozmazaný okraj zůstal uvnitř.
+ */
+export function paintSady(ctx, x, z, span, narrow = false) {
   const west = x + span >= -291 && x <= 130 && z + span >= 242 && z <= 321;
   const east = x + span >= 116 && x <= 419 && z + span >= -173 && z <= 305;
   if (!west && !east) return;
@@ -219,10 +240,10 @@ export function paintSady(ctx, x, z, span) {
   ctx.fill();
   for (const points of paths) {
     path(points);
-    ctx.lineWidth = 3.35;
+    ctx.lineWidth = narrow ? 2.35 : 3.35;
     ctx.strokeStyle = '#aba18e';
     ctx.stroke();
-    ctx.lineWidth = 2.9;
+    ctx.lineWidth = narrow ? 1.9 : 2.9;
     ctx.strokeStyle = '#c7bdab';
     ctx.stroke();
   }

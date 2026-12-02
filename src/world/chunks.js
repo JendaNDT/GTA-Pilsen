@@ -11,7 +11,7 @@ import { waterTile } from './water.js';
 import { waterPilotTile } from './water-profile.js';
 import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
 import { pathFieldTexture, terrainMaskTexture } from './terrain-detail.js';
-import { createPathField, FIELD_PIXELS, pathFieldsEnabled } from './path-field.js';
+import { createPathField, FIELD_PIXELS, pathFieldsEnabled, pathWidths } from './path-field.js';
 import { sadyPathLayout } from './sady-layout.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
@@ -121,6 +121,7 @@ export class ChunkManager {
     this.aniso = groundAnisotropy(QUALITY.name, renderer.getMaxAnisotropy());
     this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
     this.pathFields = pathFieldsEnabled(this.detailMode, PARAMS.get('pesiny'));
+    this.pathWidths = this.pathFields ? pathWidths(world) : null;
     // Okolí cesty pro výchozí povrch (2 měřené čtvrti, 1 hustá zástavba, 0 krajina); počítá se při první potřebě.
     const pathContext = new Int8Array(world.rCount).fill(-1);
     this.pathContext = (road) => {
@@ -164,6 +165,7 @@ export class ChunkManager {
     this.aniso = groundAnisotropy(QUALITY.name, this.renderer.getMaxAnisotropy());
     this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
     this.pathFields = pathFieldsEnabled(this.detailMode, PARAMS.get('pesiny'));
+    this.pathWidths = this.pathFields ? (this.pathWidths ?? pathWidths(this.world)) : null;
     setAtlasAnisotropy(ORIGINAL_IMAGE ? 1 : this.aniso);
     this.orthophotoPrepared = false;
     if (this.orthophoto) this.orthophoto.capacity = QUALITY.groundTex === 256 ? 12 : 24;

@@ -1317,12 +1317,16 @@ export const roadMethods = {
     return terrain;
   },
 
-  /** Zahrnuje celou šířku všech překrývajících se vozovek v téže výšce i asfalt zaoblených rohů. */
-  onCarriageway(x, z, y, padding = 0, maxClass = DRIVABLE_MAX, upper = y + 2.5) {
+  /**
+   * Zahrnuje celou šířku všech překrývajících se vozovek v téže výšce i asfalt zaoblených rohů.
+   * widths nahradí šířky silnic (pěšiny podle mapy pro trávu, E109); widths.maxHalf je největší půlka.
+   */
+  onCarriageway(x, z, y, padding = 0, maxClass = DRIVABLE_MAX, upper = y + 2.5, widths = null) {
     const inHeight = (level) => level > y - 2.5 && level < upper;
     const corner = this.cornerAsphaltAt(x, z);
     if (corner && inHeight(this.cornerY(corner, x, z))) return true;
-    const range = this.maxRoadHalfWidth + padding;
+    const width = widths ?? this.r.w;
+    const range = Math.max(this.maxRoadHalfWidth, widths?.maxHalf ?? 0) + padding;
     const minCol = Math.max(0, Math.floor((x - range - this.minX) / COLL_CELL));
     const maxCol = Math.min(this.gcols - 1, Math.floor((x + range - this.minX) / COLL_CELL));
     const minRow = Math.max(0, Math.floor((z - range - this.minZ) / COLL_CELL));
@@ -1343,7 +1347,7 @@ export const roadMethods = {
           const px = ax + t * dx,
             pz = az + t * dz;
           if (
-            (px - x) ** 2 + (pz - z) ** 2 <= (this.r.w[road] / 2 + padding) ** 2 &&
+            (px - x) ** 2 + (pz - z) ** 2 <= (width[road] / 2 + padding) ** 2 &&
             inHeight(this.roadSurfaceY(road, k, t, px, pz))
           )
             return true;

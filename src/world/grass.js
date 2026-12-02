@@ -1,4 +1,5 @@
-import { inParkFountain } from './sady-layout.js';
+import { inParkFountain, onSadyWalk } from './sady-layout.js';
+import { TRODDEN_EDGE } from './path-field.js';
 import * as THREE from 'three/webgpu';
 import { attribute, cameraPosition, mix, positionGeometry, smoothstep, vec3 } from 'three/tsl';
 import { CHUNK, LC } from '../config.js';
@@ -63,7 +64,9 @@ export function grassPatch(manager, cx, cz, bitmap) {
       }
       if (hash(key, 3) > density.get(w.l.cls[area]) * green) continue;
       const y = w.heightAt(x, z);
-      if (w.onCarriageway(x, z, y, 0.3, 99)) continue;
+      // S ostrými pěšinami (E109) platí jejich šířka podle mapy a trs stojí aspoň za sešlapaným okrajem.
+      if (w.onCarriageway(x, z, y, TRODDEN_EDGE, 99, undefined, manager.pathWidths)) continue;
+      if (manager.pathWidths && w.sady && onSadyWalk(x, z, TRODDEN_EDGE)) continue;
       result.push(x, y, z, 0.68 + 0.58 * hash(key, 4));
     }
   return result;

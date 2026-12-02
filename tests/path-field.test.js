@@ -294,3 +294,15 @@ test('mapa ve hře: Smetanovy sady mají pěšiny s povrchem a stavba je rychlá
   // Cíl je 4 ms na počítači autora; mez testu je volnější kvůli pomalejším strojům kontrol.
   assert.ok(median < 12, `medián ${median} ms`);
 });
+
+test('mapy cest staví jen střední a vyšší předvolba a vypne je ?pesiny=0', async () => {
+  const { pathFieldsEnabled, PATH_SURFACE, PATH_LAYER, PATH_HARD } = await import('../src/world/path-field.js');
+  assert.equal(pathFieldsEnabled('plny'), true);
+  assert.equal(pathFieldsEnabled('zakladni'), true);
+  assert.equal(pathFieldsEnabled('plny', '0'), false, '?pesiny=0 vrací dřívější vzhled');
+  assert.equal(pathFieldsEnabled('puvodni'), false, '?teren=puvodni a ?obraz=puvodni');
+  assert.equal(pathFieldsEnabled('vypnuto'), false, 'nízká předvolba');
+  // Každý kód povrchu z E108 (0–11) má barvu, vrstvu kresby a příznak zpevnění.
+  for (const table of [PATH_SURFACE, PATH_LAYER, PATH_HARD]) assert.equal(table.length, 12);
+  assert.equal(PATH_LAYER[ROAD_SURFACE.trava], -1, 'tráva nemá kresbu dlažby');
+});

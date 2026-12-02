@@ -68,7 +68,8 @@ function renderRegions(page, { focus, camera, target, regions, setup }) {
 }
 
 test('E106 – jemná maska s vyraženou pěšinou ve Smetanových sadech @webgpu', async ({ page }) => {
-  const errors = await openGame(page, 'high');
+  // Od E109 má dlaždice s mapou vzdáleností cesty z ní a razítko v masce platí jen s ?pesiny=0.
+  const errors = await openGame(page, 'high', '&pesiny=0');
   // Pěšina 390 vede ve Smetanových sadech skoro přesně k severu mezi body (-234, 276) a (-233, 263).
   const mask = await page.evaluate(async () => {
     const g = window.__game,

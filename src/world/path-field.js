@@ -84,6 +84,21 @@ export function pathWidth(world, road) {
   return world.roadTaggedWidth?.(road) || world.r.w[road];
 }
 
+/**
+ * Šířky všech silnic, u pěšin a cest mapy vzdáleností podle mapy (pathWidth). Pro vynechání
+ * trávy na nové šíři cest; maxHalf je největší polovina šířky.
+ */
+export function pathWidths(world) {
+  const widths = Float32Array.from(world.r.w);
+  let maxHalf = 0;
+  for (let i = 0; i < widths.length; i++) {
+    if (PATH_CLASSES.has(world.r.cls[i])) widths[i] = pathWidth(world, i);
+    maxHalf = Math.max(maxHalf, widths[i] / 2);
+  }
+  widths.maxHalf = maxHalf;
+  return widths;
+}
+
 /** Kód povrchu cesty: podle mapy (E108), jinak výchozí podle druhu cesty a okolí. */
 export function pathSurfaceCode(world, road, context = 0) {
   return world.roadSurface?.(road) || defaultSurface(world.r.cls[road], context);
