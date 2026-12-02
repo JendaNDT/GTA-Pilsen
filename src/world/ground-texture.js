@@ -360,6 +360,8 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
   // aby rozmazaný okraj zůstal uvnitř ostré hrany ze shaderu.
   const surfaces = Boolean(mgr.pathFields),
     sharp = surfaces && S === FIELD_PIXELS && mgr.texNear !== mgr.texFar;
+  // E110 jen se 3D chodníky (od střední předvolby): nízká předvolba vypadá jako dřív.
+  const mapSides = Boolean(world.sidewalks && world.sidewalkSides);
   // Pás chodníku podél jedné strany silnice i (body s až e): odsazená čára šířky strany.
   const strokeSides = (i, s, e, standard, style) => {
     const hw = R.w[i] / 2;
@@ -412,7 +414,7 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
           style = verge === 2 ? '#a8a399' : verge ? HEX.sidewalk : '#92947b';
           // E110: každá strana podle mapy (chodník u obrubníku, bez chodníku, jen obrubník).
           if (
-            world.sidewalkSides &&
+            mapSides &&
             (world.walkingWidths?.[i] || world.sidewalkKinds?.[i * 2] || world.sidewalkKinds?.[i * 2 + 1])
           ) {
             strokeSides(i, pieces[q + 1], pieces[q + 2], (verge ? 4 : 3) / 2, style);
@@ -440,7 +442,7 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
         g.moveTo(px[pieces[q + 1]], pz[pieces[q + 1]]);
         for (let p = pieces[q + 1] + 1; p <= pieces[q + 2]; p++) {
           // Úsek pěšiny pohlcený do chodníku u obrubníku (E110) se nekreslí.
-          if (pass === 1 && world.absorbedPaths?.has(p - 1)) g.moveTo(px[p], pz[p]);
+          if (pass === 1 && mapSides && world.absorbedPaths?.has(p - 1)) g.moveTo(px[p], pz[p]);
           else g.lineTo(px[p], pz[p]);
         }
         g.stroke();
