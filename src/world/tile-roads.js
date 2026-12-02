@@ -52,6 +52,9 @@ export const HEX = {
   stream: '#577982',
 };
 
+// Barvy povrchů pěšin a cest (E109) jsou v path-field.js, aby je shader terénu načetl bez sítě silnic.
+export { PATH_SURFACE } from './path-field.js';
+
 function roadColor(cls) {
   if (cls <= RC.TERTIARY_LINK) return COL.asphalt;
   if (cls <= RC.LIVING) return COL.asphaltMinor;

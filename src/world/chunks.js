@@ -10,7 +10,9 @@ import { Grass } from './grass.js';
 import { waterTile } from './water.js';
 import { waterPilotTile } from './water-profile.js';
 import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
-import { terrainMaskTexture } from './terrain-detail.js';
+import { pathFieldTexture, terrainMaskTexture } from './terrain-detail.js';
+import { createPathField, FIELD_PIXELS, pathFieldsEnabled, pathWidths } from './path-field.js';
+import { sadyPathLayout } from './sady-layout.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
 import {
@@ -27,7 +29,7 @@ import { terrainCuts } from './tunnels.js';
 import { buildTrafficMeshes } from './traffic-meshes.js';
 import { detailRequestLimit, Heritage, pavingChunk } from './heritage.js';
 import { Districts } from './districts.js';
-import { roadVerge } from './road-verge.js';
+import { roadVerge, surfaceContext } from './road-verge.js';
 import { Orthophoto, orthophotoTile } from './orthophoto.js';
 import { setAtlasAnisotropy } from './layer-atlas.js';
 import { decalOrder, groundAnisotropy, ORIGINAL_IMAGE } from './image-quality.js';
@@ -118,6 +120,17 @@ export class ChunkManager {
     this.orthoScratch = new Map();
     this.aniso = groundAnisotropy(QUALITY.name, renderer.getMaxAnisotropy());
     this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
+    this.pathFields = pathFieldsEnabled(this.detailMode, PARAMS.get('pesiny'));
+    this.pathWidths = this.pathFields ? pathWidths(world) : null;
+    // Okolí cesty pro výchozí povrch (2 měřené čtvrti, 1 hustá zástavba, 0 krajina); počítá se při první potřebě.
+    const pathContext = new Int8Array(world.rCount).fill(-1);
+    this.pathContext = (road) => {
+      if (pathContext[road] < 0) {
+        const mid = (world.rOff[road] + world.rOff[road + 1]) >> 1;
+        pathContext[road] = surfaceContext(world, this.districts, world.rpx[mid], world.rpz[mid]);
+      }
+      return pathContext[road];
+    };
     setAtlasAnisotropy(ORIGINAL_IMAGE ? 1 : this.aniso);
     this.texNear = QUALITY.groundTex;
     this.texFar = QUALITY.groundTexFar;
@@ -151,6 +164,8 @@ export class ChunkManager {
     this.texFar = QUALITY.groundTexFar;
     this.aniso = groundAnisotropy(QUALITY.name, this.renderer.getMaxAnisotropy());
     this.detailMode = terrainDetailMode(QUALITY, PARAMS.get('teren'), ORIGINAL_IMAGE);
+    this.pathFields = pathFieldsEnabled(this.detailMode, PARAMS.get('pesiny'));
+    this.pathWidths = this.pathFields ? (this.pathWidths ?? pathWidths(this.world)) : null;
     setAtlasAnisotropy(ORIGINAL_IMAGE ? 1 : this.aniso);
     this.orthophotoPrepared = false;
     if (this.orthophoto) this.orthophoto.capacity = QUALITY.groundTex === 256 ? 12 : 24;
@@ -187,7 +202,8 @@ export class ChunkManager {
       z0 = w.minZ + Math.floor(ci / w.cols) * CHUNK;
     const original = this.detailMode === 'puvodni';
     const pixels = original ? 64 : ch.texSize;
-    const stamp = original ? null : (mask) => stampPaths(mask, w, x0, z0, CHUNK, pixels);
+    // Kde dlaždice má mapu vzdáleností (E109), detail pod cestou určuje ona a razítko se nepoužije.
+    const stamp = original || ch.pathField ? null : (mask) => stampPaths(mask, w, x0, z0, CHUNK, pixels);
     // Dlážděné plochy (E107): v měřených čtvrtích žulové kostky, jinde betonová dlažba.
     const plaza =
       original || !this.paving
@@ -195,6 +211,55 @@ export class ChunkManager {
         : (id) => (this.landIndex.polyContext[id] === 2 ? PLAZA_CODES.kostky : PLAZA_CODES.beton);
     const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp, plaza);
     return classes ? terrainMaskTexture(classes) : null;
+  }
+
+  /**
+   * Připraví mapu vzdáleností k okrajům cest (E109) pro texturu země o straně size: postaví ji
+   * po krocích do termínu, nebo ji uvolní, když dlaždice jemnou texturu nemá. Vrací true, když
+   * je hotovo; ch.pathField je pak textura, nebo null.
+   */
+  _preparePathField(ci, ch, size, deadline) {
+    if (!this.pathFields || size !== FIELD_PIXELS || this.texNear === this.texFar) {
+      ch.pathJob = null;
+      ch.pathField?.dispose();
+      ch.pathField = null;
+      return true;
+    }
+    if (ch.pathField) return true;
+    const w = this.world;
+    ch.pathJob ??= createPathField(
+      w,
+      w.minX + (ci % w.cols) * CHUNK,
+      w.minZ + Math.floor(ci / w.cols) * CHUNK,
+      CHUNK,
+      FIELD_PIXELS,
+      this.pathContext,
+      w.sady ? sadyPathLayout : null,
+    );
+    if (!ch.pathJob.step(deadline)) return false;
+    const job = ch.pathJob;
+    ch.pathJob = null;
+    ch.pathField = job.empty ? null : pathFieldTexture(job.data, FIELD_PIXELS);
+    return true;
+  }
+
+  /** Nový materiál terénu podle současné textury, masky a mapy cest dlaždice. */
+  _refreshTerrainMaterial(ch) {
+    const old = ch.terrainMat,
+      args = ch.terrainArgs;
+    ch.terrainMat = makeTerrainMaterial(
+      ch.tex,
+      args.portals,
+      args.paving,
+      QUALITY.heritageDetail,
+      ch.mask,
+      args.water,
+      this.detailMode,
+      this.paving,
+      ch.pathField,
+    );
+    ch.terrainMesh.material = ch.terrainMat;
+    old.dispose();
   }
 
   _buildBuildings(ci, ch) {
@@ -231,8 +296,10 @@ export class ChunkManager {
         w.improvedWater &&
         this.landIndex.polys[ci]?.some((id) => w.l.cls[id] === LC.WATER) &&
         waterPilotTile(x0, z0, CHUNK);
-      const geo = buildTerrain(w, ci, x0, z0, pilot);
       ch.texSize = ch.dist < 420 ? this.texNear : this.texFar;
+      // Mapa cest se staví po kouscích; terén vznikne, až bude hotová.
+      if (!this._preparePathField(ci, ch, ch.texSize, deadline)) return;
+      const geo = buildTerrain(w, ci, x0, z0, pilot);
       ch.tex = this._texture(ci, ch, ch.texSize);
       const portals = terrainCuts(w, x0, z0, CHUNK);
       const mask = this._terrainMask(ci, ch);
@@ -241,17 +308,20 @@ export class ChunkManager {
         QUALITY.waterDetail || w.improvedWater ? waterTile(this, ci, x0, z0, CHUNK, pilot, QUALITY.waterDetail) : null;
       const water = field && { field, detail: QUALITY.waterDetail, pilot, riverFlow: w.improvedWater };
       if (field) ch.disposables.push(field);
+      ch.terrainArgs = { portals, paving: pavingChunk(x0, z0), water };
       ch.terrainMat = makeTerrainMaterial(
         ch.tex,
         portals,
-        pavingChunk(x0, z0),
+        ch.terrainArgs.paving,
         QUALITY.heritageDetail,
         mask,
         water,
         this.detailMode,
         this.paving,
+        ch.pathField,
       );
       const m = new THREE.Mesh(geo, ch.terrainMat);
+      ch.terrainMesh = m;
       m.receiveShadow = true;
       m.renderOrder = 5;
       if (QUALITY.name === 'low') trimSurfaceToCamera(m);
@@ -375,6 +445,7 @@ export class ChunkManager {
     else for (const m of ch.trees) m.dispose();
     if (ch.tex) ch.tex.dispose();
     ch.mask?.dispose();
+    ch.pathField?.dispose();
     if (ch.terrainMat) ch.terrainMat.dispose();
     ch.traffic?.dispose();
     for (const visual of ch.stopBoards ?? []) this.world.breakables.detach(visual);
@@ -587,15 +658,26 @@ export class ChunkManager {
         if (ch.stage >= STAGES) pending--;
         if (preparing && (ch.stage === 1 || ch.startTile)) pendingStart--;
       }
-    } else if (rebake && !orthoRebake && budget > 0) {
+    } else if (
+      rebake &&
+      !orthoRebake &&
+      budget > 0 &&
+      this._preparePathField(rebake[1], rebake[2], rebake[3], deadline)
+    ) {
       const ch = rebake[2];
       const tex = this._texture(rebake[1], ch, rebake[3]);
       ch.tex.dispose();
       ch.tex = tex;
       ch.texSize = rebake[3];
       ch.terrainMat.map = tex;
-      // Maska detailu má rozlišení textury země. Materiál bez masky ji nezíská (jiný shader).
-      if (ch.mask && this.detailMode !== 'puvodni') {
+      if ((ch.pathField ?? null) !== (ch.terrainMat.pathField ?? null)) {
+        // Mapa cest přibyla nebo zmizela: jiný shader, nová maska (s razítkem cest, nebo bez něj).
+        const mask = this._terrainMask(rebake[1], ch);
+        ch.mask?.dispose();
+        ch.mask = mask;
+        this._refreshTerrainMaterial(ch);
+      } else if (ch.mask && this.detailMode !== 'puvodni') {
+        // Maska detailu má rozlišení textury země. Materiál bez masky ji nezíská (jiný shader).
         const mask = this._terrainMask(rebake[1], ch);
         if (mask) {
           ch.mask.dispose();

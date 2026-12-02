@@ -22,6 +22,12 @@
       "focus": [-160, 198], "camera": [-169.8, 2.8, 195.5], "target": [-134.8, 0.6, 197.8] },
     { "id": "nadrazi", "name": "Předprostor hlavního nádraží", "hour": 10,
       "focus": [715, 488], "camera": [699.6, 4.4, 494], "target": [727, 3, 482] },
+    { "id": "lochotin-park", "name": "Mlatová cesta v Lochotínském parku", "hour": 10,
+      "focus": [-865, -1496], "camera": [-848, 11.5, -1498.3], "target": [-885, 9.9, -1496] },
+    { "id": "radbuza-cyklo", "name": "Cyklostezka podél Radbuzy", "hour": 10,
+      "focus": [465, 880], "camera": [489.6, -3.1, 902.9], "target": [445, -5.3, 862] },
+    { "id": "klabava-pesina", "name": "Lesní pěšina v údolí Klabavy", "hour": 10,
+      "focus": [11973, -1140], "camera": [11970.2, 67, -1117], "target": [11975, 66.6, -1160] },
     { "id": "koterovska-noc", "name": "Koterovská ve 22:00", "hour": 22,
       "focus": [865, 730], "camera": [851.9, 12.1, 717], "target": [878.5, 10.9, 739.8] }
   ]

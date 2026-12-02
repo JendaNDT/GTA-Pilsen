@@ -242,9 +242,10 @@ function addPaving(landColor, profile, local, worldPosition, noise, detail, atla
 // Texturu i souřadnice portálů síť bere z právě vykreslované dlaždice.
 const terrainNodes = new Map();
 const terrainSurface = struct({ color: 'vec3', glint: 'float', roughness: 'float' });
-function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail, pilot, riverFlow, atlas) {
+function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail, pilot, riverFlow, atlas, paths) {
   // terrainDetail: '' bez masky, jinak režim detailu terénu (terrainDetailMode v terrain-classes.js)
-  const key = `${paving}/${detail}/${portalCount}/${terrainDetail}/${waterDetail}/${pilot}/${riverFlow}/${atlas}`;
+  // paths: dlaždice má mapu vzdáleností k okrajům cest (E109)
+  const key = `${paving}/${detail}/${portalCount}/${terrainDetail}/${waterDetail}/${pilot}/${riverFlow}/${atlas}/${paths}`;
   const cached = terrainNodes.get(key);
   if (cached) return cached;
 
@@ -253,7 +254,7 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
   const portalProfiles = materialReference('portalProfiles', 'vec3');
   const portalBounds = materialReference('portalBounds', 'vec3');
   const profile = PAVING[paving];
-  const close = terrainDetail ? terrainDetailNodes(env.cam, terrainDetail, atlas) : null;
+  const close = terrainDetail ? terrainDetailNodes(env.cam, terrainDetail, atlas, paths) : null;
   const waterField = waterDetail || riverFlow ? materialReference('waterField', 'texture') : null;
   const field = waterDetail ? waterField : null;
   const optics = pilot && field ? waterOptics(positionWorld.xz, field, env) : null;
@@ -280,8 +281,16 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
     const noise = groundNoise(point);
     const landColor = sample.rgb.div(land.max(0.06)).mul(noise.gain).toVar();
     if (close) landColor.mulAssign(close.gain);
+    // Pěšiny a cesty s ostrým okrajem (E109): barva povrchu cesty místo textury země.
+    if (close?.pathCover) landColor.assign(mix(landColor, close.pathColor.mul(noise.gain), close.pathCover));
     const earth = landColor.r.sub(landColor.g).mul(4).saturate();
     const roughness = mix(SURFACE.grass.roughness, SURFACE.soil.roughness, earth).toVar();
+    if (close?.pathCover) {
+      // Zpevněná cesta se za deště leskne jako dlažba.
+      const hard = close.pathCover.mul(close.pathHard);
+      roughness.assign(mix(roughness, mix(SURFACE.paving.roughness, 0.4, env.wetPaving), hard));
+      landColor.mulAssign(env.wetPaving.mul(hard, -0.08).add(1));
+    }
     if (profile) {
       const coverage = addPaving(
         landColor,
@@ -433,6 +442,7 @@ export function makeTerrainMaterial(
   water = null,
   detailMode = 'puvodni',
   pavingAtlas = false,
+  pathField = null,
 ) {
   const waterDetail = Boolean(water?.detail),
     riverFlow = Boolean(water?.riverFlow);
@@ -442,14 +452,16 @@ export function makeTerrainMaterial(
       paving,
       detail,
       portals.length,
-      mask ? detailMode : '',
+      mask || pathField ? detailMode : '',
       waterDetail,
       Boolean(waterDetail && water.pilot),
       riverFlow,
       Boolean(pavingAtlas),
+      Boolean(pathField),
     ),
   });
   if (mask) mat.terrainClasses = mask;
+  if (pathField) mat.pathField = pathField;
   if (water) mat.waterField = water.field;
   if (portals.length) {
     mat.portalBounds = portals.map(
