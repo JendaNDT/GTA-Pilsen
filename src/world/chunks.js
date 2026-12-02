@@ -1,5 +1,7 @@
 import { START_RADIUS, inStartArea } from './start-area.js';
-import { SolidBuf } from './solid-buffer.js';
+import { SolidBuf, WalkBuf } from './solid-buffer.js';
+import { makeSidewalkMaterial } from './paving.js';
+import { pavingEnabled } from './paving-layers.js';
 import { buildStopBoards } from './stop-boards.js';
 import { attachRoadFurniture } from './road-furniture.js';
 import { roadStations } from './road-surface.js';
@@ -7,7 +9,7 @@ import * as THREE from 'three/webgpu';
 import { Grass } from './grass.js';
 import { waterTile } from './water.js';
 import { waterPilotTile } from './water-profile.js';
-import { stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
+import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
 import { terrainMaskTexture } from './terrain-detail.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
@@ -72,13 +74,16 @@ export class ChunkManager {
       ch.tex.needsUpdate = true;
       this.renderer.initTexture(ch.tex);
     };
-    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail);
+    // Dlažba chodníků, náměstí a pěších zón z atlasu fotografií (E107), ?dlazba=0 ji vypne.
+    this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
+    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail, this.paving);
     this.roadStations = QUALITY.roadDetail ? roadStations(world) : null;
     this.marksMat = makeDecalMaterial(
       { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 },
       SURFACE.roadPaint,
     );
     this.solidMat = makeSolidMaterial();
+    this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
     this.siteContext = {
       world,
       quality: QUALITY,
@@ -136,7 +141,10 @@ export class ChunkManager {
     for (const chunk of this.chunks.values()) this._dispose(chunk);
     this.chunks.clear();
     this.asphaltMat.dispose();
-    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail);
+    this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
+    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail, this.paving);
+    this.sidewalkMat?.dispose();
+    this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
     this.roadStations = QUALITY.roadDetail ? (this.roadStations ?? roadStations(this.world)) : null;
     this.lastCenter = -1;
     this.texNear = QUALITY.groundTex;
@@ -180,7 +188,12 @@ export class ChunkManager {
     const original = this.detailMode === 'puvodni';
     const pixels = original ? 64 : ch.texSize;
     const stamp = original ? null : (mask) => stampPaths(mask, w, x0, z0, CHUNK, pixels);
-    const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp);
+    // Dlážděné plochy (E107): v měřených čtvrtích žulové kostky, jinde betonová dlažba.
+    const plaza =
+      original || !this.paving
+        ? null
+        : (id) => (this.landIndex.polyContext[id] === 2 ? PLAZA_CODES.kostky : PLAZA_CODES.beton);
+    const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp, plaza);
     return classes ? terrainMaskTexture(classes) : null;
   }
 
@@ -236,6 +249,7 @@ export class ChunkManager {
         mask,
         water,
         this.detailMode,
+        this.paving,
       );
       const m = new THREE.Mesh(geo, ch.terrainMat);
       m.receiveShadow = true;
@@ -329,7 +343,7 @@ export class ChunkManager {
     ch.sidewalkPending = false;
     const w = this.world,
       pieces = w.rPieces[ci] ?? [];
-    const solid = new SolidBuf();
+    const solid = this.sidewalkMat ? new WalkBuf() : new SolidBuf();
     for (let q = 0; q < pieces.length; q += 3) {
       const i = pieces[q];
       if (!w.sidewalks[i] || w.tunnelRoads.has(i) || w.rondel?.trackAccess.has(i) || w.elevatedWidths?.has(i)) continue;
@@ -341,7 +355,7 @@ export class ChunkManager {
     }
     const geometry = solid.geometry();
     if (!geometry) return;
-    const mesh = new THREE.Mesh(geometry, this.solidMat);
+    const mesh = new THREE.Mesh(geometry, this.sidewalkMat ?? this.solidMat);
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     mesh.visible = ch.dist < SIDEWALK_VIEW;

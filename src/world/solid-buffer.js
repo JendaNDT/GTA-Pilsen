@@ -45,3 +45,45 @@ export class SolidBuf {
     return g;
   }
 }
+
+/**
+ * Plochy chodníku s údaji pro dlažbu: walkMeters = (staničení podél obrubníku, vzdálenost od líce),
+ * walkInfo = (vrstva atlasu dlažby nebo -1, díl, směr řad x, z). Díly: 0 líc, čelo a sokl,
+ * 1 horní plocha obrubníku, 2 chodník.
+ */
+export class WalkBuf extends SolidBuf {
+  constructor() {
+    super();
+    this.meters = [];
+    this.info = [];
+  }
+  /** corners = [a, b, c, d] a k nim řezy [sa, sb, sb, sa]; řez má cx, cz, ox, oz a along. */
+  walkQuad(corners, sections, col, k, layer, part) {
+    this.quad(...corners, col, k);
+    const [sa, sb] = [sections[0], sections[1]];
+    let dx = sb.cx - sa.cx,
+      dz = sb.cz - sa.cz;
+    const length = Math.hypot(dx, dz);
+    if (length > 1e-6) {
+      dx /= length;
+      dz /= length;
+    } else {
+      dx = -sa.oz;
+      dz = sa.ox;
+    }
+    for (const index of [0, 1, 2, 0, 2, 3]) {
+      const [x, , z] = corners[index],
+        sec = sections[index];
+      this.meters.push(sec.along ?? 0, (x - sec.cx) * sec.ox + (z - sec.cz) * sec.oz);
+      this.info.push(layer, part, dx, dz);
+    }
+  }
+  geometry() {
+    const geometry = super.geometry();
+    if (geometry) {
+      geometry.setAttribute('walkMeters', new THREE.Float32BufferAttribute(this.meters, 2));
+      geometry.setAttribute('walkInfo', new THREE.Float32BufferAttribute(this.info, 4));
+    }
+    return geometry;
+  }
+}

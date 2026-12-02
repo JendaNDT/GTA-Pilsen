@@ -4,6 +4,7 @@ import {
   attribute,
   float,
   Fn,
+  If,
   mix,
   normalWorldGeometry,
   positionWorld,
@@ -16,15 +17,21 @@ import {
 } from 'three/tsl';
 import { hash21, valueNoise } from './material-noise.js';
 import { detailFadeRange } from './image-quality.js';
+import { pavingSample } from './paving.js';
+import { PAVING_FAR, PAVING_LAYER } from './paving-layers.js';
 
 // Buňky zrna v metrech; druhé pole je původní mizení pro ?obraz=puvodni (hrubé zrno tam nebylo).
 export const STONE_FADE = detailFadeRange(1 / 32, [0.018, 0.1]);
 export const COARSE_FADE = detailFadeRange(1 / 8, [-2, -1]);
 export const SLOT_FADE = detailFadeRange(1 / 13, [0.018, 0.1]);
 
-const sampleType = struct({ gain: 'float', roughness: 'float', normal: 'vec3', snow: 'float' });
+const sampleType = struct({ gain: 'vec3', roughness: 'float', normal: 'vec3', snow: 'float' });
 
-export function asphaltNodes(color, wet, camera) {
+/**
+ * paving: pěší zóny (vrstva roadLayout.x < 0) dostanou žulové kostky z atlasu dlažby (E107).
+ * Leží ve stejné síti jako asfalt, takže nepřibude vykreslovací volání.
+ */
+export function asphaltNodes(color, wet, camera, paving = false) {
   const uv = attribute('roadMeters', 'vec2');
   const layout = attribute('roadLayout', 'vec3');
   const sample = Fn(() => {
@@ -81,12 +88,23 @@ export function asphaltNodes(color, wet, camera) {
       );
     const slots = smoothstep(0.32, 0.56, uv.x.mul(13).fract()).mul(smoothstep(...SLOT_FADE, px).oneMinus());
     const dry = float(1).add(stone.mul(0.32), track.mul(-0.16), patch.mul(-0.21));
-    const gain = mix(1, dry.mul(mix(1, 0.77, wet)), near).mul(
-      mix(1, float(0.52).sub(slots.mul(0.28)), grate.mul(near)),
-    );
+    const gain = vec3(
+      mix(1, dry.mul(mix(1, 0.77, wet)), near).mul(mix(1, float(0.52).sub(slots.mul(0.28)), grate.mul(near))),
+    ).toVar();
     const rough = float(0.94).add(stone.mul(0.1), track.mul(-0.18), patch.mul(-0.12));
     const pool = puddleNode(p, wet, normalWorldGeometry.y).mul(near);
-    const roughness = mix(mix(0.96, mix(rough, rough.mul(0.4), wet), near), 0.09, pool);
+    const roughness = mix(mix(0.96, mix(rough, rough.mul(0.4), wet), near), 0.09, pool).toVar();
+    if (paving) {
+      If(layout.x.lessThan(0).and(distance.lessThan(PAVING_FAR)), () => {
+        // Pěší zóna: kostky v řadách podél ulice; mokré ztmavnou a lesknou se jako mokrý asfalt.
+        gain.assign(
+          pavingSample(PAVING_LAYER.kostky, uv)
+            .tint.mul(2)
+            .mul(mix(1, 0.78, wet)),
+        );
+        roughness.assign(mix(0.82, 0.32, wet));
+      });
+    }
     const bump = near.mul(float(1).sub(track.mul(0.44)), float(1).sub(wet.mul(0.55)));
     const normal = vec3(stone.mul(bump, 0.26), 1, pores.mul(bump, 0.26)).normalize();
     return sampleType(gain.mul(float(1).sub(pool.mul(0.16))), roughness, normal, track.mul(-0.85).add(1));

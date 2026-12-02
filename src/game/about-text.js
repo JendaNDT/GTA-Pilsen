@@ -101,7 +101,7 @@ export const aboutHtml = (meta, rendering, version) => `
   <p>Historický exteriér věznice Bory je vlastní model a kresba projektu podle herních půdorysů OpenStreetMap (ODbL), dodaných leteckých pohledů a fotografie průčelí od autora Aisano (Wikimedia Commons, CC BY-SA 3.0).</p>
   <p>Štíty a kresba dalších 33 domů na náměstí Republiky jsou vlastní tvorba projektu podle městského 3D zaměření a adres z Encyklopedie dějin města Plzně. Fotografické předlohy na Wikimedia Commons pořídili Honza Groh (Jagro, CC BY-SA 3.0) a Txllxt TxllxT (CC BY-SA 4.0).</p>
   <p>Modely stromů a jejich sezónní vzhled vytvořil projekt Plzeň naplno. Druh olistění vychází z dat přispěvatelů OpenStreetMap (ODbL).</p>
-  <p>Detail povrchu terénu používá šest materiálů knihovny <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven (CC0)</a>.</p>
+  <p>Detail povrchu terénu používá šest materiálů knihovny <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven (CC0)</a>. Dlažba chodníků, náměstí a pěších zón používá dalších šest materiálů téže knihovny (CC0).</p>
   <p>Čtyři mapové listy centra používají otevřená data
   <a href="https://opendata.plzen.eu/public/opendata/detail/37" target="_blank" rel="noopener">3D budov centra Plzně, 2024</a>
   (GEOREAL – Vybíral, město Plzeň). Ze stejné sady pocházejí modely zdí, pilířů a jezů, půdorysy mostů a výška lávky U Prazdroje. U této sady město uvádí volné užití bez autorskoprávní či databázové ochrany. Geometrie je převedená do herních souřadnic. Materiály v dalších

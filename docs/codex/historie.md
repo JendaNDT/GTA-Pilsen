@@ -1,3 +1,7 @@
+# E107 · Dlážděné povrchy: chodníky, obrubníky, náměstí a pěší zóny
+
+Chodníky v měřených čtvrtích mají drobnou mozaiku z fotografie, jinde asfaltový chodník se zrnem; řady vedou podél obrubníku a navazují přes hranice dlaždic, obrubník je žulový se spárami po 1 m. Náměstí Republiky a hamr mají žulové kostky, předprostor nádraží betonové dlaždice, plochy PLAZA betonovou dlažbu nebo kostky a pěší zóny kostky v řadách podél ulice (v síti asfaltu, bez nového vykreslovacího volání). Vzor do dálky plynule zjemní, za deště dlažba ztmavne a ve sněhu zbělá. Atlas šesti fotografií Poly Haven (CC0) sestavuje `tools/build_terrain_textures.py --atlas dlazba`. `?dlazba=0` vrací dřívější vzhled, nízká předvolba je bod po bodu beze změny. [Protokol E107](../E107.md)
+
 # E106 · Detail terénu: jemnější maska, přirozené hranice a mokro na chodnících
 
 Maska druhu povrchu pro detail zblízka má rozlišení textury země (0,5 m blízko, 1 m dál místo 4 m) a jsou v ní vyražené cesty: polní cesty štěrk, pěšiny hlína, chodníky a cyklostezky bez fotografie trávy. Hranice se čtou v bodě posunutém šumem a na vysoké a ultra se dva druhy povrchu prolínají v pásu asi 1,2 m; fotografie se čte podruhé v jiném měřítku a natočení, takže se neopakuje. Atlasy terénu a fasád mají anizotropní filtrování. Chodníky, obrubníky a další pevné díly zmoknou (× 0,78) a zasněží jen navrchu. `?teren=puvodni` a `?obraz=puvodni` vrací původní vzhled, nízká předvolba je bod po bodu beze změny. Prohlížečové zkoušky v cloudu běží s `xvfb-run` a `--headed`. [Protokol E106](../E106.md)

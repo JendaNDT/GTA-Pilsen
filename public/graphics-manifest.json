@@ -3916,6 +3916,16 @@
       "fingerprint": "085a5098",
       "sha256": "d8f6db3a1710c8b9098e27e69369e24a265f2cfdb2030117086dae344941b8d7"
     },
+    "textures/paving/barva.webp": {
+      "bytes": 626146,
+      "fingerprint": "a6445e6d",
+      "sha256": "3666a5c5db7fa19db12702f081d9575ffdf327ca70a60e66bcfd13310070a815"
+    },
+    "textures/paving/normaly.webp": {
+      "bytes": 2717548,
+      "fingerprint": "e69a3704",
+      "sha256": "1711b36a94f6d61c151e1380edce6cf1f246558ccbecf1b72bd982958310c7eb"
+    },
     "textures/terrain/barva.webp": {
       "bytes": 553770,
       "fingerprint": "03411be0",

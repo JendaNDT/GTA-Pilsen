@@ -86,7 +86,9 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
   Po celé mapě se střídají povrchy polí, luk, lesů, břehů a obcí podle mapových ploch.
   Zblízka mají trávníky, lesní hrabanka, pole a štěrk plynulé zvlněné hranice po půl metru,
   fotografie trávy se neopakuje, pěšiny nesou hlínu nebo štěrk místo trávy a chodníky
-  zmoknou i zasněží spolu se silnicí. [Detail terénu (E106)](docs/E106.md)
+  zmoknou i zasněží spolu se silnicí. Chodníky, obrubníky, náměstí a pěší zóny mají dlažbu
+  z fotografií: mozaiku v centru, žulové kostky na náměstí a betonové dlaždice u nádraží.
+  [Detail terénu (E106)](docs/E106.md) · [Dlážděné povrchy (E107)](docs/E107.md)
 - **Počasí, oblaka, paprsky a fotorežim.** Déšť prodlužuje brzdnou dráhu, sníh pokrývá střechy a dlažbu. Počasí můžeš v nastavení přepnout na vždy jasno. Objemová oblaka reagují na směr a barvu slunce (při východu a západu zlátnou a mají prosvícené okraje) a sluneční paprsky mezi domy a stromy fungují čistě i za jízdy autem s přepínačem v nastavení. Fotorežim zastaví čas a uloží vlastní snímek PNG. Na předvolbě Ultra lze pro fotografii zapnout objemové sluneční paprsky parametrem `rays=1` v adrese hry. [Ovládání a ověření E24](docs/E24.md) · [Obloha a paprsky E102](docs/E102.md)
 
 - **Tři úseky města při chůzi.** Na Americké, v Dřevěné a u hlavního nádraží mají vybraná průčelí vlastní přízemí. Dlažba a městský mobiliář respektují prostor pro dopravu a pěší. U hlavního nádraží čtyři modré označníky ukazují čísla stanovišť z herního jízdního řádu. Ke čtyřce se přichází od severního přechodu. Před hlavní budovou vede souvislá dlažba od Mikulášské až ke spodním dveřím. Průčelí poznáš podle zelených kupolí, velkého obloukového okna a názvu nádraží nad vchodem. Pod otevřenými mapovými přístřešky lze projít i jinde ve městě. [Denní a noční pohled na průčelí](docs/E25/pruceli-nadrazi.md) · [Snímky přednádraží](docs/E25/prednadrazi.md) [Rozsah a předlohy E25](docs/E25.md)
@@ -357,6 +359,7 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
 - Fotografické materiály fasád poskytla knihovna Poly Haven (CC0). Normály, drsnost a barva stěn se balí do atlasů spolu s pěti vlastními vzory střech. Projekt vytvořil také osm variant interiérů za okny. [Sedm materiálů a otisky](tools/facade-textures.json) · [Licence Poly Haven](https://polyhaven.com/license)
 - Čtyři modely stromů a atlas jejich sezónních pohledů vznikají přímo z geometrie projektu. Druh olistění vychází ze značek OpenStreetMap pod licencí ODbL. [Převod značek](tools/build_tree_types.py) · [Vykreslení atlasu](tools/build_impostors.mjs)
 - Detail trávy, hlíny, štěrku, brázd, písku a lesního listí používá fotografie a normálové mapy z knihovny Poly Haven pod licencí CC0. [Šest použitých materiálů a jejich otisky](tools/terrain-textures.json) · [Licence Poly Haven](https://polyhaven.com/license)
+- Dlažba chodníků, náměstí a pěších zón (drobná mozaika, betonové dlaždice, žulové kostky, asfaltový chodník, mlat a hlína) používá fotografie a normálové mapy z knihovny Poly Haven pod licencí CC0. [Šest použitých materiálů a jejich otisky](tools/paving-textures.json) · [Licence Poly Haven](https://polyhaven.com/license)
 - Měřené budovy centra, stavební objekty včetně mostů a jezů a profil lávky U Prazdroje vycházejí z dat města Plzně z roku 2024 od GEOREAL – Vybíral. Plochy jsou
   převedené do herních souřadnic a doplněné vlastními materiály. Hranice městských částí určují
   místní palety. [3D budovy centra Plzně](https://opendata.plzen.eu/public/opendata/detail/37) ·

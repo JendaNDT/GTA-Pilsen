@@ -177,3 +177,64 @@ test('obrubník ustoupí za tramvajové lože a při kolmém křížení ponech�
   assert.ok(left.every((s) => s.valid && s.cz === -3 && s.width === 2.5));
   assert.ok(right.every((s) => s.valid && Math.abs(s.cz - 5.75) < 1e-9 && Math.abs(s.width - 1.75) < 1e-9));
 });
+
+test('staničení řezů navazuje přes hranice dlaždic a dlažba má souřadnice podél i napříč', async () => {
+  const { WalkBuf } = await import('../src/world/solid-buffer.js');
+  // Lomená ulice o třech bodech; dvě dlaždice kreslí každá svůj úsek.
+  const world = {
+    rCount: 1,
+    rOff: Int32Array.from([0, 3]),
+    rpx: Float32Array.from([0, 30, 60]),
+    rpz: Float32Array.from([0, 0, 40]),
+    r: { w: Float32Array.from([6]), cls: Uint8Array.from([RC.RESIDENTIAL]), flags: new Uint8Array(1) },
+    sidewalks: Float32Array.from([2]),
+    roadSurfaceY: () => 10.05,
+    heightAt: () => 10.1,
+    forWalls: () => {},
+    sidewalkExcluded: () => false,
+    insideOtherCarriageway: () => false,
+    insideSidewalkOf: () => false,
+    isWater: () => false,
+  };
+  const [first] = sidewalkSections(world, 0, 0, 1),
+    [second] = sidewalkSections(world, 0, 1, 2);
+  // Staničení roste bez skoků a na společném řezu (bod 30, 0) je v obou dlaždicích stejné.
+  for (let i = 1; i < first.length; i++) assert.ok(first[i].along > first[i - 1].along);
+  assert.ok(Math.abs(first.at(-1).along - 30) < 1e-6);
+  assert.ok(Math.abs(second[0].along - 30) < 1e-6);
+  assert.ok(Math.abs(second.at(-1).along - 80) < 1e-6);
+  const buf = new WalkBuf();
+  sidewalkQuads(first, (a, b, c, d, part, section, next) => {
+    const after = next ?? section;
+    buf.walkQuad([a, b, c, d], [section, after, after, section], [1, 1, 1], 1, part === 'walk' ? 0 : -1, 2);
+  });
+  const meters = buf.geometry().getAttribute('walkMeters');
+  let minAcross = Infinity,
+    maxAcross = -Infinity;
+  for (let i = 0; i < meters.count; i++) {
+    minAcross = Math.min(minAcross, meters.getY(i));
+    maxAcross = Math.max(maxAcross, meters.getY(i));
+  }
+  // Napříč od líce obrubníku (0) po vnější okraj chodníku (2 m).
+  assert.ok(Math.abs(minAcross) < 1e-6);
+  assert.ok(Math.abs(maxAcross - 2) < 1e-6);
+  const info = buf.geometry().getAttribute('walkInfo');
+  assert.equal(info.count, meters.count);
+  // Směr řad je jednotkový a na rovném úseku vede podél osy x.
+  assert.ok(Math.abs(Math.abs(info.getZ(0)) - 1) < 1e-6);
+});
+
+test('velikosti vrstev dlažby odpovídají seznamu podkladů', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { PAVING_LAYER, PAVING_SIZE, pavingEnabled } = await import('../src/world/paving-layers.js');
+  const sources = JSON.parse(await readFile(new URL('../tools/paving-textures.json', import.meta.url), 'utf8'));
+  assert.deepEqual(
+    Object.values(sources).map((entry) => entry.rozmer_mm / 1000),
+    [...PAVING_SIZE],
+  );
+  assert.equal(Object.keys(PAVING_LAYER).length, PAVING_SIZE.length);
+  assert.equal(pavingEnabled({ roadDetail: true }), true);
+  assert.equal(pavingEnabled({ roadDetail: false }), false);
+  assert.equal(pavingEnabled({ roadDetail: true }, '0'), false);
+  assert.equal(pavingEnabled({ roadDetail: true }, null, true), false);
+});

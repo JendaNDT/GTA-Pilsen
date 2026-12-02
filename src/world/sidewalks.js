@@ -185,7 +185,8 @@ export function sidewalkTramRange(tracks, x, z, ox, oz, width) {
  * Spojí příčné řezy jedné strany chodníku do ploch. Řez: { valid, cx, cz (obrubník), ox, oz
  * (směr ven), width, road, profile, terrain }. quad(a, b, c, d, part) dostane rohy v pořadí
  * kolem plochy; part: 'face' líc obrubníku, 'curb' jeho horní plocha, 'walk' chodník,
- * 'skirt' sokl k nižšímu terénu, 'cap' čelo na konci chodníku; section = řez se směrem ven.
+ * 'skirt' sokl k nižšímu terénu, 'cap' čelo na konci chodníku; section = řez se směrem ven,
+ * next = následující řez (u čel chybí). Rohy a, d leží na řezu section, rohy b, c na řezu next.
  * Souvislý kus kratší než SIDEWALK_MIN_RUN (zbytky v ostrůvcích složitých křižovatek) se vynechá.
  */
 export function sidewalkQuads(sections, quad) {
@@ -242,6 +243,7 @@ export function sidewalkQuads(sections, quad) {
       point(a, CURB_SLOPE, a.profile.curb),
       'face',
       a,
+      b,
     );
     quad(
       point(a, CURB_SLOPE, a.profile.curb),
@@ -250,6 +252,7 @@ export function sidewalkQuads(sections, quad) {
       point(a, CURB_WIDTH, a.profile.curb),
       'curb',
       a,
+      b,
     );
     quad(
       point(a, CURB_WIDTH, a.profile.curb),
@@ -258,6 +261,7 @@ export function sidewalkQuads(sections, quad) {
       point(a, a.width, a.profile.outer),
       'walk',
       a,
+      b,
     );
     if (a.profile.skirt || b.profile.skirt) {
       quad(
@@ -267,6 +271,7 @@ export function sidewalkQuads(sections, quad) {
         point(a, a.width, Math.min(a.terrain, a.profile.outer) - 0.02),
         'skirt',
         a,
+        b,
       );
     }
   }
@@ -299,6 +304,7 @@ export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
   );
   const step = tracks?.length ? TRAM_SIDEWALK_STEP : SIDEWALK_STEP;
   const path = stationPath(world.rpx, world.rpz, s, e, a, b, step, world.sidewalkCuts?.get(road));
+  const along = roadStations(world, a, path);
   const walls = (x0, z0, x1, z1, visit) => world.forWalls(x0, z0, x1, z1, visit);
   const sides = [[], []];
   for (let i = 0; i < path.n; i++) {
@@ -340,6 +346,7 @@ export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
         cz,
         ox,
         oz,
+        along: along[i],
         width: w,
         road: surface,
         terrain,
@@ -348,6 +355,26 @@ export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
     }
   }
   return sides;
+}
+
+/**
+ * Staničení bodů path (stationPath) v metrech od začátku silnice s prvním bodem first. Stejný
+ * bod silnice má stejné staničení v každé dlaždici, takže vzor dlažby navazuje přes jejich hrany.
+ */
+export function roadStations(world, first, path) {
+  const out = new Array(path.n);
+  let k = first,
+    station = 0;
+  for (let i = 0; i < path.n; i++) {
+    while (k < path.k[i]) {
+      station += Math.hypot(world.rpx[k + 1] - world.rpx[k], world.rpz[k + 1] - world.rpz[k]);
+      k++;
+    }
+    // Bod leží na úseku k ve vzdálenosti t jeho délky (u posledního bodu silnice t = 0).
+    const seg = Math.hypot(world.rpx[k + 1] - world.rpx[k], world.rpz[k + 1] - world.rpz[k]) || 0;
+    out[i] = station + seg * path.t[i];
+  }
+  return out;
 }
 
 /** Pořadí silnic pro překryv chodníků v rohu křižovatky: důležitější silnice má chodník. */
@@ -383,7 +410,9 @@ export function cornerSidewalkSections(world, corner) {
   if (!(width >= MIN_SIDEWALK)) return null;
   const [cx0, cz0] = corner.center;
   const walls = (x0, z0, x1, z1, visit) => world.forWalls(x0, z0, x1, z1, visit);
-  return corner.arc.map(([x, z]) => {
+  let along = 0;
+  return corner.arc.map(([x, z], i) => {
+    if (i) along += Math.hypot(x - corner.arc[i - 1][0], z - corner.arc[i - 1][1]);
     const l = Math.hypot(cx0 - x, cz0 - z) || 1,
       ox = (cx0 - x) / l,
       oz = (cz0 - z) / l;
@@ -403,6 +432,17 @@ export function cornerSidewalkSections(world, corner) {
       !world.sidewalkExcluded(mx, mz) &&
       !world.insideOtherCarriageway(corner.a.road, mx, mz, 0, corner.b.road) &&
       !world.isWater(mx, mz);
-    return { valid, cx, cz, ox, oz, width: w, road: surface, terrain, profile: sidewalkProfile(surface, terrain, w) };
+    return {
+      valid,
+      cx,
+      cz,
+      ox,
+      oz,
+      along,
+      width: w,
+      road: surface,
+      terrain,
+      profile: sidewalkProfile(surface, terrain, w),
+    };
   });
 }

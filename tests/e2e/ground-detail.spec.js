@@ -5,7 +5,7 @@ import { gameUrl } from './game-url.js';
 // E106: jemná maska s vyraženými cestami a počasí na chodnících. Snímky se čtou z cílové textury
 // vykreslení (stejně jako tests/e2e/structure-photo.js), ne z plátna stránky.
 
-async function openGame(page, quality) {
+async function openGame(page, quality, extra = '') {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
@@ -14,7 +14,9 @@ async function openGame(page, quality) {
   });
   await page.setViewportSize({ width: 480, height: 320 });
   // Pevná expozice: automatická by vyrovnala jas zasněženého i suchého obrazu.
-  await page.goto(gameUrl(`/?debug&adapt=0&exposure=0&quality=${quality}&view=350&date=2026-06-17&hour=11&seed=1729`));
+  await page.goto(
+    gameUrl(`/?debug&adapt=0&exposure=0&quality=${quality}&view=350&date=2026-06-17&hour=11&seed=1729${extra}`),
+  );
   await waitForGame(page);
   return errors;
 }
@@ -137,4 +139,43 @@ test('E106 – chodník zasněží a zmokne spolu se silnicí @webgpu', async ({
   // po převodu na obrazovku a s odleskem oblohy zbude zhruba 7 % (protokol E106).
   expect(rain).toBeLessThan(clear * 0.95);
   expect(errors).toEqual([]);
+});
+
+test('E107 – dlažba chodníku a náměstí je vidět blízko i ve 20–40 m @webgpu', async ({ page }) => {
+  test.setTimeout(test.info().timeout * 2);
+  // Koterovská (silnice 337): pohled shora na chodník; náměstí: šikmo k dálce.
+  const measure = async (extra) => {
+    const errors = await openGame(page, 'high', extra);
+    const spot = await page.evaluate(() => {
+      const w = window.__game.world;
+      const x = 850 + 0.6887 * 4.6,
+        z = 719 - 0.7245 * 4.6;
+      return [x, w.sidewalkY(x, z), z];
+    });
+    const [x, y, z] = spot;
+    const [walk] = await renderRegions(page, {
+      focus: [x, z],
+      camera: [x, y + 2.4, z],
+      target: [x, y, z + 0.01],
+      regions: [[0.4, 0.4, 0.6, 0.6]],
+      setup: 'clear',
+    });
+    const square = await page.evaluate(() => window.__game.world.heightAt(-5, 50));
+    const [far] = await renderRegions(page, {
+      focus: [-5, 50],
+      camera: [-20, square + 1.7, 80],
+      target: [10, square, 20],
+      regions: [[0.2, 0.56, 0.8, 0.64]],
+      setup: 'clear',
+    });
+    expect(errors).toEqual([]);
+    return { walk: walk.variance, far: far.variance };
+  };
+  const paved = await measure(''),
+    plain = await measure('&dlazba=0');
+  console.log(
+    `Rozptyl jasu: chodník ${paved.walk.toFixed(1)} / ${plain.walk.toFixed(1)}, náměstí ${paved.far.toFixed(1)} / ${plain.far.toFixed(1)}`,
+  );
+  expect(paved.walk).toBeGreaterThan(plain.walk * 1.5);
+  expect(paved.far).toBeGreaterThan(plain.far * 1.5);
 });
