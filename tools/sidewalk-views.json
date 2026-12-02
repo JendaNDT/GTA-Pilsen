@@ -1,0 +1,18 @@
+{
+  "date": "2026-06-17",
+  "viewport": { "width": 1280, "height": 720 },
+  "views": [
+    {"id": "veleslavinova-zeme", "name": "Veleslavínova: chodník u obrubníku (ze země)", "hour": 10, "focus": [36, -158], "camera": [48.2, 0.3, -159.2], "target": [26.5, -1.3, -163.1]},
+    {"id": "veleslavinova-30m", "name": "Veleslavínova: chodník u obrubníku (z 30 m)", "hour": 10, "focus": [36, -158], "camera": [57.9, 28.6, -155.6], "target": [30, -1.4, -158.7]},
+    {"id": "havlickova-zeme", "name": "Havlíčkova: chodník u obrubníku (ze země)", "hour": 10, "focus": [-229.1, 553], "camera": [-241.3, 10.7, 553.8], "target": [-219.7, 8, 558.3]},
+    {"id": "havlickova-30m", "name": "Havlíčkova: chodník u obrubníku (z 30 m)", "hour": 10, "focus": [-229.1, 553], "camera": [-250.8, 38.5, 550], "target": [-223.1, 8.5, 553.8]},
+    {"id": "habrmannova-zeme", "name": "Habrmannova: chodník za trávou (ze země)", "hour": 10, "focus": [1127.6, 1432.8], "camera": [1124.8, 19.2, 1444.7], "target": [1135.5, 17.5, 1425.4]},
+    {"id": "habrmannova-30m", "name": "Habrmannova: chodník za trávou (z 30 m)", "hour": 10, "focus": [1127.6, 1432.8], "camera": [1118.3, 47.5, 1452.7], "target": [1130.1, 17.5, 1427.3]},
+    {"id": "kyjevska-zeme", "name": "Kyjevská: chodník za trávou (ze země)", "hour": 10, "focus": [1264.9, 1537], "camera": [1272.5, 22.7, 1546.6], "target": [1263.9, 20.6, 1526.3]},
+    {"id": "kyjevska-30m", "name": "Kyjevská: chodník za trávou (z 30 m)", "hour": 10, "focus": [1264.9, 1537], "camera": [1274.8, 50.8, 1556.6], "target": [1262.1, 20.8, 1531.6]},
+    {"id": "karlovarska-zeme", "name": "Karlovarská: bez chodníku (ze země)", "hour": 10, "focus": [-150.5, -617.5], "camera": [-149.4, -2, -605.2], "target": [-144.3, -4.5, -626.6]},
+    {"id": "karlovarska-30m", "name": "Karlovarská: bez chodníku (z 30 m)", "hour": 10, "focus": [-150.5, -617.5], "camera": [-154.1, 25.8, -595.8], "target": [-149.5, -4.2, -623.4]},
+    {"id": "sokolovska-zeme", "name": "Sokolovská: bez chodníku (ze země)", "hour": 10, "focus": [-846.2, -2587.7], "camera": [-834.2, 57.5, -2585], "target": [-853.6, 56.9, -2595.5]},
+    {"id": "sokolovska-30m", "name": "Sokolovská: bez chodníku (z 30 m)", "hour": 10, "focus": [-846.2, -2587.7], "camera": [-826.2, 86.4, -2578.6], "target": [-851.7, 56.4, -2590.2]}
+  ]
+}
