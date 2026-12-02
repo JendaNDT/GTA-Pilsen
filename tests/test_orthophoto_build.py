@@ -58,17 +58,23 @@ class TestOrthophotoBuild(unittest.TestCase):
         np.testing.assert_allclose(rgb[0, 1] + correction[1], rgb[0, 2] + correction[2], atol=1.5)
 
     def test_land_mask_preserves_holes_and_excludes_water_and_forest(self):
-        land = {"cls": np.array([ortho.LAND[name] for name in ("farmland", "forest", "water")]),
-                "pRing": np.array([0, 2, 3, 4]),
-                "ringStart": np.array([0, 4, 8, 12, 16])}
+        land = {"cls": np.array([ortho.LAND[name] for name in ("farmland", "forest", "water", "residential")]),
+                "pRing": np.array([0, 2, 3, 4, 5]),
+                "ringStart": np.array([0, 4, 8, 12, 16, 20])}
         polys = [[(0, 0), (80, 0), (80, 80), (0, 80)], [(60, 60), (70, 60), (70, 70), (60, 70)],
-                 [(10, 10), (30, 10), (30, 30), (10, 30)], [(40, 20), (60, 20), (60, 30), (40, 30)]]
+                 [(10, 10), (30, 10), (30, 30), (10, 30)], [(40, 20), (60, 20), (60, 30), (40, 30)],
+                 [(0, 84), (40, 84), (40, 100), (0, 100)]]
         land["vx"], land["vz"] = np.array([p for ring in polys for p in ring]).T * 10
-        with patch.object(ortho, "read_pack", return_value=({"count": 3}, land)):
+        with patch.object(ortho, "read_pack", return_value=({"count": 4}, land)):
             mask = ortho.draw_land_mask(Path("land.bin"), (0, 0, 50, 50))
         self.assertEqual(mask.getpixel((2, 2)), 255)
-        for point in ((10, 10), (25, 12), (32, 32), (45, 45)):
+        for point in ((10, 10), (25, 12)):
             self.assertEqual(mask.getpixel(point), 0, str(point))
+        # E112: zástavba i podklad bez mapové plochy (také otvor v poli) zůstávají, hra z nich
+        # rozliší zeleň ve městě.
+        self.assertEqual(mask.getpixel((10, 46)), 255, "obytná plocha")
+        self.assertEqual(mask.getpixel((45, 45)), 255, "bez mapové plochy")
+        self.assertEqual(mask.getpixel((32, 32)), 255, "otvor v poli")
 
     def test_publishing_checks_assets_and_map_fingerprints_before_writing(self):
         with tempfile.TemporaryDirectory() as directory:

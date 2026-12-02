@@ -36,6 +36,9 @@ SATURATION = 0.92
 WEBP_QUALITY = 75
 PILOTS = ((15975, -690), (11645, -690))
 OPEN_LAND = {LAND[name] for name in ("farmland", "meadow", "grass", "scrub")}
+# E112: zástavba a podklad bez mapové plochy, aby hra rozlišila zeleň ve městě.
+URBAN_LAND = {LAND[name] for name in ("residential", "commercial", "industrial", "construction")}
+KEPT_LAND = OPEN_LAND | URBAN_LAND
 # Pořadí odpovídá LAND_GROUP v chunks.js, vodu tam vyřízne poslední průchod.
 LAND_ORDER = {LAND[name]: group for group, names in enumerate((
     "farmland meadow residential commercial industrial railway construction",
@@ -171,9 +174,12 @@ class Mosaic:
 
 
 def draw_land_mask(path, bbox):
-    """Otevřenou krajinu vybere ve stejném pořadí a se stejnými otvory jako hra."""
+    """Otevřenou krajinu a zástavbu (E112) vybere ve stejném pořadí a se stejnými otvory jako hra.
+
+    Podklad bez mapové plochy zůstane také: hra na něm od E112 kreslí zeleň podle ortofota.
+    """
     min_x, min_z, width, height = bbox
-    mask = Image.new("L", (width, height))
+    mask = Image.new("L", (width, height), 255)
     header, land = read_pack(path)
     order = sorted((i for i in range(header["count"]) if land["cls"][i] in LAND_ORDER),
                    key=lambda i: LAND_ORDER[land["cls"][i]])
@@ -192,7 +198,7 @@ def draw_land_mask(path, bbox):
         points = list(zip(x - left, z - top))
         for ring, (start, stop) in enumerate(zip(starts, starts[1:])):
             draw.polygon(points[start - starts[0]:stop - starts[0]], fill=int(ring == 0))
-        mask.paste(255 if land["cls"][i] in OPEN_LAND else 0, (left, top), polygon)
+        mask.paste(255 if land["cls"][i] in KEPT_LAND else 0, (left, top), polygon)
     return mask
 
 
@@ -331,6 +337,7 @@ def main():
     parser.add_argument("--atom", type=Path, help="Použít stažený katalog ATOM.")
     parser.add_argument("--pilots", action="store_true", help="Sestavit jen dva pilotní úseky.")
     parser.add_argument("--publish", action="store_true", help="Ověřit a převzít porovnaného kandidáta do public/.")
+    parser.add_argument("--jobs", type=int, default=1, help="Počet souběžně stahovaných listů.")
     args = parser.parse_args()
     out = args.out or ROOT / "data-raw" / "kandidat" / ("ortho-pilot" if args.pilots else "orthophoto")
     if args.publish:
@@ -343,7 +350,7 @@ def main():
         catalogue = ET.parse(response)
     feeds = sorted({feed for region in regions for feed in select_feeds(catalogue, region)})
     mosaic = Mosaic(args.work, origin, size)
-    records = process_sheets(feeds, args.raw, mosaic.consume, mosaic.is_ready)
+    records = process_sheets(feeds, args.raw, mosaic.consume, mosaic.is_ready, args.jobs)
     build_blocks(mosaic, blocks, bounds, args.data, out, records)
 
 
