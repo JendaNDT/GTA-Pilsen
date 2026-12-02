@@ -483,7 +483,9 @@ export function drawGround(mgr, ci, S, tile, bitmap) {
 }
 
 /** Barva trávníku v zástavbě podle okolí (2 měřené čtvrti, 1 hustá zástavba, 0 krajina). */
-export const LAWN_HEX = Object.freeze(['#8aae62', '#86aa5f', '#7fa35c']);
+export const LAWN_HEX = Object.freeze(['#80a95a', '#7ca558', '#77a055']);
+/** Zesílení krytí z masky zeleně: okraj trávníku v ortofotu bývá smíšený s dlažbou nebo stínem. */
+export const LAWN_GAIN = 1.6;
 
 /** Barva trávníku plochy i: podle okolí a mírně proměnlivá podle plochy (±6 % jasu). */
 export function lawnColor(context, variation) {
@@ -523,7 +525,7 @@ function paintGreenCover(mgr, g, ci, S, tile, cx0, cz0, polys, polyPath) {
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const k = 4 * (y * n + x),
-        alpha = mask[(tile.top + y) * dimension + tile.left + x];
+        alpha = Math.min(255, Math.round(mask[(tile.top + y) * dimension + tile.left + x] * LAWN_GAIN));
       data[k] = r;
       data[k + 1] = gr;
       data[k + 2] = b;

@@ -14,10 +14,19 @@ export function grassGreenness(red, green, blue) {
 /** Plochy, ve kterých se zeleň podle ortofota kreslí (a podklad bez mapové plochy). */
 export const GREEN_COVER_LAND = new Set([LC.RESIDENTIAL, LC.COMMERCIAL, LC.INDUSTRIAL, LC.CONSTRUCTION]);
 /**
- * Práh zelenosti: pod dolní mezí nic, nad horní plná zeleň. Ortofoto má tlumené barvy:
- * trávník vychází kolem 0,85, silnice 0,7, dlažba dvora 0,6 a šedá 0,59.
+ * Index zeleně (2G − R − B) / (R + G + B): o kolik zelená převyšuje červenou a modrou vůči jasu
+ * bodu. Na tlumených barvách ortofota odliší trávník (kolem 0,14) od stínu (0,06), dlažby (0,02)
+ * i střechy (pod 0) líp než grassGreenness, které tmavou zeleň a šedé střechy hodnotí podobně.
  */
-export const GREEN_THRESHOLD = Object.freeze([0.72, 0.84]);
+export function vegetationIndex(red, green, blue) {
+  return (2 * green - red - blue) / Math.max(1, red + green + blue);
+}
+
+/**
+ * Práh indexu zeleně: pod dolní mezí nic, nad horní plná zeleň. Zahrady ve vilových čtvrtích
+ * mají na tlumeném ortofotu index jen 0,03–0,07, dlažba dvora 0,02.
+ */
+export const GREEN_THRESHOLD = Object.freeze([0.04, 0.08]);
 /** Jas (0–255), pod kterým je bod stín, ne zeleň. */
 export const SHADOW_LUMA = Object.freeze([42, 70]);
 /** Jas, nad kterým je bod světlá dlažba nebo střecha, ne zeleň. */
@@ -25,50 +34,72 @@ export const BRIGHT_LUMA = Object.freeze([165, 195]);
 /** Šedá, kterou ortofoto vyplňuje místa bez snímku. */
 const NEUTRAL = 128;
 
-const smoothstep = (a, b, x) => {
-  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
 /**
- * Maska zeleně pro obrázek RGBA (width × height). Zelenost jako grassGreenness, stíny a místa
+ * Maska zeleně pro obrázek RGBA (width × height). Index zeleně (vegetationIndex), stíny a místa
  * bez snímku dají 0. Otevření 3 × 3 (minimum, potom maximum) odstraní osamocené body, slabé
  * rozmazání [1, 2, 1] změkčí okraj. Vrací Uint8Array width × height s hodnotami 0–255.
  */
 export function vegetationMask(rgba, width, height) {
   const count = width * height;
   let raw = new Uint8Array(count);
+  const [g0, g1] = GREEN_THRESHOLD,
+    [s0, s1] = SHADOW_LUMA,
+    [b0, b1] = BRIGHT_LUMA;
+  const step = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   for (let p = 0, k = 0; p < count; p++, k += 4) {
     const r = rgba[k],
       g = rgba[k + 1],
       b = rgba[k + 2];
     if (r === NEUTRAL && g === NEUTRAL && b === NEUTRAL) continue;
+    const index = (2 * g - r - b) / (r + g + b || 1);
+    if (index <= g0) continue;
     const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    const value =
-      smoothstep(GREEN_THRESHOLD[0], GREEN_THRESHOLD[1], grassGreenness(r, g, b)) *
-      smoothstep(SHADOW_LUMA[0], SHADOW_LUMA[1], luma) *
-      (1 - smoothstep(BRIGHT_LUMA[0], BRIGHT_LUMA[1], luma));
-    raw[p] = Math.round(value * 255);
+    const value = step((index - g0) / (g1 - g0)) * step((luma - s0) / (s1 - s0)) * (1 - step((luma - b0) / (b1 - b0)));
+    raw[p] = (value * 255 + 0.5) | 0;
   }
-  raw = morph(raw, width, height, Math.min);
-  raw = morph(raw, width, height, Math.max);
+  raw = morph(raw, width, height, true);
+  raw = morph(raw, width, height, false);
   return blur(raw, width, height);
 }
 
-// Minimum nebo maximum v okolí 3 × 3 (oddělitelně po řádcích a sloupcích).
-function morph(source, width, height, pick) {
+// Minimum (erode = true) nebo maximum v okolí 3 × 3, oddělitelně po řádcích a sloupcích.
+function morph(source, width, height, erode) {
   const rows = new Uint8Array(source.length),
     out = new Uint8Array(source.length);
-  for (let y = 0; y < height; y++)
+  for (let y = 0; y < height; y++) {
+    const row = y * width;
     for (let x = 0; x < width; x++) {
-      const p = y * width + x;
-      rows[p] = pick(source[p], source[x > 0 ? p - 1 : p], source[x < width - 1 ? p + 1 : p]);
+      const p = row + x;
+      let v = source[p];
+      const l = source[x > 0 ? p - 1 : p],
+        r = source[x < width - 1 ? p + 1 : p];
+      if (erode) {
+        if (l < v) v = l;
+        if (r < v) v = r;
+      } else {
+        if (l > v) v = l;
+        if (r > v) v = r;
+      }
+      rows[p] = v;
     }
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      const p = y * width + x;
-      out[p] = pick(rows[p], rows[y > 0 ? p - width : p], rows[y < height - 1 ? p + width : p]);
+  }
+  for (let y = 0; y < height; y++) {
+    const up = y > 0 ? -width : 0,
+      down = y < height - 1 ? width : 0;
+    for (let p = y * width, end = p + width; p < end; p++) {
+      let v = rows[p];
+      const u = rows[p + up],
+        d = rows[p + down];
+      if (erode) {
+        if (u < v) v = u;
+        if (d < v) v = d;
+      } else {
+        if (u > v) v = u;
+        if (d > v) v = d;
+      }
+      out[p] = v;
     }
+  }
   return out;
 }
 

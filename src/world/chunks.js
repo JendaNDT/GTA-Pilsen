@@ -578,8 +578,10 @@ export class ChunkManager {
             const group = new THREE.Group();
             group.matrixAutoUpdate = false;
             this.scene.add(group);
+            // Se zelení ve městě (E112) potřebuje ortofoto každá dlaždice, jinak jen otevřená krajina.
             const orthoTile =
-              this.orthophoto && this.landIndex.polys[ci]?.some((i) => ORTHOPHOTO_LAND.has(w.l.cls[i]))
+              this.orthophoto &&
+              (this.greenery || this.landIndex.polys[ci]?.some((i) => ORTHOPHOTO_LAND.has(w.l.cls[i])))
                 ? orthophotoTile(ci, w.cols, CHUNK)
                 : null;
             this.chunks.set(ci, {

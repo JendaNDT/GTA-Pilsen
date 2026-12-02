@@ -6,18 +6,24 @@ import {
   grassGreenness,
   greenCoverEnabled,
   stampGreenCover,
+  vegetationIndex,
   vegetationMask,
 } from '../src/world/ground-cover.js';
 import { grassGreenness as grassFromGrass } from '../src/world/grass.js';
 
-// Výřezy 5 × 5 bodů (10 × 10 m) z Ortofota ČR (ČÚZK, CC BY 4.0) u Rokycan: zahrada, dlážděný
-// dvůr, červená střecha a stín stromů (RGBA z mozaiky před vyrovnáním listů a snížením sytosti).
+// Výřezy 5 × 5 bodů (10 × 10 m) z Ortofota ČR (ČÚZK, CC BY 4.0), RGBA: zahrada, dlážděný dvůr
+// a červená střecha u Rokycan (z mozaiky před vyrovnáním listů), stín budovy na zpevněné ploše
+// v průmyslovém areálu na západě Plzně (z bloku 6_11 hry).
 const sample = (name) => readFileSync(new URL(`./golden/zelen-${name}.rgba`, import.meta.url));
 const mean = (mask) => mask.reduce((sum, value) => sum + value, 0) / mask.length;
 
-test('zelenost sdílí tráva i maska zeleně', () => {
+test('zelenost trávy zůstává sdílená a index zeleně odliší trávník od střechy i stínu', () => {
   assert.equal(grassFromGrass, grassGreenness);
   assert.ok(grassGreenness(48, 130, 45) > grassGreenness(142, 110, 87));
+  // Tlumené barvy ortofota: trávník, šedá střecha, stín budovy.
+  assert.ok(vegetationIndex(110, 125, 95) > 0.1);
+  assert.ok(vegetationIndex(120, 125, 128) < 0.02);
+  assert.ok(vegetationIndex(48, 49, 50) < 0.02);
 });
 
 test('zahrada je zelená, dvůr, střecha a stín ne', () => {
