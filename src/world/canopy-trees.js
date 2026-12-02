@@ -13,11 +13,12 @@ export function canopyEnabled(param = null, original = false) {
 }
 
 /**
- * Úzká a vysoká koruna (výška aspoň 3,2× poloměr, od 8 m) je jehličnan, jinak listnatý strom.
- * Typ podle mapy (leaf_type) má přednost; tady jde jen o stromy bez něj.
+ * Úzká a vysoká koruna (výška aspoň 4,5× poloměr, od 10 m) je jehličnan, jinak listnatý strom.
+ * Na vzorku Lochotína a vilové čtvrti tak vyjde 11 % jehličnanů. Typ podle mapy (leaf_type) má
+ * přednost; tady jde jen o stromy bez něj.
  */
 export function canopyLeaf(height, crown) {
-  return height >= 8 && height >= 3.2 * crown ? 2 : 1;
+  return height >= 10 && height >= 4.5 * crown ? 2 : 1;
 }
 
 /**

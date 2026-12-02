@@ -53,8 +53,8 @@ test('velikost stromu podle výšky a koruny, jehličnan podle tvaru (E113)', ()
   assert.ok(thin.sy / thin.size <= 2.2 + 1e-9);
   assert.ok(treeScale(0, 100).sy <= 4 && treeScale(0, 0.5).sy >= 0.3);
   assert.equal(canopyLeaf(20, 4), 2, 'úzká vysoká koruna');
-  assert.equal(canopyLeaf(14, 6), 1);
-  assert.equal(canopyLeaf(6, 1), 1, 'nízký strom listnatý');
+  assert.equal(canopyLeaf(14, 4), 1, 'široká koruna');
+  assert.equal(canopyLeaf(8, 1), 1, 'nízký strom listnatý');
 });
 
 test('předvolby omezují stromy podle výšky a přepínač vrací původní stromy (E113)', () => {
