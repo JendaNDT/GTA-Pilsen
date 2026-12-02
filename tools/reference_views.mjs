@@ -8,10 +8,10 @@ import { saveStructurePhoto } from '../tests/e2e/structure-photo.js';
 
 export const reference = JSON.parse(await readFile(new URL('./reference-views.json', import.meta.url), 'utf8'));
 
-export async function openReferenceGame(page, address) {
+export async function openReferenceGame(page, address, date = reference.date) {
   const url = new URL(address);
   const quality = url.searchParams.get('quality') ?? 'high';
-  for (const [key, value] of Object.entries({ debug: '', adapt: '0', quality, date: reference.date, hour: '10' })) {
+  for (const [key, value] of Object.entries({ debug: '', adapt: '0', quality, date, hour: '10' })) {
     url.searchParams.set(key, value);
   }
   if (!url.searchParams.has('seed')) url.searchParams.set('seed', 1729);
@@ -19,7 +19,7 @@ export async function openReferenceGame(page, address) {
   await page.waitForFunction(() => window.__ready);
 }
 
-export async function renderReferenceView(page, view) {
+export async function renderReferenceView(page, view, date = reference.date) {
   return page.evaluate(
     async ({ view, date }) => {
       const game = window.__game;
@@ -81,33 +81,50 @@ export async function renderReferenceView(page, view) {
       }
       return window.__perf.renderStats();
     },
-    { view, date: reference.date },
+    { view, date },
   );
+}
+
+/** Hodnota volby `--nazev=hodnota` z příkazové řádky, nebo undefined. */
+function option(flags, name) {
+  return flags.find((flag) => flag.startsWith(`--${name}=`))?.slice(name.length + 3);
 }
 
 async function capture(address, output, flags) {
   const software = flags.includes('--software-webgpu');
+  // Jiný seznam pohledů (například tools/ground-views.json) a výběr pohledů podle id.
+  const file = option(flags, 'pohledy');
+  const views = file ? JSON.parse(await readFile(file, 'utf8')) : reference;
+  const only = option(flags, 'jen')?.split(',');
   const browser = await chromium.launch({
     channel: 'chromium',
+    // V cloudu bez grafické karty předává obraz z WebGPU jen prohlížeč s oknem (xvfb-run).
+    headless: !flags.includes('--okno'),
     ...(software && { args: webgpuFlags }),
     executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   });
   try {
-    const page = await browser.newPage({ viewport: reference.viewport, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: views.viewport, deviceScaleFactor: 1 });
     page.setDefaultTimeout(software ? 600_000 : 90_000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await openReferenceGame(page, address);
+    await openReferenceGame(page, address, views.date);
     if (flags.includes('--vzdy-jasno')) await page.evaluate(() => window.__game.setWeatherMode('clear'));
     const useTexture = await page.evaluate(() => Boolean(window.__game.postfx?.scenePass?.renderTarget));
     await page.addStyleTag({ content: '#menu, #hud { visibility: hidden }' });
     await mkdir(output, { recursive: true });
-    for (const view of reference.views) {
-      const { calls, triangles } = await renderReferenceView(page, view);
+    for (const view of views.views) {
+      if (only && !only.includes(view.id)) continue;
+      const { calls, triangles } = await renderReferenceView(page, view, views.date);
       const path = join(output, `${view.id}.jpg`);
-      const bytes = useTexture
-        ? await saveStructurePhoto(page, path)
-        : (await page.screenshot({ path, type: 'jpeg', quality: 85 })).length;
+      // Členitý pohled z výšky se do limitu vejde až s nižší kvalitou JPEG.
+      let bytes = Infinity;
+      for (const quality of [85, 75, 65]) {
+        if (bytes <= 250_000) break;
+        bytes = useTexture
+          ? await saveStructurePhoto(page, path, quality / 100)
+          : (await page.screenshot({ path, type: 'jpeg', quality })).length;
+      }
       if (bytes > 250_000) throw new Error(`${path} překračuje limit 250 kB.`);
       console.log(`${path} (${bytes} B) · ${calls} volání · ${triangles} trojúhelníků`);
     }

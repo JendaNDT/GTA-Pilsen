@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 
-export async function saveStructurePhoto(page, file) {
-  const data = await page.evaluate(async () => {
+export async function saveStructurePhoto(page, file, quality = 0.85) {
+  const data = await page.evaluate(async (quality) => {
     // Výstupní texturu lze přečíst i v menu, kdy výměnný řetězec čeká na další snímek.
     const g = window.__game,
       renderer = g.renderer;
@@ -31,8 +31,8 @@ export async function saveStructurePhoto(page, file) {
       if (data[i + 3] > 200) colors.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
     }
     if (colors.size < 32) throw Error('Na snímku chybí vykreslená scéna (' + colors.size + ' barev).');
-    return copy.toDataURL('image/jpeg', 0.85).split(',')[1];
-  });
+    return copy.toDataURL('image/jpeg', quality).split(',')[1];
+  }, quality);
   const jpeg = Buffer.from(data, 'base64');
   await writeFile(file, jpeg);
   return jpeg.length;

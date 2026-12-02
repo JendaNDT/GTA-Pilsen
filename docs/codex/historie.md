@@ -1,3 +1,7 @@
+# E106 · Detail terénu: jemnější maska, přirozené hranice a mokro na chodnících
+
+Maska druhu povrchu pro detail zblízka má rozlišení textury země (0,5 m blízko, 1 m dál místo 4 m) a jsou v ní vyražené cesty: polní cesty štěrk, pěšiny hlína, chodníky a cyklostezky bez fotografie trávy. Hranice se čtou v bodě posunutém šumem a na vysoké a ultra se dva druhy povrchu prolínají v pásu asi 1,2 m; fotografie se čte podruhé v jiném měřítku a natočení, takže se neopakuje. Atlasy terénu a fasád mají anizotropní filtrování. Chodníky, obrubníky a další pevné díly zmoknou (× 0,78) a zasněží jen navrchu. `?teren=puvodni` a `?obraz=puvodni` vrací původní vzhled, nízká předvolba je bod po bodu beze změny. Prohlížečové zkoušky v cloudu běží s `xvfb-run` a `--headed`. [Protokol E106](../E106.md)
+
 # Rozhodnutí 1. 12. 2026 · Jen WebGPU, bez WebGL 2 a bez Godotu
 
 Hra vykresluje výhradně přes WebGPU. Odstraněn byl přepínač `?renderer=webgl`, tichý přechod `three.js` na WebGL 2 (`renderer._getFallback = null`), záložní časování GPU pro WebGL i větve WebGL 2 v `PostFX`, nástrojích a prohlížečových testech. Prohlížeč bez WebGPU zobrazí srozumitelnou českou zprávu s přehledem podporovaných prohlížečů. Z repozitáře zmizela zmrazená verze v enginu Godot (`godot/`, `tools/godot/`, testy Godotu), která zůstává v historii pod značkou `godot-archiv-2026-11-20`. Prohlížečové zkoušky v Playwrightu a automatické kontroly na GitHubu běží už jen v projektu `webgpu`. [Záznam rozhodnutí](../jen-webgpu.md)

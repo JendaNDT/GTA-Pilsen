@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 
-for (const quality of ['low', 'medium']) {
+// E106: vysoká a ultra mají plné prolnutí vrstev, střední jen posun hranic; shader se musí sestavit ve všech.
+for (const quality of ['low', 'medium', 'high', 'ultra']) {
   test('E23 – blízký terén v předvolbě ' + quality + ' @webgpu', async ({ page }) => {
     const errors = [],
       maps = [];

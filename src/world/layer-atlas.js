@@ -2,6 +2,21 @@
 import { graphicAsset } from './graphic-asset.js';
 import { DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three/webgpu';
 
+// Anizotropní filtrování všech atlasů (šikmý pohled na zem a fasády). Nastavuje ho správce dlaždic
+// podle předvolby; atlasy vzniklé později převezmou poslední hodnotu.
+const atlasTextures = new Set();
+let atlasAnisotropy = 1;
+
+/** Nastaví anizotropní filtrování všem atlasům. Změna znovu nahraje data vrstev do grafické karty. */
+export function setAtlasAnisotropy(value) {
+  atlasAnisotropy = Math.max(1, value || 1);
+  for (const tex of atlasTextures) {
+    if (tex.anisotropy === atlasAnisotropy) continue;
+    tex.anisotropy = atlasAnisotropy;
+    tex.needsUpdate = true;
+  }
+}
+
 export function layerAtlas({ directory, columns, rows, layers, sourceSide, side = sourceSide }, channels) {
   const maps = {};
   for (const [name, neutral] of Object.entries(channels)) {
@@ -12,7 +27,9 @@ export function layerAtlas({ directory, columns, rows, layers, sourceSide, side 
     tex.magFilter = LinearFilter;
     tex.minFilter = LinearMipmapLinearFilter;
     tex.generateMipmaps = true;
+    tex.anisotropy = atlasAnisotropy;
     tex.needsUpdate = true;
+    atlasTextures.add(tex);
     maps[name] = tex;
   }
   async function read(name) {

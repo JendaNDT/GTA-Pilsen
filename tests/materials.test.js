@@ -168,3 +168,18 @@ test('obě boční okna pilotní Tatry propouštějí výhled ze sedadla i z uli
   }
   model.userData.doors.mesh.dispose();
 });
+
+test('pevné díly zmoknou a zasněží jen navrchu, původní obraz zůstává beze změny', async () => {
+  const { makeSolidMaterial } = await import('../src/world/materials.js');
+  const weather = makeSolidMaterial(false);
+  assert.ok(weather.colorNode, 'barva s mokrem a sněhem');
+  assert.ok(weather.roughnessNode, 'drsnost za mokra');
+  // Barvu vrcholů čte materiál sám, jinak by se sníh zabarvil šedí chodníku.
+  assert.equal(weather.vertexColors, false);
+  assert.equal(weather.side, DoubleSide);
+  const original = makeSolidMaterial(true);
+  assert.equal(original.colorNode, null);
+  assert.equal(original.vertexColors, true);
+  weather.dispose();
+  original.dispose();
+});

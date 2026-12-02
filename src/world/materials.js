@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import {
   attribute,
   Discard,
+  faceDirection,
   Fn,
   If,
   Loop,
@@ -12,6 +13,7 @@ import {
   materialReference,
   mix,
   normalViewGeometry,
+  normalWorldGeometry,
   positionLocal,
   positionWorld,
   reflect,
@@ -31,7 +33,7 @@ import { terrainDetailNodes } from './terrain-detail.js';
 import { buildingNodes } from './building-nodes.js';
 import { SURFACE } from './material-table.js';
 import { hash21, valueNoise } from './material-noise.js';
-import { detailFadeRange } from './image-quality.js';
+import { detailFadeRange, ORIGINAL_IMAGE } from './image-quality.js';
 import { TUNNEL_HEIGHT, TUNNEL_PORTAL_CUT } from './tunnels.js';
 import { riverStreaks, waterImpactRings, waterOptics } from './water-optics.js';
 
@@ -52,6 +54,26 @@ const surfaceProperties = attribute('aSurface', 'vec2');
 
 export function makeSurfaceMaterial(surface, opts = {}) {
   return new THREE.MeshStandardNodeMaterial({ ...surface, ...opts });
+}
+
+/**
+ * Pevné díly s barvou ve vrcholech: chodníky, obrubníky, mostovky, zdi, pilíře. Za deště
+ * vodorovné plochy ztmavnou (× 0,78) a jsou hladší, sníh se drží jen na vodorovných plochách. Svislé
+ * zdi zůstávají beze změny. Barvu vrcholů bere materiál sám, aby sníh nebyl zabarvený.
+ */
+export function makeSolidMaterial(original = ORIGINAL_IMAGE) {
+  if (original) return makeSurfaceMaterial(SURFACE.concrete, { vertexColors: true, side: THREE.DoubleSide });
+  // Plochy chodníků mají různé pořadí rohů; normálu natočíme ke kameře.
+  const up = normalWorldGeometry.y.mul(faceDirection).max(0);
+  const wet = env.wetPaving.mul(up);
+  // Mokrý beton a dlažba tmavnou podobně jako mokrý asfalt (asphalt.js, × 0,77); slabší ztmavnutí
+  // terénu (× 0,86) na chodníku vyrovnal odlesk oblohy a rozdíl nebyl vidět.
+  const color = vertexColor().rgb.mul(wet.mul(-0.22).add(1));
+  return makeSurfaceMaterial(SURFACE.concrete, {
+    side: THREE.DoubleSide,
+    colorNode: vec4(snowColor(color, 1, up), 1),
+    roughnessNode: float(SURFACE.concrete.roughness).mul(wet.mul(-0.38).add(1)),
+  });
 }
 
 export function makeBatchedSurfaceMaterial(opts = {}) {
@@ -213,6 +235,7 @@ function addPaving(landColor, profile, local, worldPosition, noise, detail) {
 const terrainNodes = new Map();
 const terrainSurface = struct({ color: 'vec3', glint: 'float', roughness: 'float' });
 function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail, pilot, riverFlow) {
+  // terrainDetail: '' bez masky, jinak režim detailu terénu (terrainDetailMode v terrain-classes.js)
   const key = `${paving}/${detail}/${portalCount}/${terrainDetail}/${waterDetail}/${pilot}/${riverFlow}`;
   const cached = terrainNodes.get(key);
   if (cached) return cached;
@@ -222,7 +245,7 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
   const portalProfiles = materialReference('portalProfiles', 'vec3');
   const portalBounds = materialReference('portalBounds', 'vec3');
   const profile = PAVING[paving];
-  const close = terrainDetail ? terrainDetailNodes(env.cam) : null;
+  const close = terrainDetail ? terrainDetailNodes(env.cam, terrainDetail) : null;
   const waterField = waterDetail || riverFlow ? materialReference('waterField', 'texture') : null;
   const field = waterDetail ? waterField : null;
   const optics = pilot && field ? waterOptics(positionWorld.xz, field, env) : null;
@@ -381,8 +404,19 @@ export function makeMillraceMaterial(detail) {
   return makeSurfaceMaterial(SURFACE.water, { colorNode });
 }
 
-/** Materiál terénu jedné dlaždice (textura země s vodou v průhlednosti). */
-export function makeTerrainMaterial(tex, portals = [], paving = 0, detail = false, mask = null, water = null) {
+/**
+ * Materiál terénu jedné dlaždice (textura země s vodou v průhlednosti). detailMode určuje
+ * vzhled detailu zblízka, když dlaždice má masku (viz terrainDetailMode).
+ */
+export function makeTerrainMaterial(
+  tex,
+  portals = [],
+  paving = 0,
+  detail = false,
+  mask = null,
+  water = null,
+  detailMode = 'puvodni',
+) {
   const waterDetail = Boolean(water?.detail),
     riverFlow = Boolean(water?.riverFlow);
   const mat = makeSurfaceMaterial(SURFACE.grass, {
@@ -391,7 +425,7 @@ export function makeTerrainMaterial(tex, portals = [], paving = 0, detail = fals
       paving,
       detail,
       portals.length,
-      Boolean(mask),
+      mask ? detailMode : '',
       waterDetail,
       Boolean(waterDetail && water.pilot),
       riverFlow,

@@ -17,6 +17,9 @@ Etapy od E96 předělávají zvuky ze syntetických na skutečné nahrávky. Po�
 Etapy E101–E103 vylepšují vzhled stromů, oblohy se slunečními paprsky a noční i jízdní
 atmosféru. Pořadí shrnuje [plán vzhledu a atmosféry](../plan-vzhled-a-atmosfera.md).
 
+Etapy E106–E112 zlepšují povrch země: chodníky, náměstí, pěšiny, trávníky a přírodní plochy.
+Výchozí stav, pořadí a otevřené otázky shrnuje [plán povrchu země](../plan-povrch-zeme.md).
+
 ## Pořadí a volba modelu
 
 Model a úroveň uvažování vychází z popisu OpenAI: Astra je nejschopnější model pro náročnou
@@ -61,9 +64,17 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E103](E103.md) | kontaktní stíny, noční kužely a stopy po smyku · [protokol](../E103.md) | Astra, High | Astra, Medium |
 | [E104](E104.md) | skutečné polohy lamp veřejného osvětlení v Plzni · [protokol](../E104.md) | Astra, High | Astra, Medium |
 | [E105](E105.md) | nástěnné, podhledové a převěsné lampy veřejného osvětlení v Plzni · [protokol](../E105.md) | Astra, High | Astra, Medium |
+| [E106](E106.md) | detail terénu: jemnější maska, přirozené hranice, mokro a sníh na chodnících · [protokol](../E106.md) | Astra, High | Astra, Medium |
+| [E107](E107.md) | dlážděné povrchy: chodníky, obrubníky, náměstí a pěší zóny | Astra, High | Astra, Medium |
+| [E108](E108.md) | povrch cest a chodníky z OpenStreetMap (data) | Sol, High | Astra, Medium |
+| [E109](E109.md) | ostré pěšiny a cesty | Astra, High | Astra, Medium |
+| [E110](E110.md) | chodníky podle mapy bez zdvojení | Astra, High | Astra, High |
+| [E111](E111.md) | hustší a přirozenější tráva | Astra, High | Astra, Medium |
+| [E112](E112.md) | zeleň a zpevněné plochy ve městě podle ortofota | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
-po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`.
+po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen
+data a může běžet souběžně s E107. E111 a E112 mohou přijít kdykoli po E106.
 
 ## Univerzální zpráva (doporučeno)
 
