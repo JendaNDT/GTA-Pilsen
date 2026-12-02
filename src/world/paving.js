@@ -27,7 +27,7 @@ import { layerAtlas } from './layer-atlas.js';
 import { SURFACE } from './material-table.js';
 import { valueNoise } from './material-noise.js';
 import { snowColor } from './weather-surfaces.js';
-import { PAVING_FAR, PAVING_LAYER, PAVING_SIZE } from './paving-layers.js';
+import { PAVING_FAR, PAVING_SIZE } from './paving-layers.js';
 
 let maps;
 export function pavingMaps() {
@@ -116,33 +116,5 @@ export function makeSidewalkMaterial(env) {
     colorNode: vec4(surface.get('color'), 1),
     roughnessNode: surface.get('roughness'),
     normalNode: transformNormalToView(surface.get('normal')),
-  });
-}
-
-/**
- * Materiál pěších zón: plochý pás jako asfalt (bez zápisu hloubky, v pořadí kreslení silnic)
- * s žulovými kostkami v řadách podél ulice (roadMeters). Barvu vrcholů čte sám, aby sníh nebyl šedý.
- */
-export function makePedestrianMaterial(env) {
-  const meters = attribute('roadMeters', 'vec2');
-  const surface = Fn(() => {
-    const base = vertexColor().rgb.toVar();
-    const color = base.toVar();
-    const near = env.cam.sub(positionWorld).length().lessThan(PAVING_FAR);
-    If(near, () => {
-      color.assign(base.mul(pavingSample(PAVING_LAYER.kostky, meters).tint.mul(2)));
-    });
-    color.mulAssign(env.wetPaving.mul(-0.22).add(1));
-    return walkSurface(snowColor(color), mix(float(SURFACE.paving.roughness), 0.32, env.wetPaving), vec3(0, 1, 0));
-  })();
-  return new THREE.MeshStandardNodeMaterial({
-    ...SURFACE.paving,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -6,
-    colorNode: vec4(surface.get('color'), 1),
-    roughnessNode: surface.get('roughness'),
-    normalNode: transformNormalToView(vec3(0, 1, 0)),
   });
 }

@@ -139,9 +139,9 @@ export function makeDecalMaterial(opts = {}, surface = SURFACE.asphalt) {
   });
 }
 
-export function makeAsphaltMaterial(detail) {
+export function makeAsphaltMaterial(detail, paving = false) {
   const material = makeDecalMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
-  if (detail) Object.assign(material, asphaltNodes(decalColor, env.wetPaving, env.cam));
+  if (detail) Object.assign(material, asphaltNodes(decalColor, env.wetPaving, env.cam, paving));
   else material.colorNode = vec4(snowColor(decalColor.rgb), 1);
   return material;
 }

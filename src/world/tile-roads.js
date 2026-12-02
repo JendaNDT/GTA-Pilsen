@@ -669,8 +669,7 @@ export function* buildRoads(world, ci, manager) {
   const asphalt = QUALITY.roadDetail ? new RoadBuf() : new DecalBuf(),
     marks = new DecalBuf(),
     solid = new SolidBuf();
-  // Pěší zóny s dlažbou (E107) mají vlastní síť; bez dlažby zůstávají v asfaltu jako dřív.
-  const pedestrian = manager.paving ? new RoadBuf() : null;
+
   for (const face of world.forecourtWalls.get(ci) ?? []) solid.quad(...face.corners, face.color);
   const surfaceStep = world.gradeTerrain.has(ci) ? world.gradeStep : 4;
   // Koleje. Tramvajový pás se nekreslí tam, kde kolej vede po vozovce: tam je povrchem asfalt ulice
@@ -736,14 +735,15 @@ export function* buildRoads(world, ci, manager) {
       const surfaceWidth = covered?.halfWidth ?? (measured === undefined ? hw : measured - (ring ? 0.16 : 0.12));
       const curb = manager.roadVerge[i] && !raised && cls !== RC.PRIMARY_LINK && cls !== RC.SECONDARY_LINK;
       // Pěší zóna s dlažbou potřebuje staničení podél ulice pro řady kostek (roadMeters).
-      const pavedZone = pedestrian && cls === RC.PEDESTRIAN && !bridge && measured === undefined;
+      const pavedZone = manager.paving && cls === RC.PEDESTRIAN && !bridge && measured === undefined;
       const road =
         QUALITY.roadDetail && (cls <= DRIVABLE_MAX || pavedZone)
           ? {
               start: manager.roadStations[s] + Math.hypot(D.x[0] - px[s], D.z[0] - pz[s]),
-              lane: (2 * surfaceWidth) / Math.max(1, R.lanes[i]),
-              width: curb ? surfaceWidth : -surfaceWidth,
-              wear: manager.roadWear[i],
+              // Záporný jízdní pruh označí pěší zónu s kostkami (asphalt.js).
+              lane: pavedZone ? -1 : (2 * surfaceWidth) / Math.max(1, R.lanes[i]),
+              width: curb && !pavedZone ? surfaceWidth : -surfaceWidth,
+              wear: pavedZone ? 0 : manager.roadWear[i],
             }
           : null;
       if (covered) {
@@ -758,7 +758,7 @@ export function* buildRoads(world, ci, manager) {
       } else
         ribbon(
           world,
-          pavedZone ? pedestrian : asphalt,
+          asphalt,
           D,
           surfaceWidth,
           col,
@@ -892,7 +892,6 @@ export function* buildRoads(world, ci, manager) {
   if (traffic) drawTrafficMarkings(world, marks, traffic);
   return {
     asphalt: asphalt.geometry(),
-    pedestrian: pedestrian?.geometry() ?? null,
     marks: marks.geometry(),
     solid: solid.geometry(),
     furniture,

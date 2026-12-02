@@ -1,6 +1,6 @@
 import { START_RADIUS, inStartArea } from './start-area.js';
 import { SolidBuf, WalkBuf } from './solid-buffer.js';
-import { makePedestrianMaterial, makeSidewalkMaterial } from './paving.js';
+import { makeSidewalkMaterial } from './paving.js';
 import { pavingEnabled } from './paving-layers.js';
 import { buildStopBoards } from './stop-boards.js';
 import { attachRoadFurniture } from './road-furniture.js';
@@ -74,17 +74,16 @@ export class ChunkManager {
       ch.tex.needsUpdate = true;
       this.renderer.initTexture(ch.tex);
     };
-    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail);
+    // Dlažba chodníků, náměstí a pěších zón z atlasu fotografií (E107), ?dlazba=0 ji vypne.
+    this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
+    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail, this.paving);
     this.roadStations = QUALITY.roadDetail ? roadStations(world) : null;
     this.marksMat = makeDecalMaterial(
       { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 },
       SURFACE.roadPaint,
     );
     this.solidMat = makeSolidMaterial();
-    // Dlažba chodníků, náměstí a pěších zón z atlasu fotografií (E107), ?dlazba=0 ji vypne.
-    this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
     this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
-    this.pedestrianMat = this.paving ? makePedestrianMaterial(env) : null;
     this.siteContext = {
       world,
       quality: QUALITY,
@@ -142,12 +141,10 @@ export class ChunkManager {
     for (const chunk of this.chunks.values()) this._dispose(chunk);
     this.chunks.clear();
     this.asphaltMat.dispose();
-    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail);
-    this.sidewalkMat?.dispose();
-    this.pedestrianMat?.dispose();
     this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
+    this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail, this.paving);
+    this.sidewalkMat?.dispose();
     this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
-    this.pedestrianMat = this.paving ? makePedestrianMaterial(env) : null;
     this.roadStations = QUALITY.roadDetail ? (this.roadStations ?? roadStations(this.world)) : null;
     this.lastCenter = -1;
     this.texNear = QUALITY.groundTex;
@@ -297,13 +294,6 @@ export class ChunkManager {
         m.receiveShadow = true;
         add(m, roads.asphalt);
         ch.asphalt = m;
-      }
-      if (roads.pedestrian) {
-        const m = new THREE.Mesh(roads.pedestrian, this.pedestrianMat);
-        m.renderOrder = order(14);
-        m.receiveShadow = true;
-        add(m, roads.pedestrian);
-        ch.pedestrian = m;
       }
       if (roads.marks) {
         const m = new THREE.Mesh(roads.marks, this.marksMat);
@@ -535,7 +525,6 @@ export class ChunkManager {
         if (ch.stopGlass) ch.stopGlass.visible = near;
       }
       if (ch.asphalt) ch.asphalt.visible = d < 800;
-      if (ch.pedestrian) ch.pedestrian.visible = d < 800;
       if (ch.marks) ch.marks.visible = d < 480;
       if (ch.sidewalks) ch.sidewalks.visible = d < SIDEWALK_VIEW;
       else if (ch.sidewalkPending && d < SIDEWALK_BUILD && (!sidewalkJob || d < sidewalkJob.dist)) sidewalkJob = ch;
