@@ -20,6 +20,8 @@ export const CURB_SLOPE = 0.06; // líc je zkosený, auto přes obrubník přeje
 export const SIDEWALK_STEP = 8; // nejdelší rozteč příčných řezů podél silnice (m)
 export const MIN_SIDEWALK = 0.6; // užší zbytek chodníku u domu se nekreslí (m)
 export const SIDEWALK_MIN_RUN = 3; // kratší souvislý kus chodníku (zbytek v ostrůvku) se nekreslí (m)
+/** Šířka strany v world.sidewalkSides (E110): jen obrubník, chodník je odsazený za trávou. */
+export const CURB_ONLY = -1;
 const TRAM_CLEARANCE = TRAM_BED_HALF_WIDTH + 0.1;
 export const MAX_TRAM_SIDEWALK_SHIFT = 4;
 const TRAM_SIDEWALK_STEP = 2;
@@ -201,6 +203,7 @@ export function sidewalkQuads(sections, quad) {
       'cap',
       sec,
     );
+    if (sec.curbOnly) return;
     quad(
       point(sec, CURB_WIDTH, bottom),
       point(sec, CURB_WIDTH, sec.profile.curb),
@@ -254,15 +257,17 @@ export function sidewalkQuads(sections, quad) {
       a,
       b,
     );
-    quad(
-      point(a, CURB_WIDTH, a.profile.curb),
-      point(b, CURB_WIDTH, b.profile.curb),
-      point(b, b.width, b.profile.outer),
-      point(a, a.width, a.profile.outer),
-      'walk',
-      a,
-      b,
-    );
+    // Jen obrubník (E110): za ním pokračuje terén, sokl ho k němu dotáhne.
+    if (!a.curbOnly)
+      quad(
+        point(a, CURB_WIDTH, a.profile.curb),
+        point(b, CURB_WIDTH, b.profile.curb),
+        point(b, b.width, b.profile.outer),
+        point(a, a.width, a.profile.outer),
+        'walk',
+        a,
+        b,
+      );
     if (a.profile.skirt || b.profile.skirt) {
       quad(
         point(a, a.width, a.profile.outer),
@@ -278,13 +283,28 @@ export function sidewalkQuads(sections, quad) {
 }
 
 /**
+ * Šířka strany q (0 vlevo, 1 vpravo podle OSM ve směru bodů silnice) pro řezy: s rozhodnutím
+ * podle mapy (world.sidewalkSides, E110) šířka strany, jinak společná šířka width.
+ * Vrací { width, curbOnly }; šířka 0 znamená stranu bez chodníku.
+ */
+export function sectionSide(world, road, q, width) {
+  const value = world.sidewalkSides ? world.sidewalkSides[road * 2 + q] : width;
+  if (value === CURB_ONLY) return { width: CURB_WIDTH, curbOnly: true };
+  return { width: Math.max(0, value), curbOnly: false };
+}
+
+/**
  * Příčné řezy chodníku podél části silnice road (body s až e) po obou stranách.
  * Vrací [levá strana, pravá strana] nebo null, když silnice chodník nemá. Řez je neplatný
  * v ústí jiné silnice, v ruční úpravě E25, na vodě a tam, kde je k domu méně než MIN_SIDEWALK.
+ * Levá strana leží vlevo od směru bodů silnice při pohledu na mapu se severem nahoře (osa z
+ * míří na jih), stejně jako štítky OSM. S rozhodnutím podle mapy (E110) má každá strana vlastní
+ * šířku; strana bez chodníku je prázdná a strana „jen obrubník“ má řezy s curbOnly.
  */
 export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
   const width = widths?.[road] ?? 0;
   if (!width) return null;
+  const sideOf = [sectionSide(world, road, 0, width), sectionSide(world, road, 1, width)];
   const a = world.rOff[road],
     b = world.rOff[road + 1] - 1;
   const hw = world.r.w[road] / 2;
@@ -313,12 +333,14 @@ export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
       nz = n.z,
       scale = n.scale;
     for (let q = 0; q < 2; q++) {
+      const { width: sideWidth, curbOnly } = sideOf[q];
+      if (!sideWidth) continue;
       const side = q ? 1 : -1,
         ox = nx * side,
         oz = nz * side;
       const x = path.x[i] + ox * hw * scale,
         z = path.z[i] + oz * hw * scale;
-      const tram = tracks?.length ? sidewalkTramRange(tracks, x, z, ox, oz, width) : { start: 0, width };
+      const tram = tracks?.length ? sidewalkTramRange(tracks, x, z, ox, oz, sideWidth) : { start: 0, width: sideWidth };
       const cx = x + tram.start * ox,
         cz = z + tram.start * oz;
       const w = Math.max(0, wallDistance(x, z, ox, oz, tram.start + tram.width, walls) - tram.start);
@@ -331,7 +353,7 @@ export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
         : world.roadSurfaceY(road, path.k[i], path.t[i], cx, cz);
       const terrain = world.heightAt(ex, ez) + SIDEWALK_SURF;
       const valid =
-        w >= MIN_SIDEWALK &&
+        w >= (curbOnly ? CURB_WIDTH - 1e-6 : MIN_SIDEWALK) &&
         surface === surface &&
         !world.sidewalkExcluded(cx, cz) &&
         !world.sidewalkExcluded(ex, ez) &&
@@ -342,6 +364,7 @@ export function sidewalkSections(world, road, s, e, widths = world.sidewalks) {
         !world.isWater(mx, mz);
       sides[q].push({
         valid,
+        curbOnly,
         cx,
         cz,
         ox,
@@ -403,11 +426,10 @@ export function sidewalkFacing(part, section) {
  * Vrací null, když ani jedna ulice chodník nemá.
  */
 export function cornerSidewalkSections(world, corner) {
-  const width = Math.min(
-    0.9 * corner.radius,
-    Math.max(world.sidewalks?.[corner.a.road] ?? 0, world.sidewalks?.[corner.b.road] ?? 0),
-  );
-  if (!(width >= MIN_SIDEWALK)) return null;
+  const facing = [corner.a, corner.b].map((arm) => cornerFacingSide(world, corner, arm));
+  const curbOnly = facing.every((side) => !(side.width >= MIN_SIDEWALK)) && facing.some((side) => side.curbOnly);
+  const width = curbOnly ? CURB_WIDTH : Math.min(0.9 * corner.radius, Math.max(...facing.map((side) => side.width)));
+  if (!curbOnly && !(width >= MIN_SIDEWALK)) return null;
   const [cx0, cz0] = corner.center;
   const walls = (x0, z0, x1, z1, visit) => world.forWalls(x0, z0, x1, z1, visit);
   let along = 0;
@@ -427,13 +449,14 @@ export function cornerSidewalkSections(world, corner) {
     const surface = tram.start ? world.heightAt(cx, cz) + SIDEWALK_SURF : world.cornerY(corner, cx, cz);
     const terrain = world.heightAt(ex, ez) + SIDEWALK_SURF;
     const valid =
-      w >= MIN_SIDEWALK &&
+      w >= (curbOnly ? CURB_WIDTH - 1e-6 : MIN_SIDEWALK) &&
       surface === surface &&
       !world.sidewalkExcluded(mx, mz) &&
       !world.insideOtherCarriageway(corner.a.road, mx, mz, 0, corner.b.road) &&
       !world.isWater(mx, mz);
     return {
       valid,
+      curbOnly,
       cx,
       cz,
       ox,
@@ -445,4 +468,21 @@ export function cornerSidewalkSections(world, corner) {
       profile: sidewalkProfile(surface, terrain, w),
     };
   });
+}
+
+/**
+ * Strana ramene arm zaobleného rohu, ke které roh přiléhá: { width, curbOnly } podle
+ * sectionSide. Strana se určí podle polohy středu oblouku vůči prvnímu úseku ramene.
+ */
+export function cornerFacingSide(world, corner, arm) {
+  const width = world.sidewalks?.[arm.road] ?? 0;
+  if (!width) return { width: 0, curbOnly: false };
+  const k = arm.segs[0],
+    ax = world.rpx[k],
+    az = world.rpz[k],
+    dx = world.rpx[k + 1] - ax,
+    dz = world.rpz[k + 1] - az;
+  const [x, z] = corner.center;
+  const q = (x - ax) * dz - (z - az) * dx > 0 ? 0 : 1;
+  return sectionSide(world, arm.road, q, width);
 }

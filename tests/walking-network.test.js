@@ -66,3 +66,58 @@ test('cíl za neporušeným plotem se nepřipojí vzdušnou čarou', () => {
   state = 'broken';
   assert.deepEqual(finish(network.route(start, target)).slice(-2), [14, 10]);
 });
+
+test('pohlcená pěšina netvoří souběžnou trasu, odsazená zůstává průchozí (E110)', async () => {
+  const { worldFixture } = await import('./helpers/world-fixture.js');
+  const { WalkingMap } = await import('../src/world/walking-map.js');
+  const { buildSidewalkSides, sidewalkMatches, SIDE_KIND } = await import('../src/world/sidewalk-sides.js');
+  const { sidewalkWidth } = await import('../src/world/sidewalks.js');
+  const world = await worldFixture({ fresh: true });
+  // Dosavadní chodníky jako v husté zástavbě (2 m) u všech ulic, které je mají.
+  const base = Float32Array.from({ length: world.rCount }, (_, i) =>
+    sidewalkWidth(world.r.cls[i], world.r.flags[i], 1),
+  );
+  const sides = buildSidewalkSides(world, base);
+  world.walkingWidths = sides.widths;
+  world.sidewalkSides = sides.sides;
+  // Úseky pěšin podél Veleslavínovy (389, chodník u obrubníku) a Habrmannovy (221, za trávou).
+  const matches = sidewalkMatches(world, base);
+  const pointsOf = (road) =>
+    [0, 1]
+      .flatMap((q) => (matches.get(road * 2 + q) ?? []).map((item) => item.point))
+      .filter((k, i, a) => a.indexOf(k) === i);
+  assert.ok([sides.kinds[389 * 2], sides.kinds[389 * 2 + 1]].includes(SIDE_KIND.attached));
+  assert.ok([sides.kinds[221 * 2], sides.kinds[221 * 2 + 1]].includes(SIDE_KIND.separate));
+  const attached = pointsOf(389).filter((k) => sides.absorbed.has(k));
+  const separate = pointsOf(221).filter((k) => !sides.absorbed.has(k));
+  assert.ok(attached.length && separate.length);
+  // Hrana sítě na ose úseku pěšiny k: oba konce leží do 5 cm od úsečky.
+  const onSegment = (p, k) => {
+    const ax = world.rpx[k],
+      az = world.rpz[k],
+      dx = world.rpx[k + 1] - ax,
+      dz = world.rpz[k + 1] - az;
+    const t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(ax + dx * t - p.x, az + dz * t - p.z) < 0.05;
+  };
+  const edgesAlong = (network, k) => {
+    let count = 0;
+    for (const levels of network.vertices.values())
+      for (const p of levels) for (const q of p.neighbours) if (onSegment(p, k) && onSegment(q, k)) count++;
+    return count;
+  };
+  const build = (x, z) => {
+    const map = new WalkingMap(world, { x, z }, { x, z });
+    for (let step = map.build.next(); !step.done; step = map.build.next());
+    return map.network;
+  };
+  const at = (k) => [(world.rpx[k] + world.rpx[k + 1]) / 2, (world.rpz[k] + world.rpz[k + 1]) / 2];
+  world.absorbedPaths = sides.absorbed;
+  const withMap = build(...at(attached[0]));
+  world.absorbedPaths = new Set();
+  const withoutMap = build(...at(attached[0]));
+  assert.ok(edgesAlong(withoutMap, attached[0]) > 0, 'bez pohlcení vede po pěšině trasa');
+  assert.equal(edgesAlong(withMap, attached[0]), 0, 'pohlcená pěšina trasu netvoří');
+  world.absorbedPaths = sides.absorbed;
+  assert.ok(edgesAlong(build(...at(separate[0])), separate[0]) > 0, 'odsazená pěšina zůstává průchozí');
+});

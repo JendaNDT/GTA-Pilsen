@@ -23,6 +23,7 @@ import {
   sidewalkProfile,
   sidewalkTramRange,
   wallDistance,
+  sectionSide,
 } from './sidewalks.js';
 import { armCut, cornerOverlap, cornerPolygon, findCorners, shrinkPolygon, insidePolygon } from './corners.js';
 import { SURF, triangleHeight, ROAD_TERRAIN_STEP, ROAD_TERRAIN_STRIDE } from './world-terrain.js';
@@ -937,12 +938,22 @@ export const roadMethods = {
             l2 = ex * ex + ez * ez;
           if (!l2) continue;
           const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2));
-          const reach = this.r.w[other] / 2 + widths[other];
+          const reach = this.r.w[other] / 2 + this.sidewalkSideWidth(other, widths, ax, az, ex, ez, x, z);
           if ((ax + ex * t - x) ** 2 + (az + ez * t - z) ** 2 <= reach * reach) return true;
         }
       }
     }
     return false;
+  },
+
+  /**
+   * Šířka chodníku silnice road na straně bodu (x, z) vůči úseku (ax, az) + (ex, ez). S rozhodnutím
+   * podle mapy (E110) a šířkami hry má každá strana svou; jinak platí společná šířka widths[road].
+   */
+  sidewalkSideWidth(road, widths, ax, az, ex, ez, x, z) {
+    if (!this.sidewalkSides || (widths !== this.sidewalks && widths !== this.walkingWidths)) return widths[road];
+    const q = (x - ax) * ez - (z - az) * ex > 0 ? 0 : 1;
+    return sectionSide(this, road, q, widths[road]).width;
   },
 
   /** Ruční úseky ulic z E25 mají vlastní dlažbu a vybavení; chodník se tam negeneruje. */
@@ -989,8 +1000,8 @@ export const roadMethods = {
             pz = az + ez * t,
             d = Math.hypot(px - x, pz - z),
             hw = this.r.w[r] / 2;
-          const width = widths[r];
-          if (d < hw || d > hw + width + MAX_TRAM_SIDEWALK_SHIFT) continue;
+          const width = this.sidewalkSideWidth(r, widths, ax, az, ex, ez, x, z);
+          if (!width || d < hw || d > hw + width + MAX_TRAM_SIDEWALK_SHIFT) continue;
           const ox = (x - px) / d,
             oz = (z - pz) / d;
           const x0 = px + ox * hw,

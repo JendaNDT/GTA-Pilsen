@@ -3,6 +3,7 @@ import test from 'node:test';
 import { RC, RF } from '../src/config.js';
 import {
   CURB_HEIGHT,
+  CURB_ONLY,
   CURB_WIDTH,
   SIDEWALK_CLASSES,
   SIDEWALK_RAISED,
@@ -237,4 +238,49 @@ test('velikosti vrstev dlažby odpovídají seznamu podkladů', async () => {
   assert.equal(pavingEnabled({ roadDetail: false }), false);
   assert.equal(pavingEnabled({ roadDetail: true }, '0'), false);
   assert.equal(pavingEnabled({ roadDetail: true }, null, true), false);
+});
+
+/** Přímá ulice podél osy x (šířka 6 m) se stranami podle mapy (E110): sides = [vlevo, vpravo]. */
+function sideWorld(sides) {
+  return {
+    rCount: 1,
+    rOff: Int32Array.from([0, 2]),
+    rpx: Float32Array.from([0, 100]),
+    rpz: Float32Array.from([0, 0]),
+    r: { w: Float32Array.from([6]), cls: Uint8Array.from([RC.RESIDENTIAL]), flags: new Uint8Array(1) },
+    sidewalks: Float32Array.from([Math.max(...sides, CURB_WIDTH)]),
+    sidewalkSides: Float32Array.from(sides),
+    rPieces: [[0, 0, 1]],
+    roadSurfaceY: () => 10.05,
+    heightAt: () => 10, // terén za obrubníkem ve výšce vozovky
+    forWalls: () => {},
+    sidewalkExcluded: () => false,
+    insideOtherCarriageway: () => false,
+    insideSidewalkOf: () => false,
+    isWater: () => false,
+  };
+}
+
+test('strany chodníku podle mapy: vlastní šířka, jen obrubník a strana bez chodníku (E110)', () => {
+  const [left, right] = sidewalkSections(sideWorld([3, CURB_ONLY]), 0, 0, 1);
+  // Levá strana podle OSM leží při jízdě na východ na severu (z < 0).
+  assert.ok(left.every((s) => s.valid && s.cz < 0 && Math.abs(s.width - 3) < 1e-6 && !s.curbOnly));
+  assert.ok(right.every((s) => s.valid && s.cz > 0 && s.curbOnly && Math.abs(s.width - CURB_WIDTH) < 1e-6));
+  const parts = (sections) => {
+    const out = [];
+    sidewalkQuads(sections, (a, b, c, d, part) => out.push(part));
+    return out;
+  };
+  const curb = parts(right);
+  // Jen obrubník: líc, horní plocha, sokl k terénu za ním a čela obrubníku, bez chodníku.
+  assert.ok(!curb.includes('walk'));
+  assert.ok(curb.includes('face') && curb.includes('curb') && curb.includes('skirt'));
+  assert.equal(curb.filter((p) => p === 'cap').length, 2, 'na každém konci jedno čelo obrubníku');
+  assert.ok(parts(left).includes('walk'));
+  sidewalkQuads(right, (a, b, c, d) => {
+    for (const p of [a, b, c, d]) assert.ok(p[2] <= 3 + CURB_WIDTH + 1e-6, 'nic nesahá za obrubník');
+  });
+  const [none, other] = sidewalkSections(sideWorld([0, 2]), 0, 0, 1);
+  assert.deepEqual(none, [], 'strana bez chodníku nemá řezy');
+  assert.ok(other.length > 0 && other.every((s) => Math.abs(s.width - 2) < 1e-6));
 });

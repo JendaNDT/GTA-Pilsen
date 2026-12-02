@@ -635,3 +635,38 @@ test('osm krátkých podjezdů má mezi vjezdy souvislou spodní vozovku a oddě
       }
     }
 });
+
+test('kolize chodníku a samotného obrubníku odpovídá vykreslení na obou stranách ulice (E110)', async () => {
+  const { sidewalkTriangles } = await import('../src/physics/terrain.js');
+  const { CURB_ONLY, CURB_WIDTH, sidewalkFacing, sidewalkQuads, sidewalkSections } =
+    await import('../src/world/sidewalks.js');
+  const world = {
+    rCount: 1,
+    rOff: Int32Array.from([0, 2]),
+    rpx: Float32Array.from([0, 100]),
+    rpz: Float32Array.from([0, 0]),
+    r: { w: Float32Array.from([6]), cls: Uint8Array.from([11]), flags: new Uint8Array(1) },
+    sidewalks: Float32Array.from([2.5]),
+    sidewalkSides: Float32Array.from([2.5, CURB_ONLY]),
+    rPieces: [[0, 0, 1]],
+    roadSurfaceY: () => 10.05,
+    heightAt: () => 10.1,
+    forWalls: () => {},
+    sidewalkExcluded: () => false,
+    insideOtherCarriageway: () => false,
+    insideSidewalkOf: () => false,
+    isWater: () => false,
+  };
+  let drawn = 0;
+  for (const sections of sidewalkSections(world, 0, 0, 1))
+    sidewalkQuads(sections, (a, b, c, d, part, section) => (drawn += 2 * sidewalkFacing(part, section).length));
+  const triangles = [];
+  sidewalkTriangles(world, 0, (a, b, c) => triangles.push([a, b, c]));
+  assert.equal(triangles.length, drawn, 'fyzika má stejné plochy jako vykreslení');
+  const zs = triangles.flat().map((p) => p[2]);
+  assert.ok(Math.min(...zs) >= -3 - 2.5 - 1e-6, 'levý chodník 2,5 m');
+  assert.ok(Math.max(...zs) <= 3 + CURB_WIDTH + 1e-6, 'vpravo jen obrubník');
+  // Horní plocha obrubníku vpravo leží 10 cm nad asfaltem.
+  const top = triangles.flat().filter((p) => p[2] > 3.05 && p[2] <= 3 + CURB_WIDTH + 1e-6);
+  assert.ok(top.some((p) => Math.abs(p[1] - 10.15) < 1e-6));
+});

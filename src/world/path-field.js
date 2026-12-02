@@ -134,7 +134,7 @@ export function fieldSegments(world, x, z, size, contextOf = () => 0, layout = n
           reach = half + FIELD_BAND;
         for (let p = pieces[q + 1]; p < pieces[q + 2]; p++) {
           // Úsek na hranici dvou dlaždic je v obou seznamech; stačí jednou.
-          if (seen.has(p)) continue;
+          if (seen.has(p) || world.absorbedPaths?.has(p)) continue;
           seen.add(p);
           const ax = world.rpx[p] - x,
             az = world.rpz[p] - z,
