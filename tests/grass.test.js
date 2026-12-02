@@ -115,3 +115,97 @@ test('trsy v obytné ploše jen na zeleni z ortofota, s hustotou 0,35 (E112)', a
   assert.ok(share > 0.2 && share < 0.5, `podíl ${share}`);
   assert.equal(cells(false).length, 0, 'bez zeleně (?zelen=0) v zástavbě tráva neroste jako dřív');
 });
+
+// E111: rychlá cesta a blízký prstenec nad testovacím světem.
+async function fixtureManager() {
+  const { worldFixture } = await import('./helpers/world-fixture.js');
+  const { buildLandIndex } = await import('../src/world/ground-texture.js');
+  const { pathWidths } = await import('../src/world/path-field.js');
+  const world = await worldFixture();
+  return { world, landIndex: buildLandIndex(world, { at: () => false }), pathWidths: pathWidths(world) };
+}
+
+test('rychlá cesta dává na 50 buňkách stejné trsy jako plná kontrola (E111)', async () => {
+  const { GRASS_RINGS, cellObstacles, OPEN_BLOCK } = await import('../src/world/grass.js');
+  const manager = await fixtureManager();
+  // Smetanovy sady, louka u Klabavy, trávník na Lochotíně, okraj lesa u Klabavy, Borský park.
+  const places = [
+    [-264, 254],
+    [12096, -1004],
+    [-934, -2305],
+    [12221, -1107],
+    [-1090, 1160],
+  ];
+  let open = 0,
+    checked = 0,
+    clumps = 0;
+  for (let n = 0; n < 50; n++) {
+    const [x, z] = places[n % places.length];
+    const cx = Math.floor(x / 16) + ((n * 7) % 5) - 2,
+      cz = Math.floor(z / 16) + ((n * 3) % 5) - 2;
+    const obstacles = cellObstacles(manager, cx * 16, cz * 16);
+    for (let b = 0; b < 16; b += OPEN_BLOCK)
+      for (let a = 0; a < 16; a += OPEN_BLOCK) {
+        const area = obstacles.area(cx * 16 + a, cz * 16 + b, cx * 16 + a + OPEN_BLOCK, cz * 16 + b + OPEN_BLOCK);
+        if (area === undefined) checked++;
+        else open++;
+      }
+    for (const ring of [GRASS_RINGS.far, GRASS_RINGS.near]) {
+      const fast = grassPatch(manager, cx, cz, () => null, { ring });
+      assert.deepEqual(
+        fast,
+        grassPatch(manager, cx, cz, () => null, { ring, fast: false }),
+        `buňka ${cx}, ${cz}`,
+      );
+      clumps += fast.length / 4;
+    }
+  }
+  assert.ok(open > 100 && checked > 100, `rychlých čtverců ${open}, kontrolovaných ${checked}`);
+  assert.ok(clumps > 5000, `trsů ${clumps}`);
+});
+
+test('rychlá cesta nepustí silnici, budovu ani okraj plochy do 1 m (E111)', async () => {
+  const { cellObstacles, openCellArea } = await import('../src/world/grass.js');
+  const manager = await fixtureManager();
+  const w = manager.world;
+  // Louka u Klabavy je otevřená celá.
+  assert.equal(w.l.cls[openCellArea(manager, 12096, -1008)], LC.MEADOW);
+  // Buňka s budovou, buňka přes silnici.
+  const building = 0,
+    bx = w.bMinX[building],
+    bz = w.bMinZ[building];
+  assert.equal(openCellArea(manager, bx - 8, bz - 8), undefined);
+  const p = w.rOff[13277];
+  assert.equal(openCellArea(manager, w.rpx[p] - 8, w.rpz[p] - 8), undefined);
+  // Čtverec, jehož hranice je 0,9 m od budovy, rychlý není.
+  const obstacles = cellObstacles(manager, bx - 24, bz - 8, 24);
+  assert.equal(obstacles.area(bx - 5, bz, bx - 0.9, bz + 4), undefined);
+});
+
+test('blízký prstenec má hustotu podle plochy v mezích ±10 % (E111)', async () => {
+  const { GRASS_RINGS } = await import('../src/world/grass.js');
+  const near = GRASS_RINGS.near;
+  assert.equal(near.side, 24);
+  for (const [cls, expected] of [
+    [LC.MEADOW, 1],
+    [LC.GRASS, 0.8],
+    [LC.PARK, 0.6],
+  ]) {
+    const w = {
+      l: { cls: [cls] },
+      chunkIndex: () => 0,
+      landContains: () => true,
+      buildingAt: () => -1,
+      isWater: () => false,
+      heightAt: () => 5,
+      onCarriageway: () => false,
+    };
+    let count = 0;
+    for (let c = 0; c < 4; c++)
+      count += grassPatch({ world: w, landIndex: { polys: [[0]] } }, c, 3, () => null, { ring: near }).length / 4;
+    const share = count / (4 * 24 * 24);
+    assert.ok(Math.abs(share - expected) <= expected * 0.1, `${cls}: ${share}`);
+    // Nejvýš asi 2,25 trsu na m² (louka).
+    assert.ok(count / (4 * 256) <= 2.25 * 1.1);
+  }
+});
