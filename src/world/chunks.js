@@ -1,6 +1,6 @@
 import { START_RADIUS, inStartArea } from './start-area.js';
 import { SolidBuf, WalkBuf } from './solid-buffer.js';
-import { makeSidewalkMaterial } from './paving.js';
+import { makePedestrianMaterial, makeSidewalkMaterial } from './paving.js';
 import { pavingEnabled } from './paving-layers.js';
 import { buildStopBoards } from './stop-boards.js';
 import { attachRoadFurniture } from './road-furniture.js';
@@ -9,7 +9,7 @@ import * as THREE from 'three/webgpu';
 import { Grass } from './grass.js';
 import { waterTile } from './water.js';
 import { waterPilotTile } from './water-profile.js';
-import { stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
+import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
 import { terrainMaskTexture } from './terrain-detail.js';
 import { trimSurfaceToCamera } from './surface-visibility.js';
 import { CHUNK, QUALITY, PARAMS, LC } from '../config.js';
@@ -84,6 +84,7 @@ export class ChunkManager {
     // Dlažba chodníků, náměstí a pěších zón z atlasu fotografií (E107), ?dlazba=0 ji vypne.
     this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
     this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
+    this.pedestrianMat = this.paving ? makePedestrianMaterial(env) : null;
     this.siteContext = {
       world,
       quality: QUALITY,
@@ -143,8 +144,10 @@ export class ChunkManager {
     this.asphaltMat.dispose();
     this.asphaltMat = makeAsphaltMaterial(QUALITY.roadDetail);
     this.sidewalkMat?.dispose();
+    this.pedestrianMat?.dispose();
     this.paving = pavingEnabled(QUALITY, PARAMS.get('dlazba'), ORIGINAL_IMAGE);
     this.sidewalkMat = this.paving ? makeSidewalkMaterial(env) : null;
+    this.pedestrianMat = this.paving ? makePedestrianMaterial(env) : null;
     this.roadStations = QUALITY.roadDetail ? (this.roadStations ?? roadStations(this.world)) : null;
     this.lastCenter = -1;
     this.texNear = QUALITY.groundTex;
@@ -188,7 +191,12 @@ export class ChunkManager {
     const original = this.detailMode === 'puvodni';
     const pixels = original ? 64 : ch.texSize;
     const stamp = original ? null : (mask) => stampPaths(mask, w, x0, z0, CHUNK, pixels);
-    const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp);
+    // Dlážděné plochy (E107): v měřených čtvrtích žulové kostky, jinde betonová dlažba.
+    const plaza =
+      original || !this.paving
+        ? null
+        : (id) => (this.landIndex.polyContext[id] === 2 ? PLAZA_CODES.kostky : PLAZA_CODES.beton);
+    const classes = terrainClassMask(w.l, this.landIndex.polys[ci], LAND_GROUP, x0, z0, CHUNK, pixels, stamp, plaza);
     return classes ? terrainMaskTexture(classes) : null;
   }
 
@@ -244,6 +252,7 @@ export class ChunkManager {
         mask,
         water,
         this.detailMode,
+        this.paving,
       );
       const m = new THREE.Mesh(geo, ch.terrainMat);
       m.receiveShadow = true;
@@ -288,6 +297,13 @@ export class ChunkManager {
         m.receiveShadow = true;
         add(m, roads.asphalt);
         ch.asphalt = m;
+      }
+      if (roads.pedestrian) {
+        const m = new THREE.Mesh(roads.pedestrian, this.pedestrianMat);
+        m.renderOrder = order(14);
+        m.receiveShadow = true;
+        add(m, roads.pedestrian);
+        ch.pedestrian = m;
       }
       if (roads.marks) {
         const m = new THREE.Mesh(roads.marks, this.marksMat);
@@ -519,6 +535,7 @@ export class ChunkManager {
         if (ch.stopGlass) ch.stopGlass.visible = near;
       }
       if (ch.asphalt) ch.asphalt.visible = d < 800;
+      if (ch.pedestrian) ch.pedestrian.visible = d < 800;
       if (ch.marks) ch.marks.visible = d < 480;
       if (ch.sidewalks) ch.sidewalks.visible = d < SIDEWALK_VIEW;
       else if (ch.sidewalkPending && d < SIDEWALK_BUILD && (!sidewalkJob || d < sidewalkJob.dist)) sidewalkJob = ch;

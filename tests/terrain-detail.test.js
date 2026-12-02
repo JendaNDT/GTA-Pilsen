@@ -218,3 +218,46 @@ test('materiál terénu má pro každý režim detailu vlastní sdílené uzly',
   assert.equal(plain.terrainClasses, undefined);
   plain.dispose();
 });
+
+test('dlážděná plocha PLAZA dostane kód dlažby a pěšina přes ni dlažbu nepřepíše', async () => {
+  const { PLAZA_CODES } = await import('../src/world/terrain-classes.js');
+  const l = mock([
+    [LC.MEADOW, box(0, 0, 8, 8)],
+    [LC.PLAZA, box(0, 0, 4, 8)],
+    [LC.WATER, box(0, 6, 8, 8)],
+  ]);
+  const groups = { [LC.MEADOW]: 0, [LC.PLAZA]: 2 };
+  const world = pathWorld([
+    {
+      cls: RC.FOOTWAY,
+      w: 2,
+      points: [
+        [0, 3],
+        [8, 3],
+      ],
+    },
+  ]);
+  const plaza = (id) => (id === 1 ? PLAZA_CODES.kostky : PLAZA_CODES.beton);
+  const mask = terrainClassMask(l, [0, 1, 2], groups, 0, 0, 8, 16, (m) => stampPaths(m, world, 0, 0, 8, 16), plaza);
+  assert.equal(at(mask, 16, 2, 1), PLAZA_CODES.kostky);
+  // Pěšina přes náměstí: dlažba zůstane, na louce za ním pěšina detail vypne.
+  assert.equal(at(mask, 16, 2, 3), PLAZA_CODES.kostky);
+  assert.equal(at(mask, 16, 6, 3), 0);
+  assert.equal(at(mask, 16, 6, 1), 1);
+  // Voda přepíše i dlážděnou plochu.
+  assert.equal(at(mask, 16, 2, 7), 0);
+  // Bez kódu dlažby (?dlazba=0, nízká předvolba) zůstane plocha bez detailu jako dřív.
+  const plain = terrainClassMask(l, [1], groups, 0, 0, 8, 16);
+  assert.equal(plain, null);
+});
+
+test('materiál terénu s dlažbou má vlastní variantu uzlů', async () => {
+  const { makeTerrainMaterial } = await import('../src/world/materials.js');
+  const { Texture } = await import('three/webgpu');
+  const a = makeTerrainMaterial(new Texture(), [], 1, true, new Texture(), null, 'plny', true);
+  const b = makeTerrainMaterial(new Texture(), [], 1, true, new Texture(), null, 'plny', true);
+  const c = makeTerrainMaterial(new Texture(), [], 1, true, new Texture(), null, 'plny', false);
+  assert.equal(a.colorNode, b.colorNode);
+  assert.notEqual(a.colorNode, c.colorNode);
+  for (const m of [a, b, c]) m.dispose();
+});

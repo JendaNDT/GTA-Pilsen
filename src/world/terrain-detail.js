@@ -18,6 +18,9 @@ import {
 } from 'three/tsl';
 import { CHUNK } from '../config.js';
 import { valueNoise } from './material-noise.js';
+import { pavingDelta, pavingSample } from './paving.js';
+import { PAVING_LAYER } from './paving-layers.js';
+import { PLAZA_CODES } from './terrain-classes.js';
 
 const layers = 6;
 let atlases;
@@ -76,7 +79,7 @@ export function blendClasses(codes, fx, fz) {
  * před E106, 'zakladni' v bodě posunutém šumem, 'plny' navíc prolne dva druhy povrchu v pásu
  * kolem hranice a fotografii čte dvakrát v jiném měřítku a natočení, aby se neopakovala.
  */
-export function terrainDetailNodes(camera, mode = 'puvodni') {
+export function terrainDetailNodes(camera, mode = 'puvodni', atlas = false) {
   const maps = textures();
   const mask = materialReference('terrainClasses', 'texture');
   if (mode === 'puvodni') return originalNodes(maps, mask, camera);
@@ -103,19 +106,25 @@ export function terrainDetailNodes(camera, mode = 'puvodni') {
       // Původní uzel musí zůstat v grafu, jinak by se textura dlaždice nenastavila (násobí se nulou).
       const keep = maskTexture.r.mul(0);
       const codeAt = (point) => maskTexture.sample(point.sub(corner).div(CHUNK)).r.mul(255).round().add(keep);
+      // Dlážděné plochy (kód 7 a víc) mají rovnou hranu: do prolnutí přírodních povrchů nevstupují.
+      const naturalAt = (point) => {
+        const code = codeAt(point);
+        return atlas ? code.greaterThanEqual(PLAZA_CODES.beton).select(0, code) : code;
+      };
       const macroNoise = valueNoise(ground.div(MACRO_WAVE));
       const macro = smoothstep(0.25, 0.75, macroNoise).toVar();
       const p = positionWorld.mul(DETAIL_SCALE).toVar();
       const tint = vec3(0.5).toVar(),
         delta = vec3(0).toVar();
-      if (!full) {
-        const code = codeAt(ground.add(jitter)).toVar();
-        layerInto(code, tint, delta, maps, p, n, macro, false);
-      } else {
+      const natural = () =>
+        full
+          ? blendedLayers()
+          : layerInto(naturalAt(ground.add(jitter)).toVar(), tint, delta, maps, p, n, macro, false);
+      const blendedLayers = () => {
         const cell = ground.add(jitter).div(BLEND_LATTICE).sub(0.5).toVar();
         const base = cell.floor().toVar(),
           f = cell.fract().toVar();
-        const tap = (dx, dz) => codeAt(base.add(vec2(dx + 0.5, dz + 0.5)).mul(BLEND_LATTICE)).toVar();
+        const tap = (dx, dz) => naturalAt(base.add(vec2(dx + 0.5, dz + 0.5)).mul(BLEND_LATTICE)).toVar();
         const codes = [tap(0, 0), tap(1, 0), tap(0, 1), tap(1, 1)];
         const weights = [
           f.x.oneMinus().mul(f.y.oneMinus()),
@@ -149,7 +158,16 @@ export function terrainDetailNodes(camera, mode = 'puvodni') {
           tint.assign(mix(tint, tintB, blend));
           delta.assign(mix(delta, deltaB, blend));
         });
-      }
+      };
+      if (atlas) {
+        const exact = codeAt(ground).toVar();
+        If(exact.greaterThanEqual(PLAZA_CODES.beton), () => {
+          // Kód 7 betonová dlažba, 8 žulové kostky; řady podél os světa.
+          const paving = pavingSample(exact.sub(PLAZA_CODES.beton).add(PAVING_LAYER.beton), ground);
+          tint.assign(paving.tint);
+          delta.assign(pavingDelta(paving.normal, vec2(1, 0)));
+        }).Else(natural);
+      } else natural();
       gain.assign(mix(vec3(1), tint.mul(2), fade.mul(0.85)));
       surfaceNormal.assign(n.add(delta.mul(fade, 0.48)).normalize());
     });

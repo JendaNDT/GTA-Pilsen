@@ -36,6 +36,9 @@ export const PATH_STAMP = 0.85;
 // Dočasná značka vody: cesta ji nepřepíše a po vyražení cest se z ní stane nula.
 const WATER_MARK = 255;
 
+/** Kódy dlážděných ploch PLAZA (E107): čte je shader z atlasu dlažby, ne z atlasu terénu. */
+export const PLAZA_CODES = Object.freeze({ beton: 7, kostky: 8 });
+
 /**
  * Jak podrobně se kreslí detail terénu. 'vypnuto' bez masky (nízká), 'puvodni' maska 64 bodů
  * jako před E106, 'zakladni' jemná maska s posunem hranic (střední), 'plny' navíc prolnutí
@@ -50,10 +53,12 @@ export function terrainDetailMode(quality, terrainParam = null, original = false
 /**
  * Maska druhu povrchu dlaždice o straně size metrů v rozlišení pixels × pixels.
  * stamp(mask) může do masky vyrazit cesty; voda je v tu chvíli označená a cesta ji nepřepíše.
+ * plazaCode(id) vrátí kód dlážděné plochy PLAZA (PLAZA_CODES); bez něj zůstane plocha bez detailu.
  * Vrací null, když dlaždice žádný detail nemá.
  */
-export function terrainClassMask(land, polygons, groups, x, z, size, pixels = 64, stamp = null) {
-  if (!stamp && !polygons?.some((i) => types.has(land.cls[i]))) return null;
+export function terrainClassMask(land, polygons, groups, x, z, size, pixels = 64, stamp = null, plazaCode = null) {
+  const detailed = (i) => types.has(land.cls[i]) || (plazaCode !== null && land.cls[i] === LC.PLAZA);
+  if (!stamp && !polygons?.some(detailed)) return null;
   const mask = new Uint8Array(pixels * pixels),
     step = size / pixels;
   let water = false;
@@ -63,7 +68,8 @@ export function terrainClassMask(land, polygons, groups, x, z, size, pixels = 64
       if ((cls === LC.WATER ? 3 : groups[cls]) !== order) continue;
       const mark = cls === LC.WATER && stamp !== null;
       water ||= mark;
-      fillLandPolygon(land, id, x, z, step, pixels, mask, mark ? WATER_MARK : (types.get(cls) ?? 0));
+      const value = mark ? WATER_MARK : cls === LC.PLAZA && plazaCode !== null ? plazaCode(id) : (types.get(cls) ?? 0);
+      fillLandPolygon(land, id, x, z, step, pixels, mask, value);
     }
   if (stamp) {
     stamp(mask);
@@ -161,7 +167,8 @@ export function stampPaths(mask, world, x, z, size, pixels) {
             oz = pz - dz * t;
           if (ox * ox + oz * oz > half * half) continue;
           const index = j * pixels + i;
-          if (mask[index] !== WATER_MARK) mask[index] = code;
+          // Voda zůstane a dlážděná plocha si dlažbu nechá i pod pěšinou, která přes ni vede.
+          if (mask[index] !== WATER_MARK && mask[index] < PLAZA_CODES.beton) mask[index] = code;
         }
     }
   }

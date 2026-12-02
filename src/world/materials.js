@@ -28,6 +28,8 @@ import {
   vertexColor,
 } from 'three/tsl';
 import { snowColor } from './weather-surfaces.js';
+import { pavingSample } from './paving.js';
+import { PAVING_LAYER } from './paving-layers.js';
 import { asphaltNodes } from './asphalt.js';
 import { terrainDetailNodes } from './terrain-detail.js';
 import { buildingNodes } from './building-nodes.js';
@@ -201,7 +203,10 @@ function pavingLocal(point, profile) {
   return vec2(offset.dot(vec2(...profile.axisX)), offset.dot(vec2(...profile.axisZ))).toVar();
 }
 
-function addPaving(landColor, profile, local, worldPosition, noise, detail) {
+// Vrstva atlasu dlažby pro pevně zadané plochy: náměstí a hamr kostky, nádraží betonová dlažba.
+const PROFILE_LAYER = { 1: PAVING_LAYER.kostky, 2: PAVING_LAYER.kostky, 3: PAVING_LAYER.beton };
+
+function addPaving(landColor, profile, local, worldPosition, noise, detail, atlasLayer = null) {
   const border = local
     .sub(vec2(...profile.center))
     .abs()
@@ -209,7 +214,10 @@ function addPaving(landColor, profile, local, worldPosition, noise, detail) {
   const coverage = smoothstep(0, profile.edge, border.x.max(border.y)).oneMinus().toVar();
   If(coverage.greaterThan(0), () => {
     const tint = vec3(...profile.color).toVar();
-    if (detail) {
+    if (atlasLayer !== null) {
+      // E107: fotografie dlažby v řadách podél osy plochy; do dálky ji zjemní mipmapy.
+      tint.mulAssign(pavingSample(atlasLayer, local).tint.mul(2));
+    } else if (detail) {
       const brick = local.mul(vec2(...profile.scale)).toVar();
       const row = brick.y.floor();
       brick.x.addAssign(row.mod(2).mul(0.5).add(row.mul(1.71).sin().mul(0.08)));
@@ -234,9 +242,9 @@ function addPaving(landColor, profile, local, worldPosition, noise, detail) {
 // Texturu i souřadnice portálů síť bere z právě vykreslované dlaždice.
 const terrainNodes = new Map();
 const terrainSurface = struct({ color: 'vec3', glint: 'float', roughness: 'float' });
-function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail, pilot, riverFlow) {
+function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail, pilot, riverFlow, atlas) {
   // terrainDetail: '' bez masky, jinak režim detailu terénu (terrainDetailMode v terrain-classes.js)
-  const key = `${paving}/${detail}/${portalCount}/${terrainDetail}/${waterDetail}/${pilot}/${riverFlow}`;
+  const key = `${paving}/${detail}/${portalCount}/${terrainDetail}/${waterDetail}/${pilot}/${riverFlow}/${atlas}`;
   const cached = terrainNodes.get(key);
   if (cached) return cached;
 
@@ -245,7 +253,7 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
   const portalProfiles = materialReference('portalProfiles', 'vec3');
   const portalBounds = materialReference('portalBounds', 'vec3');
   const profile = PAVING[paving];
-  const close = terrainDetail ? terrainDetailNodes(env.cam, terrainDetail) : null;
+  const close = terrainDetail ? terrainDetailNodes(env.cam, terrainDetail, atlas) : null;
   const waterField = waterDetail || riverFlow ? materialReference('waterField', 'texture') : null;
   const field = waterDetail ? waterField : null;
   const optics = pilot && field ? waterOptics(positionWorld.xz, field, env) : null;
@@ -275,7 +283,15 @@ function getTerrainNodes(paving, detail, portalCount, terrainDetail, waterDetail
     const earth = landColor.r.sub(landColor.g).mul(4).saturate();
     const roughness = mix(SURFACE.grass.roughness, SURFACE.soil.roughness, earth).toVar();
     if (profile) {
-      const coverage = addPaving(landColor, profile, pavingLocal(point, profile), positionWorld, noise, detail);
+      const coverage = addPaving(
+        landColor,
+        profile,
+        pavingLocal(point, profile),
+        positionWorld,
+        noise,
+        detail,
+        atlas ? PROFILE_LAYER[paving] : null,
+      );
       roughness.assign(mix(roughness, mix(SURFACE.paving.roughness, 0.34, env.wetPaving), coverage));
     }
     landColor.assign(snowColor(landColor.mul(env.wetPaving.mul(-0.14).add(1))));
@@ -416,6 +432,7 @@ export function makeTerrainMaterial(
   mask = null,
   water = null,
   detailMode = 'puvodni',
+  pavingAtlas = false,
 ) {
   const waterDetail = Boolean(water?.detail),
     riverFlow = Boolean(water?.riverFlow);
@@ -429,6 +446,7 @@ export function makeTerrainMaterial(
       waterDetail,
       Boolean(waterDetail && water.pilot),
       riverFlow,
+      Boolean(pavingAtlas),
     ),
   });
   if (mask) mat.terrainClasses = mask;

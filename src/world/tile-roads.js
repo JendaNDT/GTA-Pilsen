@@ -669,6 +669,8 @@ export function* buildRoads(world, ci, manager) {
   const asphalt = QUALITY.roadDetail ? new RoadBuf() : new DecalBuf(),
     marks = new DecalBuf(),
     solid = new SolidBuf();
+  // Pěší zóny s dlažbou (E107) mají vlastní síť; bez dlažby zůstávají v asfaltu jako dřív.
+  const pedestrian = manager.paving ? new RoadBuf() : null;
   for (const face of world.forecourtWalls.get(ci) ?? []) solid.quad(...face.corners, face.color);
   const surfaceStep = world.gradeTerrain.has(ci) ? world.gradeStep : 4;
   // Koleje. Tramvajový pás se nekreslí tam, kde kolej vede po vozovce: tam je povrchem asfalt ulice
@@ -733,8 +735,10 @@ export function* buildRoads(world, ci, manager) {
       const col = ring ? COL.asphalt : bridge && cls <= DRIVABLE_MAX ? COL.bridge : roadColor(cls);
       const surfaceWidth = covered?.halfWidth ?? (measured === undefined ? hw : measured - (ring ? 0.16 : 0.12));
       const curb = manager.roadVerge[i] && !raised && cls !== RC.PRIMARY_LINK && cls !== RC.SECONDARY_LINK;
+      // Pěší zóna s dlažbou potřebuje staničení podél ulice pro řady kostek (roadMeters).
+      const pavedZone = pedestrian && cls === RC.PEDESTRIAN && !bridge && measured === undefined;
       const road =
-        QUALITY.roadDetail && cls <= DRIVABLE_MAX
+        QUALITY.roadDetail && (cls <= DRIVABLE_MAX || pavedZone)
           ? {
               start: manager.roadStations[s] + Math.hypot(D.x[0] - px[s], D.z[0] - pz[s]),
               lane: (2 * surfaceWidth) / Math.max(1, R.lanes[i]),
@@ -754,7 +758,7 @@ export function* buildRoads(world, ci, manager) {
       } else
         ribbon(
           world,
-          asphalt,
+          pavedZone ? pedestrian : asphalt,
           D,
           surfaceWidth,
           col,
@@ -886,7 +890,13 @@ export function* buildRoads(world, ci, manager) {
   yield;
   const traffic = world.traffic.chunks.get(ci);
   if (traffic) drawTrafficMarkings(world, marks, traffic);
-  return { asphalt: asphalt.geometry(), marks: marks.geometry(), solid: solid.geometry(), furniture };
+  return {
+    asphalt: asphalt.geometry(),
+    pedestrian: pedestrian?.geometry() ?? null,
+    marks: marks.geometry(),
+    solid: solid.geometry(),
+    furniture,
+  };
 }
 
 function drawTrafficMarkings(world, buf, traffic) {
