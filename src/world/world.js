@@ -11,6 +11,7 @@ import { createColumnSite } from './plague-column-site.js';
 import { stationForecourtOffsets, stationRetainingWalls } from './station-forecourt.js';
 import { bridgeApproach, bridgeBankOffsets, stationRampOffsets } from './road-profile.js';
 import { indexLampSurvey, streetLamps } from './lamps.js';
+import { packRoadSurfaces, sidewalkTagOf } from './road-surfaces.js';
 import { Districts } from './districts.js';
 import { breakableId, Breakables } from '../physics/breakables.js';
 import { PARAMS, CHUNK, COLL_CELL, RF, RC } from '../config.js';
@@ -57,6 +58,8 @@ export class World {
     this.gcols = Math.ceil((this.maxX - this.minX) / COLL_CELL) + 1;
     this.grows = Math.ceil((this.maxZ - this.minZ) / COLL_CELL) + 1;
     this.roadNames = data.meta.roadNames;
+    // Povrch cest a chodníky z OSM (E108); zabalí se při prvním dotazu, až jsou silnice načtené.
+    this._roadSurfaceData = data.roadSurfaces ?? null;
     this.obstacles = new Map(); // kruhové překážky (stromy, sloupy) podle buněk 16 m
     const grades =
       data.gradeSeparations?.version === 1 && data.gradeSeparations.grid === 2 ? data.gradeSeparations : null;
@@ -238,6 +241,34 @@ export class World {
 
   lampsInTile(ci) {
     return streetLamps(this, ci);
+  }
+
+  /** Údaje E108 (povrch, chodníky po stranách, druh pěšiny, šířka) nebo null bez vrstvy. */
+  get roadSurfaceTable() {
+    if (this._roadSurfaceTable === undefined)
+      this._roadSurfaceTable = packRoadSurfaces(this._roadSurfaceData, this.rCount);
+    return this._roadSurfaceTable;
+  }
+
+  /** Kód povrchu silnice i (ROAD_SURFACE), 0 když ho mapa neuvádí nebo vrstva chybí. */
+  roadSurface(i) {
+    return this.roadSurfaceTable?.surface[i] ?? 0;
+  }
+
+  /** Chodník na straně side (−1 vlevo, 1 vpravo podle pořadí bodů silnice; SIDEWALK_TAG). */
+  sidewalkTag(i, side) {
+    const table = this.roadSurfaceTable;
+    return table ? sidewalkTagOf(table.sidewalk[i], side) : 0;
+  }
+
+  /** Druh pěšiny (FOOTWAY_KIND). */
+  footwayKind(i) {
+    return this.roadSurfaceTable?.footway[i] ?? 0;
+  }
+
+  /** Šířka zapsaná v mapě v metrech, 0 když chybí. */
+  roadTaggedWidth(i) {
+    return (this.roadSurfaceTable?.width[i] ?? 0) / 10;
   }
 
   chunkIndex(x, z) {

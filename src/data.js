@@ -3,6 +3,7 @@ import { assetFingerprint } from './fingerprint.js';
 import { matchesGraphicAsset } from './world/graphic-asset.js';
 export { assetFingerprint } from './fingerprint.js';
 import { validRailSections } from './world/rail-deck.js';
+import { validRoadSurfaces } from './world/road-surfaces.js';
 
 const TYPES = {
   i1: Int8Array,
@@ -70,6 +71,7 @@ const FILES = [
   ['underpasses', 'data/underpasses.json', 492_000],
   ['lampSurvey', 'data/lamp-survey.json', 580_000],
   ['stopSurvey', 'data/stop-survey.json', 18500],
+  ['roadSurfaces', 'data/road-surfaces.json', 337_000],
   ['soundPlaces', 'data/sound-places.json', 2_000],
   ['streetDetails', 'detail/streets/index.json', 600],
   ['heritage', 'detail/city/index.json', 75_000],
@@ -246,6 +248,7 @@ const optionalLayers = {
     uniqueLampRows(data?.lamps) &&
     (!data.wallLamps || uniqueLampRows(data.wallLamps)) &&
     (!data.wireLamps || uniqueLampRows(data.wireLamps)),
+  roadSurfaces: validRoadSurfaces,
   stopSurvey: (data) =>
     data?.platforms && typeof data.platforms === 'object' && rowsOf(Object.values(data.platforms), 4),
   soundPlaces: (data) => rowsOf(data?.weirs, 2),
@@ -298,6 +301,9 @@ export async function loadAll(onProgress, request = fetch) {
   const results = await Promise.all(
     FILES.map(async ([name, url]) => {
       const validate = optionalLayers[name];
+      // ?povrchy=0 vrstvu povrchu cest (E108) nenačte.
+      if (name === 'roadSurfaces' && new URLSearchParams(globalThis.location?.search).get('povrchy') === '0')
+        return null;
       try {
         const buffer = await fetchBuffer(base + url, bump, validate ? AbortSignal.timeout(12000) : undefined, request);
         if (signedLayers.has(name) && !matchesGraphicAsset(url, buffer)) throw new Error('nesouhlasí otisk');
@@ -387,6 +393,8 @@ export async function loadAll(onProgress, request = fetch) {
     delete out.streetDetails;
   out.orthophotoSources = { terrain: fingerprint('terrain'), land: fingerprint('land') };
   if (out.lampSurvey?.osm !== out.meta.osmTimestamp) delete out.lampSurvey;
+  // Povrch cest patří k přesné verzi silnic (pořadí a počet); jinak se zahodí.
+  if (out.roadSurfaces && out.roadSurfaces.sources.roads !== fingerprint('roads')) delete out.roadSurfaces;
   if (out.stopSurvey?.osm !== out.meta.osmTimestamp) delete out.stopSurvey;
   out.soundPlaces = out.soundPlaces && out.soundPlaces.osm === out.meta.osmTimestamp ? out.soundPlaces.weirs : [];
   return out;
