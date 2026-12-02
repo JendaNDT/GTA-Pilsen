@@ -54,11 +54,23 @@ export function terrainDetailMode(quality, terrainParam = null, original = false
  * Maska druhu povrchu dlaždice o straně size metrů v rozlišení pixels × pixels.
  * stamp(mask) může do masky vyrazit cesty; voda je v tu chvíli označená a cesta ji nepřepíše.
  * plazaCode(id) vrátí kód dlážděné plochy PLAZA (PLAZA_CODES); bez něj zůstane plocha bez detailu.
+ * cover(mask) doplní trávu podle zeleně z ortofota (E112) dřív, než se vyrazí cesty.
  * Vrací null, když dlaždice žádný detail nemá.
  */
-export function terrainClassMask(land, polygons, groups, x, z, size, pixels = 64, stamp = null, plazaCode = null) {
+export function terrainClassMask(
+  land,
+  polygons,
+  groups,
+  x,
+  z,
+  size,
+  pixels = 64,
+  stamp = null,
+  plazaCode = null,
+  cover = null,
+) {
   const detailed = (i) => types.has(land.cls[i]) || (plazaCode !== null && land.cls[i] === LC.PLAZA);
-  if (!stamp && !polygons?.some(detailed)) return null;
+  if (!stamp && !cover && !polygons?.some(detailed)) return null;
   const mask = new Uint8Array(pixels * pixels),
     step = size / pixels;
   let water = false;
@@ -71,6 +83,7 @@ export function terrainClassMask(land, polygons, groups, x, z, size, pixels = 64
       const value = mark ? WATER_MARK : cls === LC.PLAZA && plazaCode !== null ? plazaCode(id) : (types.get(cls) ?? 0);
       fillLandPolygon(land, id, x, z, step, pixels, mask, value);
     }
+  cover?.(mask);
   if (stamp) {
     stamp(mask);
     if (water) for (let k = 0; k < mask.length; k++) if (mask[k] === WATER_MARK) mask[k] = 0;

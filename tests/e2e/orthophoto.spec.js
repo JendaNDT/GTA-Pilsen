@@ -89,3 +89,65 @@ test('nastavení leteckých snímků funguje a uloží se i se starším postupe
   await checkbox.check();
   await expect.poll(async () => (await bakePilot(page)).applied, { timeout: 30_000 }).toBeGreaterThan(0);
 });
+
+/**
+ * Barva textury země v bodě (x, z) dlaždice, překreslené se zelení a bez ní (E112). Vrací zelenost
+ * G − (R + B) / 2 obou variant a zda dlaždice měla blok ortofota.
+ */
+function groundGreen(page, x, z) {
+  return page.evaluate(
+    async ([x, z]) => {
+      const { chunks, world } = window.__game;
+      // Po přesunu přes město se dlaždice i bloky ortofota načítají znovu (softwarové WebGPU je pomalé).
+      for (let i = 0; i < 2400; i++) {
+        chunks.update(x, z, 450, 40);
+        const ch = chunks.chunks.get(world.chunkIndex(x, z));
+        if (ch?.orthoBitmap) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const ci = world.chunkIndex(x, z),
+        ch = chunks.chunks.get(ci);
+      const sample = () => {
+        const texture = chunks._texture(ci, ch, ch.texSize);
+        const canvas = texture.image,
+          k = canvas.width / 256;
+        const left = world.minX + (ci % world.cols) * 256,
+          top = world.minZ + Math.floor(ci / world.cols) * 256;
+        const [r, g, b] = canvas
+          .getContext('2d')
+          .getImageData(Math.floor((x - left) * k), Math.floor((z - top) * k), 1, 1).data;
+        texture.dispose();
+        return g - (r + b) / 2;
+      };
+      const greenery = chunks.greenery;
+      const on = sample();
+      chunks.greenery = false;
+      const off = sample();
+      chunks.greenery = greenery;
+      return { on, off, ortho: Boolean(ch.orthoBitmap), enabled: greenery };
+    },
+    [x, z],
+  );
+}
+
+test('zeleň ve městě: trávník na Lochotíně zezelená, dvůr v centru zůstane (E112)', async ({ page }) => {
+  test.setTimeout(600_000);
+  await page.goto(gameUrl('/?debug&quality=low&adapt=0&view=450'));
+  await page.waitForFunction(() => window.__ready);
+  const lawn = await groundGreen(page, -1055, -2807);
+  expect(lawn.ortho).toBe(true);
+  expect(lawn.enabled).toBe(true);
+  expect(lawn.on).toBeGreaterThan(lawn.off + 8);
+  const yard = await groundGreen(page, -230, 152);
+  expect(yard.ortho).toBe(true);
+  expect(Math.abs(yard.on - yard.off)).toBeLessThanOrEqual(2);
+});
+
+test('bez ortofota ani s ?zelen=0 se zeleň nekreslí (E112)', async ({ page }) => {
+  await page.goto(gameUrl('/?debug&quality=low&adapt=0&view=450&orthophoto=0'));
+  await page.waitForFunction(() => window.__ready);
+  expect(await page.evaluate(() => window.__game.chunks.greenery)).toBe(false);
+  await page.goto(gameUrl('/?debug&quality=low&adapt=0&view=450&zelen=0'));
+  await page.waitForFunction(() => window.__ready);
+  expect(await page.evaluate(() => window.__game.chunks.greenery)).toBe(false);
+});

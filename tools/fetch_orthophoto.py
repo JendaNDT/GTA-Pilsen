@@ -119,14 +119,54 @@ def fetch_archive(sheet, raw_dir):
     return partial
 
 
-def process_sheets(feeds, raw_dir, consume, is_ready):
-    """Předá vždy jeden ověřený ZIP. Dokončení zapíše až po úspěšném převodu listu."""
+def download_archive(sheet, directory, attempts=5):
+    """Stáhne ZIP listu do vlastního souboru (souběžné stahování) a naváže na přerušený přenos."""
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / f"{sheet['id']}.zip"
+    part = directory / f"{sheet['id']}.part"
+    length = sheet["length"]
+    if target.exists() and target.stat().st_size == length:
+        return target
+    for attempt in range(attempts):
+        size = part.stat().st_size if part.exists() else 0
+        if size > length:
+            part.unlink()
+            size = 0
+        try:
+            if size < length:
+                headers = {"Range": f"bytes={size}-"} if size else {}
+                with read_url(sheet["url"], headers) as response:
+                    append = size > 0 and response.status == 206
+                    if append and response.headers.get("Content-Range") != f"bytes {size}-{length - 1}/{length}":
+                        raise ValueError(f"ČÚZK vrátil neočekávaný rozsah pro {sheet['id']}.")
+                    if not append and response.status != 200:
+                        raise ValueError(f"ČÚZK vrátil neočekávanou odpověď pro {sheet['id']}.")
+                    with part.open("ab" if append else "wb") as file:
+                        copyfileobj(response, file, length=1 << 20)
+        except OSError:
+            # Přerušený přenos: další pokus naváže na stažená data.
+            sleep(2 ** attempt)
+            continue
+        if part.stat().st_size == length:
+            part.replace(target)
+            return target
+    raise ValueError(f"Neúplný archiv {sheet['id']}. Další běh může ve stahování pokračovat.")
+
+
+def process_sheets(feeds, raw_dir, consume, is_ready, jobs=1):
+    """Předá vždy jeden ověřený ZIP. Dokončení zapíše až po úspěšném převodu listu.
+
+    S jobs > 1 se listy stahují souběžně do raw_dir/listy (server ČÚZK posílá jedním spojením
+    jen stovky kB/s); převádějí se dál po jednom ve stejném pořadí.
+    """
     raw_dir.mkdir(parents=True, exist_ok=True)
     ledger = raw_dir / "sheets.json"
     partial = raw_dir / "rozpracovany.zip"
     marker = raw_dir / "rozpracovany.json"
     records = read_json(ledger, {})
     processed = []
+    if jobs > 1:
+        return process_parallel(feeds, raw_dir, consume, is_ready, jobs, ledger, records)
     for index, feed in enumerate(feeds, 1):
         sheet = read_sheet(feed)
         record = records.get(sheet["id"], {})
@@ -145,6 +185,32 @@ def process_sheets(feeds, raw_dir, consume, is_ready):
         archive.unlink()
         marker.unlink()
         processed.append(record)
+    return processed
+
+
+def process_parallel(feeds, raw_dir, consume, is_ready, jobs, ledger, records):
+    from concurrent.futures import ThreadPoolExecutor
+
+    directory = raw_dir / "listy"
+    processed = []
+    with ThreadPoolExecutor(jobs) as pool:
+        sheets = list(pool.map(read_sheet, feeds))
+        ready = [all(records.get(s["id"], {}).get(key) == value for key, value in s.items())
+                 and is_ready(records.get(s["id"], {})) for s in sheets]
+        downloads = {s["id"]: pool.submit(download_archive, s, directory)
+                     for s, done in zip(sheets, ready) if not done}
+        for index, (sheet, done) in enumerate(zip(sheets, ready), 1):
+            if done:
+                processed.append(records[sheet["id"]])
+                continue
+            archive = downloads[sheet["id"]].result()
+            print(f"[{index}/{len(sheets)}] {sheet['id']}", flush=True)
+            record = {**sheet, "sha256": sha256(archive)}
+            consume(record, archive)
+            records[sheet["id"]] = record
+            write_json(ledger, records)
+            archive.unlink()
+            processed.append(record)
     return processed
 
 

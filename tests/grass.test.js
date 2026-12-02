@@ -74,3 +74,44 @@ test('trsy předají šířky pěšin z mapy a odstup sešlapaného okraje', () 
     assert.equal(args[6], widths);
   }
 });
+
+test('trsy v obytné ploše jen na zeleni z ortofota, s hustotou 0,35 (E112)', async () => {
+  const { URBAN_DENSITY } = await import('../src/world/grass.js');
+  assert.equal(URBAN_DENSITY, 0.35);
+  const w = {
+    l: { cls: [LC.RESIDENTIAL] },
+    chunkIndex: () => 0,
+    landContains: () => true,
+    buildingAt: () => -1,
+    isWater: () => false,
+    heightAt: () => 5,
+    onCarriageway: () => false,
+  };
+  const cells = (greenery) => {
+    const out = [];
+    for (let c = 0; c < 6; c++)
+      out.push(
+        ...grassPatch(
+          {
+            world: w,
+            landIndex: { polys: [[0]] },
+            greenery,
+            orthophotoEnabled: true,
+            // Zeleň jen v západní polovině každé buňky (x mod 16 < 8).
+            groundCover: (x) => (((x % 16) + 16) % 16 < 8 ? 255 : 0),
+          },
+          c,
+          0,
+          () => null,
+        ),
+      );
+    return out;
+  };
+  const rows = cells(true);
+  assert.ok(rows.length > 0, 'na zeleni trsy rostou');
+  for (let k = 0; k < rows.length; k += 4) assert.ok(((rows[k] % 16) + 16) % 16 < 8, `trs ${rows[k]} stojí na zeleni`);
+  // Hustota: 49 míst v buňce, polovina na zeleni, z nich asi 35 %.
+  const share = rows.length / 4 / (6 * 49 * 0.5);
+  assert.ok(share > 0.2 && share < 0.5, `podíl ${share}`);
+  assert.equal(cells(false).length, 0, 'bez zeleně (?zelen=0) v zástavbě tráva neroste jako dřív');
+});

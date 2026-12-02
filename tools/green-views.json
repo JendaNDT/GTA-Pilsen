@@ -1,0 +1,13 @@
+{
+  "date": "2026-06-17",
+  "viewport": { "width": 1280, "height": 720 },
+  "views": [
+    {"id": "vily-vrtulnik", "name": "Vilová čtvrť na východě Plzně z vrtulníku ve 120 m", "hour": 10, "focus": [2944,-640], "camera": [2854,134.6,-550], "target": [2944,14.6,-640]},
+    {"id": "vily-zeme", "name": "Vilová čtvrť na východě Plzně ze země", "hour": 10, "focus": [2923.4,-622.4], "camera": [2902.9,17.1,-604.7], "target": [2944,14.6,-640]},
+    {"id": "lochotin-vrtulnik", "name": "Sídliště Lochotín z vrtulníku ve 120 m", "hour": 10, "focus": [-910,-2425], "camera": [-1000,175,-2335], "target": [-910,55,-2425]},
+    {"id": "lochotin-trava", "name": "Trávník mezi domy na Lochotíně ze země", "hour": 10, "focus": [-910,-2425], "camera": [-898.1,56.6,-2429.9], "target": [-934,55.8,-2416]},
+    {"id": "prumysl-vrtulnik", "name": "Průmyslový areál na západě města z vrtulníku ve 120 m", "hour": 10, "focus": [-2023,945], "camera": [-2113,139.9,1035], "target": [-2023,19.9,945]},
+    {"id": "dvur-vrtulnik", "name": "Dvůr bloku v centru z vrtulníku ve 120 m", "hour": 10, "focus": [-227,155], "camera": [-317,122.7,245], "target": [-227,2.7,155]},
+    {"id": "dvur-zeme", "name": "Dvůr bloku v centru ze země", "hour": 10, "focus": [-230,155], "camera": [-236,4.5,146], "target": [-224,2.5,164]}
+  ]
+}

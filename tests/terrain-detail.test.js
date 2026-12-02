@@ -261,3 +261,26 @@ test('materiál terénu s dlažbou má vlastní variantu uzlů', async () => {
   assert.notEqual(a.colorNode, c.colorNode);
   for (const m of [a, b, c]) m.dispose();
 });
+
+test('maska v obytné ploše dává kód 1 (tráva) jen tam, kde je zeleň (E112)', async () => {
+  const { greenCoverEligible, stampGreenCover } = await import('../src/world/ground-cover.js');
+  const l = mock([
+    [LC.RESIDENTIAL, box(0, 0, 8, 8)],
+    [LC.PARK, box(6, 0, 8, 4)],
+    [LC.WATER, box(0, 6, 8, 8)],
+  ]);
+  const groups = { [LC.RESIDENTIAL]: 0, [LC.PARK]: 1 };
+  // Zeleň z ortofota leží v levé polovině dlaždice (x < 4 m).
+  const cover = (m) =>
+    stampGreenCover(m, greenCoverEligible(l, [0, 1, 2], groups, 0, 0, 8, 16), 16, (i) => (i < 8 ? 230 : 20));
+  const mask = terrainClassMask(l, [0, 1, 2], groups, 0, 0, 8, 16, null, null, cover);
+  assert.equal(at(mask, 16, 1, 1), 1, 'zeleň v obytné ploše je tráva');
+  assert.equal(at(mask, 16, 5, 1), 0, 'zpevněná místa zůstanou bez detailu');
+  assert.equal(at(mask, 16, 7, 1), 1, 'park má trávu vlastní');
+  assert.equal(at(mask, 16, 1, 7), 0, 'voda zůstane');
+  // Bez zeleně v ortofotu nic nepřibude a maska obytné plochy zůstane prázdná jako dřív.
+  const empty = terrainClassMask(l, [0], groups, 0, 0, 8, 16, null, null, (m) =>
+    stampGreenCover(m, greenCoverEligible(l, [0], groups, 0, 0, 8, 16), 16, () => 0),
+  );
+  assert.equal(empty, null);
+});
