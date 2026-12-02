@@ -209,3 +209,73 @@ test('blízký prstenec má hustotu podle plochy v mezích ±10 % (E111)', async
     assert.ok(count / (4 * 256) <= 2.25 * 1.1);
   }
 });
+
+test('blízký prstenec se na okraji plynule ředí v pásu 4 m (E111)', async () => {
+  const { ringFade, RING_BAND } = await import('../src/world/grass.js');
+  const edge = 20,
+    band = RING_BAND[1];
+  assert.equal(band, 4);
+  // Podíl viditelných trsů (rovnoměrné pořadí ředění) podle vzdálenosti od kamery.
+  const visible = (distance) => {
+    let sum = 0;
+    for (let k = 0; k < 1000; k++) sum += ringFade(distance, edge, band, (k + 0.5) / 1000);
+    return sum / 1000;
+  };
+  assert.equal(visible(edge - band - 1.01), 1, 'uvnitř prstence všechny');
+  assert.equal(visible(edge), 0, 'na okraji žádný');
+  let previous = 1;
+  for (let d = edge - band - 1; d <= edge; d += 0.25) {
+    const share = visible(d);
+    assert.ok(share <= previous + 1e-9, `klesá v ${d}`);
+    // Žádný skok: na 0,25 m ubude nejvýš 10 % trsů.
+    assert.ok(previous - share <= 0.1, `skok v ${d}: ${previous} → ${share}`);
+    previous = share;
+  }
+});
+
+test('tři tvary trsu, barva paty podle země a sklon terénu (E111)', async () => {
+  const { bladePositions, clumpColor, GRASS_RINGS, GRASS_SHAPES, MAX_SCALE } = await import('../src/world/grass.js');
+  const tallest = (shape) => Math.max(...bladePositions(shape).filter((_, k) => k % 3 === 1));
+  assert.equal(bladePositions(0).length, 6 * 9, 'nízký trs má 6 stébel');
+  assert.equal(bladePositions(1).length, 4 * 9, 'dnešní trs má 4 stébla');
+  assert.equal(bladePositions(2).length, 3 * 9, 'vyšší trs má 3 stébla');
+  assert.ok(tallest(0) * MAX_SCALE <= 0.18 + 1e-9);
+  assert.ok(tallest(2) * MAX_SCALE <= 0.45 + 1e-9 && tallest(2) * MAX_SCALE > 0.4);
+  assert.ok(GRASS_SHAPES.every((shape, k) => Math.abs(tallest(k) - shape.height) < 1e-9));
+  // Barva paty: louka bez ortofota má odstín plochy na zemi (#9bb36a), ortofoto ji posune.
+  const meadow = clumpColor(LC.MEADOW, null, 0.5);
+  const ground = [0x9b, 0xb3, 0x6a].map((v) => (v / 255) ** 2.2);
+  meadow.forEach((v, k) => assert.ok(Math.abs(v - ground[k]) < 0.01, `složka ${k}`));
+  const darker = clumpColor(LC.MEADOW, [60, 80, 40], 0.5);
+  assert.ok(darker[1] < meadow[1]);
+  assert.ok(clumpColor(LC.MEADOW, null, 0)[1] < clumpColor(LC.MEADOW, null, 1)[1], 'odstín podle trsu');
+  // Trsy nesou barvu, kód a sklon; na svahu se normála skloní proti stoupání.
+  const w = {
+    l: { cls: [LC.MEADOW] },
+    chunkIndex: () => 0,
+    landContains: () => true,
+    buildingAt: () => -1,
+    isWater: () => false,
+    heightAt: (x) => 0.5 * x,
+    onCarriageway: () => false,
+  };
+  const rows = grassPatch({ world: w, landIndex: { polys: [[0]] } }, 0, 0, () => null, { ring: GRASS_RINGS.near });
+  assert.equal(rows.looks.length, (rows.length / 4) * 6);
+  const shapes = new Set();
+  for (let k = 0; k < rows.looks.length; k += 6) {
+    const code = rows.looks[k + 3];
+    assert.ok(code >= 4 && code < 7, 'blízký prstenec');
+    shapes.add(Math.floor(code - 4));
+    assert.ok(Math.abs(rows.looks[k + 4] + 0.5 / Math.hypot(0.5, 1)) < 1e-9, 'sklon ve směru x');
+    assert.ok(Math.abs(rows.looks[k + 5]) < 1e-9);
+  }
+  assert.deepEqual([...shapes].sort(), [0, 1, 2]);
+});
+
+test('?trava=puvodni a ?obraz=puvodni vrátí původní trávu (E111)', async () => {
+  const { grassOriginal } = await import('../src/world/grass.js');
+  assert.equal(grassOriginal(), false);
+  assert.equal(grassOriginal('puvodni'), true);
+  assert.equal(grassOriginal(null, true), true);
+  assert.equal(grassOriginal('1'), false);
+});

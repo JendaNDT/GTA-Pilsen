@@ -6,7 +6,7 @@ import { buildStopBoards } from './stop-boards.js';
 import { attachRoadFurniture } from './road-furniture.js';
 import { roadStations } from './road-surface.js';
 import * as THREE from 'three/webgpu';
-import { Grass } from './grass.js';
+import { Grass, grassOriginal } from './grass.js';
 import { waterTile } from './water.js';
 import { waterPilotTile } from './water-profile.js';
 import { PLAZA_CODES, stampPaths, terrainClassMask, terrainDetailMode } from './terrain-classes.js';
@@ -107,7 +107,7 @@ export class ChunkManager {
     }
     this.density = buildDensity(world);
     this.landIndex = buildLandIndex(world, this.districts);
-    this.grass = QUALITY.grassRadius ? new Grass(this, QUALITY.grassRadius) : null;
+    this.grass = QUALITY.grassRadius ? this._makeGrass() : null;
     this.roadVerge = roadVerge(world, this.districts);
     // Chodníky s obrubníkem: od střední předvolby, vypne je ?chodniky=0. Platí pro celou hru
     // (vykreslení, fyziku i chodce), změna předvolby se projeví po novém načtení.
@@ -163,7 +163,7 @@ export class ChunkManager {
 
   applyQuality() {
     this.grass?.dispose();
-    this.grass = QUALITY.grassRadius ? new Grass(this, QUALITY.grassRadius) : null;
+    this.grass = QUALITY.grassRadius ? this._makeGrass() : null;
     for (const chunk of this.chunks.values()) this._dispose(chunk);
     this.chunks.clear();
     this.asphaltMat.dispose();
@@ -278,6 +278,11 @@ export class ChunkManager {
    * po krocích do termínu, nebo ji uvolní, když dlaždice jemnou texturu nemá. Vrací true, když
    * je hotovo; ch.pathField je pak textura, nebo null.
    */
+  // Tráva s blízkým hustým prstencem (E111); ?trava=puvodni vrátí jeden prstenec a dnešní trs.
+  _makeGrass() {
+    const original = grassOriginal(PARAMS.get('trava'), ORIGINAL_IMAGE);
+    return new Grass(this, QUALITY.grassRadius, QUALITY.grassNear ?? 0, original);
+  }
   _preparePathField(ci, ch, size, deadline) {
     if (!this.pathFields || size !== FIELD_PIXELS || this.texNear === this.texFar) {
       ch.pathJob = null;

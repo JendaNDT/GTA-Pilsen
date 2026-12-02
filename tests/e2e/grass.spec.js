@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
-test('E23 – stébla v parku respektují cestu a mizí vysoko nad zemí @webgpu', async ({ page }) => {
+test('E23 – stébla v parku respektují cestu, mizí vysoko nad zemí a blízký prstenec je hustší @webgpu', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -28,7 +30,7 @@ test('E23 – stébla v parku respektují cestu a mizí vysoko nad zemí @webgpu
     const { x, z } = point,
       y = w.heightAt(x, z);
     const grass = chunks.grass;
-    for (let i = 0; i < 40; i++) grass.update(x, z, y, 6);
+    for (let i = 0; i < 80; i++) grass.update(x, z, y, 6);
     __view(x + 2, y + 1.1, z + 2, x, y + 0.15, z);
     __game.render();
     await __game.renderer.backend.device?.queue.onSubmittedWorkDone();
@@ -38,10 +40,17 @@ test('E23 – stébla v parku respektují cestu a mizí vysoko nad zemí @webgpu
     for (let i = 0; i < count; i++)
       intrusion ||=
         w.onCarriageway(p.getX(i), p.getZ(i), p.getY(i), 0.29, 99) || w.buildingAt(p.getX(i), p.getZ(i)) >= 0;
+    // E111: blízký prstenec má na m² víc trsů než vzdálený (oba podle stejných ploch).
+    const perCell = grass.rings.map(({ cells }) => {
+      let clumps = 0;
+      for (const { data } of cells.values()) clumps += data.length / 4;
+      return clumps / Math.max(1, cells.size);
+    });
     grass.update(x, z, y + 100, 1);
-    return { count, intrusion, hidden: !grass.mesh.visible, radius: grass.radius };
+    return { count, intrusion, hidden: !grass.mesh.visible, radius: grass.radius, near: grass.near, perCell };
   });
   expect(result.count).toBeGreaterThan(0);
-  expect(result).toMatchObject({ intrusion: false, hidden: true, radius: 30 });
+  expect(result).toMatchObject({ intrusion: false, hidden: true, radius: 30, near: 12 });
+  expect(result.perCell[1]).toBeGreaterThan(result.perCell[0] * 4);
   expect(errors).toEqual([]);
 });

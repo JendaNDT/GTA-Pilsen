@@ -2,6 +2,8 @@ const high = {
   pointLights: 128,
   headLights: 8,
   grassRadius: 50,
+  // Blízký hustý prstenec trávy (E111).
+  grassNear: 20,
   particles: 384,
   debris: 200,
   ragdolls: 4,
@@ -26,12 +28,22 @@ const high = {
 };
 
 export const PROFILES = {
-  ultra: { ...high, pointLights: 256, grassRadius: 80, particles: 512, shadowCascades: 4, shadowFar: 900, clouds: 6 },
+  ultra: {
+    ...high,
+    pointLights: 256,
+    grassRadius: 80,
+    grassNear: 25,
+    particles: 512,
+    shadowCascades: 4,
+    shadowFar: 900,
+    clouds: 6,
+  },
   high,
   medium: {
     pointLights: 48,
     headLights: 0,
     grassRadius: 30,
+    grassNear: 12,
     particles: 192,
     debris: 100,
     ragdolls: 2,
@@ -58,6 +70,7 @@ export const PROFILES = {
     pointLights: 0,
     headLights: 0,
     grassRadius: 0,
+    grassNear: 0,
     particles: 64,
     debris: 40,
     ragdolls: 1,
