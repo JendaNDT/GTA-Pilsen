@@ -4,7 +4,7 @@ cd -- "$(dirname -- "$0")"
 
 game_url='http://localhost:5173/'
 game_ready() {
-  /usr/bin/curl --noproxy localhost -fs --max-time 0.5 "$game_url" | /usr/bin/grep -Fq '<title>Plzeň naplno'
+  /usr/bin/curl --noproxy localhost -fs --max-time 0.5 "$game_url" | /usr/bin/grep -Fq '<title>Grand Tour Pilsen'
 }
 if game_ready; then
   exec /usr/bin/open "$game_url"

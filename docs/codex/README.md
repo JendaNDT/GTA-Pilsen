@@ -84,7 +84,7 @@ Tuhle zprávu vkládej do Codexu pořád dokola. Codex si sám zjistí, která e
 řekne ti, jaký model k ní patří, a po etapě se zastaví.
 
 ```text
-Pokračuj v implementaci plánu Plzeň naplno.
+Pokračuj v implementaci plánu Grand Tour Pilsen.
 
 1. Přečti si AGENTS.md, docs/plan-presnost-a-vzhled.md a docs/codex/README.md.
    U etap E84–E95 si přečti i docs/plan-refaktorizace-po-auditu.md.
