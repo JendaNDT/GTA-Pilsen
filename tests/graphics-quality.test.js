@@ -1,23 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { automaticQuality, graphicsPreferences, PROFILES, resolutionScale } from '../src/game/graphics-quality.js';
+import {
+  adaptiveResolutionEnabled,
+  automaticQuality,
+  graphicsPreferences,
+  PROFILES,
+  resolutionScale,
+} from '../src/game/graphics-quality.js';
 import { withBrowserSearch } from './helpers/browser.js';
 
 test('staré a neplatné uložené nastavení použije automatiku', async () => {
-  assert.deepEqual(graphicsPreferences(undefined), { choice: 'auto', automatic: null });
+  assert.deepEqual(graphicsPreferences(undefined), { choice: 'auto', adaptiveResolution: false, automatic: null });
   assert.deepEqual(graphicsPreferences({ choice: '__proto__', automatic: 'unknown' }), {
     choice: 'auto',
+    adaptiveResolution: false,
     automatic: null,
   });
   assert.deepEqual(graphicsPreferences({ choice: 'auto', automatic: 'medium' }), {
     choice: 'auto',
+    adaptiveResolution: false,
     automatic: 'medium',
   });
   assert.ok(PROFILES.low.view < PROFILES.medium.view);
   assert.ok(PROFILES.medium.view < PROFILES.high.view);
 
   const config = await import('../src/config.js');
-  assert.deepEqual(config.SAVED_GRAPHICS, { choice: 'auto', automatic: null });
+  assert.deepEqual(config.SAVED_GRAPHICS, { choice: 'auto', adaptiveResolution: false, automatic: null });
   assert.equal(config.DEFAULT_QUALITY, 'high');
   assert.equal(config.QUALITY.name, 'high');
   assert.equal(config.IS_TOUCH, false);
@@ -34,6 +42,17 @@ test('staré a neplatné uložené nastavení použije automatiku', async () => 
   assert.equal(fromUrl.QUALITY.view, 440);
   assert.equal(fromUrl.QUALITY.shadows, false);
   assert.equal(globalThis.location, undefined);
+});
+
+test('staré ruční předvolby drží rozlišení a nová volba se zapíná výslovně', () => {
+  const older = graphicsPreferences({ choice: 'ultra' });
+  assert.equal(older.choice, 'ultra');
+  assert.equal(adaptiveResolutionEnabled(older), false);
+  assert.equal(adaptiveResolutionEnabled(graphicsPreferences({ choice: 'ultra', adaptiveResolution: true })), true);
+  assert.equal(adaptiveResolutionEnabled(graphicsPreferences({ choice: 'ultra', adaptiveResolution: 'true' })), false);
+  const automatic = graphicsPreferences({ choice: 'auto', automatic: 'ultra' });
+  assert.equal(adaptiveResolutionEnabled(automatic), true);
+  assert.equal(adaptiveResolutionEnabled(automatic, 'ultra'), false);
 });
 
 test('automatika používá naměřenou práci snímku a zohlední telefon', () => {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  canvasPixelRatio,
   decalOrder,
   detailFadeRange,
   FADE_END,
@@ -76,6 +77,18 @@ test('nízká předvolba kreslí na počítači v plném rozlišení, na telefon
     assert.equal(profilePixelRatio(PROFILES[name].pixelRatio, false, false), PROFILES[name].pixelRatio);
     assert.equal(profilePixelRatio(PROFILES[name].pixelRatio, true, false), PROFILES[name].pixelRatio);
   }
+});
+
+test('Ultra používá fyzické pixely herní plochy i při vyšší hustotě', () => {
+  const ultra = { ...PROFILES.ultra, name: 'ultra' };
+  const high = { ...PROFILES.high, name: 'high' };
+  const low = { ...PROFILES.low, name: 'low' };
+  assert.equal(canvasPixelRatio(ultra, 1, false, false), 1);
+  assert.equal(canvasPixelRatio(ultra, 1.25, false, false), 1.25);
+  assert.equal(canvasPixelRatio(ultra, 3, false, false), 3);
+  assert.equal(canvasPixelRatio(ultra, 3, false, true), 2);
+  assert.equal(canvasPixelRatio(high, 3, false, false), 2);
+  assert.equal(canvasPixelRatio(low, 3, true, false), 0.75);
 });
 
 test('doostření po časovém vyhlazení je mírné', () => {

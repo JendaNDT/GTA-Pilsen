@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { DEBUG, IS_MOBILE, PARAMS, QUALITY } from '../config.js';
-import { profilePixelRatio } from '../world/image-quality.js';
+import { canvasPixelRatio } from '../world/image-quality.js';
 
 export const WEBGPU_REQUIRED =
   'Hra vyžaduje prohlížeč s podporou WebGPU. Použij aktuální Chrome nebo Edge, ' +
@@ -46,7 +46,7 @@ export async function setupRenderer(canvas, hasFailed) {
   if (hasFailed()) return;
   ignoreDroppedErrorScope(renderer.backend.device);
   renderer.info.autoReset = false;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, profilePixelRatio(QUALITY.pixelRatio, IS_MOBILE)));
+  renderer.setPixelRatio(canvasPixelRatio(QUALITY, devicePixelRatio, IS_MOBILE));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = QUALITY.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;

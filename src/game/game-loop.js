@@ -3,11 +3,17 @@ import { input } from './input.js';
 import { browserGamepad, PAD } from './gamepad.js';
 import { currentActivity } from './player-state.js';
 
-export function createGameLoop(state, { game, guard, openMenu, openPhoto, padMenu, syncMouseLock, showCrash }) {
+export function createGameLoop(state, { game, guard, openMenu, openPhoto, padMenu, resize, syncMouseLock, showCrash }) {
   const { photo, perf } = state;
   const readGamepad = browserGamepad();
   let testCrash = DEBUG ? PARAMS.get('chyba') : null;
+  let displayScale = devicePixelRatio;
   const frame = (now) => {
+    // Při přesunu mezi displeji se může změnit hustota pixelů i při stejné velikosti okna.
+    if (devicePixelRatio !== displayScale) {
+      displayScale = devicePixelRatio;
+      resize();
+    }
     const gameContext = currentActivity({ game, photo });
     let screen = gameContext;
     if (gameContext === 'menu') screen = 'menu/' + padMenu.context();

@@ -107,9 +107,14 @@ export function graphicsPreferences(saved) {
   const choice = saved?.choice;
   return {
     choice: typeof choice === 'string' && Object.hasOwn(PROFILES, choice) ? choice : 'auto',
+    adaptiveResolution: saved?.adaptiveResolution === true,
     automatic:
       typeof saved?.automatic === 'string' && Object.hasOwn(PROFILES, saved.automatic) ? saved.automatic : null,
   };
+}
+
+export function adaptiveResolutionEnabled(graphics, override) {
+  return (override ?? graphics.choice) === 'auto' || graphics.adaptiveResolution === true;
 }
 
 export function automaticQuality(mobile, cpu, gpu) {

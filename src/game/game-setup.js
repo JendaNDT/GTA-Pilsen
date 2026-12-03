@@ -16,7 +16,7 @@ import { TrafficBodies } from '../physics/traffic-bodies.js';
 import { TileColliders } from '../physics/colliders.js';
 import { CollisionView } from '../physics/debug.js';
 import * as THREE from 'three/webgpu';
-import { QUALITY, RC, IS_MOBILE, DEBUG, PARAMS, QUALITY_OVERRIDE, SAVED_GRAPHICS, DRIVABLE_MAX } from '../config.js';
+import { QUALITY, RC, DEBUG, PARAMS, QUALITY_OVERRIDE, SAVED_GRAPHICS, DRIVABLE_MAX } from '../config.js';
 import { World } from '../world/world.js';
 import { ChunkManager } from '../world/chunks.js';
 import { Environment } from '../world/scene.js';
@@ -34,7 +34,6 @@ import { GameAudio } from './audio.js';
 import { GameClock, parseDay } from './clock.js';
 import { roadWear } from '../world/road-surface.js';
 import { TrafficRhythm } from './traffic-rhythm.js';
-import { profilePixelRatio } from '../world/image-quality.js';
 import { CAR_TYPES } from '../entities/models.js';
 import { restorePanels } from '../entities/damage.js';
 import { dirtLevel } from '../entities/car-appearance.js';
@@ -191,7 +190,7 @@ export function initPlayerState(game) {
   game.graphicsTime = 0;
   game.resolutionTime = 0;
   game.resolutionScale = 1;
-  game.pixelRatio = Math.min(devicePixelRatio || 1, profilePixelRatio(QUALITY.pixelRatio, IS_MOBILE));
+  game.pixelRatio = game.renderer.getPixelRatio();
 }
 
 export function spawnStarterCar(game) {

@@ -4,8 +4,8 @@ import { QUALITY, IS_MOBILE, PARAMS, DEFAULT_QUALITY, applyQualityProfile } from
 import { Environment } from '../world/scene.js';
 import { createPostFX } from '../world/postfx.js';
 import { addCarLight, setCarAppearanceQuality } from '../entities/models.js';
-import { automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
-import { profilePixelRatio } from '../world/image-quality.js';
+import { adaptiveResolutionEnabled, automaticQuality, PROFILES, resolutionScale } from './graphics-quality.js';
+import { canvasPixelRatio } from '../world/image-quality.js';
 import { setFoliageEffects } from '../world/vegetation.js';
 
 export function renderGame(game) {
@@ -41,7 +41,12 @@ export function renderGame(game) {
 }
 
 export function adaptGraphics(game, elapsed, measure) {
-  if (PARAMS.get('adapt') === '0' || !allowed(game, 'adaptGraphics')) return;
+  if (
+    PARAMS.get('adapt') === '0' ||
+    !adaptiveResolutionEnabled(game.graphics, game.graphicsOverride) ||
+    !allowed(game, 'adaptGraphics')
+  )
+    return;
   game.graphicsTime += elapsed;
   game.resolutionTime += elapsed;
   const choosing =
@@ -66,19 +71,32 @@ export function adaptGraphics(game, elapsed, measure) {
 }
 
 export function setResolutionScale(game, scale) {
-  const ratio = Math.min(devicePixelRatio || 1, profilePixelRatio(QUALITY.pixelRatio, IS_MOBILE)) * scale;
+  const ratio = canvasPixelRatio(QUALITY, devicePixelRatio, IS_MOBILE) * scale;
   game.resolutionScale = scale;
-  if (ratio === game.pixelRatio) return;
+  if (ratio === game.pixelRatio) return false;
   game.pixelRatio = ratio;
   game.renderer.setPixelRatio(ratio);
+  game.onResolutionChanged?.();
+  return true;
+}
+
+export function setAdaptiveResolution(game, enabled) {
+  if (game.graphicsBusy || PARAMS.get('adapt') === '0' || (game.graphicsOverride ?? game.graphics.choice) === 'auto')
+    return;
+  game.graphics.adaptiveResolution = enabled;
+  game.resolutionTime = 0;
+  if (!enabled && game.setResolutionScale(1) && game.paused) game.render();
+  game.save();
 }
 
 export async function setGraphicsChoice(game, choice) {
   if (game.graphicsBusy || (choice !== 'auto' && !Object.hasOwn(PROFILES, choice))) return false;
   if (!(await game.changeGraphics(choice === 'auto' ? DEFAULT_QUALITY : choice))) return false;
   game.graphicsOverride = null;
-  game.graphics = { choice, automatic: null };
+  game.graphics = { ...game.graphics, choice, automatic: null };
   game.graphicsTime = 0;
+  game.resolutionTime = 0;
+  if (game.setResolutionScale(1) && game.paused) game.render();
   game.save();
   game.onGraphicsChanged?.();
   return true;
@@ -145,4 +163,5 @@ export function resizeGame(game) {
   game.camera.updateProjectionMatrix();
   if (game.env.csm?.camera) game.env.csm.updateFrustums();
   game.renderer.setSize(innerWidth, innerHeight);
+  if (!game.setResolutionScale(game.resolutionScale)) game.onResolutionChanged?.();
 }
