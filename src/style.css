@@ -682,6 +682,26 @@ body.touch #prompt {
   touch-action: none;
   cursor: grab;
 }
+#here-status:empty {
+  display: none;
+}
+#map-phone-arrow {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  background: #19323b;
+  color: #8fe6fb;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 28px;
+  line-height: 28px;
+  text-align: center;
+  font-size: 21px;
+}
+#bigmap-legend #map-phone-status {
+  white-space: normal;
+  color: #8fe6fb;
+}
 #bigmap-canvas:active {
   cursor: grabbing;
 }

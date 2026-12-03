@@ -2,6 +2,7 @@ import { allowed } from './game/player-state.js';
 // Start hry: načtení dat, menu a hlavní smyčka.
 import { aboutHtml, helpHtml } from './game/about-text.js';
 import packageInfo from '../package.json' with { type: 'json' };
+import { initPhoneLocation } from './game/phone-location.js';
 import { PhotoMode } from './game/photo-mode.js';
 import { loadJolt } from './physics/jolt.js';
 import { PhysicsWorld } from './physics/world.js';
@@ -120,14 +121,16 @@ function welcomePlayer(game) {
   }
 }
 
-function bindPauseMap(game, state, menu, navigation, play, hasPlayed) {
+function bindPauseMap(game, state, menu, navigation, play, hasPlayed, cancelLocation) {
   let mapFromPause = false;
-  $('btn-map').onclick = () => {
+  const openMap = () => {
+    cancelLocation();
     mapFromPause = true;
     menu.classList.add('hidden');
     game.toggleMap(true);
     $('bigmap-canvas').focus({ preventScroll: true });
   };
+  $('btn-map').onclick = openMap;
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || guard.fatal) return;
     if (event.code !== 'Escape' && !(mapFromPause && event.code === 'KeyM')) return;
@@ -149,6 +152,7 @@ function bindPauseMap(game, state, menu, navigation, play, hasPlayed) {
   $('minimap').addEventListener('click', () => {
     if (state.running) game.toggleMap(true);
   });
+  return openMap;
 }
 
 function resetProgress(game) {
@@ -189,6 +193,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   };
   const play = () => {
     if (guard.fatal) return;
+    cancelLocation();
     // Prohlížeč dovolí celou obrazovku jen hned po kliknutí, proto dřív než cokoli dalšího.
     if (fullscreenOnPlay(game.fullscreenEnabled)) void enterFullscreen();
     menu.classList.add('hidden');
@@ -225,6 +230,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   });
   const openPhoto = () => {
     if (!allowed(controls, 'openPhoto')) return;
+    cancelLocation();
     photoFromPlay = state.running;
     state.running = false;
     input.enabled = false;
@@ -241,14 +247,23 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   $('btn-play').addEventListener('click', play);
   const updateWork = initWorkUI(game, play, () => navigation.refresh());
   updateWork();
-  const navigation = initMenu(game, updateWork, showClock);
+  const cancelLocation = initPhoneLocation(game, {
+    button: $('btn-here-now'),
+    status: $('here-status'),
+    active: () => !guard.fatal && !firstPlay && game.paused && !menu.classList.contains('hidden') && !game.mapOpen,
+    play,
+    openMap: () => openMap(),
+    showClock,
+  });
+  window.addEventListener('pagehide', cancelLocation);
+  const navigation = initMenu(game, updateWork, showClock, cancelLocation);
   navigation.show(false);
   $('btn-garage').onclick = () => {
     if (!game.mapOpen || !game.garage.near) return;
     openMenu();
     navigation.openGarage();
   };
-  bindPauseMap(game, state, menu, navigation, play, () => !firstPlay);
+  const openMap = bindPauseMap(game, state, menu, navigation, play, () => !firstPlay, cancelLocation);
   initSettings($, game, canvas, perf, () => state.running);
   showClock();
   $('btn-reset').addEventListener('click', () => resetProgress(game));

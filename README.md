@@ -72,6 +72,9 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
 
 - **Úvod a pauza.** Při prvním spuštění uvidíš náměstí Republiky. Uložená hra nabídne poslední polohu a tlačítko **Pokračovat**. Úvodní nabídka obsahuje hru, nastavení, ovládání a informace o hře. Zakázky, fotorežim a správu uložené hry najdeš v pauze. Otevřeš ji klávesou Esc nebo tlačítkem nabídky. Můžeš si prohlédnout mapu, nastavit cíl a vrátit se stejným autem do stejné chvíle. [Úvod a pauza](docs/E42.md) · [Čitelnost položek a nastavení na telefonu](docs/E45.md)
 
+- **Hrát tady a teď.** V pauze klepni na toto tlačítko a povol prohlížeči přístup k poloze. V herní oblasti tě hra postaví pěšky poblíž telefonu a přepne na dnešní datum a čas v Plzni. Mimo oblast zůstaneš na místě a mapa šipkou ukáže směr k telefonu. Hra požádá o polohu jen při stisku. Souřadnice zpracuje v prohlížeči, na server je neposílá. V běžném uloženém postupu se po přesunu ukládá nová poloha postavy.
+
+
 - Po potvrzení cíle na mapě zůstane značka na vybraném místě. Pěšky se můžeš nechat vést od muzea k lávce u Strouhy nebo na zastávku Slovany. [Pěší navigace](docs/E34.md)
 
 - Řidiči pouštějí lidi čekající u zebry. V sadech můžeš potkat chodce mířící od muzea ke Strouze, u hlavního nádraží sledovat výstup a nástup a v Radobyčicích výjezd autobusu ze zálivu. [Chování provozu ve hře](docs/E30.md)

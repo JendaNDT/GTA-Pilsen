@@ -27,7 +27,7 @@ export function menuObjective({ activities, jobs, shifts }) {
   return [jobTitle(job), name].filter(Boolean).join(' · ');
 }
 
-export function initMenu(game, updateWork, showClock) {
+export function initMenu(game, updateWork, showClock, cancelLocation) {
   let section = null;
   const refresh = () => {
     const paused = el('menu').dataset.screen === 'pause';
@@ -47,6 +47,7 @@ export function initMenu(game, updateWork, showClock) {
     objective.hidden = !objective.textContent;
   };
   function select(next) {
+    cancelLocation();
     const previous = section;
     section = next;
     for (const name of sections) {
@@ -84,7 +85,7 @@ export function initMenu(game, updateWork, showClock) {
       el('menu').dataset.screen = paused ? 'pause' : 'start';
       el('menu-title').innerHTML = paused ? 'Pauza' : 'Grand Tour <span>Pilsen</span>';
       el('btn-play').textContent = paused ? 'Zpět do hry' : game.hasSave ? 'Pokračovat' : 'Hrát';
-      for (const id of ['btn-map', 'btn-jobs', 'btn-photo', 'btn-save']) el(id).hidden = !paused;
+      for (const id of ['btn-map', 'btn-here-now', 'btn-jobs', 'btn-photo', 'btn-save']) el(id).hidden = !paused;
       select(null);
       el('menu-card').scrollTop = 0;
       el('btn-play').focus({ preventScroll: true });

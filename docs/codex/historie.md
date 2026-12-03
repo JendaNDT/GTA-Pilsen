@@ -1,3 +1,9 @@
+# Hrát tady a teď
+
+Tlačítko v pauze si jednorázově vyžádá skutečnou polohu zařízení. V herní oblasti vybere volné místo pro chodce a obnoví hru s pražským datem a časem. Mimo oblast ponechá hráče na místě a otevře přehled mapy se směrovou šipkou. Směr se počítá od středu herní oblasti a v paměti zůstane jen do dalšího měření nebo ukončení hry.
+
+Místně prošlo všech 651 testů JavaScriptu, sestavení, lint a kontrola formátu. Dotykový scénář v Chromiu s WebGPU ověřil simulovanou polohu v Brně a v Plzni, letní pražský čas, návrat z mapy, odmítnuté povolení, vypršení požadavku, odchod do nastavení během čekání a prohlížeč bez geolokace. Jednotkové testy ověřují umístění šipky při změně měřítka a výběr schůdného bodu u hranice oblasti. Skutečné měření polohy na telefonu proběhne až při použití funkce na zařízení.
+
 # Úprava úvodu, garáže a ozvučení
 
 Úvod nabízí Hrát nebo Pokračovat, Nastavení, Ovládání a O hře. Mapa, zakázky, fotorežim a správa uložené hry jsou v pauze. Směny řidiče otevírá volba Zakázky → Řídit linku MHD. Garáž u hlavního nádraží lze vyhledat na mapě, nastavit ji jako cíl a po příchodu na místě otevřít servis.
