@@ -1,8 +1,8 @@
 # Grand Tour Pilsen
 
-[**Hrát v prohlížeči**](https://jendandt.github.io/GTA-Pilsen/plna-hra/)
+[**Hrát v prohlížeči**](https://jendandt.github.io/Grand-Tour-Pilsen/plna-hra/)
 
-[![Stav kontrol na hlavní větvi](https://github.com/JendaNDT/GTA-Pilsen/actions/workflows/kontroly.yml/badge.svg?branch=main&event=push)](https://github.com/JendaNDT/GTA-Pilsen/actions/workflows/kontroly.yml)
+[![Stav kontrol na hlavní větvi](https://github.com/JendaNDT/Grand-Tour-Pilsen/actions/workflows/kontroly.yml/badge.svg?branch=main&event=push)](https://github.com/JendaNDT/Grand-Tour-Pilsen/actions/workflows/kontroly.yml)
 
 Skutečná Plzeň jako otevřený svět v prohlížeči. Chodíš, jezdíš autem, tramvají, trolejbusem i autobusem,
 létáš vrtulníkem, rozvážíš jídlo, vozíš zákazníky a ujíždíš policii – to vše v ulicích postavených ze skutečných
@@ -12,7 +12,7 @@ Hra vykresluje výhradně přes **WebGPU**. Potřebuje aktuální Chrome nebo Ed
 na Androidu od 121), Safari 26 nebo Firefox 141 a novější. Prohlížeč bez WebGPU ukáže místo hry
 vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nejsou součástí hry
 ([rozhodnutí z 1. 12. 2026](docs/jen-webgpu.md)). Archivovanou verzi v Godotu najdeš pod značkou
-[`godot-archiv-2026-11-20`](https://github.com/JendaNDT/GTA-Pilsen/tree/godot-archiv-2026-11-20/godot).
+[`godot-archiv-2026-11-20`](https://github.com/JendaNDT/Grand-Tour-Pilsen/tree/godot-archiv-2026-11-20/godot).
 
 ## Co ve hře je
 
@@ -267,7 +267,7 @@ Příkazy pro ověření hry, měření výkonu a kontroly etap najdeš v [návo
 
 ## Automatické kontroly
 
-V záložce [Actions](https://github.com/JendaNDT/GTA-Pilsen/actions) otevři běh **Kontroly**.
+V záložce [Actions](https://github.com/JendaNDT/Grand-Tour-Pilsen/actions) otevři běh **Kontroly**.
 Po každém nahrání změny GitHub spustí testy JavaScriptu, sestavení hry a testy datových nástrojů.
 U pull requestu do `main` po nich následují základní zkoušky hry ve WebGPU. Najdeš je dole v pull
 requestu pod názvy `rychle` a `prohlizec`. Zelená značka znamená, že kontrola prošla. U červené
