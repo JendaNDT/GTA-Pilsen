@@ -1,9 +1,9 @@
-# Plzeň naplno – sestavené webové verze
+# Grand Tour Pilsen – sestavené webové verze
 
 Tato větev obsahuje jen sestavené hry pro GitHub Pages:
 
-- [**Plná hra pro telefon a počítač**](https://jendandt.github.io/GTA-Pilsen/plna-hra/) – verze z revize `4988226` (etapy E106–E114: detail terénu, dlažba chodníků a náměstí, ostré pěšiny, chodníky podle mapy, zeleň ve městě podle leteckého snímku, hustší tráva u kamery a asi 377 000 stromů podle výškového modelu ČÚZK) se skutečnými polohami všech 23 114 stožárů lamp, barevnými objemovými mraky, slunečními paprsky, skutečnými zvuky a všemi aktivitami. Zvukovou zkušebnu otevře adresa `plna-hra/?zvuky`. Na telefonu otoč obrazovku na šířku a klepni na **Hrát**.
-- [**Zkouška kulečníku**](https://jendandt.github.io/GTA-Pilsen/zkouska-kulecniku/) – E63 z revize `c5255b2`. Na mapě vyhledej „kulečník“, vejdi do bowlingu U Papírny a zvol **Ke kulečníku**.
+- [**Plná hra pro telefon a počítač**](https://jendandt.github.io/Grand-Tour-Pilsen/plna-hra/) – verze z revize `1f2a686` (hra se nově jmenuje Grand Tour Pilsen) (etapy E106–E114: detail terénu, dlažba chodníků a náměstí, ostré pěšiny, chodníky podle mapy, zeleň ve městě podle leteckého snímku, hustší tráva u kamery a asi 377 000 stromů podle výškového modelu ČÚZK) se skutečnými polohami všech 23 114 stožárů lamp, barevnými objemovými mraky, slunečními paprsky, skutečnými zvuky a všemi aktivitami. Zvukovou zkušebnu otevře adresa `plna-hra/?zvuky`. Na telefonu otoč obrazovku na šířku a klepni na **Hrát**.
+- [**Zkouška kulečníku**](https://jendandt.github.io/Grand-Tour-Pilsen/zkouska-kulecniku/) – E63 z revize `c5255b2`. Na mapě vyhledej „kulečník“, vejdi do bowlingu U Papírny a zvol **Ke kulečníku**.
 - **kořen** – webová verze z enginu Godot (adresář `godot/`, revize d868511 větve `godot/prestavba`),
 - **`zkouska-vzhledu/`** – webová hra (three.js), revize `eb5d900` z větve `etapa/E62` s průchozími vozy na všech 51 linkách a kontrolou volného místa u dveří před výstupem.
   V hlavní nabídce zvol **Svézt se MHD** a vyber spoj. Zahrnuje také dřívější úpravy vzhledu

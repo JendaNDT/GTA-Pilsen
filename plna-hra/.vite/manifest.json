@@ -1,6 +1,6 @@
 {
   "../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js": {
-    "file": "assets/jolt-physics.wasm-compat-DGtwtQzS.js",
+    "file": "assets/jolt-physics.wasm-compat-CPq48PXN.js",
     "name": "jolt-physics.wasm-compat",
     "src": "../../../../../../home/user/GTA-Pilsen/node_modules/jolt-physics/dist/jolt-physics.wasm-compat.js",
     "isDynamicEntry": true,
@@ -12,7 +12,7 @@
     ]
   },
   "__vite-browser-external": {
-    "file": "assets/__vite-browser-external-DNMCQXEq.js",
+    "file": "assets/__vite-browser-external-e4lwUZWD.js",
     "name": "__vite-browser-external",
     "src": "__vite-browser-external",
     "isDynamicEntry": true,
@@ -25,7 +25,7 @@
     "name": "transit-sound"
   },
   "index.html": {
-    "file": "assets/main-xCSgy9T-.js",
+    "file": "assets/main-ChgvmRQF.js",
     "name": "main",
     "src": "index.html",
     "isEntry": true,
