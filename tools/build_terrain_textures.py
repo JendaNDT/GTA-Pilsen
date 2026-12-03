@@ -22,7 +22,7 @@ ATLASES = {
 def source(asset, channel, row, cache, side=TILE):
     path = cache / f'{asset}-{channel}.jpg'
     if not path.is_file():
-        request = Request(row['url'], headers={'User-Agent': 'Plzen-naplno/1.0 (github.com/JendaNDT/GTA-Pilsen)'})
+        request = Request(row['url'], headers={'User-Agent': 'Grand-Tour-Pilsen/1.0 (github.com/JendaNDT/Grand-Tour-Pilsen)'})
         with urlopen(request, timeout=60) as response:
             data = response.read()
     else:
