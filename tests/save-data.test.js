@@ -34,3 +34,10 @@ test('uložený identifikátor aktivity přežije načtení a starší zápis m�
   assert.equal(parseSave('{"v":2,"activity":{"x":50}}').activity, null);
   assert.equal(parseSave('{"v":1}').activity, null);
 });
+
+test('zprůhlednění má bezpečnou výchozí hodnotu a pamatuje si výslovné vypnutí', () => {
+  for (const raw of ['{"v":1}', '{"v":2,"cameraOcclusionEnabled":null}', '{"v":2,"cameraOcclusionEnabled":0}']) {
+    assert.equal(parseSave(raw).cameraOcclusionEnabled, true);
+  }
+  assert.equal(parseSave('{"v":2,"cameraOcclusionEnabled":false}').cameraOcclusionEnabled, false);
+});

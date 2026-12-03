@@ -20,6 +20,11 @@ atmosféru. Pořadí shrnuje [plán vzhledu a atmosféry](../plan-vzhled-a-atmos
 Etapy E106–E112 zlepšují povrch země: chodníky, náměstí, pěšiny, trávníky a přírodní plochy.
 Výchozí stav, pořadí a otevřené otázky shrnuje [plán povrchu země](../plan-povrch-zeme.md).
 
+Etapy E115–E118 rozšiřují kameru a ovládání. Pořadí a závislosti jsou v
+[hlavním plánu](../plan-presnost-a-vzhled.md#další-etapy-po-e114). Další větev vždy
+navazuje na místně ověřenou předchozí etapu. Společný pull request a kontroly `rychle`
+a `prohlizec` patří až na konec E118.
+
 ## Pořadí a volba modelu
 
 Model a úroveň uvažování vychází z popisu OpenAI: Astra je nejschopnější model pro náročnou
@@ -73,6 +78,10 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E112](E112.md) | zeleň a zpevněné plochy ve městě podle ortofota · [protokol](../E112.md) | Astra, High | Astra, Medium |
 | [E113](E113.md) | stromy podle výškového modelu a leteckého snímku · [protokol](../E113.md) | Astra, High | Astra, Medium |
 | [E114](E114.md) | stromy z výšky šetrněji · [protokol](../E114.md) | Astra, High | Astra, Medium |
+| [E115](E115.md) | dva pohledy kamery, dotykové přiblížení a uložení volby | Sol, High | Astra, High |
+| [E116](E116.md) | rychlé srovnání a nastavení kamery | Sol, High | Sol, High |
+| [E117](E117.md) | výhled přes budovy a mosty | Astra, High | Astra, High |
+| [E118](E118.md) | herní ovladač | Astra, High | Astra, High |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen
@@ -94,7 +103,8 @@ Pokračuj v implementaci plánu Grand Tour Pilsen.
      commitů a z docs/codex/stav.md a ověř je testy.
    - Když jsi na main, vezmi první etapu z tabulky v docs/codex/README.md, která v main
      ještě nemá protokol docs/Exx.md, a založ pro ni větev etapa/Exx.
-   - Když je předchozí etapa hotová, ale není sloučená do main, novou nezačínej a řekni mi to.
+   - U etap E115–E118 zakládej větev další etapy z předchozí místně ověřené větve.
+     Pro ostatní etapy platí, že hotová předchozí etapa už musí být sloučená do main.
 
 3. Než začneš pracovat, napiš mi v pár větách:
    - kterou etapu budeš dělat a co v ní vznikne,
@@ -115,7 +125,7 @@ Pokračuj v implementaci plánu Grand Tour Pilsen.
 
 7. Na konci etapy:
    - napiš protokol docs/Exx.md, aktualizuj README a katalog a spusť všechny testy,
-   - připrav pull request do main (když ho nemůžeš otevřít sám, napiš mi jak),
+   - připrav pull request do main (u etap E115–E118 společně až po E118),
    - česky a bez žargonu mi napiš, co se změnilo, co mám ve hře vyzkoušet (podle části
      „Kontrola pro autora“) a kterým modelem mám udělat kontrolu.
    Další etapu nezačínej.
@@ -131,7 +141,7 @@ Pokračuj v implementaci plánu Grand Tour Pilsen.
 3. **Kontrola:** po dokončení vyzkoušej hru podle seznamu, který ti Codex napíše, a nech
    udělat kontrolu šablonou „Kontrola etapy“ níže.
 4. **Sloučení:** když je všechno v pořádku, slouč pull request do `main` a začni znovu od
-   kroku 1.
+   kroku 1. Etapy E115–E118 mají společné sloučení až po E118.
 
 Soubor `docs/codex/stav.md` si Codex vytvoří při první etapě. Kdykoli v něm uvidíš, kde se
 zrovna nachází.

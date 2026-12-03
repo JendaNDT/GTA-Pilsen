@@ -23,7 +23,21 @@ export function trimSurfaceToCamera(mesh) {
   const index = new BufferAttribute(source.slice(), 1),
     visible = new Uint8Array(boxes.length).fill(1);
   geometry.setIndex(index);
+  let trimming = true;
+  mesh.userData.setSurfaceTrimming = (enabled) => {
+    if (trimming === enabled) return;
+    trimming = enabled;
+    if (enabled) {
+      visible.fill(2);
+    } else {
+      index.array.set(source);
+      index.clearUpdateRanges();
+      index.needsUpdate = true;
+      geometry.setDrawRange(0, source.length);
+    }
+  };
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
+    if (!trimming) return;
     projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld);
     frustum.setFromProjectionMatrix(projection, camera.coordinateSystem, camera.reversedDepth);
     let changed = false;

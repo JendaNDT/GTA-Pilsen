@@ -279,12 +279,12 @@ body.touch #perf-toggle {
   height: 18px;
   accent-color: var(--amber);
 }
-.setting.volume input {
+.setting:is(.volume, .camera-sensitivity) input {
   flex: 1;
   width: auto;
   height: 28px;
 }
-.setting.volume output {
+.setting:is(.volume, .camera-sensitivity) output {
   min-width: 4.5ch;
   text-align: right;
   color: var(--amber);
@@ -541,6 +541,17 @@ body.touch #perf-toggle {
   height: 46px;
   font-size: 18px;
 }
+#tb-camera {
+  right: 308px;
+  top: 14px;
+  width: 68px;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+#tb-camera[aria-pressed='true'] {
+  border-color: var(--amber);
+}
 body.touch #speedo {
   right: 50%;
   transform: translateX(50%);
@@ -701,6 +712,24 @@ body.touch #prompt {
 #bigmap-legend #map-phone-status {
   white-space: normal;
   color: #8fe6fb;
+}
+#map-pad-cursor {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffdc7f;
+  font:
+    700 30px/1 system-ui,
+    sans-serif;
+  text-shadow:
+    0 0 4px #17222a,
+    0 1px 3px #17222a;
+  pointer-events: none;
+}
+.using-gamepad #bigmap-canvas:focus + #map-pad-cursor {
+  display: block;
 }
 #bigmap-canvas:active {
   cursor: grabbing;
@@ -1094,6 +1123,11 @@ body.touch #prompt {
     height: 40px;
     font-size: 16px;
   }
+  #tb-camera {
+    right: 236px;
+    top: 10px;
+    height: 40px;
+  }
   body.touch #btn-menu {
     top: 96px;
     width: 34px;
@@ -1121,6 +1155,11 @@ body.touch #prompt {
 }
 
 @media (max-width: 670px) and (min-height: 521px) {
+  #tb-camera {
+    left: max(14px, env(safe-area-inset-left));
+    right: auto;
+    top: 246px;
+  }
   #mapwrap {
     width: 128px;
   }
@@ -1344,7 +1383,8 @@ body.touch #prompt {
 }
 #menu :is(button, select, input, a):focus-visible,
 #photo-controls :focus-visible,
-#crash :focus-visible {
+#crash :focus-visible,
+.using-gamepad :is(#menu, #bigmap, #photo-controls, #targets, #minigolf-panel, #bowling-panel) :focus {
   outline: 2px solid #ffcc63;
   outline-offset: 2px;
 }

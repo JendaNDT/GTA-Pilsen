@@ -17,6 +17,7 @@ test('přepínače uloží volbu jednou, překreslí optiku v pauze a uplatní v
     saves = 0,
     renders = 0,
     optics = 0,
+    cleared = 0,
     limit;
   const game = {
     flareEnabled: false,
@@ -24,7 +25,9 @@ test('přepínače uloží volbu jednou, překreslí optiku v pauze a uplatní v
     sunBeamsEnabled: true,
     atmosphereFxEnabled: true,
     audio: { muted: true },
-    chunks: {},
+    cameraOcclusionEnabled: true,
+    camInfo: {},
+    chunks: { cameraFades: { clear: () => cleared++ } },
     particles: { enabled: true, mesh: { visible: true } },
     falls: {
       enabled: true,
@@ -70,4 +73,8 @@ test('přepínače uloží volbu jednou, překreslí optiku v pauze a uplatní v
     [game.particles.mesh.visible, game.particles.enabled, game.falls.enabled, limit, saves],
     [false, false, false, 0, 7],
   );
+  running = false;
+  assert.equal(element('camera-occlusion').checked, true);
+  toggle('camera-occlusion');
+  assert.deepEqual([game.cameraOcclusionEnabled, cleared, saves, renders], [false, 1, 8, 5]);
 });

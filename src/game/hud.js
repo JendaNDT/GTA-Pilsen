@@ -4,6 +4,8 @@ import { CHUNK, DRIVABLE_MAX, RC, LC, BF, IS_TOUCH } from '../config.js';
 import { collectMarkers } from './minimap-markers.js';
 import { promptFor } from './hud-prompt.js';
 import { TRANSIT_NAME } from '../entities/transit.js';
+import { allowed } from './player-state.js';
+import { OVERHEAD } from './camera-view.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -228,6 +230,7 @@ export class Hud {
       stopTransfer: $('stop-transfer'),
       minimap: $('minimap'),
       touch: $('touch'),
+      camera: $('tb-camera'),
     };
     this.el.wanted.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
     this.mm = this.el.minimap.getContext('2d');
@@ -374,6 +377,11 @@ export class Hud {
       w = game.world;
     hud.wanted(game.wanted);
     hud.health(game.player.health);
+    if (IS_TOUCH) {
+      hud._set('cameraAvailable', allowed(game, 'cameraToggle'), (value) => (hud.el.camera.hidden = !value));
+      const overhead = game.cameraViews[game.mode] === OVERHEAD;
+      hud._set('cameraOverhead', overhead, (value) => hud.el.camera.setAttribute('aria-pressed', String(value)));
+    }
     if (game.mode === 'car')
       hud.speed(
         game.car.speed * 3.6,
@@ -431,7 +439,7 @@ export class Hud {
     hud.minimap(
       f.x,
       f.z,
-      game.camYaw,
+      game.camInfo.heading ?? game.camYaw,
       f.yaw || 0,
       markers,
       game.shifts.active?.path ?? game.jobs.displayedRoad,

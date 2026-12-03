@@ -11,6 +11,7 @@ import { loadAll } from './data.js';
 import { createSession } from './game/session.js';
 import { Game } from './game/game.js';
 import { initClockSettings, initSettings } from './game/settings-ui.js';
+import { DEFAULT_CAMERA_LOOK } from './game/camera-look.js';
 import { initInput, input } from './game/input.js';
 import { initMenu } from './game/menu.js';
 import { AreaMap } from './game/area-map.js';
@@ -279,7 +280,17 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   state.photo = photo;
   session.bind(game, { hasPlayed: () => !firstPlay, isRunning: () => state.running, photo, guard });
 
-  return { play, openMenu, openPhoto };
+  const padMenu = {
+    context: navigation.padContext,
+    update(pad) {
+      if (!menu.classList.contains('hidden')) {
+        navigation.padInput(pad, () => {
+          if (!firstPlay) play();
+        });
+      }
+    },
+  };
+  return { play, openMenu, openPhoto, padMenu };
 }
 
 async function boot() {
@@ -304,7 +315,12 @@ async function boot() {
   session.attach(game);
   const perf = DEBUG || PARAMS.get('adapt') !== '0' ? createFrameProfiler(game, { sampleEvery: DEBUG ? 1 : 16 }) : null;
   const controls = { game, input };
-  const syncMouseLock = initInput(canvas, () => allowed(controls, 'mouseLock'));
+  const syncMouseLock = initInput(
+    canvas,
+    () => allowed(controls, 'mouseLock'),
+    () => allowed(game, 'cameraGesture'),
+    () => (game.cabin ? DEFAULT_CAMERA_LOOK : game.cameraLook),
+  );
   if (PARAMS.has('hour') || PARAMS.has('date')) {
     game.setClock(PARAMS.get('date'), PARAMS.has('hour') ? +PARAMS.get('hour') : game.hour);
   }
@@ -319,8 +335,8 @@ async function boot() {
   if (IS_TOUCH) $('touch').classList.remove('hidden');
 
   const state = { running: false, last: 0, playStartedAt: 0, perf, photo: null };
-  const { play, openMenu, openPhoto } = bindPlayControls(game, state, rendering, syncMouseLock, initialCamera);
-  const loop = createGameLoop(state, { game, guard, openMenu, openPhoto, syncMouseLock, showCrash });
+  const { play, openMenu, openPhoto, padMenu } = bindPlayControls(game, state, rendering, syncMouseLock, initialCamera);
+  const loop = createGameLoop(state, { game, guard, openMenu, openPhoto, padMenu, syncMouseLock, showCrash });
   await renderer.setAnimationLoop(loop);
   if (startupFailed) {
     game.saveEnabled = false;

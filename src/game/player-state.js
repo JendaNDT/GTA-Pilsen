@@ -30,11 +30,15 @@ const rules = {
   openMap: (game) => !game.paused && !indoors(game),
   openPhoto: (game, view) => !view.guard?.fatal && !game.graphicsBusy && !game.mapOpen && !indoors(game),
   openMenu: (_game, view) => !view.guard?.fatal,
+  cameraGesture: (game) => !game.paused && !game.mapOpen && !indoors(game) && !game.activities?.golf?.ball,
+  cameraToggle: (game) =>
+    !game.paused && !game.mapOpen && !indoors(game) && !game.cabin && !game.activities?.golf?.ball,
   mouseLock: (game, view) =>
     Boolean(
       view.input?.enabled &&
       game.freeLook &&
       (game.mode === 'foot' || game.cabin) &&
+      game.camInfo?.heading === undefined &&
       !game.activities?.golf?.ball &&
       !indoors(game) &&
       !game.mapOpen &&

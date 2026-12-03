@@ -1,5 +1,24 @@
 import { BIKE_LICENSE } from './bike-stations.js';
 
+const gamepadHelp = `
+  <h4>Herní ovladač</h4>
+  <p>Po připojení ovladače stiskni tlačítko. Hra používá standardní rozložení prohlížeče.</p>
+  <table>
+    <tr><th>Xbox · PlayStation</th><th>Funkce</th></tr>
+    <tr><td>Levá a pravá páčka</td><td>levá řídí pohyb a zatáčení, pravá rozhlížení nebo míření na terče</td></tr>
+    <tr><td>RT / LT · R2 / L2</td><td>plyn a brzda auta, kola a MHD, stoupání a klesání vrtulníku a ve fotorežimu</td></tr>
+    <tr><td>A · ✕</td><td>potvrdit, nastoupit, vystoupit, obsloužit dveře či sedadlo nebo zahájit hod či úder</td></tr>
+    <tr><td>B · ○</td><td>zpět na obrazovkách, odejít z minihry, pěšky skok, za jízdy ruční či nouzová brzda</td></tr>
+    <tr><td>X / Y · □ / △</td><td>rychlý rozvoz / přepnout pohled, v mapě navigovat k výběru / vrátit mapu k hráči</td></tr>
+    <tr><td>LB / RB · L1 / R1</td><td>oddálit / přiblížit kameru nebo mapu</td></tr>
+    <tr><td>Stisk levé / pravé páčky</td><td>běh / srovnat kameru</td></tr>
+    <tr><td>View / Menu · Share nebo Create / Options</td><td>mapa / pauza</td></tr>
+    <tr><td>Směrový kříž</td><td>v nabídce výběr a změna hodnot, ve hře nahoru fotorežim, dolů návrat na silnici, vlevo dálková světla, vpravo klakson</td></tr>
+  </table>
+  <p>V mapě posuň střed levou páčkou. A nebo ✕ vybere místo a dalším stiskem k němu spustí navigaci.
+  Ve fotorežimu ukládá A nebo ✕ snímek a křížem vlevo a vpravo upravíš zaostření, pokud ho předvolba podporuje.
+  V minigolfu, bowlingu a kulečníku nastavíš směr a sílu levou páčkou.</p>`;
+
 export const helpHtml = ({ touch, debug }) =>
   touch
     ? `
@@ -13,8 +32,13 @@ export const helpHtml = ({ touch, debug }) =>
     <tr><td>☰</td><td>pauza, zakázky a řízení linek MHD</td></tr>
     <tr><td>🗺</td><td>mapa okolí (přibliž dvěma prsty, vyber místo a klepni na Navigovat sem. U garáže klepni na Otevřít garáž)</td></tr>
     <tr><td>⛶</td><td>celá obrazovka (kde ji prohlížeč dovolí)</td></tr>
-    <tr><td>Tah prstem</td><td>otáčení kamery</td></tr>
-  </table>`
+    <tr><td>Kamera</td><td>přepnout pohled za hráčem a shora pěšky nebo v autě</td></tr>
+    <tr><td>Prsty na herním obrazu</td><td>jedním prstem otáčíš pohled za hráčem, dvěma prsty měníš vzdálenost</td></tr>
+    <tr><td>Dvojité klepnutí do hry</td><td>srovnat směr a náklon kamery pěšky nebo v autě</td></tr>
+  </table>
+  <p>V Nastavení si můžeš upravit citlivost dotyku a obrátit směr svislého pohledu.</p>
+  <p>V pohledu shora zprůhlední dům nebo část mostu, když tě zakryje. Efekt můžeš v Nastavení vypnout.</p>
+  ${gamepadHelp}`
     : `
   <h3>Ovládání</h3>
   <table>
@@ -25,13 +49,18 @@ export const helpHtml = ({ touch, debug }) =>
     <tr><td>W · S · Mezerník</td><td>ve směně MHD plyn · brzda · nouzová brzda</td></tr>
     <tr><td>J</td><td>vzít rychlý rozvoz jídla nebo zrušit aktivní zakázku</td></tr>
     <tr><td>M</td><td>mapa okolí (přibliž kolečkem, vyber místo a potvrď Navigovat sem. U garáže vyber Otevřít garáž)</td></tr>
-    <tr><td>Myš</td><td>tažením otáčíš kameru, kolečkem přibližuješ. Při volném rozhlížení pěšky klikni do hry a otáčej myší. Esc uvolní kurzor.</td></tr>
+    <tr><td>Myš</td><td>tažením otáčíš pohled za hráčem, kolečkem měníš vzdálenost. Při volném rozhlížení pěšky klikni do hry a otáčej myší. Esc uvolní kurzor.</td></tr>
     ${debug ? '<tr><td>F8 · F9</td><td>kolizní povrchy · panel měření výkonu</td></tr>' : ''}
     <tr><td>O</td><td>fotorežim · pohyb WASD, nahoru E, dolů Q, otáčení tažením</td></tr>
-    <tr><td>C · H · L · R</td><td>kamera · klakson · dálková světla · vrátit na silnici</td></tr>
+    <tr><td>C</td><td>pěšky a v autě přepnout pohled za hráčem a shora, u ostatních vozidel změnit odstup</td></tr>
+    <tr><td>V nebo dvojklik do hry</td><td>srovnat směr a náklon kamery pěšky nebo v autě</td></tr>
+    <tr><td>H · L · R</td><td>klakson · dálková světla · vrátit na silnici</td></tr>
     <tr><td>N · Esc</td><td>posunout čas o 3 hodiny · pauza se zakázkami a řízením linek MHD</td></tr>
     <tr><td>⛶ · F11</td><td>celá obrazovka (po kliknutí na Hrát se zapne sama, Esc ji ukončí)</td></tr>
-  </table>`;
+  </table>
+  <p>V Nastavení si můžeš upravit citlivost myši a obrátit směr svislého pohledu.</p>
+  <p>V pohledu shora zprůhlední dům nebo část mostu, když tě zakryje. Efekt můžeš v Nastavení vypnout.</p>
+  ${gamepadHelp}`;
 
 export const aboutHtml = (meta, rendering, version) => `
   <h3>O hře</h3>

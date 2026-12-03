@@ -2,6 +2,7 @@ import { QUALITY } from '../config.js';
 import { formatTime, HOUR_SECONDS } from './clock.js';
 import { fullscreenSupported, isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { GROUPS } from './sound-mix.js';
+import { CAMERA_SENSITIVITY } from './camera-look.js';
 
 // U jednoduchých přepínačů zapíšeme vlastnost a uložíme hru. Vlastní obsluha ukládá sama.
 const checkboxes = [
@@ -13,6 +14,19 @@ const checkboxes = [
   { id: 'atmosphere-fx', property: 'atmosphereFxEnabled', after: (game) => game.applyOptics(), render: true },
   { id: 'heli-assist', property: 'heliAssist' },
   { id: 'free-look', property: 'freeLook' },
+  {
+    id: 'camera-occlusion',
+    property: 'cameraOcclusionEnabled',
+    after(game) {
+      if (game.cameraOcclusionEnabled) return;
+      game.chunks.cameraFades.clear();
+      if (game.camInfo.heading !== undefined && !game.graphicsBusy) {
+        game._updateCamera(0);
+        game.env.update(game.camera);
+      }
+    },
+    render: true,
+  },
   { id: 'show-clock', property: 'clockVisible', change: (game, value) => game.setClockVisible(value) },
   { id: 'sound-enabled', read: (game) => !game.audio.muted, change: (game, value) => game.setSoundEnabled(value) },
   {
@@ -146,9 +160,35 @@ function bindVolumes($, game) {
   }
 }
 
+function bindCameraLook($, game) {
+  for (const device of ['mouse', 'touch']) {
+    const slider = $(`camera-${device}`);
+    const value = $(`camera-${device}-value`);
+    const { min, max, step } = CAMERA_SENSITIVITY;
+    Object.assign(slider, { min, max, step, value: game.cameraLook[device] });
+    const update = () => {
+      game.cameraLook[device] = slider.valueAsNumber;
+      value.textContent = `${slider.value} %`;
+    };
+    update();
+    slider.addEventListener('input', update);
+    slider.addEventListener('change', () => {
+      update();
+      game.save();
+    });
+  }
+  const invertY = $('camera-invert-y');
+  invertY.checked = game.cameraLook.invertY;
+  invertY.addEventListener('change', () => {
+    game.cameraLook.invertY = invertY.checked;
+    game.save();
+  });
+}
+
 export function initSettings($, game, canvas, perf, isRunning) {
   bindCheckboxes($, game, isRunning);
   bindVolumes($, game);
+  bindCameraLook($, game);
   $('free-look').disabled = !canvas.requestPointerLock;
   $('orthophoto-enabled').disabled = !game.chunks.orthophoto;
   bindGraphics($, game, perf);

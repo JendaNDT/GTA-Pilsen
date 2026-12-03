@@ -1,4 +1,6 @@
 import { SERIES_LENGTH } from './target-practice.js';
+import { readCameraViews } from './camera-view.js';
+import { readCameraLook } from './camera-look.js';
 import { validGolfRecord } from './minigolf-rules.js';
 import { validBowlingRecord } from './bowling-rules.js';
 
@@ -32,6 +34,9 @@ export function parseSave(raw) {
   const pursuit = s.pursuit;
   return {
     ...s,
+    ...(Object.hasOwn(s, 'cameraViews') && { cameraViews: readCameraViews(s.cameraViews) }),
+    cameraOcclusionEnabled: s.cameraOcclusionEnabled !== false,
+    ...(Object.hasOwn(s, 'cameraLook') && { cameraLook: readCameraLook(s.cameraLook) }),
     pursuit:
       Number.isInteger(pursuit?.stars) &&
       pursuit.stars >= 1 &&

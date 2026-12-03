@@ -24,7 +24,18 @@ const opponent = args.includes('--pool-opponent');
 const eightBall = opponent || args.includes('--eight-ball');
 const pool = eightBall || args.includes('--pool-practice');
 const pizza = args.includes('--pizza');
-const work = pizza || pool || cabin || rush || args.includes('--work');
+const cameraScenario = args.find((arg) => arg.startsWith('--camera='))?.slice('--camera='.length);
+const cameraCases = {
+  'foot-behind': { name: 'foot', mode: 'foot', cameraView: 'behind' },
+  'foot-overhead': { name: 'foot', mode: 'foot', cameraView: 'overhead' },
+  'car-behind': { name: 'car', mode: 'car', cameraView: 'behind' },
+  'car-overhead': { name: 'car', mode: 'car', cameraView: 'overhead' },
+};
+if (cameraScenario !== undefined && !Object.hasOwn(cameraCases, cameraScenario))
+  throw new Error('Zadej --camera=foot-behind, foot-overhead, car-behind nebo car-overhead.');
+if (cameraScenario && (pizza || pool || cabin || rush || release || centerFlight || args.includes('--pilot')))
+  throw new Error('Pohled kamery měř samostatně.');
+const work = Boolean(cameraScenario) || pizza || pool || cabin || rush || args.includes('--work');
 const pilot = !cabin && !rush && (release || centerFlight || args.includes('--pilot'));
 if (allocations && !work) throw Error('Sledování paměti zapni u pracovního scénáře.');
 if (cabin && (rush || release)) throw new Error('Jízdu v MHD měř samostatně.');
@@ -46,25 +57,27 @@ const browser = await chromium.launch({
   ...(work && { channel: 'chromium', args: workFlags }),
 });
 const report = { browser: browser.version(), viewport: '1920 × 1080', pilot, centerFlight, coldStartMs: [] };
-const scenarios = pizza
-  ? [{ name: 'pizza', mode: 'pizza', site: 'Prokopova' }]
-  : pool
-    ? [{ name: 'pool', mode: 'pool', site: 'U Papírny' }]
-    : cabin
-      ? [{ name: service.type, mode: 'cabin' }]
-      : rush
-        ? [{ name: 'rush', mode: 'traffic', site: 'Klatovská třída' }]
-        : release
-          ? [
-              { name: 'car', mode: 'car', site: 'Plzeň' },
-              { name: 'heli', mode: 'heli', site: 'Dobřív' },
-              { name: 'carEast', mode: 'car', site: 'Hrádek' },
-              { name: 'heliCenter', mode: 'heli', site: 'Plzeň' },
-            ]
-          : [
-              { name: 'car', mode: 'car' },
-              { name: 'heli', mode: 'heli', site: centerFlight ? 'Plzeň' : undefined },
-            ];
+const scenarios = cameraScenario
+  ? [cameraCases[cameraScenario]]
+  : pizza
+    ? [{ name: 'pizza', mode: 'pizza', site: 'Prokopova' }]
+    : pool
+      ? [{ name: 'pool', mode: 'pool', site: 'U Papírny' }]
+      : cabin
+        ? [{ name: service.type, mode: 'cabin' }]
+        : rush
+          ? [{ name: 'rush', mode: 'traffic', site: 'Klatovská třída' }]
+          : release
+            ? [
+                { name: 'car', mode: 'car', site: 'Plzeň' },
+                { name: 'heli', mode: 'heli', site: 'Dobřív' },
+                { name: 'carEast', mode: 'car', site: 'Hrádek' },
+                { name: 'heliCenter', mode: 'heli', site: 'Plzeň' },
+              ]
+            : [
+                { name: 'car', mode: 'car' },
+                { name: 'heli', mode: 'heli', site: centerFlight ? 'Plzeň' : undefined },
+              ];
 if (cabin) report.trip = cabinTrip;
 if (release || work) report.quality = url.searchParams.get('quality') ?? 'high';
 if (work) {
@@ -81,7 +94,7 @@ try {
   const session = await browser.newBrowserCDPSession();
   const { gpu } = await session.send('SystemInfo.getInfo');
   await session.detach();
-  for (const { name, mode, site } of [...scenarios, { mode: null }]) {
+  for (const { name, mode, site, cameraView } of [...scenarios, { mode: null }]) {
     const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
     const page = await context.newPage();
     await page.addInitScript(() => {
@@ -107,7 +120,7 @@ try {
       await page.getByRole('button', { name: 'Hrát', exact: true }).click();
       const allocationSample = allocations ? await recordFrameAllocations(page) : null;
       report[name] = await page.evaluate(
-        async ({ mode, pilot, site, work, pilotTrip, eightBall, opponent }) => {
+        async ({ mode, pilot, site, work, pilotTrip, eightBall, opponent, cameraView }) => {
           const game = window.__game,
             world = game.world;
           if (mode === 'pizza') {
@@ -144,6 +157,8 @@ try {
             );
             const p = world.edgePoint(edge, 58, 0, {});
             game.player.place(p.x - p.tz * 10, p.z + p.tx * 10);
+          } else if (mode === 'foot') {
+            game.player.yaw = game.camYaw = Math.PI;
           } else if (mode === 'car') {
             const [x, z] = site === 'Hrádek' ? [19592, 4145] : pilot ? [45, -48] : [90, 530];
             const road = world.nearestRoad(x, z, 120, 13, 0, {});
@@ -162,6 +177,7 @@ try {
             game._enterHeli(heli);
           }
 
+          if (cameraView) game.cameraViews[mode] = cameraView;
           const focus = game.focus;
           if (work) {
             window.__freeze(true);
@@ -253,6 +269,7 @@ try {
             chunks = new Set([world.chunkIndex(...start)]);
           const ahead = {};
           let maxPending = 0;
+          let overheadFrames = 0;
           if (window.__beginFrameAllocationSample) await window.__beginFrameAllocationSample();
           let previous = await new Promise(requestAnimationFrame);
           if (work) window.__perf.reset();
@@ -260,6 +277,7 @@ try {
           while (previous < until) {
             const now = await new Promise(requestAnimationFrame);
             frames.push(now - previous);
+            if (cameraView && game.camInfo.heading !== undefined) overheadFrames++;
             if (mode === 'pool') {
               const practice = game.activities.bowling.pool;
               if (opponent) {
@@ -300,6 +318,7 @@ try {
           frames.sort((a, b) => a - b);
           const result = {
             ...(mode === 'cabin' && { site }),
+            ...(cameraView && { cameraView, overheadFrames, frames: frames.length }),
             metres: Math.round(Math.hypot(focus.x - start[0], focus.z - start[1])),
             start: start.map(Math.round),
             end: [Math.round(focus.x), Math.round(focus.z)],
@@ -322,7 +341,7 @@ try {
           if (window.__endFrameAllocationSample) await window.__endFrameAllocationSample();
           return result;
         },
-        { mode, pilot, site, work, eightBall, opponent, pilotTrip: cabinTrip },
+        { mode, pilot, site, work, eightBall, opponent, pilotTrip: cabinTrip, cameraView },
       );
       if (allocationSample) report[name].memory = await allocationSample();
       if (work) report[name].budgets = frameBudgets(report[name].measurement, report.work.durationMs / 1000);
@@ -342,19 +361,21 @@ try {
             : 'data-raw/e60/jizda.json';
     const output =
       args.find((arg) => arg.startsWith('--output='))?.slice('--output='.length) ??
-      (pizza
-        ? 'data-raw/e68/vykon.json'
-        : opponent
-          ? 'data-raw/e65/vykon.json'
-          : eightBall
-            ? 'data-raw/e64/vykon.json'
-            : pool
-              ? 'data-raw/e63/vykon.json'
-              : cabin
-                ? cabinOutput
-                : rush
-                  ? 'data-raw/e20/vykon-spicka.json'
-                  : 'data-raw/e13/measure-work.json');
+      (cameraScenario
+        ? `data-raw/e115/${cameraScenario}.json`
+        : pizza
+          ? 'data-raw/e68/vykon.json'
+          : opponent
+            ? 'data-raw/e65/vykon.json'
+            : eightBall
+              ? 'data-raw/e64/vykon.json'
+              : pool
+                ? 'data-raw/e63/vykon.json'
+                : cabin
+                  ? cabinOutput
+                  : rush
+                    ? 'data-raw/e20/vykon-spicka.json'
+                    : 'data-raw/e13/measure-work.json');
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, json);
   }

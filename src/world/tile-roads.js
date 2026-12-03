@@ -1,3 +1,4 @@
+import { railOccluder, roadOccluder } from '../game/camera-occlusion.js';
 import { coveredHeight, coveredFaces, coveredFloor } from './covered-roads.js';
 import { SolidBuf } from './solid-buffer.js';
 import { prazdrojThickness } from './prazdroj-bridge.js';
@@ -673,6 +674,18 @@ export function* buildRoads(world, ci, manager) {
     marks = new DecalBuf(),
     solid = new SolidBuf();
 
+  const solidRanges = [],
+    asphaltRanges = [],
+    markRanges = [];
+  const record = (ranges, id, start, end) => {
+    if (end > start) ranges.push({ id, start, count: end - start });
+  };
+  const geometryFor = (buffer, ranges) => {
+    const geometry = buffer.geometry();
+    if (geometry && ranges.length) geometry.userData.cameraOcclusion = ranges;
+    return geometry;
+  };
+
   for (const face of world.forecourtWalls.get(ci) ?? []) solid.quad(...face.corners, face.color);
   const surfaceStep = world.gradeTerrain.has(ci) ? world.gradeStep : 4;
   // Koleje. Tramvajový pás se nekreslí tam, kde kolej vede po vozovce: tam je povrchem asfalt ulice
@@ -704,7 +717,12 @@ export function* buildRoads(world, ci, manager) {
   };
   if (rails && !ORIGINAL_IMAGE)
     for (const ri of rails) {
-      if (world.rails[ri].cls === 0) tramBed(ri);
+      const rail = world.rails[ri];
+      if (rail.cls === 0) {
+        const start = asphalt.i.length;
+        tramBed(ri);
+        if (rail.y) record(asphaltRanges, railOccluder(ri), start, asphalt.i.length);
+      }
       yield;
     }
   if (pieces) {
@@ -733,6 +751,10 @@ export function* buildRoads(world, ci, manager) {
       const start = s === a && approach?.start,
         end = e === b && approach?.end;
       if ((start || end) && !trimApproach(D, start, end)) continue;
+      const fadeable = (bridge || measured !== undefined) && !world.archedBridges.has(i) && !covered;
+      const solidStart = solid.p.length / 3;
+      const asphaltStart = asphalt.i.length;
+      const marksStart = marks.i.length;
       if (!raised) gradeDense(world, D, i, s);
       const col = ring ? COL.asphalt : bridge && cls <= DRIVABLE_MAX ? COL.bridge : roadColor(cls);
       const surfaceWidth = covered?.halfWidth ?? (measured === undefined ? hw : measured - (ring ? 0.16 : 0.12));
@@ -813,6 +835,12 @@ export function* buildRoads(world, ci, manager) {
           ribbon(world, marks, D, 0.08, COL.mark, -hw + 0.3, LIFT_MARK);
         }
       }
+      if (fadeable) {
+        const id = roadOccluder(i);
+        record(solidRanges, id, solidStart, solid.p.length / 3);
+        record(asphaltRanges, id, asphaltStart, asphalt.i.length);
+        record(markRanges, id, marksStart, marks.i.length);
+      }
     }
   }
   // zaoblené rohy křižovatek a ohybů: asfaltový vějíř z rohu přes oblouk
@@ -863,6 +891,11 @@ export function* buildRoads(world, ci, manager) {
         solid.box(a[0], a[1], a[1] + edge.height, a[2], 0.045, COL.railing);
       } else band(0, edge.height, COL.railing);
     }
+    if (edge.road !== undefined && edge.style !== 'stone') {
+      record(solidRanges, roadOccluder(edge.road), start / 3, solid.p.length / 3);
+    } else if (edge.rail !== undefined) {
+      record(solidRanges, railOccluder(edge.rail), start / 3, solid.p.length / 3);
+    }
     furniture.push({ fixture: edge, start, end: solid.p.length });
   }
   rondelAbutments(world, solid, ci);
@@ -873,6 +906,9 @@ export function* buildRoads(world, ci, manager) {
       yield;
       const rail = world.rails[ri];
       const D = railPath(ri);
+      const solidStart = solid.p.length / 3;
+      const asphaltStart = asphalt.i.length;
+      const marksStart = marks.i.length;
       if (rail.cls === 0) {
         if (ORIGINAL_IMAGE) tramBed(ri);
       } else if (rail.y) ribbon(world, asphalt, D, 1.7, COL.ballast, 0, 0.004);
@@ -882,6 +918,10 @@ export function* buildRoads(world, ci, manager) {
         const halfWidth = rail.cls === 1 ? 2.4 : 1.7;
         bridgeSlab(world, solid, rail.deck ?? D, halfWidth, COL.concrete);
         if (world.gradeRailAbutments.has(ri)) railAbutments(world, solid, D, halfWidth);
+        const id = railOccluder(ri);
+        record(solidRanges, id, solidStart, solid.p.length / 3);
+        record(asphaltRanges, id, asphaltStart, asphalt.i.length);
+        record(markRanges, id, marksStart, marks.i.length);
       }
     }
   }
@@ -894,9 +934,9 @@ export function* buildRoads(world, ci, manager) {
   const traffic = world.traffic.chunks.get(ci);
   if (traffic) drawTrafficMarkings(world, marks, traffic);
   return {
-    asphalt: asphalt.geometry(),
-    marks: marks.geometry(),
-    solid: solid.geometry(),
+    asphalt: geometryFor(asphalt, asphaltRanges),
+    marks: geometryFor(marks, markRanges),
+    solid: geometryFor(solid, solidRanges),
     furniture,
   };
 }

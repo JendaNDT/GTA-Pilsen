@@ -5,6 +5,8 @@ import { ACTIVITY_SITES } from './activity-sites.js';
 import { POLICE_STATIONS } from './police-stations.js';
 import { initMapSearch } from './map-search.js';
 import { MapView, insideMap } from './map-view.js';
+import { PAD } from './gamepad.js';
+import { markPadFocus, navigatePad, visibleControl } from './gamepad-ui.js';
 import { drawAreaMap } from './map-drawing.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
@@ -133,6 +135,7 @@ export class AreaMap {
 
   clearPreview() {
     this.selected = null;
+    this.padSelection = null;
     el('map-selection').hidden = true;
   }
 
@@ -222,6 +225,50 @@ export class AreaMap {
     el('map-go').hidden = !allowed || atGarage;
     el('btn-garage').hidden = !atGarage;
     this.redraw();
+  }
+
+  focusPad() {
+    markPadFocus();
+    this.canvas.focus({ preventScroll: true });
+  }
+
+  updatePad(pad, dt) {
+    if (pad.pressed & (PAD.east | PAD.view | PAD.menu)) {
+      this.game.toggleMap(false);
+      return;
+    }
+    const { view } = this;
+    const zoom = Number(Boolean(pad.held & PAD.rightBumper)) - Number(Boolean(pad.held & PAD.leftBumper));
+    if (pad.x || pad.y || zoom) {
+      this.focusPad();
+      view.move(-360 * pad.x * dt, 360 * pad.y * dt);
+      if (zoom) view.zoom(Math.exp(zoom * dt * 1.65));
+      this.redraw();
+    }
+    if (pad.pressed & PAD.north) {
+      el('map-home').click();
+      this.focusPad();
+      return;
+    }
+    const go = () => {
+      const button = ['map-go', 'btn-garage'].map(el).find(visibleControl);
+      button?.click();
+    };
+    if (pad.pressed & PAD.west) {
+      go();
+      return;
+    }
+    navigatePad(el('bigmap'), pad, (current) => {
+      if (current && current !== this.canvas) return;
+      this.focusPad();
+      const { x, z } = view;
+      const previous = this.padSelection;
+      if (previous?.x === x && previous.z === z && previous.place === this.selected) go();
+      else {
+        this.select({ x, z });
+        this.padSelection = { x, z, place: this.selected };
+      }
+    });
   }
 
   bindGestures() {

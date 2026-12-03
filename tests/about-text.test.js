@@ -55,3 +55,12 @@ test('O hře uvádí knihovny, zdroje dat a verzi hry', () => {
     assert.ok(html.includes(credit), credit);
   }
 });
+
+test('obě varianty nápovědy uvádějí stejné ovládání Xbox a PlayStation', () => {
+  for (const touch of [false, true]) {
+    const html = helpHtml({ touch, debug: false });
+    assert.match(html, /Xbox · PlayStation/);
+    assert.match(html, /A · ✕/);
+    assert.match(html, /Create \/ Options/);
+  }
+});

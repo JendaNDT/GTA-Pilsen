@@ -1,3 +1,4 @@
+import { buildingOccluder } from '../game/camera-occlusion.js';
 import { buildingLayers } from './facade-surfaces.js';
 import * as THREE from 'three/webgpu';
 import { hash } from './hash.js';
@@ -426,6 +427,7 @@ export function buildBuildings(world, list, replaced, district, facadeBuildings,
     vx = world.bvx,
     vz = world.bvz;
   const buf = new Buf();
+  const ranges = [];
   for (const i of list) {
     const flags = B.flags[i];
     if (
@@ -437,6 +439,7 @@ export function buildBuildings(world, list, replaced, district, facadeBuildings,
       exteriorBuildings?.has(i)
     )
       continue;
+    const start = buf.i.length;
     const st = styleFor(world, i, district);
     const kind = B.kind[i];
     const top = world.bTop[i];
@@ -690,6 +693,9 @@ export function buildBuildings(world, list, replaced, district, facadeBuildings,
         else buf.tri(idx0 + a, idx0 + c, idx0 + b);
       }
     }
+    if (buf.i.length > start) ranges.push({ id: buildingOccluder(i), start, count: buf.i.length - start });
   }
-  return buf.geometry();
+  const geometry = buf.geometry();
+  if (geometry && ranges.length) geometry.userData.cameraOcclusion = ranges;
+  return geometry;
 }
