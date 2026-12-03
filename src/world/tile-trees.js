@@ -124,7 +124,7 @@ export function buildTrees(world, ci, cx0, cz0, forest, cover) {
         const type = treeType(world.treeTypes.get(t) ?? world.forestTypes.get(polygon), area, rotation);
         if (measured) ({ size, sy } = treeScale(type, measured));
         rows.push({ x, z, y: world.heightAt(x, z), size, sy, rotation, type });
-      } else A.push(x, z, measured ? treeScale(0, measured).sy : size, rotation);
+      } else A.push(x, z, size, rotation);
       obstacles.push(x, z, 0.28);
     }
   }
@@ -147,15 +147,8 @@ export function buildTrees(world, ci, cx0, cz0, forest, cover) {
       const rotation = hash(i + 1_000_003, 6),
         leaf = canopyLeaf(height, crown);
       if (detailed) {
-        const polygon = cover.findLast((id) => world.landContains(id, x, z));
-        const cls = world.l.cls[polygon];
-        // Nízký strom v zahradě je ovocný, nízký porost v křovinách keř, ostatní podle tvaru koruny.
-        const type =
-          (cls === LC.GARDEN || cls === LC.ALLOTMENTS) && height < 7
-            ? 3
-            : cls === LC.SCRUB && height < 4
-              ? 2
-              : treeType(leaf, 'street', rotation);
+        // Jen listnaté a jehličnaté modely: další typy by přidaly vykreslovací volání dlaždice.
+        const type = treeType(leaf, 'street', rotation);
         const { size, sy } = treeScale(type, height, crown);
         rows.push({ x, z, y: world.heightAt(x, z), size, sy, rotation, type });
       } else (leaf === 2 ? Bc : A).push(x, z, Math.min(4, Math.max(0.3, height / MODEL_HEIGHT[leaf - 1])), rotation);

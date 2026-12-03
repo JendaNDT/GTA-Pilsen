@@ -69,9 +69,9 @@ test('velikost stromu podle výšky a koruny, jehličnan podle tvaru (E113)', ()
 test('předvolby omezují stromy podle výšky a přepínač vrací původní stromy (E113)', () => {
   assert.deepEqual(
     ['ultra', 'high', 'medium', 'low'].map((name) => PROFILES[name].canopyMinHeight),
-    [0, 0, 4, 6],
+    [0, 0, 4, 8],
   );
-  assert.ok(PROFILES.low.canopyPerChunk < PROFILES.medium.canopyPerChunk);
+  assert.equal(PROFILES.low.canopyPerChunk, 0, 'nízká předvolba beze změny');
   assert.ok(PROFILES.medium.canopyPerChunk < PROFILES.high.canopyPerChunk);
   assert.equal(canopyEnabled(), true);
   assert.equal(canopyEnabled('puvodni'), false);

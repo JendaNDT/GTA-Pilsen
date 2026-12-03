@@ -85,8 +85,9 @@ export const PROFILES = {
     peds: 10,
     parked: 26,
     treesPerForestChunk: 110,
-    canopyMinHeight: 6,
-    canopyPerChunk: 120,
+    // Nízká předvolba je na hraně rozpočtu trojúhelníků, stromy podle výšky nemá (E113).
+    canopyMinHeight: 8,
+    canopyPerChunk: 0,
     shadowCascades: 0,
     shadowSize: 0,
     shadowFar: 0,
