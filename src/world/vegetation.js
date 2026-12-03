@@ -230,6 +230,20 @@ function resources() {
 
 const dummy = new THREE.Object3D();
 const color = new THREE.Color();
+/** Vzdálenost, do které se strom kreslí plným modelem (m). */
+export const NEAR_TREE = 150;
+/** Výběr podle prostorové vzdálenosti včetně výšky kamery (E114); ?lodStromu=0 ho vypne. */
+export const TREE_LOD_HEIGHT = new URLSearchParams(globalThis.location?.search ?? '').get('lodStromu') !== '0';
+
+/**
+ * Zda strom kreslit plným modelem: kamera je od něj vodorovně dx, dz a dy výš (m). Výška se
+ * započítá jen nad stromem a jen s useHeight (E114); bez ní platí vodorovná vzdálenost.
+ */
+export function nearTree(dx, dz, dy = 0, useHeight = true) {
+  const up = useHeight ? Math.max(0, dy) : 0;
+  return dx * dx + dz * dz + up * up <= NEAR_TREE * NEAR_TREE;
+}
+
 export function vegetationBatch(rows) {
   if (!rows.length) return null;
   const shared = resources(),
@@ -259,13 +273,21 @@ export function vegetationBatch(rows) {
   const meshes = [...near.filter(Boolean), far];
   let lastX = Infinity,
     lastZ = Infinity,
+    lastY = NaN,
     zone,
     hadAtlas;
-  function update(x, z, tileDistance) {
+  // y = výška kamery (E114); bez ní se strom vybírá jen podle vodorovné vzdálenosti.
+  function update(x, z, tileDistance, y) {
     const band = tileDistance > 332 ? 'far' : tileDistance < 24 ? 'center' : 'border';
-    if (hadAtlas === shared.ready && zone === band && (band === 'far' || Math.hypot(x - lastX, z - lastZ) < 6)) return;
+    const height = TREE_LOD_HEIGHT && Number.isFinite(y) ? y : NaN;
+    const moved =
+      Math.hypot(x - lastX, z - lastZ) >= 6 ||
+      Number.isNaN(height) !== Number.isNaN(lastY) ||
+      Math.abs(height - lastY) >= 6;
+    if (hadAtlas === shared.ready && zone === band && (band === 'far' || !moved)) return;
     lastX = x;
     lastZ = z;
+    lastY = height;
     zone = band;
     hadAtlas = shared.ready;
     for (const m of near) if (m) m.count = 0;
@@ -274,7 +296,7 @@ export function vegetationBatch(rows) {
       // Výška podle měření (E113), jinak podle velikosti a náhodného pootočení.
       const sy = t.sy ?? t.size * (0.9 + t.rotation * 0.3),
         angle = t.rotation * 2 * Math.PI;
-      if (shared.ready && (band === 'far' || (t.x - x) ** 2 + (t.z - z) ** 2 > 150 ** 2)) {
+      if (shared.ready && (band === 'far' || !nearTree(t.x - x, t.z - z, height - t.y, !Number.isNaN(height)))) {
         roots.setXYZW(n, t.x, t.y, t.z, t.size);
         layout.setXYZ(n++, angle, sy, t.type);
       } else {
