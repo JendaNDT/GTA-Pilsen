@@ -72,6 +72,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E111](E111.md) | hustší a přirozenější tráva · [protokol](../E111.md) | Astra, High | Astra, Medium |
 | [E112](E112.md) | zeleň a zpevněné plochy ve městě podle ortofota · [protokol](../E112.md) | Astra, High | Astra, Medium |
 | [E113](E113.md) | stromy podle výškového modelu a leteckého snímku · [protokol](../E113.md) | Astra, High | Astra, Medium |
+| [E114](E114.md) | stromy z výšky šetrněji | Astra, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen
