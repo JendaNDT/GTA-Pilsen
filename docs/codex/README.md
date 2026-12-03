@@ -82,6 +82,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E116](E116.md) | rychlé srovnání a nastavení kamery | Sol, High | Sol, High |
 | [E117](E117.md) | výhled přes budovy a mosty | Astra, High | Astra, High |
 | [E118](E118.md) | herní ovladač | Astra, High | Astra, High |
+| [E119](E119.md) | plné rozlišení v Ultra a samostatná volba adaptace | Sol, High | Sol, High |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen

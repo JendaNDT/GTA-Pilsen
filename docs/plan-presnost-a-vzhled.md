@@ -163,6 +163,10 @@ Po každé etapě proběhnou místní testy. Větev další etapy naváže na po
 ověřenou větev. Po dokončení E118 proběhnou společné kontroly `rychle` a `prohlizec`
 na GitHubu. Do `main` se všechny čtyři etapy převezmou společně po úspěchu obou kontrol.
 
+[E119 · Plné rozlišení v Ultra](codex/E119.md) navazuje po sloučení kamerových etap. Ruční
+Ultra ve výchozím stavu využije rozlišení celé herní plochy. Dynamické rozlišení zůstane
+součástí automatické předvolby a u ručních předvoleb bude samostatnou volbou.
+
 ## 5. Odolnost a výkon
 
 | Oblast | Pracovní mez |
