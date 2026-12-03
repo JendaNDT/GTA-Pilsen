@@ -1,0 +1,11 @@
+{
+  "date": "2026-06-17",
+  "viewport": { "width": 1280, "height": 720 },
+  "views": [
+    { "id": "lochotin-vrtulnik", "name": "Sídliště Lochotín z vrtulníku ve 120 m", "hour": 10, "focus": [-910, -2425], "camera": [-1000, 175, -2335], "target": [-910, 55, -2425] },
+    { "id": "lochotin-300m", "name": "Lochotín z výšky 300 metrů", "hour": 10, "focus": [-652, -2151], "camera": [-652, 342.0125, -2151], "target": [-340, 10, -1410] },
+    { "id": "vily-vrtulnik", "name": "Vilová čtvrť na východě Plzně z vrtulníku ve 120 m", "hour": 10, "focus": [2944, -640], "camera": [2854, 134.6, -550], "target": [2944, 14.6, -640] },
+    { "id": "lochotin-zeme", "name": "Mezi domy na Lochotíně ze země", "hour": 10, "focus": [-910, -2425], "camera": [-898.1, 56.6, -2429.9], "target": [-934, 55.8, -2416] },
+    { "id": "lochotin-park", "name": "Lochotínský park ze země", "hour": 10, "focus": [-865, -1496], "camera": [-848, 11.5, -1498.3], "target": [-885, 9.9, -1496] }
+  ]
+}

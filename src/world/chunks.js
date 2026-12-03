@@ -466,7 +466,7 @@ export class ChunkManager {
         : [];
       const trees = buildTrees(w, ci, x0, z0, forest, cover);
       ch.vegetation = trees.batch;
-      ch.vegetation?.update(focusX, focusZ, ch.dist);
+      ch.vegetation?.update(focusX, focusZ, ch.dist, this.viewY);
       for (const m of trees.meshes) {
         m.matrixAutoUpdate = false;
         ch.group.add(m);
@@ -556,6 +556,8 @@ export class ChunkManager {
 
   /** Udržuje načtené dlaždice kolem bodu; za jedno volání provede nejvýš `budget` kroků stavby. */
   update(x, z, view, budget = 1, y, preparing = false) {
+    // Výška kamery pro výběr modelů stromů (E114).
+    this.viewY = y;
     const deadline = !preparing && budget > 0 && budget <= 2 ? performance.now() + 3 : Infinity;
     const w = this.world;
     const ccx = Math.floor((x - w.minX) / CHUNK),
@@ -640,7 +642,7 @@ export class ChunkManager {
     for (const [ci, ch] of this.chunks) {
       const d = Math.hypot(ch.cx - x, ch.cz - z);
       ch.dist = d;
-      ch.vegetation?.update(x, z, d);
+      ch.vegetation?.update(x, z, d, y);
       if (ch.structure)
         w.structures.setNear(
           ch.structure,

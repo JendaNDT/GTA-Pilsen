@@ -5,12 +5,12 @@
       "triangles": 992567
     },
     "lochotin": {
-      "calls": 363,
-      "triangles": 670043
+      "calls": 343,
+      "triangles": 472161
     },
     "rokycany-pole": {
-      "calls": 278,
-      "triangles": 378779
+      "calls": 268,
+      "triangles": 363933
     }
   },
   "ultra": {
@@ -19,12 +19,12 @@
       "triangles": 1204952
     },
     "lochotin": {
-      "calls": 418,
-      "triangles": 720530
+      "calls": 394,
+      "triangles": 515352
     },
     "rokycany-pole": {
-      "calls": 308,
-      "triangles": 400983
+      "calls": 294,
+      "triangles": 380505
     }
   },
   "medium": {
@@ -33,12 +33,12 @@
       "triangles": 669492
     },
     "lochotin": {
-      "calls": 238,
-      "triangles": 466252
+      "calls": 224,
+      "triangles": 331532
     },
     "rokycany-pole": {
-      "calls": 177,
-      "triangles": 211345
+      "calls": 173,
+      "triangles": 206609
     }
   },
   "low": {
