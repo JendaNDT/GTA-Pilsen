@@ -1,4 +1,5 @@
-import { QUALITY } from '../config.js';
+import { PARAMS, QUALITY } from '../config.js';
+import { adaptiveResolutionEnabled } from './graphics-quality.js';
 import { formatTime, HOUR_SECONDS } from './clock.js';
 import { fullscreenSupported, isFullscreen, toggleFullscreen } from './fullscreen.js';
 import { GROUPS } from './sound-mix.js';
@@ -102,11 +103,22 @@ export function initClockSettings($, game, refresh) {
   return showClock;
 }
 
-function bindGraphics($, game, perf) {
-  const qualitySelect = $('graphics-quality'),
-    qualityStatus = $('graphics-status');
+function bindGraphics($, game, canvas, perf) {
+  const qualitySelect = $('graphics-quality');
+  const qualityStatus = $('graphics-status');
+  const adaptive = $('adaptive-resolution');
+  const resolution = $('render-resolution');
+  const allowAdaptation = PARAMS.get('adapt') !== '0';
+  const showResolution = () => {
+    resolution.value = `${canvas.width} × ${canvas.height} px`;
+  };
+  game.onResolutionChanged = showResolution;
+  showResolution();
   const showQuality = () => {
     qualitySelect.value = game.graphicsOverride ?? game.graphics.choice;
+    adaptive.disabled =
+      !allowAdaptation || qualitySelect.disabled || qualitySelect.value === 'auto' || game.graphicsBusy;
+    adaptive.checked = allowAdaptation && adaptiveResolutionEnabled(game.graphics, game.graphicsOverride);
     qualityStatus.textContent =
       qualitySelect.value === 'auto'
         ? `Automatická předvolba · ${qualitySelect.querySelector(`option[value="${QUALITY.name}"]`).textContent}`
@@ -117,13 +129,18 @@ function bindGraphics($, game, perf) {
     showQuality();
   };
   showQuality();
+  adaptive.addEventListener('change', () => {
+    game.setAdaptiveResolution(adaptive.checked);
+    showQuality();
+  });
   qualitySelect.addEventListener('change', async () => {
     qualitySelect.disabled = true;
+    adaptive.disabled = true;
     qualityStatus.textContent = 'Připravuji grafiku…';
     const applied = await game.setGraphicsChoice(qualitySelect.value);
+    qualitySelect.disabled = false;
     showQuality();
     if (!applied) qualityStatus.textContent = 'Předvolbu grafiky se nepodařilo použít.';
-    qualitySelect.disabled = false;
   });
 }
 
@@ -191,7 +208,7 @@ export function initSettings($, game, canvas, perf, isRunning) {
   bindCameraLook($, game);
   $('free-look').disabled = !canvas.requestPointerLock;
   $('orthophoto-enabled').disabled = !game.chunks.orthophoto;
-  bindGraphics($, game, perf);
+  bindGraphics($, game, canvas, perf);
   bindFullscreen($);
   $('weather-mode').value = game.weather.mode;
   $('weather-mode').addEventListener('change', (event) => game.setWeatherMode(event.target.value));
