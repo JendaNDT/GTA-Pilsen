@@ -1,3 +1,7 @@
+# E114 · Stromy z výšky šetrněji
+
+Plný model stromu se vybírá podle prostorové vzdálenosti od kamery do 150 m včetně výšky kamery nad stromem (`nearTree` ve `vegetation.js`), dosud jen podle vodorovné. Ze země beze změny, z vrtulníku ve 120 m plné modely do 90 m, ze 300 m žádné (atlas obrázků má pohledy shora). Lochotín ze 300 m −30 % trojúhelníků (skoro na úroveň před E113), grafika na MacBooku −15 % na vysoké a −36 % na ultra, vilová čtvrť z vrtulníku −23 % na ultra; rozpočet vykreslování je zpřísněný. `?lodStromu=0` vrací dosavadní výběr. [Protokol E114](../E114.md)
+
 # E113 · Stromy podle výškového modelu a leteckého snímku
 
 Nová vrstva `public/data/canopy-trees.bin` (2,32 MB) přidá 376 637 stromů mimo lesy podle výšky nad zemí z rozdílu modelu povrchu DMP OK a reliéfu DMR 5G ČÚZK (CC BY 4.0) a zeleně v ortofotu. `tools/fetch_canopy.py` stáhne 635 bloků po 1 km² v kroku 1 m, `tools/build_canopy_trees.py` najde vrcholy korun (od 2,5 m, mimo budovy, les a vodu), poloměr koruny a stromy z OSM nezdvojí, ale dá jim změřenou výšku (7 654). Strom má šířku podle koruny a výšku podle měření, úzké vysoké koruny jsou jehličnany (9,7 %). Vysoká a ultra mají všechny stromy, střední od 4 m, nízká předvolba je beze změny. Rozpočet vykreslování pro ultra, vysokou a střední je přepsaný (Lochotín ze 300 m +41 % trojúhelníků, pole +14 % volání). Grafika na Lochotíně v mezích měření (−7 až −11 %). `?stromy=puvodni` vrací dosavadní stromy. [Protokol E113](../E113.md)
