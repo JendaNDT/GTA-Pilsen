@@ -240,7 +240,9 @@ export class Shifts {
       run = this.active;
     if (!run) return;
     if (run.pending) {
-      g.hud.mission('<b>Směna vyhodnocena</b><br>Zkus výsledek uložit znovu klávesou F nebo v nabídce Směny MHD.');
+      g.hud.mission(
+        '<b>Směna vyhodnocena</b><br>Zkus výsledek uložit znovu klávesou F nebo v nabídce Zakázky → Řídit linku MHD.',
+      );
       return;
     }
     const stop = this.stop,

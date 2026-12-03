@@ -1,3 +1,17 @@
+# Hrát tady a teď
+
+Tlačítko v pauze si jednorázově vyžádá skutečnou polohu zařízení. V herní oblasti vybere volné místo pro chodce a obnoví hru s pražským datem a časem. Mimo oblast ponechá hráče na místě a otevře přehled mapy se směrovou šipkou. Směr se počítá od středu herní oblasti a v paměti zůstane jen do dalšího měření nebo ukončení hry.
+
+Místně prošlo všech 651 testů JavaScriptu, sestavení, lint a kontrola formátu. Dotykový scénář v Chromiu s WebGPU ověřil simulovanou polohu v Brně a v Plzni, letní pražský čas, návrat z mapy, odmítnuté povolení, vypršení požadavku, odchod do nastavení během čekání a prohlížeč bez geolokace. Jednotkové testy ověřují umístění šipky při změně měřítka a výběr schůdného bodu u hranice oblasti. Skutečné měření polohy na telefonu proběhne až při použití funkce na zařízení.
+
+# Úprava úvodu, garáže a ozvučení
+
+Úvod nabízí Hrát nebo Pokračovat, Nastavení, Ovládání a O hře. Mapa, zakázky, fotorežim a správa uložené hry jsou v pauze. Směny řidiče otevírá volba Zakázky → Řídit linku MHD. Garáž u hlavního nádraží lze vyhledat na mapě, nastavit ji jako cíl a po příchodu na místě otevřít servis.
+
+Po odstranění výběru čtyř spojů z menu začínají zkoušky interiérů na zastávce u dveří vozu. Zvukové testy ověřují nahrávky i pro starší uložení s vypnutou volbou nahrávek. Pokud se zvukový balík nenačte, hra může pokračovat bez příslušného zvuku.
+
+Místní kontrolou prošlo sestavení, lint, formát a všech 649 testů JavaScriptu. Z 66 testů nástrojů v Pythonu prošlo 65, jeden byl přeskočen. Cílené scénáře v Chromiu s WebGPU ověřily úvod a pauzu, směny v zakázkách, navigaci a otevření garáže, nástup do tramvaje a návrat z pauzy, zvukovou zkušebnu, motor se starším uložením a chování při výpadku zvukového balíku.
+
 # E114 · Stromy z výšky šetrněji
 
 Plný model stromu se vybírá podle prostorové vzdálenosti od kamery do 150 m včetně výšky kamery nad stromem (`nearTree` ve `vegetation.js`), dosud jen podle vodorovné. Ze země beze změny, z vrtulníku ve 120 m plné modely do 90 m, ze 300 m žádné (atlas obrázků má pohledy shora). Lochotín ze 300 m −30 % trojúhelníků (skoro na úroveň před E113), grafika na MacBooku −15 % na vysoké a −36 % na ultra, vilová čtvrť z vrtulníku −23 % na ultra; rozpočet vykreslování je zpřísněný. `?lodStromu=0` vrací dosavadní výběr. [Protokol E114](../E114.md)

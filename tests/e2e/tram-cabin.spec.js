@@ -1,6 +1,5 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { gameUrl } from './game-url.js';
 import { action, approach, boot } from './transit-steps.js';
 import { waitForGame } from './ready.js';
 import { testTimeout } from './test-timeout.js';
@@ -231,31 +230,12 @@ test('E59 – hledání spoje a výstup v přestupním uzlu Náměstí Republiky
   expect(await page.evaluate(() => __game.mode)).toBe('foot');
 });
 
-test('E59 – z hlavní nabídky přímo do uličky bez nastavování data a hledání spoje', async ({ page }, info) => {
-  await page.goto(gameUrl('/?quality=low'));
-  await page.getByRole('button', { name: 'Svézt se MHD' }).click();
-  await page.getByRole('button', { name: '1 Tramvaj Tatra Směr Bolevec' }).click();
-  await expect(page.locator('#vehname')).toContainText('tramvaj 1 → Bolevec');
-  await page.keyboard.down('w');
-  try {
-    // Při softwarovém WebGPU trvá vykročení ke sedadlu přes reálné snímky více než výchozích 5 s.
-    await expect(page.locator('#prompt')).toContainText('Sednout si', { timeout: 30_000 });
-  } finally {
-    await page.keyboard.up('w');
-  }
-  await page.keyboard.press('f');
-  await expect(page.locator('#prompt')).toContainText('Vstát');
-  await info.attach('Sedadlo po nástupu z nabídky', { body: await page.screenshot(), contentType: 'image/png' });
-});
-
-test('E59 – z běžného spoje lze v pauze přejít do ukázkové Tatry', async ({ page }) => {
+test('E59 – běžný spoj po návratu z pauzy pokračuje se stejnou kabinou', async ({ page }) => {
   await boot(page, 'quality=low');
   expect((await approach(page, '686547', 'U Práce')).boardable).toBe(true);
   await action(page);
-  expect(await page.evaluate(() => [__game.ride.event.trip.id, !!__game.cabin])).toEqual(['686547', true]);
   await page.locator('#btn-menu').click();
-  await page.getByRole('button', { name: 'Svézt se MHD' }).click();
-  await page.getByRole('button', { name: '1 Tramvaj Tatra Směr Bolevec' }).click();
-  expect(await page.evaluate(() => [__game.ride.event.trip.id, __game.cabin.x])).toEqual(['685462', 0]);
-  await expect(page.locator('#vehname')).toContainText('tramvaj 1 → Bolevec');
+  await expect(page.getByRole('button', { name: 'Svézt se MHD' })).toHaveCount(0);
+  await page.locator('#btn-play').click();
+  expect(await page.evaluate(() => [__game.ride.event.trip.id, !!__game.cabin])).toEqual(['686547', true]);
 });

@@ -2,16 +2,14 @@ import { expect, test } from '@playwright/test';
 import { gameUrl, TEST_DATE } from './game-url.js';
 import { waitForGame } from './ready.js';
 
-test('E96 – zkušebna přehraje původní i nahraný zvuk a uloží výběr', async ({ page }) => {
+test('E96 – zkušebna přehraje nahrávku a uloží výběr', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(new URL('zvuky.html', test.info().project.use.baseURL).href);
   await page.getByRole('button', { name: 'Zapnout zvuk' }).click();
   await expect(page.getByRole('status')).toHaveText('Nahrávky jsou připravené.');
-  for (const name of ['Původní', 'Nahrávka']) {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
-  }
+  await expect(page.getByRole('button', { name: 'Původní', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Nahrávka', exact: true }).click();
   for (const type of ['suv', 'van', 'sport']) await page.locator('#car-type').selectOption(type);
   await page.locator('#view').selectOption('zevnitr');
   await page.getByRole('button', { name: 'Ukázková jízda (20 s)' }).click();
@@ -42,12 +40,17 @@ test('E96 – adresa hry s ?zvuky otevře zkušebnu', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Zvuková zkušebna' })).toBeVisible();
 });
 
-async function boot(page) {
+async function boot(page, legacySave = false) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  if (legacySave)
+    await page.addInitScript(() => {
+      localStorage.setItem('plzen-naplno-v1', JSON.stringify({ v: 2, money: 937, recordedSounds: false }));
+    });
   await page.goto(gameUrl(`/?debug&view=620&shadows=0&date=${TEST_DATE}`));
   await waitForGame(page);
-  await page.getByRole('button', { name: 'Hrát', exact: true }).click();
+  if (legacySave) expect(await page.evaluate(() => __game.money)).toBe(937);
+  await page.locator('#btn-play').click();
   await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
   await page.waitForFunction(() => window.__game.audio.samplesReady);
   await page.evaluate(() => {
@@ -62,7 +65,7 @@ async function boot(page) {
 }
 
 test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle povrchu', async ({ page }) => {
-  const errors = await boot(page);
+  const errors = await boot(page, true);
   const result = await page.evaluate(() => {
     const g = window.__game,
       car = g.player.lastCar;
@@ -89,11 +92,7 @@ test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle po
     const idle = at({ speed: 0, rpm: 900, engineLoad: 0, gear: 1, skid: 0 });
     const fast = at({ speed: 20, rpm: 4500, engineLoad: 1, gear: 3, skid: 0 });
     const skid = at({ speed: 20, rpm: 4500, engineLoad: 1, gear: 3, skid: 0.9 });
-    g.audio.setRecorded(false);
-    g.audio.timer = 0;
-    g.audio.update(0.1);
-    const original = Boolean(g.audio.loops.get(car)?.motor);
-    return { idle, fast, skid, original };
+    return { idle, fast, skid };
   });
   const { idle, fast, skid } = result;
   expect(idle.recorded).toBe(true);
@@ -114,11 +113,10 @@ test('E96 – auto hráče hraje nahrávky motoru podle otáček a kola podle po
   // Na asfaltu a dlažbě pneumatiky ve smyku pískají naplno, na štěrku a trávě slaběji.
   const paved = skid.surface === 'asfalt' || skid.surface === 'dlazba';
   expect(skid.squeal).toBeCloseTo(0.9 * (paved ? 1 : 0.25), 5);
-  expect(result.original).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('E96 – bez balíku nahrávek hra hraje původní zvuky a nehlásí chybu', async ({ page }) => {
+test('E96 – bez balíku nahrávek hra pokračuje bez zvuku motoru', async ({ page }) => {
   await page.route('**/audio/auta/**', (route) => route.abort());
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -133,10 +131,9 @@ test('E96 – bez balíku nahrávek hra hraje původní zvuky a nehlásí chybu'
     g._enterCar(car);
     g.audio.timer = 0;
     g.audio.update(0.1);
-    const voice = g.audio.loops.get(car);
-    return { recorded: voice.recorded, synthetic: Boolean(voice.motor) };
+    return g.audio.loops.has(car);
   });
-  expect(voice).toEqual({ recorded: false, synthetic: true });
+  expect(voice).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -177,9 +174,7 @@ test('E97 – nárazy, rozbíjení, klakson, dveře a siréna hrají nahrávky',
     const recordedSiren = Boolean(siren?.recorded);
     g.vehicles.remove(police);
     g.wanted = 0;
-    audio.setRecorded(false);
-    const original = play(() => audio.crash(18, near()));
-    return { names, recordedSiren, original };
+    return { names, recordedSiren };
   });
   const { names } = result;
   expect(names.weak).toMatch(/^naraz-slaby-/);
@@ -195,8 +190,6 @@ test('E97 – nárazy, rozbíjení, klakson, dveře a siréna hrají nahrávky',
   expect(names.horn).toMatch(/^klakson-/);
   expect(names.door).toMatch(/^dvere-/);
   expect(result.recordedSiren).toBe(true);
-  // S vypnutou volbou hraje původní syntetický zvuk (lastEffect se nezmění na nahrávku).
-  expect(result.original).toBe(names.door);
   expect(errors).toEqual([]);
 });
 
@@ -284,24 +277,6 @@ test('E98 – tramvaj, trolejbus a autobus hrají jízdu, dveře, zvonek a klaks
     return out;
   });
   expect(trams).toEqual(['mhd-tramvaj-jizda-t3', 'mhd-tramvaj-jizda-forcity']);
-  // S vypnutou volbou „Zvuky z nahrávek“ hraje tramvaj původní syntetický zvuk.
-  const fallback = await page.evaluate(() => {
-    const g = window.__game,
-      audio = g.audio,
-      p = g.player;
-    audio.setRecorded(false);
-    const v = { x: p.x + 8, y: p.y, z: p.z, v: 5, visible: true, isTram: true, route: { type: 'tram' } };
-    g.transit.vehicles = [v];
-    audio.timer = 0;
-    audio.update(0.1);
-    const voice = audio.loops.get(v);
-    const out = { exists: Boolean(voice), recorded: voice?.recorded };
-    audio.remove(v);
-    g.transit.vehicles = [];
-    audio.setRecorded(true);
-    return out;
-  });
-  expect(fallback).toEqual({ exists: true, recorded: false });
   expect(errors).toEqual([]);
 });
 
@@ -420,11 +395,6 @@ test('E100 – skupiny hlasitosti, posuvník v nastavení, uložení a odměna z
     // Odměna hraje nahrávku do skupiny rozhraní.
     audio.coin();
     out.ui = audio.lastUi;
-    audio.setRecorded(false);
-    audio.lastUi = null;
-    audio.coin();
-    out.synthUi = audio.lastUi;
-    audio.setRecorded(true);
     return out;
   });
   expect(result.base).toBeCloseTo(0.355, 2);
@@ -434,6 +404,5 @@ test('E100 – skupiny hlasitosti, posuvník v nastavení, uložení a odměna z
   expect(result.saved.vozidla).toBe(1);
   expect(result.restored).toBeCloseTo(0.8, 2);
   expect(result.ui).toBe('rozhrani-odmena-pokladna');
-  expect(result.synthUi).toBeNull();
   expect(errors).toEqual([]);
 });

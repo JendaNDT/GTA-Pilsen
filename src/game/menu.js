@@ -4,7 +4,7 @@ import { RC } from '../config.js';
 import { jobTitle } from './missions.js';
 
 const el = (id) => document.getElementById(id);
-const sections = ['rides', 'jobs', 'garage', 'shifts', 'help', 'about', 'settings', 'save'];
+const sections = ['jobs', 'garage', 'shifts', 'help', 'about', 'settings', 'save'];
 
 function locationName(world, { x, z }) {
   const road = world.nearestRoad(x, z, 45, RC.PEDESTRIAN);
@@ -16,7 +16,7 @@ export function menuObjective({ activities, jobs, shifts }) {
   const objective = currentActivity({ activities, shifts });
   if (activities?.active) return activities.title;
   if (objective === 'shift') {
-    if (shifts.active.pending) return 'Uzavři výsledek v nabídce Směny MHD.';
+    if (shifts.active.pending) return 'Uzavři výsledek v nabídce Zakázky → Řídit linku MHD.';
     return `Linka ${shifts.active.offer.ref} · ${shifts.stop.name}`;
   }
   const job = jobs.job;
@@ -27,7 +27,7 @@ export function menuObjective({ activities, jobs, shifts }) {
   return [jobTitle(job), name].filter(Boolean).join(' · ');
 }
 
-export function initMenu(game, updateWork, showClock) {
+export function initMenu(game, updateWork, showClock, cancelLocation) {
   let section = null;
   const refresh = () => {
     const paused = el('menu').dataset.screen === 'pause';
@@ -47,6 +47,7 @@ export function initMenu(game, updateWork, showClock) {
     objective.hidden = !objective.textContent;
   };
   function select(next) {
+    cancelLocation();
     const previous = section;
     section = next;
     for (const name of sections) {
@@ -59,33 +60,40 @@ export function initMenu(game, updateWork, showClock) {
     if (section) {
       if (['jobs', 'garage', 'shifts'].includes(section)) updateWork(section);
       if (section === 'settings') showClock();
-      if (section === 'rides') el('ride-feedback').textContent = '';
       el('menu-sheet').scrollTop = 0;
       el('menu-back').focus({ preventScroll: true });
       el('menu-sheet').scrollIntoView({ block: 'start' });
     } else if (previous) {
-      el('btn-' + previous).focus();
+      el(previous === 'garage' ? 'btn-map' : 'btn-' + previous).focus();
     }
   }
   for (const name of sections) {
+    if (name === 'garage') continue;
     el('btn-' + name).onclick = () => select(section === name ? null : name);
   }
-  el('menu-back').onclick = () => select(null);
+  function back() {
+    if (!section) return false;
+    if (section === 'shifts') {
+      select('jobs');
+      el('btn-shifts').focus();
+    } else select(null);
+    return true;
+  }
+  el('menu-back').onclick = back;
   return {
     show(paused) {
       el('menu').dataset.screen = paused ? 'pause' : 'start';
       el('menu-title').innerHTML = paused ? 'Pauza' : 'Grand Tour <span>Pilsen</span>';
       el('btn-play').textContent = paused ? 'Zpět do hry' : game.hasSave ? 'Pokračovat' : 'Hrát';
-      el('btn-map').hidden = !paused;
+      for (const id of ['btn-map', 'btn-here-now', 'btn-jobs', 'btn-photo', 'btn-save']) el(id).hidden = !paused;
       select(null);
       el('menu-card').scrollTop = 0;
       el('btn-play').focus({ preventScroll: true });
     },
-    back() {
-      if (!section) return false;
-      select(null);
-      return true;
+    openGarage() {
+      if (game.garage.near) select('garage');
     },
+    back,
     refresh,
   };
 }

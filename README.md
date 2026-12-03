@@ -43,10 +43,10 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
 - **Kulečník U Papírny.** Vejdi do bowlingu na Papírnické 3 a zvol **Ke kulečníku**. Na výběr máš **Trénink**, osmičku **Proti počítači** nebo osmičku **Pro dva** na jednom telefonu. Kliknutím nebo dotykem na stole zamiř bílou kouli, nastav sílu a zvol **Strčit**. Při míření v osmičce ukazuje koule vedle údaje o tahu tvou skupinu. K rozehrané dráze se můžeš kdykoli vrátit. [Výběr režimu](docs/E66.md) · [Trénink](docs/E63.md) · [Pravidla osmičky](docs/E64.md) · [Hra proti počítači](docs/E65.md)
 
 - **Pěšky do MHD po celé herní oblasti.** U otevřených dveří stiskni F. Všechny pravidelné tramvaje, autobusy i trolejbusy mají interiér podle herního modelu. V Tatře můžeš nastoupit do obou samostatných vozů, v článkové tramvaji mezi články projdeš za jízdy. Do trolejbusu nastupuj předními dveřmi. Pokud místo u výstupu zabírá auto, počkej, až odjede, nebo přejdi k jiným dveřím. [Ovládání a ověřené trasy](docs/E62.md)
-- **Průchozí tramvaj linky 1.** V hlavní nabídce nebo v pauze klikni na **Svézt se MHD → Tramvaj Tatra**. Tlačítko nastaví čas odjezdu a postaví tě přímo do uličky. Do prvního vozu spoje 685462 směrem na Bolevec můžeš nastoupit, projít se za jízdy, sednout si k oknu a v zastávce vystoupit jinými dveřmi. [Výběr spoje](docs/E61.md) · [Kde nastoupit a jak vůz ovládat](docs/E59.md)
-- **Článková tramvaj linky 1.** Tlačítko **Svézt se MHD → Článková tramvaj** tě postaví do předního článku spoje 685463. Uličkou můžeš projít až do zadního článku a v zastávce vystoupit jeho dveřmi. [Jízda článkovou tramvají](docs/E60.md)
-- **Průchozí trolejbus linky 49.** Zvol **Svézt se MHD → Trolejbus** nebo nastup předními dveřmi u hlavního nádraží. Spoj 692185 jede v 8:26 přes Pařížskou na Karlov. [Jízda trolejbusem](docs/E60.md#trolejbus-linky-49)
-- **Průchozí autobus linky 33.** Zvol **Svézt se MHD → Autobus SOR** nebo přijď na stanoviště 4 na náměstí Republiky. Spoj 688856 jede v 8:20 přes Goethovu směrem na hlavní nádraží. [Jízda autobusem](docs/E60.md#autobus-linky-33)
+- **Průchozí tramvaj linky 1.** Na zastávce přistup k otevřeným dveřím a stiskni F nebo dotykové tlačítko akce. Do prvního vozu spoje 685462 směrem na Bolevec můžeš nastoupit, projít se za jízdy, sednout si k oknu a v zastávce vystoupit jinými dveřmi. [Kde nastoupit a jak vůz ovládat](docs/E59.md)
+- **Článková tramvaj linky 1.** Do předního článku spoje 685463 nastoupíš na zastávce. Uličkou můžeš projít až do zadního článku a v zastávce vystoupit jeho dveřmi. [Jízda článkovou tramvají](docs/E60.md)
+- **Průchozí trolejbus linky 49.** Nastup předními dveřmi u hlavního nádraží. Spoj 692185 jede v 8:26 přes Pařížskou na Karlov. [Jízda trolejbusem](docs/E60.md#trolejbus-linky-49)
+- **Průchozí autobus linky 33.** Přijď na stanoviště 4 na náměstí Republiky. Spoj 688856 jede v 8:20 přes Goethovu směrem na hlavní nádraží. [Jízda autobusem](docs/E60.md#autobus-linky-33)
 
 - **Bowling U Papírny.** Na Papírnické 3 otevři jednu dráhu klávesou F nebo dotykovým tlačítkem. Nastav směr a sílu, dohraj deset kol a ulož si osobní rekord. [Ovládání a zkoušky](docs/E57.md)
 
@@ -70,7 +70,10 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
 
 - **Plzeňské dominanty.** Jubilejní branou Prazdroje se dá projet. Z vrtulníku rozeznáš tribuny ve Štruncových sadech, střechy Techmanie i vějíř lochotínského amfiteátru. [Všech dvanáct míst před úpravou a po ní](docs/E43.md)
 
-- **Úvod a pauza.** Při prvním spuštění uvidíš náměstí Republiky. Uložená hra nabídne poslední polohu a tlačítko **Pokračovat**. Během hraní otevřeš pauzu klávesou Esc nebo tlačítkem nabídky. Můžeš si prohlédnout mapu, nastavit cíl a vrátit se stejným autem do stejné chvíle. [Úvod a pauza](docs/E42.md) · [Čitelnost položek a nastavení na telefonu](docs/E45.md)
+- **Úvod a pauza.** Při prvním spuštění uvidíš náměstí Republiky. Uložená hra nabídne poslední polohu a tlačítko **Pokračovat**. Úvodní nabídka obsahuje hru, nastavení, ovládání a informace o hře. Zakázky, fotorežim a správu uložené hry najdeš v pauze. Otevřeš ji klávesou Esc nebo tlačítkem nabídky. Můžeš si prohlédnout mapu, nastavit cíl a vrátit se stejným autem do stejné chvíle. [Úvod a pauza](docs/E42.md) · [Čitelnost položek a nastavení na telefonu](docs/E45.md)
+
+- **Hrát tady a teď.** V pauze klepni na toto tlačítko a povol prohlížeči přístup k poloze. V herní oblasti tě hra postaví pěšky poblíž telefonu a přepne na dnešní datum a čas v Plzni. Mimo oblast zůstaneš na místě a mapa šipkou ukáže směr k telefonu. Hra požádá o polohu jen při stisku. Souřadnice zpracuje v prohlížeči, na server je neposílá. V běžném uloženém postupu se po přesunu ukládá nová poloha postavy.
+
 
 - Po potvrzení cíle na mapě zůstane značka na vybraném místě. Pěšky se můžeš nechat vést od muzea k lávce u Strouhy nebo na zastávku Slovany. [Pěší navigace](docs/E34.md)
 
@@ -117,8 +120,7 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
   déšť, řeka, jez, vrtulník a hamr hrají nahrávky. V tunelu je ozvěna a projíždějící vozidlo
   při míjení sníží tón; obojí lze v nastavení vypnout. Odměna, neúspěch a objevení místa hrají
   nahrávky. Hlasitosti jsou vyvážené podle měření a v nastavení má každá skupina vlastní posuvník:
-  vozidla, nárazy a klakson, město a voda, hlášení zastávek, odměny. Původní
-  syntetické zvuky lze zapnout v nastavení. Nahrávky porovnáš ve [zvukové zkušebně](docs/E96.md) (adresa hry s `?zvuky`).
+  vozidla, nárazy a klakson, město a voda, hlášení zastávek, odměny. Nahrávky si můžeš přehrát ve [zvukové zkušebně](docs/E96.md) (adresa hry s `?zvuky`).
   U vody je slyšet tok nebo jez. U hamru zní mechanismus během práce kol. Zvuk lze vypnout v nastavení.
 - **Auta**: zaparkovaná i v provozu, osm typů, jízdní fyzika se smykem a poškozením. Od střední
   kvality mají oblou karoserii s podběhy, okny a ráfky, na nízké kvalitě zůstávají jednodušší.
@@ -134,8 +136,8 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
 - **Zakázky.** Rozvážej jídlo nebo voz zákazníky po skutečných adresách. Rozvoz k Boleváku můžeš
   splnit autem přes Lochotín a Bolevec nebo tramvají a autobusem s pěším předáním u rybníka.
 - **Vlastní vůz.** V garáži u hlavního nádraží koupíš malé auto za 1 350 Kč. Ukládá se jeho stav
-  i namontované úpravy. Ke koupi a servisu otevři v menu položku **Garáž**.
-- **Směny MHD.** V nabídce vyber směr tramvaje 1, trolejbusu 16 nebo autobusu 30. Na přidělené
+  i namontované úpravy. Na mapě vyhledej **Garáž u hlavního nádraží**. Po příjezdu vyber garáž na mapě a stiskni **Otevřít garáž**.
+- **Směny MHD.** V pauze otevři **Zakázky → Řídit linku MHD** a vyber směr tramvaje 1, trolejbusu 16 nebo autobusu 30. Na přidělené
   trase řídíš plyn, brzdy a dveře. Odměnu určí obsluha zastávek, rozpis, pravidla a plynulost.
 - **Policie**: za krádež auta nebo nebezpečnou jízdu po tobě jde, dá se ujet nebo skončit s pokutou.
 - **Vrtulníky**: stojí na heliportech (FN Lochotín, pivovar, Bory) a na náměstí Republiky,

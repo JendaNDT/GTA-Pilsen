@@ -1,6 +1,6 @@
 // Nahraje zvuk tramvaje, trolejbusu a autobusu v pevném postupu: stání, rozjezd, jízda
 // kolem 40 km/h, brzdění, dveře, zvonek nebo klakson. Vůz stojí 8 m vedle postavy.
-// Použití: node tools/zvuky/zaznam_mhd.mjs [adresa] --output=data-raw/zvuky/mhd-po [--puvodni]
+// Použití: node tools/zvuky/zaznam_mhd.mjs [adresa] --output=data-raw/zvuky/mhd-po
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -33,10 +33,9 @@ try {
   await page.waitForFunction(() => window.__ready, null, { timeout: 180_000 });
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
-  await page.evaluate((original) => window.__game.audio.setRecorded(!original), args.includes('--puvodni'));
   await page.waitForFunction(() => {
     const audio = window.__game.audio;
-    return !audio.recorded || ((audio.transitReady ?? true) && audio.effectsReady) || audio.effectSamples.failed;
+    return ((audio.transitReady ?? true) && audio.effectsReady) || audio.effectSamples.failed;
   });
   const result = await page.evaluate(
     async ({ types, segment, speedSource }) => {

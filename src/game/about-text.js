@@ -10,8 +10,8 @@ export const helpHtml = ({ touch, debug }) =>
     <tr><td>⎵</td><td>ruční brzda, pěšky skok</td></tr>
     <tr><td>F</td><td>nastoupit / vystoupit, u sedadla si sednout nebo vstát, ve směně obsloužit dveře</td></tr>
     <tr><td>✉</td><td>vzít rychlý rozvoz jídla nebo zrušit aktivní zakázku</td></tr>
-    <tr><td>☰</td><td>zakázky, garáž a směny MHD</td></tr>
-    <tr><td>🗺</td><td>mapa okolí (přibliž dvěma prsty, vyber místo a klepni na Navigovat sem)</td></tr>
+    <tr><td>☰</td><td>pauza, zakázky a řízení linek MHD</td></tr>
+    <tr><td>🗺</td><td>mapa okolí (přibliž dvěma prsty, vyber místo a klepni na Navigovat sem. U garáže klepni na Otevřít garáž)</td></tr>
     <tr><td>⛶</td><td>celá obrazovka (kde ji prohlížeč dovolí)</td></tr>
     <tr><td>Tah prstem</td><td>otáčení kamery</td></tr>
   </table>`
@@ -24,12 +24,12 @@ export const helpHtml = ({ touch, debug }) =>
     <tr><td>F nebo E</td><td>nastoupit / vystoupit, u sedadla si sednout nebo vstát, ve směně obsloužit dveře</td></tr>
     <tr><td>W · S · Mezerník</td><td>ve směně MHD plyn · brzda · nouzová brzda</td></tr>
     <tr><td>J</td><td>vzít rychlý rozvoz jídla nebo zrušit aktivní zakázku</td></tr>
-    <tr><td>M</td><td>mapa okolí (přibliž kolečkem, vyber místo a potvrď Navigovat sem)</td></tr>
+    <tr><td>M</td><td>mapa okolí (přibliž kolečkem, vyber místo a potvrď Navigovat sem. U garáže vyber Otevřít garáž)</td></tr>
     <tr><td>Myš</td><td>tažením otáčíš kameru, kolečkem přibližuješ. Při volném rozhlížení pěšky klikni do hry a otáčej myší. Esc uvolní kurzor.</td></tr>
     ${debug ? '<tr><td>F8 · F9</td><td>kolizní povrchy · panel měření výkonu</td></tr>' : ''}
     <tr><td>O</td><td>fotorežim · pohyb WASD, nahoru E, dolů Q, otáčení tažením</td></tr>
     <tr><td>C · H · L · R</td><td>kamera · klakson · dálková světla · vrátit na silnici</td></tr>
-    <tr><td>N · Esc</td><td>posunout čas o 3 hodiny · menu se zakázkami, garáží a směnami MHD</td></tr>
+    <tr><td>N · Esc</td><td>posunout čas o 3 hodiny · pauza se zakázkami a řízením linek MHD</td></tr>
     <tr><td>⛶ · F11</td><td>celá obrazovka (po kliknutí na Hrát se zapne sama, Esc ji ukončí)</td></tr>
   </table>`;
 

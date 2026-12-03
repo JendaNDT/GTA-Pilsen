@@ -1,4 +1,4 @@
-import { waitForGame } from './ready.js';
+import { openPause, selectGarage, waitForGame } from './ready.js';
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 
@@ -18,7 +18,12 @@ async function freeze(page) {
 }
 
 async function panel(page, name) {
-  if (!(await page.locator('#menu').isVisible())) await page.locator('#btn-menu').click();
+  if (name === 'Garáž') {
+    await selectGarage(page);
+    await page.locator('#btn-garage').click();
+    return;
+  }
+  await openPause(page);
   const button = page.getByRole('button', { name, exact: true });
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
@@ -65,13 +70,13 @@ test('E10 – taxi, příjem ze zakázek a vlastní auto po obnovení hry', asyn
   await panel(page, 'Zakázky');
   await expect(page.locator('#taxi-feedback')).toContainText('nastup');
   await expect(page.locator('#taxi-cards button')).toHaveCount(0);
-  await panel(page, 'Garáž');
-  await expect(page.getByRole('button', { name: /Koupit malé auto/ })).toBeDisabled();
-  await page.getByRole('button', { name: 'Najít garáž na mapě' }).click();
-  await expect(page.locator('#bigmap')).toBeVisible();
+  await expect(page.locator('#btn-garage')).toBeHidden();
+  await selectGarage(page);
+  await expect(page.locator('#btn-garage')).toBeHidden();
   await expect(page.locator('#map-name')).toHaveText('Garáž u hlavního nádraží');
   expect(await page.evaluate(() => __game.jobs.waypoint)).toBeNull();
   await page.getByRole('button', { name: 'Navigovat sem' }).click();
+  await page.locator('#btn-play').click();
   await freeze(page);
   const start = await page.evaluate(() => {
     const g = window.__game,

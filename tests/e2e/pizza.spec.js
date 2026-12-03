@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
-import { waitForGame } from './ready.js';
+import { openPause, waitForGame } from './ready.js';
 import { testTimeout } from './test-timeout.js';
 
 // Klávesové osy řídí postavu i kolo. Polohu mění při cestě pouze fyzika hry.
@@ -78,6 +78,7 @@ for (const { town, shopName, address, length, base, total } of deliveries)
         const page = await context.newPage();
         await page.goto(gameUrl('/?debug&quality=low&hour=10&view=350'));
         await waitForGame(page);
+        await openPause(page);
         await page.locator('#btn-jobs').tap();
         if (town === 'Starý Plzenec → Sedlec') {
           await page.getByRole('radio', { name: 'Podle adresy' }).check();
@@ -219,6 +220,7 @@ test('E72 – na telefonu hledat pizzerii i společnou adresu, změnit výdej a 
     const page = await context.newPage();
     await page.goto(gameUrl('/?debug&quality=low&view=350&hour=10'));
     await waitForGame(page);
+    await openPause(page);
     await page.locator('#btn-jobs').tap();
     const shop = page.getByRole('combobox', { name: 'Výdej', exact: true });
     const address = page.getByRole('combobox', { name: 'Doručení', exact: true });

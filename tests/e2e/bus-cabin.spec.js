@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { gameUrl } from './game-url.js';
 import { action, approach, boot } from './transit-steps.js';
 import { BUS_TRIP, TROLLEY_TRIP } from '../../src/game/tram-cabin.js';
 import { testTimeout } from './test-timeout.js';
@@ -8,7 +7,7 @@ const rides = [
   {
     title: 'jízda autobusem 33 ze stanoviště 4 přes Goethovu a výstup zadními dveřmi',
     trip: BUS_TRIP,
-    button: '33 Autobus SOR Směr Hlavní nádraží',
+    origin: 'Náměstí Republiky',
     hour: 8 + 20 / 60,
     seatSteps: 60,
     doorSteps: 246,
@@ -19,7 +18,7 @@ const rides = [
   {
     title: 'jízda trolejbusem 49 od nádraží přes Pařížskou k Mrakodrapu',
     trip: TROLLEY_TRIP,
-    button: '49 Trolejbus Směr Karlov',
+    origin: 'Hlavní nádraží',
     hour: 8 + 26 / 60,
     seatSteps: 58,
     doorSteps: 127,
@@ -32,12 +31,9 @@ const rides = [
 for (const ride of rides)
   test('E60 – ' + ride.title, async ({ page }, info) => {
     test.setTimeout(testTimeout(150_000));
-    await page.goto(gameUrl('/?debug&quality=low&kolony=1&adapt=0&date=2026-11-09&hour=' + ride.hour, { seed: 1729 }));
-    await page.getByRole('button', { name: 'Svézt se MHD' }).click();
-    const start = page.getByRole('button', { name: ride.button });
-    await page.waitForFunction(() => window.__ready);
-    await start.evaluate((button) => button.addEventListener('click', () => __freeze(true), { once: true }));
-    await start.click();
+    await boot(page, 'quality=low&kolony=1&adapt=0&date=2026-11-09&hour=' + ride.hour + '&seed=1729', true);
+    expect((await approach(page, ride.trip, ride.origin)).boardable).toBe(true);
+    await action(page);
     const id = await page.evaluate(() => {
       __freeze(true);
       return __game.ride.event.trip.id;
@@ -80,6 +76,7 @@ for (const ride of rides)
         );
       }, name);
     }
+    await walk('d', 28);
     await walk('w', ride.seatSteps);
     await action(page);
     expect(await page.evaluate(() => __game.cabin.action)).toBe('Vstát');

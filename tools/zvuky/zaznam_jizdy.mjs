@@ -1,5 +1,5 @@
 // Nahraje 20 s jízdy hráče se stálým postupem a změří práci zvuku na snímek.
-// Použití: node tools/zvuky/zaznam_jizdy.mjs [adresa] --output=data-raw/zvuky/zaznam-po [--puvodni]
+// Použití: node tools/zvuky/zaznam_jizdy.mjs [adresa] --output=data-raw/zvuky/zaznam-po
 // Výstup: <output>.wav (mono, 16 bit), <output>.json (měření) a <output>.jpg (spektrogram).
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -37,11 +37,10 @@ try {
   await page.waitForFunction(() => window.__ready, null, { timeout: 180_000 });
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
-  // Nahrávky aut se stahují až po stisku Hrát. Volba --puvodni nahraje syntetické zvuky.
-  await page.evaluate((original) => window.__game.audio.setRecorded(!original), args.includes('--puvodni'));
+  // Nahrávky aut se stahují až po stisku Hrát.
   await page.waitForFunction(() => {
     const audio = window.__game.audio;
-    return !audio.recorded || audio.samplesReady || audio.carSamples.failed;
+    return audio.samplesReady || audio.carSamples.failed;
   });
   await page.evaluate(async () => {
     const game = window.__game,

@@ -1,7 +1,7 @@
 // Nahraje zvuky prostředí v pevném pořadí, každý úsek 6 s: město ve dne, město v noci, déšť
 // (slabý, pak silný), řeka, jez, vrtulník, kovárna, průjezd auta 6 m od postavy a průjezd
 // auta tunelem. Simulace stojí, zvuk se aktualizuje po 1/60 s.
-// Použití: node tools/zvuky/zaznam_prostredi.mjs [adresa] --output=data-raw/zvuky/prostredi-po [--puvodni]
+// Použití: node tools/zvuky/zaznam_prostredi.mjs [adresa] --output=data-raw/zvuky/prostredi-po
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -30,10 +30,9 @@ try {
   await page.waitForFunction(() => window.__ready, null, { timeout: 180_000 });
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
-  await page.evaluate((original) => window.__game.audio.setRecorded(!original), args.includes('--puvodni'));
   await page.waitForFunction(() => {
     const audio = window.__game.audio;
-    return !audio.recorded || ((audio.ambienceReady ?? true) && audio.samplesReady) || audio.carSamples.failed;
+    return ((audio.ambienceReady ?? true) && audio.samplesReady) || audio.carSamples.failed;
   });
   const result = await page.evaluate(
     async ({ scenes, segment, passSource }) => {

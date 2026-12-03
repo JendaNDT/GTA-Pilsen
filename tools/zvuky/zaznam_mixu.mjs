@@ -1,7 +1,7 @@
 // Nahraje typické situace jednu po druhé a změří jejich hlasitost: vlastní auto při 50 km/h,
 // projíždějící auto 6 m od postavy, tramvaj 8 m od postavy, náraz, klakson, hlášení zastávky,
 // město ve dne a odměnu. Výsledek porovná s cílovou tabulkou MIX_TARGETS.
-// Použití: node tools/zvuky/zaznam_mixu.mjs [adresa] --output=data-raw/zvuky/mix-po [--puvodni]
+// Použití: node tools/zvuky/zaznam_mixu.mjs [adresa] --output=data-raw/zvuky/mix-po
 import { MIX_TARGETS } from '../../src/game/sound-mix.js';
 import { balanceReport, situationLevel } from './hlasitost.mjs';
 import { wavFile } from './wav.mjs';
@@ -37,11 +37,9 @@ try {
   await page.waitForFunction(() => window.__ready, null, { timeout: 180_000 });
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
-  await page.evaluate((original) => window.__game.audio.setRecorded(!original), args.includes('--puvodni'));
   await page.waitForFunction(() => {
     const audio = window.__game.audio;
     return (
-      !audio.recorded ||
       (audio.samplesReady && audio.effectsReady && audio.transitReady && audio.ambienceReady) ||
       audio.carSamples.failed
     );
@@ -182,7 +180,7 @@ try {
       sampleRate: ctx.sampleRate,
       pcm: btoa(binary),
       bounds,
-      recorded: audio.recorded,
+      recorded: audio.samplesReady && audio.effectsReady && audio.transitReady && audio.ambienceReady,
       speech: Boolean(speech),
       startSample,
       updateMs: { mean: times.reduce((a, b) => a + b, 0) / times.length, p95: times[Math.floor(times.length * 0.95)] },

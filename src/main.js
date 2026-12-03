@@ -1,8 +1,8 @@
 import { allowed } from './game/player-state.js';
 // Start hry: načtení dat, menu a hlavní smyčka.
-import { CABIN_SERVICES } from './game/tram-cabin.js';
 import { aboutHtml, helpHtml } from './game/about-text.js';
 import packageInfo from '../package.json' with { type: 'json' };
+import { initPhoneLocation } from './game/phone-location.js';
 import { PhotoMode } from './game/photo-mode.js';
 import { loadJolt } from './physics/jolt.js';
 import { PhysicsWorld } from './physics/world.js';
@@ -121,43 +121,16 @@ function welcomePlayer(game) {
   }
 }
 
-function bindRides(game, play) {
-  function boardFromMenu(trip) {
-    const error = game.startCabinRide(trip);
-    if (error) {
-      $('ride-feedback').textContent = error;
-      return;
-    }
-    play();
-    game._updateCamera(0);
-    game.hud.toast(
-      IS_TOUCH ? 'Páčkou projdi uličkou. U sedadla klepni na akci.' : 'Klávesou W projdi uličkou, u sedadla stiskni F.',
-    );
-  }
-  for (const service of CABIN_SERVICES) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    const line = document.createElement('strong');
-    line.className = 'ride-line';
-    line.textContent = service.ref;
-    const model = document.createElement('b');
-    model.textContent = service.model;
-    const direction = document.createElement('span');
-    direction.textContent = 'Směr ' + service.destination;
-    button.append(line, model, direction);
-    button.addEventListener('click', () => boardFromMenu(service.trip));
-    $('ride-options').append(button);
-  }
-}
-
-function bindPauseMap(game, state, menu, navigation, play, hasPlayed) {
+function bindPauseMap(game, state, menu, navigation, play, hasPlayed, cancelLocation) {
   let mapFromPause = false;
-  $('btn-map').onclick = () => {
+  const openMap = () => {
+    cancelLocation();
     mapFromPause = true;
     menu.classList.add('hidden');
     game.toggleMap(true);
     $('bigmap-canvas').focus({ preventScroll: true });
   };
+  $('btn-map').onclick = openMap;
   document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || guard.fatal) return;
     if (event.code !== 'Escape' && !(mapFromPause && event.code === 'KeyM')) return;
@@ -179,6 +152,7 @@ function bindPauseMap(game, state, menu, navigation, play, hasPlayed) {
   $('minimap').addEventListener('click', () => {
     if (state.running) game.toggleMap(true);
   });
+  return openMap;
 }
 
 function resetProgress(game) {
@@ -219,6 +193,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   };
   const play = () => {
     if (guard.fatal) return;
+    cancelLocation();
     // Prohlížeč dovolí celou obrazovku jen hned po kliknutí, proto dřív než cokoli dalšího.
     if (fullscreenOnPlay(game.fullscreenEnabled)) void enterFullscreen();
     menu.classList.add('hidden');
@@ -255,6 +230,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   });
   const openPhoto = () => {
     if (!allowed(controls, 'openPhoto')) return;
+    cancelLocation();
     photoFromPlay = state.running;
     state.running = false;
     input.enabled = false;
@@ -269,12 +245,25 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   };
   $('btn-photo').addEventListener('click', openPhoto);
   $('btn-play').addEventListener('click', play);
-  bindRides(game, play);
   const updateWork = initWorkUI(game, play, () => navigation.refresh());
   updateWork();
-  const navigation = initMenu(game, updateWork, showClock);
+  const cancelLocation = initPhoneLocation(game, {
+    button: $('btn-here-now'),
+    status: $('here-status'),
+    active: () => !guard.fatal && !firstPlay && game.paused && !menu.classList.contains('hidden') && !game.mapOpen,
+    play,
+    openMap: () => openMap(),
+    showClock,
+  });
+  window.addEventListener('pagehide', cancelLocation);
+  const navigation = initMenu(game, updateWork, showClock, cancelLocation);
   navigation.show(false);
-  bindPauseMap(game, state, menu, navigation, play, () => !firstPlay);
+  $('btn-garage').onclick = () => {
+    if (!game.mapOpen || !game.garage.near) return;
+    openMenu();
+    navigation.openGarage();
+  };
+  const openMap = bindPauseMap(game, state, menu, navigation, play, () => !firstPlay, cancelLocation);
   initSettings($, game, canvas, perf, () => state.running);
   showClock();
   $('btn-reset').addEventListener('click', () => resetProgress(game));

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gameUrl } from './game-url.js';
-import { waitForGame } from './ready.js';
+import { openPause, selectGarage, waitForGame } from './ready.js';
 
 async function start(page) {
   await page.goto(gameUrl('/?debug&quality=low&view=300&adapt=0&hour=10'));
@@ -48,6 +48,7 @@ test('dotykem z rozvozu na mapu a zpátky, uložená poloha po obnovení', { tag
   try {
     const page = await context.newPage();
     await start(page);
+    await openPause(page);
     await page.locator('#btn-jobs').tap();
     await page.locator('[data-job="car"]').tap();
     await page.locator('#btn-menu').tap();
@@ -105,7 +106,9 @@ test('položky všech podnabídek mají čitelný text a vejdou se do telefonu',
   ]) {
     await page.setViewportSize(viewport);
     expect(await unreadableButtons(menu)).toEqual([]);
-    for (const section of ['rides', 'settings', 'jobs', 'garage', 'shifts', 'help', 'about', 'save']) {
+    await openPause(page);
+    for (const section of ['settings', 'jobs', 'shifts', 'help', 'about', 'save']) {
+      if (section === 'shifts') await page.locator('#btn-jobs').click();
       const trigger = page.locator('#btn-' + section);
       await trigger.click();
       await expect(page.locator('#panel-' + section)).toBeVisible();
@@ -129,6 +132,7 @@ test('položky všech podnabídek mají čitelný text a vejdou se do telefonu',
       expect((await last.boundingBox()).y).toBeLessThan((await page.locator('#credits').boundingBox()).y);
       await page.locator('#menu-back').click();
       await expect(trigger).toBeFocused();
+      if (section === 'shifts') await page.keyboard.press('Escape');
     }
   }
   await page.locator('#btn-photo').click();
@@ -136,43 +140,33 @@ test('položky všech podnabídek mají čitelný text a vejdou se do telefonu',
   expect(await unreadableButtons(page.locator('#photo-controls'))).toEqual([]);
 });
 
-test('E61 – výběr čtyř spojů z úvodu a pauzy podle linky, vozu a směru', async ({ page }) => {
+test('úvod má čtyři volby a řízení MHD je dostupné v zakázkách', async ({ page }) => {
   await start(page);
-  const rides = page.getByRole('button', { name: 'Svézt se MHD', exact: true });
-  const options = page.locator('#ride-options').getByRole('button');
-  await expect(options).toHaveCount(0);
-  await rides.click();
-  await expect(options).toHaveCount(4);
+  await expect(page.locator('#menu-buttons button:visible')).toHaveText(['Hrát', 'Nastavení', 'Ovládání', 'O hře']);
+  await openPause(page);
+  await expect(page.getByRole('button', { name: 'Svézt se MHD' })).toHaveCount(0);
+  await expect(page.locator('#btn-garage')).toBeHidden();
+  await page.locator('#btn-jobs').click();
+  await page.getByRole('button', { name: 'Řídit linku MHD' }).click();
+  await expect(page.locator('#shift-offer')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(options).toHaveCount(0);
-  await expect(rides).toBeFocused();
-  for (const [name, id, destination] of [
-    ['1 Tramvaj Tatra Směr Bolevec', '685462', 'Bolevec'],
-    ['1 Článková tramvaj Směr Bolevec', '685463', 'Bolevec'],
-    ['33 Autobus SOR Směr Hlavní nádraží', '688856', 'Hlavní nádraží'],
-    ['49 Trolejbus Směr Karlov', '692185', 'Karlov'],
-  ]) {
-    await rides.click();
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('#menu')).toBeHidden();
-    expect(await page.evaluate(() => [__game.ride.event.trip.id, __game.ride.destination, !!__game.cabin])).toEqual([
-      id,
-      destination,
-      true,
-    ]);
-    await page.locator('#btn-menu').click();
-    await expect(rides).toHaveAttribute('aria-expanded', 'false');
-  }
+  await expect(page.locator('#btn-shifts')).toBeFocused();
 });
 
-test('E61 – rozjetý rozvoz zobrazí důvod v nabídce spojů a zůstane aktivní', async ({ page }) => {
+test('garáž na mapě nabízí navigaci z města a po příchodu otevře servis', async ({ page }) => {
   await start(page);
-  await page.locator('#btn-jobs').click();
-  await page.locator('[data-job="car"]').click();
-  await page.locator('#btn-menu').click();
-  await page.getByRole('button', { name: 'Svézt se MHD' }).click();
-  await page.getByRole('button', { name: '49 Trolejbus Směr Karlov' }).click();
-  await expect(page.locator('#ride-feedback')).toContainText('nejdřív ukonči rozjetou aktivitu');
-  await expect(page.locator('#panel-rides')).toBeVisible();
-  expect(await page.evaluate(() => !!__game.jobs.job && !__game.cabin)).toBe(true);
+  await selectGarage(page);
+  await expect(page.locator('#btn-garage')).toBeHidden();
+  await page.locator('#map-go').click();
+  const target = await page.evaluate(() => __game.jobs.waypoint);
+  expect(target.name).toBe('Garáž u hlavního nádraží');
+  await page.locator('#btn-play').click();
+  await page.evaluate(({ x, z }) => __game.player.place(x, z), target);
+  await page.keyboard.press('m');
+  await page.getByRole('searchbox').fill(target.name);
+  await page.getByRole('button', { name: target.name, exact: true }).click();
+  await page.getByRole('button', { name: 'Otevřít garáž' }).click();
+  await expect(page.locator('#panel-garage')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#btn-map')).toBeFocused();
 });

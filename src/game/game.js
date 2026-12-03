@@ -200,7 +200,6 @@ export class Game {
         followsPrague: this.clock.followsPrague,
         freeLook: this.freeLook,
         soundEnabled: !this.audio.muted,
-        recordedSounds: this.audio.recorded,
         spatialSound: this.audio.spatial,
         soundVolumes: { ...this.audio.volumes },
         orthophotoEnabled: this.orthophotoEnabled,
@@ -748,12 +747,12 @@ export class Game {
     } else this.bust = 0;
   }
 
-  _platformClear(point) {
+  _platformClear(point, radius = 0.65) {
     const w = this.world;
     return (
       w.inBounds(point.x, point.z, 0) &&
       w.buildingAt(point.x, point.z) < 0 &&
-      !w.blocked(point.x, point.z, 0.65) &&
+      !w.blocked(point.x, point.z, radius) &&
       !w.isWater(point.x, point.z) &&
       !this.vehicles.cars.some((car) => car.blocksPassenger(point, this.player.radius))
     );

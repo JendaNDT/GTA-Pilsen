@@ -1,12 +1,12 @@
 import { devices, expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
-import { waitForGame } from './ready.js';
+import { openPause, waitForGame } from './ready.js';
 
 const url = '/?debug&quality=low&view=620&shadows=0&date=2026-11-09&hour=10';
 const saveKey = 'plzen-naplno-v1';
 
 async function jobsPanel(page) {
-  if (!(await page.locator('#menu').isVisible())) await page.locator('#btn-menu').click();
+  await openPause(page);
   const button = page.getByRole('button', { name: 'Zakázky', exact: true });
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }

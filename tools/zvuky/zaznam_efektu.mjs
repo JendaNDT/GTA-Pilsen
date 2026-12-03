@@ -1,6 +1,6 @@
 // Přehraje v pevném pořadí jednorázové zvuky (nárazy, rozbíjení, klakson, dveře, šplouchnutí)
 // tři metry vpravo od postavy a nahraje je.
-// Použití: node tools/zvuky/zaznam_efektu.mjs [adresa] --output=data-raw/zvuky/efekty-po [--puvodni]
+// Použití: node tools/zvuky/zaznam_efektu.mjs [adresa] --output=data-raw/zvuky/efekty-po
 // Výstup: <output>.wav (mono, 16 bit), <output>.json (pořadí a časy) a <output>.jpg (spektrogram).
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -43,10 +43,9 @@ try {
   await page.waitForFunction(() => window.__ready, null, { timeout: 180_000 });
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
-  await page.evaluate((original) => window.__game.audio.setRecorded(!original), args.includes('--puvodni'));
   await page.waitForFunction(() => {
     const audio = window.__game.audio;
-    return !audio.recorded || audio.effectsReady || audio.effectSamples.failed;
+    return audio.effectsReady || audio.effectSamples.failed;
   });
   const result = await page.evaluate(
     async ({ plan, seconds }) => {

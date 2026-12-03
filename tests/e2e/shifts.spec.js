@@ -1,3 +1,4 @@
+import { openPause } from './ready.js';
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 
@@ -9,8 +10,10 @@ async function boot(page) {
 }
 
 async function panel(page) {
-  if (!(await page.locator('#menu').isVisible())) await page.locator('#btn-menu').click();
-  const button = page.getByRole('button', { name: 'Směny MHD', exact: true });
+  await openPause(page);
+  if (await page.locator('#panel-shifts').isVisible()) return;
+  if (!(await page.locator('#panel-jobs').isVisible())) await page.locator('#btn-jobs').click();
+  const button = page.getByRole('button', { name: 'Řídit linku MHD', exact: true });
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
 
