@@ -1,3 +1,4 @@
+import { GARAGE } from './garage.js';
 import { CABIN_SERVICES } from './tram-cabin.js';
 import { ACTIVITY_SITES } from './activity-sites.js';
 import { POLICE_STATIONS } from './police-stations.js';
@@ -39,6 +40,12 @@ export class AreaMap {
           access: service.access,
         });
     }
+    this.sites.push({
+      ...GARAGE,
+      exact: true,
+      garage: true,
+      access: 'Ke koupi a servisu auta přijď ke garáži a otevři ji na mapě.',
+    });
     this.sites.push(...game.bikes.mapSites());
     this.sites.push(...POLICE_STATIONS.map((station) => ({ ...station, exact: true, police: true })));
     this.sites.push(...ACTIVITY_SITES.map((site) => ({ ...site, exact: true, activity: true })));
@@ -184,7 +191,9 @@ export class AreaMap {
     const access = el('map-access');
     access.textContent = allowed ? (place.bike ? this.game.bikes.access(place) : (place.access ?? '')) : '';
     access.hidden = !access.textContent;
-    el('map-go').hidden = !allowed;
+    const atGarage = allowed && place.garage && this.game.garage.near;
+    el('map-go').hidden = !allowed || atGarage;
+    el('btn-garage').hidden = !atGarage;
     this.redraw();
   }
 

@@ -8,7 +8,16 @@ async function boot(page) {
   await page.goto(gameUrl('/?debug&view=620&shadows=0'));
   await waitForGame(page);
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
-  await page.waitForFunction(() => window.__game.audio.ctx?.state === 'running');
+  await page.waitForFunction(() => {
+    const audio = __game.audio;
+    return (
+      audio.ctx?.state === 'running' &&
+      audio.samplesReady &&
+      audio.effectsReady &&
+      audio.transitReady &&
+      audio.ambienceReady
+    );
+  });
   await page.evaluate(() => {
     window.__freeze(true);
     const g = window.__game;
@@ -22,8 +31,6 @@ async function boot(page) {
 test('E09 – stereo tramvaje a vlastní hlášení dvou sousedních vozů', async ({ page }, info) => {
   await page.clock.setFixedTime(new Date('2026-11-09T08:00:00Z'));
   const errors = await boot(page);
-  // Balík nahrávek MHD se načítá na pozadí; po načtení by se hlas tramvaje vyměnil uprostřed měření.
-  await page.waitForFunction(() => window.__game.audio.transitReady || !window.__game.audio.recorded);
   await page.evaluate(() => {
     const g = window.__game,
       table = g.transit.timetable;
@@ -274,37 +281,24 @@ test('odvalování na místě utichne a při stejném tempu nezávisí na otáč
   await page.evaluate(() => {
     const g = __game,
       car = g.player.lastCar;
-    // Test platí pro původní syntetický hlas auta, ten zůstává jako volba v nastavení.
-    g.audio.setRecorded(false);
     g._enterCar(car);
-    Object.assign(car, { speed: 0, rpm: 4000, skid: 0 });
-    g.audio.update(0.1);
   });
-  const params = () =>
-    page.evaluate(() => {
-      const voice = __game.audio.loops.get(__game.car);
-      return [voice.rolling.gain.gain.value, voice.rolling.filter.frequency.value];
-    });
-  const drive = async (speed, rpm) => {
-    const start = await page.evaluate(
+  const drive = (speed, rpm) =>
+    page.evaluate(
       ([speed, rpm]) => {
-        Object.assign(__game.car, { speed, rpm });
+        Object.assign(__game.car, { speed, rpm, skid: 0 });
+        __game.audio.timer = 0;
         __game.audio.update(0.1);
-        return __game.audio.ctx.currentTime;
+        const voice = __game.audio.loops.get(__game.car);
+        return { roll: Math.max(...Object.values(voice.tireLevels.roll)), rpm: voice.soundRpm };
       },
       [speed, rpm],
     );
-    // Parametry filtru a hlasitosti dobíhají v čase zvukového zařízení.
-    await page.waitForFunction((t) => __game.audio.ctx.currentTime >= t + 0.65, start);
-  };
-  expect((await params())[0]).toBe(0);
-  await drive(12, 4000);
-  const [level, frequency] = await params();
-  expect(level).toBeGreaterThan(0.019);
-  await drive(12, 1000);
-  await page.waitForFunction(() => __game.audio.loops.get(__game.car).motor.source.frequency.value < 56);
-  const [afterLevel, afterFrequency] = await params();
-  expect(Math.abs(afterLevel - level)).toBeLessThan(0.0001);
-  expect(Math.abs(afterFrequency - frequency)).toBeLessThan(2);
+  expect((await drive(0, 4000)).roll).toBe(0);
+  const fast = await drive(12, 4000);
+  const slow = await drive(12, 1000);
+  expect(fast.roll).toBeGreaterThan(0);
+  expect(slow.roll).toBe(fast.roll);
+  expect(slow.rpm).toBeLessThan(fast.rpm);
   expect(errors).toEqual([]);
 });

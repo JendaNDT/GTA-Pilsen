@@ -1,7 +1,7 @@
 import { devices, expect, test } from '@playwright/test';
 import stands from '../../src/game/taxi-stops.json' with { type: 'json' };
 import { gameUrl } from './game-url.js';
-import { waitForGame } from './ready.js';
+import { openPause, waitForGame } from './ready.js';
 import { testTimeout } from './test-timeout.js';
 
 async function openRegionalTaxi(page, area, quality) {
@@ -21,6 +21,7 @@ async function openRegionalTaxi(page, area, quality) {
     },
     stands.find((s) => s.area === area),
   );
+  await openPause(page);
   await page.getByRole('button', { name: 'Zakázky', exact: true }).click();
   await page.locator('#regional-taxi summary').click();
   await expect(page.locator('#regional-taxi-summary')).toContainText(area);

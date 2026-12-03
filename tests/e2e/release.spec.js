@@ -1,4 +1,4 @@
-import { waitForGame } from './ready.js';
+import { selectGarage, waitForGame } from './ready.js';
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './game-url.js';
 
@@ -54,7 +54,8 @@ test('E12 – Krkavec, policejní pokuta a nákup s nízkým zůstatkem přímo 
     g.player.place(x + 8, z);
   });
   await page.locator('#btn-menu').click();
-  await page.getByRole('button', { name: 'Garáž', exact: true }).click();
+  await selectGarage(page);
+  await page.locator('#btn-garage').click();
   await expect(page.getByRole('button', { name: /Koupit malé auto/ })).toBeDisabled();
   const garage = await page.evaluate(() => {
     const g = window.__game,

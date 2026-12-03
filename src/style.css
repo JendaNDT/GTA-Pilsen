@@ -742,7 +742,8 @@ body.touch #prompt {
   border-radius: 7px;
 }
 #map-selection[hidden],
-#map-go[hidden] {
+#map-go[hidden],
+#btn-garage[hidden] {
   display: none;
 }
 #map-name,
@@ -750,7 +751,8 @@ body.touch #prompt {
 #map-access:not([hidden]) {
   display: block;
 }
-#map-go {
+#map-go,
+#btn-garage {
   border: 0;
   border-radius: 5px;
   padding: 9px 12px;
@@ -882,30 +884,6 @@ body.touch #prompt {
 }
 .panel a {
   color: var(--amber);
-}
-#ride-options {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-}
-#ride-options button {
-  display: grid;
-  grid-template-columns: 2.75rem 1fr;
-  column-gap: 12px;
-  align-items: center;
-  text-align: left;
-}
-.ride-line {
-  grid-row: span 2;
-  padding: 3px;
-  border-radius: 4px;
-  text-align: center;
-  background: var(--amber);
-  color: var(--ink);
-  font-size: 1.15rem;
-}
-#ride-options button span {
-  color: #d3dad8;
 }
 .work-actions {
   display: flex;
@@ -1314,6 +1292,9 @@ body.touch #prompt {
 .menu-tools {
   display: grid;
   gap: 6px;
+}
+#menu[data-screen='start'] .menu-activities {
+  display: none;
 }
 .menu-activities {
   grid-template-columns: repeat(auto-fit, minmax(min(5.6rem, 100%), 1fr));

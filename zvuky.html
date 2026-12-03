@@ -32,7 +32,7 @@
 <body>
   <main>
     <h1>Zvuková zkušebna</h1>
-    <p>Porovnej původní syntetické zvuky aut s nahrávkami z Freesound.org. Nejlépe se sluchátky.
+    <p>Poslechni si nahrávky použité ve hře a vyber další kandidáty. Nejlépe se sluchátky.
       Na konci stránky vyber, které nahrávky se ti líbí, a výběr zkopíruj do chatu pro AI.</p>
     <p><a href="./" style="color: var(--accent)">Zpět do hry</a></p>
     <p id="status" role="status">Klepni na „Zapnout zvuk“.</p>
@@ -41,7 +41,6 @@
     <section id="engine" hidden>
       <h2>Motor a jízda</h2>
       <div class="row">
-        <button type="button" data-voice="old">Původní</button>
         <button type="button" data-voice="new">Nahrávka</button>
         <button type="button" data-voice="off">Ticho</button>
       </div>
@@ -85,10 +84,6 @@
     <section id="effects" hidden>
       <h2>Nárazy a efekty</h2>
       <p>Každé klepnutí vybere jinou variantu, stejně jako ve hře.</p>
-      <div class="row">
-        <button type="button" data-effect-mode="old">Původní efekty</button>
-        <button type="button" data-effect-mode="new" aria-pressed="true">Efekty z nahrávek</button>
-      </div>
       <label>Síla nárazu <span class="value" id="strength-value"></span></label>
       <input id="strength" type="range" min="0" max="1" step="0.05" value="0.6" />
       <div class="row" id="effect-buttons">
@@ -108,7 +103,6 @@
     <section id="transit" hidden>
       <h2>Tramvaje, trolejbusy a autobusy</h2>
       <div class="row">
-        <button type="button" data-transit-mode="old">Původní MHD</button>
         <button type="button" data-transit-mode="new">MHD z nahrávek</button>
         <button type="button" data-transit-mode="off" aria-pressed="true">Ticho</button>
       </div>
@@ -136,7 +130,6 @@
     <section id="ambience" hidden>
       <h2>Prostředí, ozvěna a změna tónu</h2>
       <div class="row">
-        <button type="button" data-env-mode="old">Původní prostředí</button>
         <button type="button" data-env-mode="new">Prostředí z nahrávek</button>
         <button type="button" data-env-mode="off" aria-pressed="true">Ticho</button>
       </div>
@@ -164,10 +157,6 @@
 
     <section id="mix" hidden>
       <h2>Rozhraní a hlasitost skupin</h2>
-      <div class="row">
-        <button type="button" data-ui-mode="old">Původní tóny</button>
-        <button type="button" data-ui-mode="new" aria-pressed="true">Z nahrávek</button>
-      </div>
       <div class="row">
         <button type="button" data-ui="coin">Odměna</button>
         <button type="button" data-ui="fail">Neúspěch</button>

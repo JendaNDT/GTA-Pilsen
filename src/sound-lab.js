@@ -1,8 +1,7 @@
-// Zvuková zkušebna (zvuky.html): porovnání původních a nahraných zvuků aut a výběr nahrávek.
+// Zvuková zkušebna (zvuky.html): poslech a výběr nahrávek.
 import { AmbienceVoice, ambienceMix, dopplerFactor, SampleLoopVoice, TunnelEcho } from './game/ambience.js';
 import { CarSamples, SampleCarVoice } from './game/car-sound.js';
 import { pickEffect } from './game/effect-sound.js';
-import { LoopVoice, soundBuffers, synthEffect, tone } from './game/sound-design.js';
 import { SampleTransitVoice } from './game/transit-sound.js';
 import { GROUP_BASE, GROUPS, loopGroup, VOICE_TRIM } from './game/sound-mix.js';
 import { DRIVE_DEMO, driveDemoAt, labSummary, PASS_DEMO, passByAt } from './game/sound-lab-plan.js';
@@ -16,21 +15,17 @@ let ctx,
   master,
   groups,
   ui,
-  uiMode = 'new',
-  buffers,
   samples,
   candidates,
   effects,
   transit,
   ambience,
   envVoice = null,
-  envRain = null,
   envMode = 'off',
   echo = null,
   pass = null,
   transitVoice = null,
   transitMode = 'off',
-  effectMode = 'new',
   effectCount = 0,
   siren = null,
   voice,
@@ -58,7 +53,6 @@ function saveChoices() {
 function makeVoice() {
   voice?.dispose();
   voice = null;
-  if (mode === 'old') voice = new LoopVoice(ctx, groups.vozidla, buffers, 'car');
   if (mode === 'new' && samples.data) {
     const typeId = $('car-type').value;
     voice = new SampleCarVoice(ctx, groups.vozidla, samples, {
@@ -202,7 +196,6 @@ $('unlock').addEventListener('click', async () => {
         return [group, node];
       }),
     );
-    buffers = soundBuffers(ctx);
     samples = new CarSamples(ctx, './audio/auta/');
     status.textContent = 'Načítám nahrávky…';
     candidates = new CarSamples(ctx, './audio/auta/', 'kandidati');
@@ -216,9 +209,7 @@ $('unlock').addEventListener('click', async () => {
     $('transit').hidden = false;
     $('ambience').hidden = false;
     $('mix').hidden = false;
-    status.textContent = samples.data
-      ? 'Nahrávky jsou připravené.'
-      : 'Nahrávky se nepodařilo načíst. Funguje jen původní zvuk.';
+    status.textContent = samples.data ? 'Nahrávky jsou připravené.' : 'Nahrávky se nepodařilo načíst.';
     $('engine').hidden = false;
     if (samples.data) {
       $('candidates').hidden = false;
@@ -275,25 +266,17 @@ function profileOf() {
 
 window.addEventListener('pagehide', () => clearInterval(timer));
 
-// Nárazy a efekty: nahrávka podle síly a pořadí, nebo původní syntetický zvuk.
+// Nárazy a efekty: nahrávka podle síly a pořadí,.
 function showStrength() {
   $('strength-value').textContent = `${Math.round(Number($('strength').value) * 18)} m/s`;
 }
 showStrength();
 $('strength').addEventListener('input', showStrength);
-for (const button of document.querySelectorAll('[data-effect-mode]'))
-  button.addEventListener('click', () => {
-    effectMode = button.dataset.effectMode;
-    for (const other of document.querySelectorAll('[data-effect-mode]'))
-      other.setAttribute('aria-pressed', String(other === button));
-    if (siren) toggleSiren();
-  });
 for (const button of document.querySelectorAll('[data-effect]'))
   button.addEventListener('click', () => {
     const kind = button.dataset.effect;
     const strength = Number($('strength').value);
-    const pick =
-      effectMode === 'new' && effects?.data ? pickEffect(effects.data.index, kind, strength, effectCount++) : null;
+    const pick = effects?.data ? pickEffect(effects.data.index, kind, strength, effectCount++) : null;
     if (pick) {
       const source = ctx.createBufferSource();
       source.buffer = effects.data.buffer;
@@ -304,8 +287,7 @@ for (const button of document.querySelectorAll('[data-effect]'))
       source.start(0, pick.zacatek + effects.data.offset, pick.konec - pick.zacatek);
       status.textContent = `Hraje: ${pick.name}`;
     } else {
-      synthEffect(ctx, groups.efekty, buffers, kind, strength, ctx.currentTime);
-      status.textContent = `Hraje: původní ${button.textContent}`;
+      status.textContent = 'Nahrávka není dostupná.';
     }
   });
 
@@ -313,7 +295,7 @@ function toggleSiren() {
   if (siren) {
     siren.stop();
     siren = null;
-  } else if (effectMode === 'new' && effects?.data) {
+  } else if (effects?.data) {
     const entry = Object.values(effects.data.index.vrstvy).find((layer) => layer.druh === 'sirena');
     if (entry) {
       const source = ctx.createBufferSource();
@@ -327,21 +309,6 @@ function toggleSiren() {
       source.start(0, source.loopStart);
       siren = source;
     }
-  } else {
-    const source = ctx.createOscillator();
-    source.type = 'triangle';
-    const gain = ctx.createGain();
-    gain.gain.value = 0.15;
-    source.connect(gain).connect(groups.efekty);
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 5.8 / (2 * Math.PI);
-    const depth = ctx.createGain();
-    depth.gain.value = 185;
-    source.frequency.value = 665;
-    lfo.connect(depth).connect(source.frequency);
-    source.start();
-    lfo.start();
-    siren = { stop: () => (source.stop(), lfo.stop()) };
   }
   $('siren').setAttribute('aria-pressed', String(Boolean(siren)));
 }
@@ -352,7 +319,6 @@ function makeTransitVoice() {
   transitVoice?.dispose();
   transitVoice = null;
   const [type, model] = $('transit-type').value.split(':');
-  if (transitMode === 'old') transitVoice = new LoopVoice(ctx, groups.vozidla, buffers, type);
   if (transitMode === 'new' && transit?.data)
     transitVoice = new SampleTransitVoice(ctx, groups.vozidla, transit, type, model);
   for (const button of document.querySelectorAll('[data-transit-mode]'))
@@ -375,8 +341,7 @@ for (const button of document.querySelectorAll('[data-transit-effect]'))
   button.addEventListener('click', () => {
     const kind = button.dataset.transitEffect;
     const [type] = $('transit-type').value.split(':');
-    const pick =
-      transitMode !== 'old' && transit?.data ? pickEffect(transit.data.index, kind, 0.5, effectCount++, type) : null;
+    const pick = transit?.data ? pickEffect(transit.data.index, kind, 0.5, effectCount++, type) : null;
     if (pick) {
       const source = ctx.createBufferSource();
       source.buffer = transit.data.buffer;
@@ -387,8 +352,7 @@ for (const button of document.querySelectorAll('[data-transit-effect]'))
       source.start(0, pick.zacatek + transit.data.offset, pick.konec - pick.zacatek);
       status.textContent = `Hraje: ${pick.name}`;
     } else {
-      synthEffect(ctx, groups.efekty, buffers, kind, 0.5, ctx.currentTime);
-      status.textContent = `Hraje: původní ${button.textContent}`;
+      status.textContent = 'Nahrávka není dostupná.';
     }
   });
 
@@ -396,12 +360,6 @@ for (const button of document.querySelectorAll('[data-transit-effect]'))
 function stopAmbience() {
   envVoice?.dispose();
   envVoice = null;
-  if (envRain) {
-    envRain.source.stop();
-    envRain.source.disconnect();
-    envRain.gain.disconnect();
-    envRain = null;
-  }
 }
 function makeAmbience() {
   stopAmbience();
@@ -411,22 +369,6 @@ function makeAmbience() {
       place === 'mesto'
         ? new AmbienceVoice(ctx, groups.prostredi, ambience)
         : new SampleLoopVoice(ctx, groups[loopGroup(place)], ambience, place);
-  if (envMode === 'old' && place !== 'mesto') envVoice = new LoopVoice(ctx, groups[loopGroup(place)], buffers, place);
-  if (envMode === 'old' && place === 'mesto') {
-    // Původní hra měla jen déšť z filtrovaného šumu, město neznělo.
-    const source = ctx.createBufferSource();
-    source.buffer = buffers.noise;
-    source.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 1700;
-    filter.Q.value = 0.45;
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    source.connect(filter).connect(gain).connect(groups.prostredi);
-    source.start();
-    envRain = { source, gain };
-  }
   for (const button of document.querySelectorAll('[data-env-mode]'))
     button.setAttribute('aria-pressed', String(button.dataset.envMode === envMode));
 }
@@ -440,7 +382,6 @@ function tickAmbience() {
   const t = ctx.currentTime;
   if (envVoice instanceof AmbienceVoice) envVoice.update(ambienceMix({ night, rain }), t);
   else envVoice?.update({ power, speed: 0, engine: true, road: 'road', siren: false }, FIELD, ctx);
-  envRain?.gain.gain.setTargetAtTime(rain * 0.12, t, 0.25);
   if (pass) {
     const time = t - pass.start;
     if (time > PASS_DEMO.seconds) {
@@ -472,38 +413,22 @@ $('echo').addEventListener('click', () => {
 for (const button of document.querySelectorAll('[data-pass]'))
   button.addEventListener('click', () => {
     pass?.voice.dispose();
-    const voice = samples?.data
-      ? new SampleCarVoice(ctx, groups.vozidla, samples, {
-          typeId: 'hatch',
-          own: false,
-          maxRpm: 6200,
-          trim: VOICE_TRIM.ciziAuto,
-        })
-      : new LoopVoice(ctx, groups.vozidla, buffers, 'car');
+    if (!samples?.data) return;
+    const voice = new SampleCarVoice(ctx, groups.vozidla, samples, {
+      typeId: 'hatch',
+      own: false,
+      maxRpm: 6200,
+      trim: VOICE_TRIM.ciziAuto,
+    });
     pass = { voice, doppler: button.dataset.pass === 'doppler', start: ctx.currentTime };
     status.textContent = pass.doppler ? 'Hraje: průjezd se změnou tónu' : 'Hraje: průjezd bez změny tónu';
   });
 
 // Rozhraní a vyvážení (E100): odměna, neúspěch, objevení místa a posuvníky skupin.
-const UI_TONES = {
-  coin: [
-    ['triangle', 880, 1320, 0.12, 0.2, 0],
-    ['triangle', 1320, 1760, 0.16, 0.2, 0.09],
-  ],
-  fail: [['sawtooth', 300, 110, 0.4, 0.18, 0]],
-  discover: [660, 880, 1100].map((f, i) => ['triangle', f, f * 1.01, 0.22, 0.18, i * 0.11]),
-};
-for (const button of document.querySelectorAll('[data-ui-mode]'))
-  button.addEventListener('click', () => {
-    uiMode = button.dataset.uiMode;
-    for (const other of document.querySelectorAll('[data-ui-mode]'))
-      other.setAttribute('aria-pressed', String(other.dataset.uiMode === uiMode));
-  });
 for (const button of document.querySelectorAll('[data-ui]'))
   button.addEventListener('click', () => {
     const kind = button.dataset.ui;
-    const entry =
-      uiMode === 'new' && ui?.data && Object.entries(ui.data.index.jednorazove).find(([, clip]) => clip.druh === kind);
+    const entry = ui?.data && Object.entries(ui.data.index.jednorazove).find(([, clip]) => clip.druh === kind);
     if (entry) {
       const [name, clip] = entry;
       const source = ctx.createBufferSource();
@@ -511,11 +436,7 @@ for (const button of document.querySelectorAll('[data-ui]'))
       source.connect(groups.rozhrani);
       source.start(0, clip.zacatek + ui.data.offset, clip.konec - clip.zacatek);
       status.textContent = `Hraje: ${name}`;
-    } else {
-      for (const [wave, f0, f1, duration, level, offset] of UI_TONES[kind])
-        tone(ctx, groups.rozhrani, ctx.currentTime + offset, wave, f0, f1, duration, level);
-      status.textContent = `Hraje: původní ${button.textContent}`;
-    }
+    } else status.textContent = 'Nahrávka není dostupná.';
   });
 for (const group of GROUPS) {
   const slider = $(`lab-volume-${group}`);

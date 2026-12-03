@@ -1,7 +1,7 @@
 import { allowed } from './player-state.js';
 import { TAXI_STANDS, taxiDestinations, regionalPickup, regionalOffer } from './regional-taxi.js';
 import { initPizzaMenu } from './pizza-menu.js';
-import { CAR_PRICE, GARAGE, UPGRADES } from './garage.js';
+import { CAR_PRICE, UPGRADES } from './garage.js';
 import { jobTitle, resultText } from './missions.js';
 import { TAXI_RIDES } from './taxi.js';
 import { shiftName, shiftTime } from './shift-plans.js';
@@ -157,10 +157,6 @@ export function initWorkUI(game, play, refreshMenu) {
     };
     for (const button of garageButtons) {
       const key = button.dataset.garage;
-      if (key === 'navigate') {
-        button.hidden = garage.near;
-        continue;
-      }
       button.hidden = !available[key];
       button.disabled = !garage.near || !allowed(game, 'garageOnFoot') || game.money < (prices[key] ?? 0);
       if (labels[key]) button.textContent = `${labels[key]} · ${prices[key].toLocaleString('cs-CZ')} Kč`;
@@ -250,15 +246,9 @@ export function initWorkUI(game, play, refreshMenu) {
   for (const button of garageButtons) {
     button.addEventListener('click', () => {
       const key = button.dataset.garage;
-      if (key === 'navigate') {
-        play();
-        game.toggleMap(true);
-        game.areaMap.select({ ...GARAGE, exact: true }, true);
-      } else {
-        const message = garage.perform(key);
-        updateGarage();
-        $('garage-feedback').textContent = message;
-      }
+      const message = garage.perform(key);
+      updateGarage();
+      $('garage-feedback').textContent = message;
     });
   }
 

@@ -85,7 +85,7 @@ export class CarSamples {
       return this.data;
     })().catch((error) => {
       this.failed = true;
-      console.warn('Nahrávky aut se nenačetly, hrají původní zvuky.', error);
+      console.warn(`Zvukový balík ${this.pack} se nepodařilo načíst.`, error);
       return null;
     });
     return this.loading;
@@ -122,7 +122,7 @@ function loopSource(ctx, data, layer, output) {
 export class SampleCarVoice {
   // own: auto, které řídí hráč. Ostatní auta mají jen dvě vrstvy motoru a žádné pneumatiky.
   // view: 'zvenku' nebo 'zevnitr'. Hra zatím používá pohled zvenku, zkušebna oba.
-  // sirenData: načtený balík efektů se smyčkou sirény (druh "sirena"), jinak syntetická siréna.
+  // sirenData: načtený balík efektů se smyčkou sirény (druh "sirena").
   constructor(ctx, master, samples, { typeId, own, maxRpm = 6200, view = 'zvenku', sirenData = null, trim = 1 }) {
     this.channel = soundChannel(ctx, master);
     this.trim = trim;
@@ -200,23 +200,9 @@ export class SampleCarVoice {
         this.siren = { ...voice, recorded: true };
       }
     }
-    if (siren && !this.siren) {
-      const source = ctx.createOscillator();
-      source.type = 'triangle';
-      const filter = ctx.createBiquadFilter();
-      filter.frequency.value = 2600;
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      source.connect(filter).connect(gain).connect(this.channel.input);
-      source.start();
-      this.siren = { source, filter, gain };
-    }
-    if (this.siren?.recorded) {
+    if (this.siren) {
       target(this.siren.gain.gain, siren ? 0.32 : 0, 0.075);
       target(this.siren.source.playbackRate, pitch, 0.1);
-    } else if (this.siren) {
-      target(this.siren.source.frequency, 665 + 185 * Math.sin(t * 5.8), 0.075);
-      target(this.siren.gain.gain, siren ? 0.15 : 0, 0.075);
     }
   }
 
@@ -231,7 +217,6 @@ export class SampleCarVoice {
       this.siren.source.stop();
       this.siren.source.disconnect();
       this.siren.gain.disconnect();
-      this.siren.filter?.disconnect();
     }
     this.engineBus.disconnect();
     this.channel.disconnect();

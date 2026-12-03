@@ -1,17 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { gameUrl } from './game-url.js';
-import { action } from './transit-steps.js';
+import { action, approach, boot } from './transit-steps.js';
 import { testTimeout } from './test-timeout.js';
 
 test('E60 – přejít kloub jedničky v zatáčce a vystoupit dveřmi prostředního článku', async ({ page }, info) => {
   test.setTimeout(testTimeout(180_000));
-  await page.goto(gameUrl('/?debug&quality=low&adapt=0&date=2026-11-09&hour=10.2166667&kolony=1&seed=1729'));
-  await page.waitForFunction(() => window.__ready);
-  // Od stisku tlačítka běží všechny jízdy stejným krokem, včetně prvního snímku.
-  await page.getByRole('button', { name: 'Svézt se MHD' }).click();
-  const start = page.getByRole('button', { name: '1 Článková tramvaj Směr Bolevec' });
-  await start.evaluate((button) => button.addEventListener('click', () => __freeze(true), { once: true }));
-  await start.click();
+  await boot(page, 'quality=low&adapt=0&date=2026-11-09&hour=10.2166667&kolony=1&seed=1729', true);
+  expect((await approach(page, '685463', 'Náměstí Republiky')).boardable).toBe(true);
+  await action(page);
   const trip = await page.evaluate(() => {
     __freeze(true);
     const g = __game,
@@ -26,6 +21,7 @@ test('E60 – přejít kloub jedničky v zatáčce a vystoupit dveřmi prostřed
     await page.evaluate((n) => __step(1 / 60, n), steps);
     await page.keyboard.up(key);
   }
+  await walk('d', 28);
   await walk('w', 240);
   const bend = await page.evaluate(async () => {
     const g = __game,
@@ -108,10 +104,13 @@ test('E60 – přejít kloub jedničky v zatáčce a vystoupit dveřmi prostřed
 test.describe('dotyk v článkové tramvaji', () => {
   test.use({ hasTouch: true, viewport: { width: 844, height: 390 } });
   test('E60 – projít oběma měchy do zadního článku a vrátit se do předního', async ({ page }) => {
-    await page.goto(gameUrl('/?debug&quality=low'));
-    await page.getByRole('button', { name: 'Svézt se MHD' }).tap();
-    await page.getByRole('button', { name: '1 Článková tramvaj Směr Bolevec' }).tap();
-    await page.evaluate(() => __freeze(true));
+    await boot(page, 'quality=low');
+    expect((await approach(page, '685463', 'Náměstí Republiky')).boardable).toBe(true);
+    await page.locator('#tb-act').tap();
+    await page.evaluate(() => __step(1 / 60));
+    await page.keyboard.down('d');
+    await page.evaluate(() => __step(1 / 60, 28));
+    await page.keyboard.up('d');
     for (const [direction, expected] of [
       [-1, 2],
       [1, 0],

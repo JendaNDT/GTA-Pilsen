@@ -200,7 +200,6 @@ export class Game {
         followsPrague: this.clock.followsPrague,
         freeLook: this.freeLook,
         soundEnabled: !this.audio.muted,
-        recordedSounds: this.audio.recorded,
         spatialSound: this.audio.spatial,
         soundVolumes: { ...this.audio.volumes },
         orthophotoEnabled: this.orthophotoEnabled,

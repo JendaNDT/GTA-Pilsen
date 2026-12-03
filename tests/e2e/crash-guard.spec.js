@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { gameUrl } from './game-url.js';
-import { waitForGame } from './ready.js';
+import { openPause, waitForGame } from './ready.js';
 
 const SAVE_KEY = 'plzen-naplno-v1';
 const SAVED_GAME = JSON.stringify({
@@ -196,6 +196,7 @@ test('dialog se vejde na telefon a tlačítko reaguje na dotyk', async ({ browse
 test('trvalé chyby vykreslení ve fotorežimu také zastaví hru', async ({ page }) => {
   const errors = consoleErrors(page, 'Zkušební chyba fotorežimu');
   await openGame(page);
+  await openPause(page);
   await page.locator('#btn-photo').click();
   await expect(page.locator('#photo-controls')).toBeVisible();
   await page.evaluate(() => {

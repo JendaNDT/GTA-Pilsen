@@ -1,6 +1,5 @@
 import { allowed } from './game/player-state.js';
 // Start hry: načtení dat, menu a hlavní smyčka.
-import { CABIN_SERVICES } from './game/tram-cabin.js';
 import { aboutHtml, helpHtml } from './game/about-text.js';
 import packageInfo from '../package.json' with { type: 'json' };
 import { PhotoMode } from './game/photo-mode.js';
@@ -118,35 +117,6 @@ function welcomePlayer(game) {
     game.hud.toast('Rozpracovaná směna byla při načtení přerušena.', 'bad', 5800);
   } else if (game.jobs.last?.state === 'interrupted' && game.jobs.last.note === 'Načtení uložené hry') {
     game.hud.toast(resultText(game.jobs.last), 'bad', 5800);
-  }
-}
-
-function bindRides(game, play) {
-  function boardFromMenu(trip) {
-    const error = game.startCabinRide(trip);
-    if (error) {
-      $('ride-feedback').textContent = error;
-      return;
-    }
-    play();
-    game._updateCamera(0);
-    game.hud.toast(
-      IS_TOUCH ? 'Páčkou projdi uličkou. U sedadla klepni na akci.' : 'Klávesou W projdi uličkou, u sedadla stiskni F.',
-    );
-  }
-  for (const service of CABIN_SERVICES) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    const line = document.createElement('strong');
-    line.className = 'ride-line';
-    line.textContent = service.ref;
-    const model = document.createElement('b');
-    model.textContent = service.model;
-    const direction = document.createElement('span');
-    direction.textContent = 'Směr ' + service.destination;
-    button.append(line, model, direction);
-    button.addEventListener('click', () => boardFromMenu(service.trip));
-    $('ride-options').append(button);
   }
 }
 
@@ -269,11 +239,15 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   };
   $('btn-photo').addEventListener('click', openPhoto);
   $('btn-play').addEventListener('click', play);
-  bindRides(game, play);
   const updateWork = initWorkUI(game, play, () => navigation.refresh());
   updateWork();
   const navigation = initMenu(game, updateWork, showClock);
   navigation.show(false);
+  $('btn-garage').onclick = () => {
+    if (!game.mapOpen || !game.garage.near) return;
+    openMenu();
+    navigation.openGarage();
+  };
   bindPauseMap(game, state, menu, navigation, play, () => !firstPlay);
   initSettings($, game, canvas, perf, () => state.running);
   showClock();

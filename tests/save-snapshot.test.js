@@ -57,7 +57,6 @@ test('uložení zachová vybavení, nastavení, rozpracovanou směnu a zakázku 
     clockMode: 'manual',
     freeLook: true,
     soundEnabled: false,
-    recordedSounds: false,
     spatialSound: false,
     soundVolumes: { vozidla: 0.5, efekty: 1, prostredi: 0, hlaseni: 1, rozhrani: 0.25 },
     orthophotoEnabled: true,

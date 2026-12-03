@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { waitForGame } from './ready.js';
+import { openPause, waitForGame } from './ready.js';
 import { gameUrl } from './game-url.js';
 
 test('E24 – fotorežim z menu pozastaví čas a stáhne vlastní PNG @webgpu', async ({ page }) => {
@@ -13,6 +13,7 @@ test('E24 – fotorežim z menu pozastaví čas a stáhne vlastní PNG @webgpu',
   // Pevné datum: poloha slunce a roční období stromů se mění podle dne.
   await page.goto(gameUrl('/?debug&quality=medium&view=300&adapt=0&weather=clear&date=2026-11-09&hour=12'));
   await waitForGame(page);
+  await openPause(page);
   const before = await page.evaluate(() => ({ time: __game.clock.now, pos: __game.camera.position.toArray() }));
   await page.locator('#btn-photo').click();
   await expect(page.locator('#hud')).toBeHidden();

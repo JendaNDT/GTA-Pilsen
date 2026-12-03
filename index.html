@@ -183,6 +183,7 @@
       <div id="map-selection" hidden>
         <div aria-live="polite"><strong id="map-name"></strong><small id="map-distance"></small><small id="map-access" hidden></small></div>
         <button id="map-go">Navigovat sem</button>
+        <button id="btn-garage" hidden aria-controls="panel-garage" aria-expanded="false">Otevřít garáž</button>
       </div>
     </div>
     <div id="bigmap-legend"><span id="map-route-status" aria-live="polite"></span><span><i class="map-key-player">▲</i> Tvoje poloha</span>
@@ -203,18 +204,15 @@
         </div>
         <div id="menu-buttons" class="hidden">
           <button id="btn-play" class="primary">Hrát</button>
-          <button id="btn-rides" aria-controls="panel-rides" aria-expanded="false">Svézt se MHD</button>
           <button id="btn-map" hidden>Mapa</button>
           <div class="menu-activities">
-            <button id="btn-jobs" aria-controls="panel-jobs" aria-expanded="false">Zakázky</button>
-            <button id="btn-garage" aria-controls="panel-garage" aria-expanded="false">Garáž</button>
-            <button id="btn-shifts" aria-controls="panel-shifts" aria-expanded="false">Směny MHD</button>
+            <button id="btn-jobs" hidden aria-controls="panel-jobs" aria-expanded="false">Zakázky</button>
           </div>
           <div class="menu-tools">
             <button id="btn-settings" aria-controls="panel-settings" aria-expanded="false">Nastavení</button>
             <button id="btn-help" aria-controls="panel-help" aria-expanded="false">Ovládání</button>
-            <button id="btn-photo">Fotorežim</button>
-            <button id="btn-save" aria-controls="panel-save" aria-expanded="false">Uložená hra</button>
+            <button id="btn-photo" hidden>Fotorežim</button>
+            <button id="btn-save" hidden aria-controls="panel-save" aria-expanded="false">Uložená hra</button>
             <button id="btn-about" aria-controls="panel-about" aria-expanded="false">O hře</button>
           </div>
         </div>
@@ -223,11 +221,6 @@
       </div>
       <div id="menu-sheet" hidden>
         <button id="menu-back" type="button"><span aria-hidden="true">←</span> Zpět</button>
-        <section id="panel-rides" class="panel hidden" aria-labelledby="rides-heading">
-          <h3 id="rides-heading">Svézt se MHD</h3>
-          <div id="ride-options"></div>
-          <p id="ride-feedback" class="work-feedback" role="status"></p>
-        </section>
         <section id="panel-save" class="panel hidden">
           <h3>Uložená hra</h3>
           <p id="save-location"></p>
@@ -237,6 +230,7 @@
         <div id="panel-about" class="panel hidden"></div>
         <section id="panel-jobs" class="panel hidden" aria-labelledby="jobs-heading">
           <h3 id="jobs-heading">Zakázky</h3>
+          <button id="btn-shifts" aria-controls="panel-shifts" aria-expanded="false">Řídit linku MHD</button>
           <p id="job-result" aria-live="polite"></p>
           <div id="job-offers">
             <h3>Rozvoz pizzy</h3>
@@ -288,7 +282,6 @@
           <p id="garage-balance"></p>
           <p id="garage-car"></p>
           <div id="garage-actions" class="work-actions">
-            <button data-garage="navigate">Najít garáž na mapě</button>
             <button data-garage="buy"></button>
             <button data-garage="retrieve">Vyjet s autem</button>
             <button data-garage="store">Uložit auto do garáže</button>
@@ -300,7 +293,7 @@
           <button class="work-resume" data-work-resume>Zpět do hry</button>
         </section>
         <section id="panel-shifts" class="panel hidden" aria-labelledby="shift-heading">
-          <h3 id="shift-heading">Směny MHD</h3>
+          <h3 id="shift-heading">Řídit linku MHD</h3>
           <div id="shift-summary" aria-live="polite" hidden>
             <p id="shift-result"></p>
             <p id="shift-score"></p>
@@ -358,7 +351,6 @@
           <label class="setting"><input id="particles-enabled" type="checkbox" checked /> Jiskry, střepy, prach a kouř</label>
           <label class="setting"><input id="falls-enabled" type="checkbox" checked /> Fyzikální pády postav</label>
           <label class="setting"><input id="sound-enabled" type="checkbox" checked /> Zvuk hry</label>
-          <label class="setting"><input id="recorded-sounds" type="checkbox" checked /> Zvuky z nahrávek (vypnuto: původní)</label>
           <label class="setting"><input id="spatial-sound" type="checkbox" checked /> Ozvěna v tunelu a změna tónu při míjení</label>
           <label class="setting volume">Vozidla <output id="volume-vozidla-value">100 %</output><input id="volume-vozidla" type="range" min="0" max="100" step="5" value="100" /></label>
           <label class="setting volume">Nárazy, klakson a dveře <output id="volume-efekty-value">100 %</output><input id="volume-efekty" type="range" min="0" max="100" step="5" value="100" /></label>
