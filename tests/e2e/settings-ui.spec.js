@@ -8,7 +8,10 @@ test('obnovení stránky zachová všechny volby v nastavení', async ({ page },
   await waitForGame(page);
   await page.locator('#btn-settings').click();
   const expected = new Map();
-  for (const control of await page.locator('#panel-settings input[type=checkbox]').all()) {
+  // Zkouška běží s adapt=0. Ukládání této volby se ověřuje samostatně v resolution-ui.spec.js.
+  await expect(page.getByLabel('Dynamické rozlišení')).toBeDisabled();
+  await expect(page.getByLabel('Dynamické rozlišení')).not.toBeChecked();
+  for (const control of await page.locator('#panel-settings input[type=checkbox]:not(#adaptive-resolution)').all()) {
     const id = await control.getAttribute('id');
     await expect(control).toBeEnabled();
     const next = !(await control.isChecked());

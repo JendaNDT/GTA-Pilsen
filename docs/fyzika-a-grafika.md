@@ -113,7 +113,7 @@ ověřené v three.js 0.187.
 | G06 | Vzdušná perspektiva a mlha v údolích | opar v dálce a ranní mlha nad Radbuzou, Mží a Berounkou | výšková mlha zbarvená oblohou, opar podle ranního času a blízkosti vody | U V S N | hotovo |
 | G07 | Záře světel | záře lamp, oken, světlometů a odlesků slunce | `BloomNode` s prahem podle světla, vyzařující materiály | U V S | hotovo |
 | G08 | Vyhlazování | hladší hrany | U a V používají `TRAANode`, S `SMAANode` a N `FXAANode` | U V S N | hotovo |
-| G09 | Předvolby a dynamické rozlišení | volba kvality v menu a plynulejší obraz při velké zátěži | automatická volba podle zařízení a práce prvních 10 s, vnitřní rozlišení 60–100 % maxima předvolby | U V S N | hotovo |
+| G09 | Předvolby a dynamické rozlišení | Ultra ve skutečném rozlišení herní plochy, v nastavení skutečné rozměry obrazu | Automaticky volí kvalitu podle práce prvních 10 s a mění rozlišení. Ruční předvolby mění rozlišení podle zátěže až po povolení samostatné volby. | U V S N | hotovo · [E119](E119.md) |
 | G10 | Adaptace oka | jas se postupně přizpůsobí při vjezdu do Valíku a po výjezdu | automatická expozice z průměrného jasu scény | U V S | hotovo |
 
 ### Krajina, voda a noc (E23)

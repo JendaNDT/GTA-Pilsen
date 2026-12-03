@@ -232,6 +232,12 @@ předvolba obraz po časovém vyhlazení mírně doostří. Tramvajový pás le�
 a terén u okraje silnice už tak často nevystupuje nad asfalt. Původní obraz pro porovnání vrátí
 `?obraz=puvodni`, samotné doostření vypne `?ostreni=0`. [Rozbor, měření a snímky](docs/obraz.md)
 
+V **Nastavení** ukazuje **Rozlišení obrazu** počet pixelů, ve kterých se hra právě kreslí.
+Ruční **Ultra** využije plné rozlišení herní plochy. Na Full HD monitoru přes celou obrazovku
+je to 1920 × 1080 px. V ručních předvolbách můžeš zvlášť zapnout **Dynamické rozlišení**,
+které sníží rozlišení při zátěži. Předvolba **Automaticky** ho používá průběžně.
+[Ukázky a měření plného rozlišení](docs/E119.md)
+
 Hráč i chodci mají stylizovanou postavu místo kvádrů: zaoblené tělo se svažujícími se rameny,
 obličej, čtyři druhy účesů, dlaně s prsty a boty, víc odstínů pleti a vlasů. Jemné zastínění
 v barvách postavy (podpaží, krk, vnitřní strana paží a stehen) vypne `?zastineni=0`. Postava se pohybuje přirozeněji: délka kroku odpovídá

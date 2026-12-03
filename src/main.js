@@ -269,11 +269,12 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
   showClock();
   $('btn-reset').addEventListener('click', () => resetProgress(game));
   $('btn-menu').addEventListener('click', openMenu);
-  addEventListener('resize', () => {
+  const resize = () => {
     if (guard.fatal) return;
     game.resize();
     if (!state.running && !game.graphicsBusy) game.render();
-  });
+  };
+  addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.running) openMenu();
   });
@@ -290,7 +291,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
       }
     },
   };
-  return { play, openMenu, openPhoto, padMenu };
+  return { play, openMenu, openPhoto, padMenu, resize };
 }
 
 async function boot() {
@@ -335,8 +336,14 @@ async function boot() {
   if (IS_TOUCH) $('touch').classList.remove('hidden');
 
   const state = { running: false, last: 0, playStartedAt: 0, perf, photo: null };
-  const { play, openMenu, openPhoto, padMenu } = bindPlayControls(game, state, rendering, syncMouseLock, initialCamera);
-  const loop = createGameLoop(state, { game, guard, openMenu, openPhoto, padMenu, syncMouseLock, showCrash });
+  const { play, openMenu, openPhoto, padMenu, resize } = bindPlayControls(
+    game,
+    state,
+    rendering,
+    syncMouseLock,
+    initialCamera,
+  );
+  const loop = createGameLoop(state, { game, guard, openMenu, openPhoto, padMenu, resize, syncMouseLock, showCrash });
   await renderer.setAnimationLoop(loop);
   if (startupFailed) {
     game.saveEnabled = false;

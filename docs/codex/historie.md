@@ -1,3 +1,11 @@
+# E119 · Plné rozlišení v Ultra
+
+Ruční Ultra využívá fyzické pixely herní plochy. Samostatná volba dynamického
+rozlišení se ukládá a automatická předvolba se dál přizpůsobuje zátěži.
+Nastavení ukazuje skutečné rozměry obrazu. Prošlo 681 testů JavaScriptu a
+32 prohlížečových scénářů ve WebGPU. Selhání chodníku na Slovanské se potvrdilo
+i ve výchozí revizi. [Protokol s měřením a snímky](../E119.md)
+
 # E118 · Herní ovladač
 
 Standardní ovladač funguje od hlavní nabídky přes vozidla a MHD po zakázky, mapu,

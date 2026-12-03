@@ -17,6 +17,7 @@ import {
   renderGame,
   adaptGraphics,
   setResolutionScale,
+  setAdaptiveResolution,
   setGraphicsChoice,
   changeGraphics,
   rebuildGraphics,
@@ -799,6 +800,10 @@ export class Game {
 
   setResolutionScale(scale) {
     return setResolutionScale(this, scale);
+  }
+
+  setAdaptiveResolution(enabled) {
+    setAdaptiveResolution(this, enabled);
   }
 
   async setGraphicsChoice(choice) {

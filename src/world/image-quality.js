@@ -37,6 +37,13 @@ export function profilePixelRatio(profileRatio, mobile, original = ORIGINAL_IMAG
   return Math.max(1, profileRatio);
 }
 
+/** Ultra může využít i hustotu pixelů vyšší než dvojnásobek. */
+export function canvasPixelRatio(profile, deviceRatio, mobile, original = ORIGINAL_IMAGE) {
+  const ratio = deviceRatio || 1;
+  if (profile.name === 'ultra' && !original) return ratio;
+  return Math.min(ratio, profilePixelRatio(profile.pixelRatio, mobile, original));
+}
+
 /**
  * Doostření po časovém vyhlazení (TRAA) na vysoké a ultra předvolbě. Vrací parametr pro SharpenNode
  * (0 = nejostřejší, 2 = bez doostření), nebo null, když se nedoostřuje.
