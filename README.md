@@ -1,4 +1,4 @@
-# Plzeň naplno
+# Grand Tour Pilsen
 
 [**Hrát v prohlížeči**](https://jendandt.github.io/GTA-Pilsen/plna-hra/)
 
@@ -6,7 +6,7 @@
 
 Skutečná Plzeň jako otevřený svět v prohlížeči. Chodíš, jezdíš autem, tramvají, trolejbusem i autobusem,
 létáš vrtulníkem, rozvážíš jídlo, vozíš zákazníky a ujíždíš policii – to vše v ulicích postavených ze skutečných
-otevřených dat. Běží na počítači i na mobilu, bez instalace.
+otevřených dat. Běží na počítači i na mobilu, bez instalace. Hra se dřív jmenovala Plzeň naplno.
 
 Hra vykresluje výhradně přes **WebGPU**. Potřebuje aktuální Chrome nebo Edge (od verze 113,
 na Androidu od 121), Safari 26 nebo Firefox 141 a novější. Prohlížeč bez WebGPU ukáže místo hry
@@ -292,22 +292,22 @@ Zdroje mapy a postup sestavení distribuovaných souborů popisuje [návod k obn
 
 - Výdejní podniky, adresy a cyklistická síť rozvozu vycházejí z herního výřezu OpenStreetMap (ODbL). Přístupová místa jsou vypočtená v herním terénu. [Podklady a sestavení nabídky](docs/E69.md)
 
-- Interiéry Tatry, tříčlánkové tramvaje, autobusu SOR a trolejbusu včetně sedadel, osvětlení, oken a průchozích měchů jsou vlastní tvorba projektu Plzeň naplno. Využívají stávající karoserie a herní jízdní řád PMDP.
+- Interiéry Tatry, tříčlánkové tramvaje, autobusu SOR a trolejbusu včetně sedadel, osvětlení, oken a průchozích měchů jsou vlastní tvorba projektu Grand Tour Pilsen. Využívají stávající karoserie a herní jízdní řád PMDP.
 
-- Souřadnice stanovišť Pilsen Bike pocházejí z veřejného zdroje PMDP / Freebike ve formátu GBFS 3.0. Zdroj neuvádí vlastní licenci a specifikace pro tento případ uvádí CC0. Model elektrokola, označník a krabici na pizzu vytvořil projekt Plzeň naplno. [Data stanovišť](https://pmdpbike.admin.freebike.com/api/gbfs/v30/station_information) · [Licencování ve specifikaci GBFS](https://github.com/MobilityData/gbfs/blob/v3.0/gbfs.md#system_informationjson)
+- Souřadnice stanovišť Pilsen Bike pocházejí z veřejného zdroje PMDP / Freebike ve formátu GBFS 3.0. Zdroj neuvádí vlastní licenci a specifikace pro tento případ uvádí CC0. Model elektrokola, označník a krabici na pizzu vytvořil projekt Grand Tour Pilsen. [Data stanovišť](https://pmdpbike.admin.freebike.com/api/gbfs/v30/station_information) · [Licencování ve specifikaci GBFS](https://github.com/MobilityData/gbfs/blob/v3.0/gbfs.md#system_informationjson)
 
-- Herní stanoviště v Lobzích leží na pěší cestě podle stávající mapy OpenStreetMap (ODbL). Hrací plocha, kotouč a kroužek jsou vlastní grafika projektu Plzeň naplno.
+- Herní stanoviště v Lobzích leží na pěší cestě podle stávající mapy OpenStreetMap (ODbL). Hrací plocha, kotouč a kroužek jsou vlastní grafika projektu Grand Tour Pilsen.
 - Interiér bowlingu, dráha, kuželky, kulečníkový stůl, tágo i číslované plné a půlené koule jsou vlastní tvorba projektu. Přístup vychází z adresy v městském sportovním katalogu, herní mapy OpenStreetMap (ODbL) a terénu ČÚZK (CC BY 4.0). [Bowling U Papírny v katalogu města](https://sport.plzen.cz/Sportoviste/d/bowling-u-papirny)
-- Pěší přístup a umístění zkušební trasy ve Škodalandu vycházejí z OpenStreetMap (ODbL) a terénu ČÚZK (CC BY 4.0). Značení, trasa a modely drah minigolfu, překážek, půjčovny, vlajek a míčku jsou vlastní tvorba projektu Plzeň naplno. [Poloha a adresa areálu podle města](https://sport.plzen.eu/Sportoviste/d/skodaland-ceske-udoli)
+- Pěší přístup a umístění zkušební trasy ve Škodalandu vycházejí z OpenStreetMap (ODbL) a terénu ČÚZK (CC BY 4.0). Značení, trasa a modely drah minigolfu, překážek, půjčovny, vlajek a míčku jsou vlastní tvorba projektu Grand Tour Pilsen. [Poloha a adresa areálu podle města](https://sport.plzen.eu/Sportoviste/d/skodaland-ceske-udoli)
 
 - Venkovní místa návratu u služeben jsou vlastní herní úpravou adresních bodů © ČÚZK, RÚIAN ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), a stávající mapy OpenStreetMap. Názvy a působení byly porovnány s veřejnými adresáři policie a měst. [Přehled podkladů](docs/E46.md)
 
 - Dvojvěží, portály a kresba rozet kostela sv. Jana Nepomuckého jsou vlastní tvorba projektu podle dvou fotografií od autora hry a městského zaměření Plzně. [Nové pohledy z ulice a z vrtulníku](docs/E44.md)
-- Exteriéry dvanácti dominant, kresba fasád, krytin a nápisů jsou vlastní tvorba projektu Plzeň naplno. Vycházejí ze stávajícího zaměření Plzně 2024, půdorysů OpenStreetMap (ODbL) a terénu ČÚZK. [Fotografické předlohy jednotlivých modelů a snímky ze hry](docs/E43.md)
+- Exteriéry dvanácti dominant, kresba fasád, krytin a nápisů jsou vlastní tvorba projektu Grand Tour Pilsen. Vycházejí ze stávajícího zaměření Plzně 2024, půdorysů OpenStreetMap (ODbL) a terénu ČÚZK. [Fotografické předlohy jednotlivých modelů a snímky ze hry](docs/E43.md)
 
 - Polohy sloupů, nástěnných, podhledových i převěsných lamp veřejného osvětlení v Plzni vycházejí z otevřených dat města Plzně – technické mapy sítě veřejného osvětlení [Světelná místa (SVSMP / Město Plzeň, 6. 10. 2026)](https://opendata.plzen.eu/dataset/gis-technicka-mapa-site-verejne-osvetleni-svetelna-mista-svetelna-mista), zveřejněných v katalogu otevřených dat města pro volné užití. Mimo Plzeň hra používá mapované sloupy OpenStreetMap (ODbL) a doplňuje osvětlení v zastavěném území obcí. [Ověření osvětlení (E41)](docs/E41.md) · [Skutečné polohy lamp v Plzni (E104)](docs/E104.md) · [Nástěnné a převěsné lampy (E105)](docs/E105.md)
 
-Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Snímky z ulice a shora](docs/E39.md)
+Zelenobílý městský trolejbus je vlastní model projektu Grand Tour Pilsen. [Snímky z ulice a shora](docs/E39.md)
 
 - Pěší trasa od muzea ke Strouze a poloha zastávkových zálivů vycházejí z místního výřezu dat přispěvatelů OpenStreetMap (ODbL). Stanoviště, spoje a směry využívají již distribuovaný jízdní řád PMDP.
 
@@ -319,7 +319,7 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
   zajišťují [nástroje E96 a E97](tools/zvuky/).
 - Fyziku počítá [Jolt Physics 1.1.2](https://github.com/jrouwe/JoltPhysics.js) od Jorrita Rouweho ([licence MIT](https://github.com/jrouwe/JoltPhysics.js/blob/main/LICENSE)).
 - Sedan, kombi, SUV, dodávka, sportovní kupé, pick-up a výbava taxislužby a policie jsou vlastní modely projektu. [Přehled aut ve hře](docs/E29.md)
-- Karoserie herní Fabie II, disky a animace kol jsou vlastní tvorbou projektu Plzeň naplno. Tvarovou předlohou byl pětidveřový hatchback z roku 2007. [Příď a dveře před úpravou a po ní](docs/fabia/prid-a-dvere.md) · [Celý model ve hře](docs/E28.md) · [Fotografické srovnání generací výrobce](https://cdn.skoda-storyboard.com/2021/02/SKODA_FABIA_History.pdf)
+- Karoserie herní Fabie II, disky a animace kol jsou vlastní tvorbou projektu Grand Tour Pilsen. Tvarovou předlohou byl pětidveřový hatchback z roku 2007. [Příď a dveře před úpravou a po ní](docs/fabia/prid-a-dvere.md) · [Celý model ve hře](docs/E28.md) · [Fotografické srovnání generací výrobce](https://cdn.skoda-storyboard.com/2021/02/SKODA_FABIA_History.pdf)
 - Tvar říčního dna je vlastní herní odhad podle vzdálenosti od břehu. Pro kontrolu výšky u Wilsonova mostu sloužil profil R19. [Povodňový model města Plzně](https://gis.plzen.eu/foto/pov_model/profily/PM_Psany_PP.pdf).
 
 - Grafiku vykresluje [three.js 0.187.0](https://github.com/mrdoob/three.js/tree/r187),
@@ -370,8 +370,8 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
 - Průčelí plzeňské radnice, kresba sgrafit, ciferník, stupňovité štíty a měděná věžička jsou vlastní tvorba projektu podle fotografií dodaných autorem hry. Umístění, šířka průčelí a hřeben střechy vycházejí z městského 3D modelu. [Radnice před úpravou a po ní](docs/E25/radnice.md)
 - Perforovaná stěna Nového divadla, kresba jeho fasád, prosklené chodby a betonová koule jsou vlastní tvorba projektu. Výšky a obrysy budov vycházejí z městského měření a půdorysy spojovacích chodeb z OpenStreetMap (ODbL). [Snímky Nového divadla ve hře](docs/E25/nove-divadlo.md)
 - Fasády Velkého divadla, balustráda, střešní ozdoby a členění měděné střechy jsou vlastní tvorba projektu. Tvar budovy vychází z městského měření a část parkové terasy z půdorysu OpenStreetMap (ODbL). [Srovnání ze dvou stran](docs/E25/velke-divadlo.md)
-- Fasády Velké synagogy a obou sousedních domů v sadech Pětatřicátníků, kupole, římsy a hvězdy jsou vlastní tvorba projektu Plzeň naplno. Poloha budov vychází z měřeného modelu města. [Snímky ulice před a po úpravě](docs/E25/synagoga.md)
-- Kresba průčelí hlavního nádraží, římsy, tabule, špice a materiál měděných kupolí jsou vlastní tvorba projektu Plzeň naplno. Podkladem tvaru je měřený model města uvedený níže.
+- Fasády Velké synagogy a obou sousedních domů v sadech Pětatřicátníků, kupole, římsy a hvězdy jsou vlastní tvorba projektu Grand Tour Pilsen. Poloha budov vychází z měřeného modelu města. [Snímky ulice před a po úpravě](docs/E25/synagoga.md)
+- Kresba průčelí hlavního nádraží, římsy, tabule, špice a materiál měděných kupolí jsou vlastní tvorba projektu Grand Tour Pilsen. Podkladem tvaru je měřený model města uvedený níže.
 - Fotografické materiály fasád poskytla knihovna Poly Haven (CC0). Normály, drsnost a barva stěn se balí do atlasů spolu s pěti vlastními vzory střech. Projekt vytvořil také osm variant interiérů za okny. [Sedm materiálů a otisky](tools/facade-textures.json) · [Licence Poly Haven](https://polyhaven.com/license)
 - Čtyři modely stromů a atlas jejich sezónních pohledů vznikají přímo z geometrie projektu. Druh olistění vychází ze značek OpenStreetMap pod licencí ODbL. [Převod značek](tools/build_tree_types.py) · [Vykreslení atlasu](tools/build_impostors.mjs)
 - Detail trávy, hlíny, štěrku, brázd, písku a lesního listí používá fotografie a normálové mapy z knihovny Poly Haven pod licencí CC0. [Šest použitých materiálů a jejich otisky](tools/terrain-textures.json) · [Licence Poly Haven](https://polyhaven.com/license)

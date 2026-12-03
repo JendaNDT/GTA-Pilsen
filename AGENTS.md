@@ -1,6 +1,6 @@
 # Pokyny pro AI agenty (Codex)
 
-Plzeň naplno je 3D otevřený svět Plzně a okolí v prohlížeči. Je postavený ze skutečných
+Grand Tour Pilsen (dříve Plzeň naplno) je 3D otevřený svět Plzně a okolí v prohlížeči. Je postavený ze skutečných
 otevřených dat: OpenStreetMap, ČÚZK, PMDP a města Plzně. Autor neprogramuje; hru tvoří
 s pomocí AI. Píšeš proto kód, testy i vysvětlení tak, aby výsledek šel ověřit bez čtení kódu.
 

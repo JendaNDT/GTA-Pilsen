@@ -136,7 +136,7 @@ def main():
             executable.add(name)
     paths = sorted(source_ids)
     published = sorted(path.relative_to(dist).as_posix() for path in dist.rglob("*") if path.is_file())
-    base = f"Plzen-naplno-{version}"
+    base = f"Grand-Tour-Pilsen-{version}"
     manifest = {
         "version": version,
         "baseCommit": revision,

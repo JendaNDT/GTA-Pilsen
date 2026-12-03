@@ -2,6 +2,7 @@ import { SERIES_LENGTH } from './target-practice.js';
 import { validGolfRecord } from './minigolf-rules.js';
 import { validBowlingRecord } from './bowling-rules.js';
 
+// Klíč zůstává z původního názvu hry (Plzeň naplno), aby uložené hry fungovaly dál.
 export const SAVE_KEY = 'plzen-naplno-v1';
 
 function activity(value) {

@@ -51,7 +51,7 @@ class ReleaseArchiveTest(unittest.TestCase):
                     run("0.2.0")
                 self.assertEqual((output / "manifest.json").read_bytes(), manifest)
                 index = json.loads(manifest)
-                with ZipFile(output / "Plzen-naplno-0.1.0-E12-zdroje.zip") as bundle:
+                with ZipFile(output / "Grand-Tour-Pilsen-0.1.0-E12-zdroje.zip") as bundle:
                     self.assertIn("vendor/picomatch/index.js", bundle.namelist())
                     self.assertEqual(bundle.getinfo("Spustit hru.command").external_attr >> 16, 0o100755)
                     self.assertEqual(bundle.getinfo("AGENTS.md").external_attr >> 16, 0o100644)

@@ -74,7 +74,7 @@ export function initMenu(game, updateWork, showClock) {
   return {
     show(paused) {
       el('menu').dataset.screen = paused ? 'pause' : 'start';
-      el('menu-title').innerHTML = paused ? 'Pauza' : 'Plzeň <span>naplno</span>';
+      el('menu-title').innerHTML = paused ? 'Pauza' : 'Grand Tour <span>Pilsen</span>';
       el('btn-play').textContent = paused ? 'Zpět do hry' : game.hasSave ? 'Pokračovat' : 'Hrát';
       el('btn-map').hidden = !paused;
       select(null);
