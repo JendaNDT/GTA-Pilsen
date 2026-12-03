@@ -1,44 +1,44 @@
 {
   "high": {
     "namesti-den": {
-      "calls": 554,
-      "triangles": 1055779
+      "calls": 613,
+      "triangles": 992567
     },
     "lochotin": {
-      "calls": 431,
-      "triangles": 673580
+      "calls": 363,
+      "triangles": 670043
     },
     "rokycany-pole": {
-      "calls": 280,
-      "triangles": 377034
+      "calls": 278,
+      "triangles": 378779
     }
   },
   "ultra": {
     "namesti-den": {
-      "calls": 720,
-      "triangles": 1360138
+      "calls": 748,
+      "triangles": 1204952
     },
     "lochotin": {
-      "calls": 571,
-      "triangles": 881889
+      "calls": 418,
+      "triangles": 720530
     },
     "rokycany-pole": {
-      "calls": 331,
-      "triangles": 409604
+      "calls": 308,
+      "triangles": 400983
     }
   },
   "medium": {
     "namesti-den": {
-      "calls": 385,
-      "triangles": 666815
+      "calls": 429,
+      "triangles": 669492
     },
     "lochotin": {
-      "calls": 286,
-      "triangles": 358109
+      "calls": 238,
+      "triangles": 466252
     },
     "rokycany-pole": {
-      "calls": 197,
-      "triangles": 205627
+      "calls": 177,
+      "triangles": 211345
     }
   },
   "low": {

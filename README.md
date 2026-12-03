@@ -340,6 +340,9 @@ Zelenobílý městský trolejbus je vlastní model projektu Plzeň naplno. [Sní
 - Terén vychází z digitálního modelu reliéfu DMR 5G a výšky budov z rozdílu digitálního modelu
   povrchu DMP 1G a DMR 5G © [ČÚZK](https://www.cuzk.cz). Terén je pro hru zjednodušený na síť
   po 8 metrech, na vybraných dlaždicích po 4 metrech. Pod silnicemi je zarovnaný.
+- Stromy mimo lesy (asi 377 000) stojí podle výšky nad zemí z rozdílu modelu povrchu z obrazové
+  korelace DMP OK a modelu reliéfu DMR 5G © [ČÚZK](https://www.cuzk.cz) (CC BY 4.0) a podle zeleně
+  v Ortofotu ČR. Stromy z OpenStreetMap dostaly změřenou výšku. [Stromy podle výšky (E113)](docs/E113.md)
 - Výšky podjezdů doplňuje model povrchu ČÚZK z obrazové korelace (DMP OK, CC BY 4.0). U lékařské fakulty jsme ověřili výškové body DTM Plzeňského kraje, U Planetária model 3D budov centra Plzně 2024 a v Koterově rozměry stavby od SUDOP Praha. [Zdroje a použitá měření](docs/E48.md)
 - Letecké snímky otevřené krajiny a zástavby vycházejí z [Ortofota ČR © ČÚZK](https://atom.cuzk.gov.cz/ORTOFOTO/ORTOFOTO.xml),
   [licence CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Snímkování z roku 2025

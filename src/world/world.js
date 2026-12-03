@@ -1,4 +1,5 @@
 import { registerFountains } from './fountains.js';
+import { canopyIndex } from './canopy-trees.js';
 import { registerColumn } from './plague-column.js';
 import { registerPavilion } from './pavilion.js';
 import { SiteRegistry } from './sites.js';
@@ -194,6 +195,10 @@ export class World {
     this.forestTypes = new Map(data.treeTypes?.land);
     this.trees = data.trees;
     this._initTrees(data.trees);
+    // E113: stromy podle výšky nad zemí a ortofota, výšky stromů z OSM.
+    this.canopy = data.canopyTrees
+      ? canopyIndex(data.canopyTrees, (x, z) => this.chunkIndex(x, z), this.cols * this.rows)
+      : null;
     this.roadClosures = data.meta.roadClosures ?? [];
     this.closureChunks = new Map();
     for (const closure of this.roadClosures) {

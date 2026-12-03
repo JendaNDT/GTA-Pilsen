@@ -13,6 +13,9 @@ const high = {
   peds: 32,
   parked: 70,
   treesPerForestChunk: 320,
+  // Stromy podle výšky nad zemí (E113): nejnižší strom a nejvýš stromů na dlaždici.
+  canopyMinHeight: 0,
+  canopyPerChunk: 2000,
   shadowCascades: 3,
   shadowSize: 2048,
   shadowFar: 750,
@@ -53,6 +56,8 @@ export const PROFILES = {
     peds: 20,
     parked: 46,
     treesPerForestChunk: 210,
+    canopyMinHeight: 4,
+    canopyPerChunk: 400,
     shadowCascades: 2,
     shadowSize: 1024,
     shadowFar: 600,
@@ -80,6 +85,9 @@ export const PROFILES = {
     peds: 10,
     parked: 26,
     treesPerForestChunk: 110,
+    // Nízká předvolba je na hraně rozpočtu trojúhelníků, stromy podle výšky nemá (E113).
+    canopyMinHeight: 8,
+    canopyPerChunk: 0,
     shadowCascades: 0,
     shadowSize: 0,
     shadowFar: 0,

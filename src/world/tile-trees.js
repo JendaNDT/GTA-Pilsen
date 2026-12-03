@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { hash } from './hash.js';
 import { vegetationBatch } from './vegetation.js';
 import { treeType } from './tree-models.js';
+import { canopyLeaf, MODEL_HEIGHT, treeScale } from './canopy-trees.js';
 import { CHUNK, QUALITY, LC, DRIVABLE_MAX } from '../config.js';
 import { makeSurfaceMaterial } from './materials.js';
 import { SURFACE } from './material-table.js';
@@ -105,7 +106,10 @@ export function buildTrees(world, ci, cx0, cz0, forest, cover) {
       const road = world.nearestRoad(x, z, 12, DRIVABLE_MAX, 0, nearby);
       if (road && road.dist < world.r.w[road.road] / 2 - 0.2) continue;
       const rotation = hash(t, 6);
-      const size = (0.8 + hash(t, 5) * 0.6) * (world.sady && inSady(x, z) ? (x > 129 ? 1.28 : 1.72) : 1);
+      // E113: strom z OSM se změřenou výškou dostane velikost podle ní.
+      const measured = world.canopy?.osmHeight[t] ?? 0;
+      let size = (0.8 + hash(t, 5) * 0.6) * (world.sady && inSady(x, z) ? (x > 129 ? 1.28 : 1.72) : 1),
+        sy;
       if (detailed) {
         const polygon = cover.findLast((id) => world.landContains(id, x, z));
         const cls = world.l.cls[polygon];
@@ -118,9 +122,37 @@ export function buildTrees(world, ci, cx0, cz0, forest, cover) {
                 ? 'forest'
                 : 'street';
         const type = treeType(world.treeTypes.get(t) ?? world.forestTypes.get(polygon), area, rotation);
-        rows.push({ x, z, y: world.heightAt(x, z), size, rotation, type });
+        if (measured) ({ size, sy } = treeScale(type, measured));
+        rows.push({ x, z, y: world.heightAt(x, z), size, sy, rotation, type });
       } else A.push(x, z, size, rotation);
       obstacles.push(x, z, 0.28);
+    }
+  }
+  // E113: stromy podle výšky nad zemí a ortofota, nejvyšší první až do limitu předvolby.
+  const canopy = world.canopy,
+    found = canopy?.chunks[ci];
+  if (found) {
+    const chosen = found
+      .filter((i) => canopy.height[i] >= (QUALITY.canopyMinHeight ?? 0))
+      .sort((a, b) => canopy.height[b] - canopy.height[a])
+      .slice(0, QUALITY.canopyPerChunk ?? Infinity);
+    for (const i of chosen) {
+      const x = canopy.x[i],
+        z = canopy.z[i],
+        height = canopy.height[i],
+        crown = canopy.crown[i];
+      if (world.buildingAt(x, z) >= 0 || world.isWater(x, z)) continue;
+      const road = world.nearestRoad(x, z, 12, DRIVABLE_MAX, 0, nearby);
+      if (road && road.dist < world.r.w[road.road] / 2 - 0.2) continue;
+      const rotation = hash(i + 1_000_003, 6),
+        leaf = canopyLeaf(height, crown);
+      if (detailed) {
+        // Jen listnaté a jehličnaté modely: další typy by přidaly vykreslovací volání dlaždice.
+        const type = treeType(leaf, 'street', rotation);
+        const { size, sy } = treeScale(type, height, crown);
+        rows.push({ x, z, y: world.heightAt(x, z), size, sy, rotation, type });
+      } else (leaf === 2 ? Bc : A).push(x, z, Math.min(4, Math.max(0.3, height / MODEL_HEIGHT[leaf - 1])), rotation);
+      obstacles.push(x, z, height > 12 ? 0.4 : 0.28);
     }
   }
   // Rozptyl ve skutečných půdorysech lesa včetně děr a úzkých pásů.
