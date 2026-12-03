@@ -1,5 +1,8 @@
-// Vstup: klávesnice, myš a dotykové ovládání sjednocené do jednoho stavu.
+// Klávesnice, myš, dotyk a ovladač používají společný stav vstupu.
 import { IS_TOUCH } from '../config.js';
+import { cameraLookDelta, DEFAULT_CAMERA_LOOK } from './camera-look.js';
+import { cameraTapSequence } from './camera-taps.js';
+import { clearPadFocus } from './gamepad-ui.js';
 
 export const input = {
   moveX: 0, // -1 vlevo … 1 vpravo
@@ -25,6 +28,7 @@ const KEYMAP = {
   KeyJ: 'job',
   KeyM: 'map',
   KeyC: 'camera',
+  KeyV: 'recenterCamera',
   KeyH: 'horn',
   KeyL: 'beams',
   KeyO: 'photo',
@@ -49,15 +53,31 @@ function refreshKeys() {
 const kb = { x: 0, y: 0, run: false, space: false };
 const touch = { x: 0, y: 0, gas: false, brake: false, hand: false, active: false };
 
-export function initInput(canvas, allowFreeLook) {
+export function initInput(
+  canvas,
+  allowFreeLook,
+  allowCameraGesture = () => true,
+  cameraLook = () => DEFAULT_CAMERA_LOOK,
+) {
   let dragging = false;
+  const mouseTaps = cameraTapSequence(8);
+  const canLook = () => input.enabled && allowCameraGesture();
+  const look = (dx, dy, device) => {
+    const change = cameraLookDelta(dx, dy, device, cameraLook());
+    input.lookDX += change.dx;
+    input.lookDY += change.dy;
+  };
   const locked = () => document.pointerLockElement === canvas;
   const release = () => {
     dragging = false;
+    mouseTaps.cancel();
+    input.pressed.delete('recenterCamera');
     input.lookDX = input.lookDY = 0;
     if (locked()) document.exitPointerLock();
   };
+  addEventListener('pointerdown', clearPadFocus);
   addEventListener('keydown', (e) => {
+    clearPadFocus();
     if (e.code === 'Escape' && locked()) {
       e.preventDefault();
       release();
@@ -90,8 +110,10 @@ export function initInput(canvas, allowFreeLook) {
 
   // myš: tažením se otáčí kamera, kolečkem se přibližuje
   canvas.addEventListener('pointerdown', async (e) => {
-    if (e.pointerType !== 'mouse' || !input.enabled) return;
+    if (e.pointerType !== 'mouse' || !canLook()) return;
     dragging = true;
+    if (e.button === 0) mouseTaps.start(e.clientX, e.clientY, e.timeStamp);
+    else mouseTaps.cancel();
     if (e.button === 0 && allowFreeLook() && !locked() && canvas.requestPointerLock) {
       try {
         await canvas.requestPointerLock();
@@ -103,36 +125,44 @@ export function initInput(canvas, allowFreeLook) {
   document.addEventListener('pointerlockchange', () => {
     input.freeLooking = locked() && allowFreeLook();
     dragging = false;
+    if (!locked()) mouseTaps.cancel();
     input.lookDX = input.lookDY = 0;
     if (locked() && !allowFreeLook()) release();
   });
-  addEventListener('mouseup', () => {
+  addEventListener('mouseup', (e) => {
     dragging = false;
+    if (e.button === 0 && canLook() && mouseTaps.end(e.timeStamp)) input.pressed.add('recenterCamera');
   });
   addEventListener('mousemove', (e) => {
-    if (input.enabled && (locked() ? allowFreeLook() : dragging)) {
-      input.lookDX += e.movementX;
-      input.lookDY += e.movementY;
+    if (canLook() && (locked() ? allowFreeLook() : dragging)) {
+      mouseTaps.move(e.movementX, e.movementY);
+      look(e.movementX, e.movementY, 'mouse');
     }
   });
   canvas.addEventListener(
     'wheel',
     (e) => {
-      input.zoom += Math.sign(e.deltaY);
+      if (canLook()) input.zoom += Math.sign(e.deltaY) * Math.log(1.12);
       e.preventDefault();
     },
     { passive: false },
   );
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  if (IS_TOUCH) initTouch(canvas);
+  const cancelTouchLook = IS_TOUCH ? initTouch(canvas, canLook, look) : null;
   return () => {
     if (locked() && !allowFreeLook()) release();
+    if (!canLook()) {
+      dragging = false;
+      mouseTaps.cancel();
+      input.pressed.delete('recenterCamera');
+      cancelTouchLook?.();
+    }
   };
 }
 
 let updateTouchLabels;
-function initTouch(canvas) {
+function initTouch(canvas, canLook, look) {
   const gas = document.getElementById('tb-gas'),
     brake = document.getElementById('tb-brake');
   const hand = document.getElementById('tb-hand'),
@@ -159,10 +189,15 @@ function initTouch(canvas) {
   document.body.classList.add('touch');
   const stick = document.getElementById('stick');
   const knob = stick.querySelector('i');
-  let stickId = null,
-    lookId = null,
-    lx = 0,
-    ly = 0;
+  let stickId = null;
+  const cameraTouches = new Map();
+  const touchTaps = cameraTapSequence(12);
+  const cancelLook = () => {
+    cameraTouches.clear();
+    touchTaps.cancel();
+    input.pressed.delete('recenterCamera');
+    input.lookDX = input.lookDY = input.zoom = 0;
+  };
   const setStick = (t) => {
     const r = stick.getBoundingClientRect();
     let dx = (t.clientX - (r.left + r.width / 2)) / (r.width / 2);
@@ -226,7 +261,8 @@ function initTouch(canvas) {
     el.addEventListener('touchcancel', off, { passive: false });
   };
   window.addEventListener('blur', () => {
-    stickId = lookId = null;
+    stickId = null;
+    cancelLook();
     Object.assign(touch, { x: 0, y: 0, active: false, gas: false, brake: false, hand: false });
     knob.style.transform = '';
     for (const button of [gas, brake, hand]) button.classList.remove('on');
@@ -247,16 +283,29 @@ function initTouch(canvas) {
   tap('tb-act', 'action');
   tap('tb-job', 'job');
   tap('tb-map', 'map');
+  document.getElementById('tb-camera').addEventListener('click', () => {
+    if (canLook()) input.pressed.add('camera');
+  });
 
-  // tažení po obrazovce mimo ovladače otáčí kameru
+  const distance = () => {
+    if (cameraTouches.size !== 2) return 0;
+    const [a, b] = cameraTouches.values();
+    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  };
+  // Evidujeme jen prsty položené přímo na herní obraz, ne na páčku nebo pedály.
   canvas.addEventListener(
     'touchstart',
     (e) => {
-      if (lookId === null) {
-        const t = e.changedTouches[0];
-        lookId = t.identifier;
-        lx = t.clientX;
-        ly = t.clientY;
+      if (canLook()) {
+        const beginning = cameraTouches.size === 0 && e.changedTouches.length === 1;
+        for (const t of e.changedTouches) cameraTouches.set(t.identifier, t);
+        if (beginning) {
+          const t = e.changedTouches[0];
+          touchTaps.start(t.clientX, t.clientY, e.timeStamp);
+        } else {
+          touchTaps.cancel();
+          input.lookDX = input.lookDY = 0;
+        }
       }
       e.preventDefault();
     },
@@ -265,26 +314,41 @@ function initTouch(canvas) {
   canvas.addEventListener(
     'touchmove',
     (e) => {
-      for (const t of e.changedTouches)
-        if (t.identifier === lookId) {
-          input.lookDX += (t.clientX - lx) * 1.6;
-          input.lookDY += (t.clientY - ly) * 1.6;
-          lx = t.clientX;
-          ly = t.clientY;
+      if (!canLook()) cancelLook();
+      const before = distance();
+      for (const t of e.changedTouches) {
+        const prev = cameraTouches.get(t.identifier);
+        if (!prev) continue;
+        if (cameraTouches.size === 1) {
+          const dx = t.clientX - prev.clientX;
+          const dy = t.clientY - prev.clientY;
+          touchTaps.move(dx, dy);
+          look(dx, dy, 'touch');
         }
+        cameraTouches.set(t.identifier, t);
+      }
+      const after = distance();
+      if (before > 1 && after > 1) input.zoom += Math.log(before / after);
       e.preventDefault();
     },
     { passive: false },
   );
   const endLook = (e) => {
-    for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
+    for (const t of e.changedTouches) {
+      const prev = cameraTouches.get(t.identifier);
+      if (!prev) continue;
+      cameraTouches.delete(t.identifier);
+      touchTaps.move(t.clientX - prev.clientX, t.clientY - prev.clientY);
+      if (canLook() && touchTaps.end(e.timeStamp)) input.pressed.add('recenterCamera');
+    }
   };
   canvas.addEventListener('touchend', endLook);
-  canvas.addEventListener('touchcancel', endLook);
+  canvas.addEventListener('touchcancel', cancelLook);
+  return cancelLook;
 }
 
-/** Spojí klávesnici a dotyk do výsledného stavu; volat jednou za snímek. */
-export function pollInput(mode) {
+/** Sjednotí držení kláves, dotyk i páčky ovladače pro aktuální režim. */
+export function pollInput(mode, pad) {
   updateTouchLabels?.(mode);
   let x = kb.x,
     y = kb.y;
@@ -303,6 +367,14 @@ export function pollInput(mode) {
   input.handbrake = kb.space || touch.hand;
   input.down = kb.run;
   input.lift = Number(input.handbrake || touch.gas) - Number(input.down || touch.brake);
+  if (pad && !touch.active && !touch.gas && !touch.brake && !touch.hand) {
+    // Ve vozidle lze zatáčet klávesou a dávkovat plyn spouští. Pěší směr má vždy jediný zdroj.
+    if (!kb.x && (pad.driving || !kb.y)) input.moveX = pad.x;
+    if (!kb.y && (pad.driving || !kb.x)) input.moveY = pad.y;
+    if (pad.run && !kb.x && !kb.y) input.runAmount = 1;
+    input.handbrake ||= pad.handbrake;
+    if (mode === 'heli' && !kb.space && !kb.run) input.lift = pad.lift;
+  }
   if (input.debugSteer !== undefined) {
     input.moveX = input.debugSteer;
     input.moveY = input.debugThr;

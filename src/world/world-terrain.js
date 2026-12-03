@@ -196,6 +196,7 @@ export const terrainMethods = {
   // -------------------------------------------------------------- mosty ----
   _initBridges() {
     const seg = []; // x1, z1, y1, x2, z2, y2, poloviční šířka, druh (0 silnice, 1 tramvaj, 2 železnice)
+    this.bridgeRoads = [];
     const R = this.r,
       px = this.rpx,
       pz = this.rpz,
@@ -209,6 +210,7 @@ export const terrainMethods = {
       const dx = model?.shiftX ?? 0,
         dz = model?.shiftZ ?? 0;
       for (let k = this.rOff[i], ke = this.rOff[i + 1] - 1; k < ke; k++) {
+        this.bridgeRoads[seg.length / 8] = i;
         seg.push(
           px[k] + dx,
           pz[k] + dz,
@@ -232,18 +234,21 @@ export const terrainMethods = {
         }
     }
     this.bridgeEndWidths = new Map();
-    for (const rail of this.rails) {
+    this.bridgeRails = [];
+    for (const [ri, rail] of this.rails.entries()) {
       if (!rail.y) continue;
       if (rail.deck) {
         const d = rail.deck;
         for (let k = 0; k < d.n - 1; k++) {
           this.bridgeEndWidths.set(seg.length, d.widths[k + 1]);
+          this.bridgeRails[seg.length / 8] = ri;
           seg.push(d.x[k], d.z[k], d.y[k], d.x[k + 1], d.z[k + 1], d.y[k + 1], d.widths[k], rail.cls === 0 ? 1 : 2);
         }
         continue;
       }
       const hw = rail.cls === 1 ? 2.4 : 1.7;
       for (let k = 0, n = rail.pts.length / 2 - 1; k < n; k++) {
+        this.bridgeRails[seg.length / 8] = ri;
         seg.push(
           rail.pts[k * 2],
           rail.pts[k * 2 + 1],

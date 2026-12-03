@@ -1,5 +1,6 @@
 // Hráč pěšky a chodci.
 import { effectsRandom, simulationRandom } from '../game/random.js';
+import { visibleFromOverhead } from '../game/camera-view.js';
 import { nearStationPlatform, stationEntrance, stationTicket, stepStationWalk } from './station-walk.js';
 import { followParkTrip, parkCrossing, parkTrip } from './pedestrian-walks.js';
 import { servicePlatform, stepPassenger, waitAtDeparturePlatform } from './platform-passengers.js';
@@ -243,6 +244,7 @@ export class PedManager {
     if (
       trip &&
       Math.hypot(px - trip.x, pz - trip.z) > 32 &&
+      !this._visibleFromOverhead(cam, trip.x, trip.z) &&
       !w.blocked(trip.x, trip.z, 0.4) &&
       !this.peds.some((p) => Math.hypot(p.x - trip.x, p.z - trip.z) < 2)
     ) {
@@ -262,11 +264,12 @@ export class PedManager {
     w.edgePoint(e, s, side, _pt);
     const dd = Math.hypot(_pt.x - px, _pt.z - pz);
     if (dd < 30 || dd > 170) return;
-    if (cam && dd < 70) {
+    if (cam && !cam.frustum && dd < 70) {
       const dot =
         ((_pt.x - cam.x) * cam.fx + (_pt.z - cam.z) * cam.fz) / (Math.hypot(_pt.x - cam.x, _pt.z - cam.z) || 1);
       if (dot > 0.5) return;
     }
+    if (this._visibleFromOverhead(cam, _pt.x, _pt.z)) return;
     if (w.blocked(_pt.x, _pt.z, 0.5) || w.isWater(_pt.x, _pt.z)) return;
     if (simulationRandom() >= this.game.trafficRhythm.pedestrianWeight(_pt.x, _pt.z, this.game.clock)) return;
     const p = this._person(_pt.x, _pt.z);
@@ -285,6 +288,10 @@ export class PedManager {
     this.peds.push(p);
     this.scene.add(p.mesh);
     return p;
+  }
+
+  _visibleFromOverhead(cam, x, z) {
+    return cam?.frustum && visibleFromOverhead(cam, x, this.world.walkY(x, z, this.world.heightAt(x, z) + 1) + 1, z, 1);
   }
 
   /** Chodec vyhozený z auta. */
@@ -319,14 +326,20 @@ export class PedManager {
     }
   }
 
-  _startStationWalk(player, capacity) {
+  _startStationWalk(player, capacity, cam) {
     const [x, z] = stationEntrance;
     const { clock, transit } = this.game;
     if ((x - player.x) ** 2 + (z - player.z) ** 2 > 165 ** 2 || clock.now < this.nextDepartureCheck) return;
     this.nextDepartureCheck = clock.now + 8;
     this.departureStation ??= transit.timetable.stops.findIndex((stop) => stop[3] === '53408/1');
     const ticket = stationTicket(transit.timetable, this.departureStation, clock);
-    if (!ticket || ticket.eventKey === this.lastDeparture || this.peds.length >= capacity) return;
+    if (
+      !ticket ||
+      ticket.eventKey === this.lastDeparture ||
+      this.peds.length >= capacity ||
+      this._visibleFromOverhead(cam, x, z)
+    )
+      return;
     const p = this._person(x, z);
     p.ticket = ticket;
     p.stationWaypoint = 0;
@@ -398,7 +411,7 @@ export class PedManager {
       const density = this.game.trafficRhythm.pedestrianWeight(player.x, player.z, this.game.clock);
       const target = Math.ceil(QUALITY.peds * (0.1 + 0.9 * density));
       for (const v of this.game.transit.vehicles) servicePlatform(this, v, player, target);
-      this._startStationWalk(player, target);
+      this._startStationWalk(player, target, cam);
       const waitingForTransit = this.peds.some((p) => p.state === 'platform');
       const localLimit = target - Number(nearStationPlatform(player.x, player.z));
       const streetTarget = Math.min(localLimit, target - Number(waitingForTransit));
@@ -410,7 +423,9 @@ export class PedManager {
             p.state === 'walk' &&
             p.stationWaypoint === undefined &&
             (p.x - player.x) ** 2 + (p.z - player.z) ** 2 > 85 ** 2 &&
-            (p.x - cam.x) * cam.fx + (p.z - cam.z) * cam.fz < 0,
+            (cam.frustum
+              ? !visibleFromOverhead(cam, p.x, p.y + 1, p.z, 1)
+              : (p.x - cam.x) * cam.fx + (p.z - cam.z) * cam.fz < 0),
         );
         if (offscreen >= 0) this.remove(offscreen);
       }

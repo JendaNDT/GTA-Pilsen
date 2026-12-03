@@ -147,6 +147,12 @@ ověřené v three.js 0.187.
 
 Tři úseky z plánu (Americká, Dřevěná a náměstí, okolí nádraží) využívají G01, G18–G20 a vybavení F12. Přiřazeno je 66 měřených stěn. Přesné členění výloh a poloha přístřešku čekají na autorovy fotografie. [Stav tří ulic](E25.md)
 
+### Překážky v pohledu shora (E117)
+
+Při chůzi nebo jízdě je skrz zasažený běžný dům či část mostovky vidět postava nebo auto.
+Volba v nastavení platí ve všech předvolbách. Tunely a stavby se společným podrobným
+modelem používají podle potřeby pohled za hráčem. [Protokol a srovnání](E117.md)
+
 ## Licence podkladů
 
 Textury, modely a LUT musí mít licenci CC0 nebo CC BY, nebo jít o vlastní tvorbu. Vhodné

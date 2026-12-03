@@ -1,6 +1,7 @@
 # Plzeň naplno: WebGPU, fyzika Jolt, přesnější stavby a hezčí město
 
-Implementační plán etap E13–E26. Navazuje na vydání 0.1.0-E12.
+Implementační plán etap E13–E26 navazuje na vydání 0.1.0-E12. Na vývoj po E114 navazují
+[etapy kamery a ovládání E115–E118](#další-etapy-po-e114).
 
 **Verze 2 ze 17. listopadu 2026.** Nahrazuje verzi 1 z revize `baa7595`. Zapracovává
 [revizi plánu](revize-planu-presnost-a-vzhled.md), [katalog vylepšení](fyzika-a-grafika.md)
@@ -138,6 +139,29 @@ Etapy jsou číslované v doporučeném pořadí. Podrobné zadání každé eta
 E16 lze udělat kdykoli po E13, protože se dotýká jen kreslení textury země. Grafické
 etapy E17, E23 a E24 a fyzikální etapy E18–E21 mění stejné soubory (`game.js`,
 `chunks.js`, `materials.js`). Proto se neprovádějí souběžně.
+
+### Další etapy po E114
+
+Po [optimalizaci stromů z výšky v E114](E114.md) následují čtyři etapy kamery a ovládání. Pohled za
+hráčem je výchozí. Vysoký pohled shora nabídne lepší přehled o ulicích a křižovatkách.
+Oba pohledy musí jít přepínat při chůzi a jízdě autem na počítači i na telefonu.
+Měření a prohlížečové zkoušky používají [WebGPU](jen-webgpu.md).
+
+| Etapa | Výsledek | Závisí na |
+| --- | --- | --- |
+| [E115](codex/E115.md) · Dva pohledy kamery | Pohled za hráčem a shora, přiblížení kolečkem a dvěma prsty, samostatné uložení volby pro chůzi a auto, nápověda | E114 |
+| [E116](codex/E116.md) · Rychlé srovnání a nastavení kamery | Srovnání pohledu i při stání, citlivost myši a dotyku, obrácená svislá osa | E115 |
+| [E117](codex/E117.md) · Výhled přes budovy a mosty | Plynulé, vypínatelné zprůhlednění objektu, který v pohledu shora zakrývá hráče | E115 |
+| [E118](codex/E118.md) · Herní ovladač | Gamepad pro pohyb, řízení, kameru, nabídky, mapu, fotorežim a minihry | E116 |
+
+Doporučené pořadí je E115, E116, E117 a E118. E115 lze vyzkoušet samostatně. V tunelu
+a pod překážkou už nabídne dočasný návrat pohledu za hráče. E117 řeší vykreslení překážky
+a E118 využije hotové akce kamery z E116. Každá etapa má vlastní zkoušku pro autora
+a kritéria přijetí. Stejné pořadí používá [rejstřík zadání](codex/README.md#pořadí-a-volba-modelu).
+
+Po každé etapě proběhnou místní testy. Větev další etapy naváže na poslední místně
+ověřenou větev. Po dokončení E118 proběhnou společné kontroly `rychle` a `prohlizec`
+na GitHubu. Do `main` se všechny čtyři etapy převezmou společně po úspěchu obou kontrol.
 
 ## 5. Odolnost a výkon
 

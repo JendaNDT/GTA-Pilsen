@@ -1,4 +1,6 @@
 import { currentActivity } from './player-state.js';
+import { PAD } from './gamepad.js';
+import { navigatePad } from './gamepad-ui.js';
 import { readSave } from './save-data.js';
 import { RC } from '../config.js';
 import { jobTitle } from './missions.js';
@@ -92,6 +94,24 @@ export function initMenu(game, updateWork, showClock, cancelLocation) {
     },
     openGarage() {
       if (game.garage.near) select('garage');
+    },
+    padContext: () => section ?? el('menu').dataset.screen,
+    padInput(pad, resume) {
+      if (!pad.navigation && !pad.pressed) return;
+      if (pad.pressed & (PAD.east | PAD.menu)) {
+        if (!back()) resume();
+        return;
+      }
+      const root = section ? el('menu-sheet') : el('menu-buttons');
+      navigatePad(
+        root,
+        pad,
+        section
+          ? undefined
+          : (focus) => {
+              if (!focus) el('btn-play').click();
+            },
+      );
     },
     back,
     refresh,

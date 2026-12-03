@@ -1,3 +1,4 @@
+import { CameraFades } from './camera-fades.js';
 import { START_RADIUS, inStartArea } from './start-area.js';
 import { SolidBuf, WalkBuf } from './solid-buffer.js';
 import { makeSidewalkMaterial } from './paving.js';
@@ -52,6 +53,7 @@ export class ChunkManager {
     this.world = world;
     this.renderer = renderer;
     this.chunks = new Map();
+    this.cameraFades = new CameraFades();
     if (orthophotoSources && PARAMS.get('orthophoto') !== '0') {
       this.orthophoto = new Orthophoto(
         {
@@ -162,6 +164,7 @@ export class ChunkManager {
   }
 
   applyQuality() {
+    this.cameraFades.clear();
     this.grass?.dispose();
     this.grass = QUALITY.grassRadius ? this._makeGrass() : null;
     for (const chunk of this.chunks.values()) this._dispose(chunk);
@@ -352,6 +355,7 @@ export class ChunkManager {
       ch.regularBuildings.castShadow = true;
       ch.regularBuildings.receiveShadow = true;
       ch.group.add(ch.regularBuildings);
+      this.cameraFades.register(ch.regularBuildings);
     }
   }
 
@@ -427,6 +431,7 @@ export class ChunkManager {
         m.castShadow = true;
         m.receiveShadow = true;
         add(m, roads.solid);
+        this.cameraFades.register(m);
       }
       if (roads.furniture.length)
         ch.roadFurniture = attachRoadFurniture(w.breakables, ch.group, roads.solid, this.solidMat, roads.furniture);
@@ -439,6 +444,7 @@ export class ChunkManager {
         m.renderOrder = order(14);
         m.receiveShadow = true;
         add(m, roads.asphalt);
+        this.cameraFades.register(m);
         ch.asphalt = m;
       }
       if (roads.marks) {
@@ -446,6 +452,7 @@ export class ChunkManager {
         m.renderOrder = order(16);
         m.receiveShadow = true;
         add(m, roads.marks);
+        this.cameraFades.register(m);
         ch.marks = m;
       }
       if (QUALITY.name === 'low') {
@@ -555,9 +562,9 @@ export class ChunkManager {
   }
 
   /** Udržuje načtené dlaždice kolem bodu; za jedno volání provede nejvýš `budget` kroků stavby. */
-  update(x, z, view, budget = 1, y, preparing = false) {
+  update(x, z, view, budget = 1, y, preparing = false, treeViewY = y) {
     // Výška kamery pro výběr modelů stromů (E114).
-    this.viewY = y;
+    this.viewY = treeViewY;
     const deadline = !preparing && budget > 0 && budget <= 2 ? performance.now() + 3 : Infinity;
     const w = this.world;
     const ccx = Math.floor((x - w.minX) / CHUNK),
@@ -642,7 +649,7 @@ export class ChunkManager {
     for (const [ci, ch] of this.chunks) {
       const d = Math.hypot(ch.cx - x, ch.cz - z);
       ch.dist = d;
-      ch.vegetation?.update(x, z, d, y);
+      ch.vegetation?.update(x, z, d, treeViewY);
       if (ch.structure)
         w.structures.setNear(
           ch.structure,
@@ -655,7 +662,7 @@ export class ChunkManager {
       }
       if (!ch.cityRequest && d < 1080 && this.heritage.cells.has(ci)) cityRequests.push(ch);
       if (ch.regularBuildings) {
-        ch.regularBuildings.material = d < 420 ? this.paintedBuildings : this.buildingMat;
+        this.cameraFades.setBaseMaterial(ch.regularBuildings, d < 420 ? this.paintedBuildings : this.buildingMat);
       }
       if (ch.stage >= 2 && ch.cityData) {
         todo.push([d + 1e6 - 0.01, ci, ch, true]);

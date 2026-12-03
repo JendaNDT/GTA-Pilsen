@@ -157,7 +157,7 @@ Vydání 0.2.0 (23. 11. 2026, revize `99b1463`) obsahuje společnou fyziku vozid
 | Klávesa | Co dělá |
 | --- | --- |
 | W A S D / šipky | chůze, řízení |
-| Myš | tažením otáčíš kameru. Pěšky se můžeš podívat i přímo nad hlavu. V nastavení můžeš zapnout volné rozhlížení při chůzi. Kliknutím do hry zachytíš kurzor, Esc ho uvolní. |
+| Myš | tažením otáčíš pohled za hráčem, kolečkem měníš odstup. Pěšky se můžeš podívat i přímo nad hlavu. V nastavení můžeš zapnout volné rozhlížení při chůzi. Kliknutím do hry zachytíš kurzor, Esc ho uvolní. |
 | Shift | běh (ve vrtulníku klesání) |
 | Mezerník | ruční brzda, skok, ve vrtulníku stoupání |
 | F nebo E | nastoupit / vystoupit, ve směně MHD dveře |
@@ -165,13 +165,33 @@ Vydání 0.2.0 (23. 11. 2026, revize `99b1463`) obsahuje společnou fyziku vozid
 | O | fotorežim, uložit snímek lze i přes menu na telefonu |
 | J | vzít rychlý rozvoz jídla nebo zrušit rozpracovanou zakázku |
 | M | [mapa okolí hráče](docs/E27.md) (posun tažením, přiblížení kolečkem nebo dvěma prsty, výběr cíle přes **Navigovat sem**) |
-| C · H · L · R | kamera · klakson · dálková světla · vrátit na silnici |
+| C | pěšky a v autě přepnout pohled za hráčem a shora, u ostatních vozidel změnit odstup |
+| V nebo dvojklik do hry | srovnat směr a náklon kamery pěšky nebo v autě |
+| H · R | klakson · vrátit na silnici |
 | O | otevřít nebo zavřít fotorežim |
 | F8 · F9 | v režimu `?debug` zobrazit kolize nebo otevřít měření výkonu |
 | N · Esc | posunout čas o 3 hodiny · otevřít pauzu nebo se vrátit o jednu úroveň zpět |
 | ⛶ · F11 | celá obrazovka; po kliknutí na **Hrát** se zapne sama (vypíná se v **Nastavení**), Esc ji ukončí |
 
 Na telefonu určuje rychlost chůze vychýlení páčky. V poslední třetině její dráhy přejde postava plynule do běhu. [Ovládání pěšky a ukázka zatáčky](docs/E38.md)
+
+Tlačítko **Kamera** na telefonu přepíná pohled stejně jako **C**. Přibližuješ nebo oddaluješ
+dvěma prsty na herním obrazu. Hra si pamatuje volbu pohledu zvlášť pro chůzi a pro auto.
+Při chůzi shora je sever nahoře. Běžný dům nebo část mostu zprůhlední, pokud tě zakryjí.
+V tunelu, u některých složitějších staveb nebo po vypnutí efektu v **Nastavení** se kamera
+podle potřeby vrátí za hráče. [Ukázky zprůhlednění](docs/E117.md)
+[Ukázky a měření obou pohledů](docs/E115.md)
+
+Na telefonu srovnáš kameru dvojitým klepnutím do herního obrazu. V **Nastavení** si můžeš
+zvlášť upravit citlivost myši a dotyku a obrátit směr svislého pohledu.
+[Ukázka srovnání kamery](docs/E116.md)
+
+**Herní ovladač.** U ovladačů typu Xbox a PlayStation se standardním rozložením prohlížeče stiskni po připojení
+tlačítko. V nabídce se pohybuješ křížem, **A / ✕** potvrzuje a **B / ○** se vrací zpět.
+Levá páčka řídí pohyb a pravá kameru. Spouště dávkují plyn a brzdu nebo výšku letu.
+**Y / △** přepíná pohled, stisk pravé páčky jej srovná a horní tlačítka mění odstup.
+**View / Share nebo Create** otevře mapu a **Menu / Options** pauzu. Plné rozložení
+najdeš ve hře v **Ovládání**. [Snímky, měření a zkouška ovladače](docs/E118.md)
 
 Na dotykové obrazovce se objeví páčka a tlačítka. Telefon automaticky použije nižší grafickou
 kvalitu. Na počítači ji lze zapnout parametrem `?quality=low`. Ve vyšší kvalitě zobrazí `?wet=1`

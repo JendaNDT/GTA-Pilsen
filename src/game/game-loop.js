@@ -1,26 +1,43 @@
 import { DEBUG, PARAMS } from '../config.js';
 import { input } from './input.js';
+import { browserGamepad, PAD } from './gamepad.js';
+import { currentActivity } from './player-state.js';
 
-export function createGameLoop(state, { game, guard, openMenu, openPhoto, syncMouseLock, showCrash }) {
+export function createGameLoop(state, { game, guard, openMenu, openPhoto, padMenu, syncMouseLock, showCrash }) {
   const { photo, perf } = state;
+  const readGamepad = browserGamepad();
   let testCrash = DEBUG ? PARAMS.get('chyba') : null;
   const frame = (now) => {
+    const gameContext = currentActivity({ game, photo });
+    let screen = gameContext;
+    if (gameContext === 'menu') screen = 'menu/' + padMenu.context();
+    if (gameContext === 'bowling' && !game.activities.bowling.modes.hidden) screen = 'bowling/modes';
+    if (gameContext === 'targets' && game.activities.targets.round.finished) screen = 'targets/result';
+    const pad = readGamepad(now, screen);
+    const elapsed = Math.max(0, (now - state.last) / 1000);
+    const dt = Math.min(0.05, elapsed);
     if (photo.active) {
-      photo.update(Math.min(0.05, Math.max(0, (now - state.last) / 1000)));
       state.last = now;
+      photo.update(dt, pad);
       return;
     }
+    if (gameContext === 'map') game.areaMap.updatePad(pad, dt);
     if (!state.running) {
+      state.last = now;
+      if (gameContext === 'menu') padMenu.update(pad);
       // Při ručním krokování v ladicím režimu přečte stisk až následující krok.
       if (!input.enabled) input.pressed.clear();
       return;
+    }
+    const playing = gameContext !== 'map' && gameContext !== 'graphics';
+    if (playing && pad.pressed & PAD.menu) input.pressed.add('menu');
+    if (playing && pad.pressed & PAD.up && !['golf', 'pool', 'bowling', 'targets'].includes(gameContext)) {
+      input.pressed.add('photo');
     }
     if (input.pressed.delete('photo')) {
       openPhoto();
       if (photo.active) return;
     }
-    const elapsed = Math.max(0, (now - state.last) / 1000);
-    const dt = Math.min(0.05, elapsed);
     state.last = now;
     if (game.graphicsBusy) return;
     if (testCrash === 'jednorazova') {
@@ -38,11 +55,16 @@ export function createGameLoop(state, { game, guard, openMenu, openPhoto, syncMo
         return;
       }
     }
-    if (perf) {
-      perf.frame(dt, elapsed);
-    } else {
-      game.update(dt, elapsed);
-      game.render();
+    game.padFrame = playing ? pad : null;
+    try {
+      if (perf) {
+        perf.frame(dt, elapsed);
+      } else {
+        game.update(dt, elapsed);
+        game.render();
+      }
+    } finally {
+      game.padFrame = null;
     }
     syncMouseLock();
     if (perf) game.adapt(elapsed, perf.summary);

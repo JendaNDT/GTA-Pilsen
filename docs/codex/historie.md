@@ -1,3 +1,35 @@
+# E118 · Herní ovladač
+
+Standardní ovladač funguje od hlavní nabídky přes vozidla a MHD po zakázky, mapu,
+fotorežim a minihry. Uvolnění vstupu po pauze, odpojení a ztrátě okna ověřil
+Chromium se simulovaným ovladačem. Prošlo 679 testů JavaScriptu, 37 scénářů v Chromiu,
+sestavení, lint a formát. Nízká předvolba se vešla do rozpočtů s ovladačem i bez něj.
+Fyzické ovladače Xbox a PlayStation zůstávají k ověření. [Protokol E118](../E118.md)
+
+# E117 · Výhled přes budovy a mosty
+
+Ve vysokém pohledu zprůhlední zasažený běžný dům nebo část mostovky. Ukládaná volba
+je výchozí zapnutá. Pattonův most a Rondel byly zkontrolovány pod mostovkou i na vozovce.
+Prošlo 668 testů JavaScriptu, sestavení, lint, formát a 27 místních prohlížečových scénářů.
+Čerstvé porovnání s E116 potvrdilo shodu geometrie dlaždic. Výkon splnil místní rozpočty
+i s aktivním průhledem. Fyzický telefon a společné kontroly na GitHubu zůstávají otevřené.
+[Protokol E117](../E117.md)
+
+# E116 · Rychlé srovnání a nastavení kamery
+
+Klávesa V, dvojklik i dvojité klepnutí srovnávají směr a náklon. Citlivost myši a dotyku
+a obrácená svislá osa se ukládají s hrou. Prošlo 662 testů JavaScriptu, sestavení,
+lint, formát a 19 místních prohlížečových scénářů. Zkouška na skutečném telefonu zůstává
+otevřená a kontroly na GitHubu proběhnou po E118. [Protokol E116](../E116.md)
+
+# E115 · Dva pohledy kamery
+
+Pohled shora lze zapnout při chůzi a jízdě autem. Volba se ukládá pro chůzi a auto zvlášť.
+Telefon má tlačítko Kamera a přiblížení dvěma prsty. V tunelu či pod mostovkou se kamera
+dočasně vrátí za hráče. Všech 31 cílených prohlížečových scénářů bylo ověřeno místně.
+Zkouška na skutečném telefonu zůstává otevřená, kontroly na GitHubu proběhnou po E118.
+[Protokol E115](../E115.md)
+
 # Hrát tady a teď
 
 Tlačítko v pauze si jednorázově vyžádá skutečnou polohu zařízení. V herní oblasti vybere volné místo pro chodce a obnoví hru s pražským datem a časem. Mimo oblast ponechá hráče na místě a otevře přehled mapy se směrovou šipkou. Směr se počítá od středu herní oblasti a v paměti zůstane jen do dalšího měření nebo ukončení hry.

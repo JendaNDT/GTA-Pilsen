@@ -1,5 +1,6 @@
 // Auta: jízdní fyzika hráče, běžný provoz, zaparkovaná auta a policie.
 import { effectsRandom, simulationRandom } from '../game/random.js';
+import { visibleFromOverhead } from '../game/camera-view.js';
 import { blocksDeparturePlatform } from './station-walk.js';
 import { canYieldAtPullout, pulloutGap } from '../game/bus-departure.js';
 import { updateCarWheels } from './car-wheels.js';
@@ -1373,7 +1374,7 @@ export class VehicleManager {
     const d = Math.hypot(_pt.x - px, _pt.z - pz);
     if (d < minD * 0.7 || d > maxD * 1.2) return null;
     // ne přímo před kamerou zblízka
-    if (cam && (ambient || d < 190)) {
+    if (cam && !cam.frustum && (ambient || d < 190)) {
       const dot =
         ((_pt.x - cam.x) * cam.fx + (_pt.z - cam.z) * cam.fz) / (Math.hypot(_pt.x - cam.x, _pt.z - cam.z) || 1);
       if (dot > 0.45) return null;
@@ -1383,6 +1384,7 @@ export class VehicleManager {
     const type = typeId || TRAFFIC_TYPES[Math.floor(simulationRandom() * TRAFFIC_TYPES.length)];
     const y = w.roadSurfaceY(w.eRoad[e], _pt.seg, _pt.t, _pt.x, _pt.z);
     const half = CAR_TYPES[type].len / 2;
+    if (visibleFromOverhead(cam, _pt.x, y + 1, _pt.z, half + 1)) return null;
     for (const section of this.game.transit?.obstacles ?? []) {
       if (Math.abs(section.y - y) > 3) continue;
       const dx = _pt.x - section.x,
@@ -1458,7 +1460,7 @@ export class VehicleManager {
     else if (side < 0) yaw += Math.PI;
     const dd = Math.hypot(x - px, z - pz);
     if (dd < 28) return null;
-    if (cam && dd < 80) {
+    if (cam && !cam.frustum && dd < 80) {
       const dot = ((x - cam.x) * cam.fx + (z - cam.z) * cam.fz) / (Math.hypot(x - cam.x, z - cam.z) || 1);
       if (dot > 0.5) return null;
     }
@@ -1468,6 +1470,7 @@ export class VehicleManager {
     const fx = Math.sin(yaw),
       fz = Math.cos(yaw),
       y = w.heightAt(x, z);
+    if (visibleFromOverhead(cam, x, y + 1, z, type.len / 2 + 1)) return null;
     if (blocksDeparturePlatform(x, z, yaw, type.len, type.wid)) return null;
     if (w.blocksStreetCorner(w.edgeOfPt[k], x, z, yaw, type.len, type.wid)) return null;
     if (w.blocksTramTrack(x, z, y, yaw, type.len, type.wid)) return null;
@@ -1668,7 +1671,9 @@ export class VehicleManager {
             c !== player.lastCar &&
             (c.arterialTrip ? arterial > arterialTarget : regular > regularTarget) &&
             (c.x - px) ** 2 + (c.z - pz) ** 2 > 190 ** 2 &&
-            (c.x - cam.x) * cam.fx + (c.z - cam.z) * cam.fz < 0,
+            (cam.frustum
+              ? !visibleFromOverhead(cam, c.x, c.y + 1, c.z, c.type.len / 2 + 1)
+              : (c.x - cam.x) * cam.fx + (c.z - cam.z) * cam.fz < 0),
         );
         if (offscreen) this.remove(offscreen);
       }

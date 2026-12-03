@@ -160,6 +160,8 @@ export function exteriorBridgeEdges(world, paths, visit) {
     const center = edge.corners.reduce((sum, p) => sum.map((v, i) => v + p[i] / 4), [0, 0, 0]);
     Object.assign(edge, {
       id: breakableId('railing', ci, entries.length),
+      road: owner.road,
+      rail: owner.rail,
       tile: ci,
       x: center[0],
       y: center[1] + edge.height / 2,

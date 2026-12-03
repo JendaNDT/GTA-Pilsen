@@ -1,6 +1,7 @@
 // Poslech je u postavy nebo vozidla, otočený ve směru pohledu kamery.
 export function soundListener(game) {
-  const { focus, mode, camYaw, world } = game;
+  const { focus, mode, world } = game;
+  const camYaw = game.camInfo?.heading ?? game.camYaw;
   const y = focus.y + (mode === 'heli' ? 1.8 : 1.5);
   return {
     x: focus.x,

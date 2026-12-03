@@ -1,4 +1,8 @@
-import { allowed } from './player-state.js';
+import { allowed, currentActivity } from './player-state.js';
+import { gameplayPad, padActions, padCamera } from './gamepad-actions.js';
+import { activityPad } from './gamepad-activities.js';
+import { PAD } from './gamepad.js';
+import { toggleCameraView } from './camera-rig.js';
 import { HelicopterBody } from '../physics/heli.js';
 import { PlayerVehicle } from '../physics/vehicle.js';
 import { QUALITY, DEBUG } from '../config.js';
@@ -21,8 +25,9 @@ export function stepSimulation(game, dt) {
   }
   game.driver?.drive(dt, input.moveY, input.moveX, input.handbrake, game.steering === 'arcade', game.tireSurface);
   if (allowed(game, 'walk')) {
-    const fx = Math.sin(game.camYaw),
-      fz = Math.cos(game.camYaw);
+    const heading = game.camInfo?.heading ?? game.camYaw;
+    const fx = Math.sin(heading),
+      fz = Math.cos(heading);
     const dx = fx * input.moveY - fz * input.moveX,
       dz = fz * input.moveY + fx * input.moveX;
     const { player } = game;
@@ -73,7 +78,18 @@ export function updateFrame(game, dt, elapsed) {
   if (!allowed(game, 'runFrame')) return;
   try {
     const logicStart = DEBUG ? performance.now() : 0;
-    pollInput(game.shifts.active ? 'shift' : game.cabin ? 'foot' : game.mode);
+    const initial = currentActivity(game);
+    let pad = gameplayPad(game.padFrame, initial);
+    const readMotion = () => pollInput(game.shifts.active ? 'shift' : game.cabin ? 'foot' : game.mode, pad);
+    readMotion();
+    let padKeys = null;
+    if (pad) {
+      if (!activityPad(game, initial, pad, dt)) padKeys = padActions(input, pad);
+      if (currentActivity(game) !== initial) {
+        pad = null;
+        readMotion();
+      }
+    }
     if (game.activities.playingTargets) {
       game.activities.targets.update(dt);
       return;
@@ -93,7 +109,10 @@ export function updateFrame(game, dt, elapsed) {
       }
       return;
     }
-    if (input.pressed.has('map') && allowed(game, 'openMap')) game.toggleMap();
+    if (input.pressed.has('map') && allowed(game, 'openMap')) {
+      game.toggleMap();
+      if (game.mapOpen && pad?.pressed & PAD.view) game.areaMap.focusPad();
+    }
     if (game.mapOpen) return;
 
     game.time += dt;
@@ -101,10 +120,17 @@ export function updateFrame(game, dt, elapsed) {
     game.crashCool -= dt;
     game.wantedCool -= dt;
     const p = game.player;
-    if (input.pressed.has('action')) game.doAction();
+    if (input.pressed.has('action')) {
+      game.doAction();
+      if (pad && currentActivity(game) !== initial) {
+        for (const key of padKeys ?? []) input.pressed.delete(key);
+        pad = null;
+        readMotion();
+      }
+    }
     if (!allowed(game, 'updateCity')) return;
     if (input.pressed.has('job')) game.jobs.toggle();
-    if (input.pressed.has('camera')) game.camMode = (game.camMode + 1) % 2;
+    if (input.pressed.has('camera')) toggleCameraView(game);
     if (input.pressed.has('reset')) game.unstuck();
     if (input.pressed.has('beams') && game.mode === 'car') game.car.highBeam = !game.car.highBeam;
     if (input.pressed.has('horn') && game.mode === 'car') game.audio.horn(game.car);
@@ -242,6 +268,7 @@ export function updateFrame(game, dt, elapsed) {
       game.logicMs = physicsStart - logicStart + (performance.now() - physicsEnd);
       game.physicsMs = physicsEnd - physicsStart;
     }
+    if (pad && allowed(game, 'cameraGesture')) padCamera(input, pad, dt, game.cameraLook.invertY);
     game._updateCamera(dt);
     game.chunks.heritage.updateTime(game.hour, dt);
     game.particles.update(dt, game.vehicles.cars, game.focus, QUALITY.waterDetail);
@@ -249,7 +276,8 @@ export function updateFrame(game, dt, elapsed) {
     game.audio.update(dt);
     game.env.update(game.camera);
     const fast = Math.hypot(game.focus.vx || 0, game.focus.vz || 0) > 18;
-    game.chunks.update(game.focus.x, game.focus.z, QUALITY.view, fast ? 2 : 1, game.focus.y);
+    const treeViewY = game.camInfo.heading === undefined ? game.focus.y : game.camera.position.y;
+    game.chunks.update(game.focus.x, game.focus.z, QUALITY.view, fast ? 2 : 1, game.focus.y, false, treeViewY);
     game._updateHud(dt);
 
     game.saveTimer -= dt;

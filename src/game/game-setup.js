@@ -1,4 +1,6 @@
 import { onSquarePaving } from '../world/start-area.js';
+import { BEHIND_PITCH, readCameraViews } from './camera-view.js';
+import { readCameraLook } from './camera-look.js';
 import { attachContactEvents, attachDamageEvents } from './contact-events.js';
 import { wheelTrail } from '../fx/wheel-trails.js';
 import { NightLights } from '../world/night-lights.js';
@@ -166,8 +168,15 @@ export function initPlayerState(game) {
   game.promptTimer = 0;
   game.saveTimer = 20;
   game.camYaw = 2.4;
-  game.camPitch = 0.3;
+  game.camPitch = BEHIND_PITCH;
   game.zoom = 1;
+  game.legacyZoom = 1;
+  game.overheadZoom = 1;
+  game.overheadRecovery = 0;
+  game.cameraViews = readCameraViews();
+  game.cameraOcclusionEnabled = true;
+  game.cameraLook = readCameraLook();
+  game.camInfo = {};
   game.camDist = 6;
   game.lookIdle = 9;
   game.camMode = 0;
@@ -275,6 +284,9 @@ export function loadGame(game, start) {
     const found = new Set(s.found || []);
     for (const lm of game.jobs.landmarks) lm.found = found.has(lm.name);
     game.freeLook = s.freeLook === true;
+    if (s.cameraViews) game.cameraViews = s.cameraViews;
+    game.cameraOcclusionEnabled = s.cameraOcclusionEnabled;
+    if (s.cameraLook) game.cameraLook = s.cameraLook;
     game.heliAssist = s.heliAssist !== false;
     game.steering = s.steering === 'realistic' ? 'realistic' : 'arcade';
     game.garage.load(s.garage);

@@ -1,4 +1,5 @@
 import { Euler, Vector3 } from 'three/webgpu';
+import { PAD } from './gamepad.js';
 
 const moveKeys = new Set([
   'KeyW',
@@ -17,6 +18,7 @@ export class PhotoMode {
   constructor(game, canvas, exit) {
     this.game = game;
     this.canvas = canvas;
+    this.exit = exit;
     this.active = false;
     this.keys = new Set();
     this.anchor = new Vector3();
@@ -73,6 +75,7 @@ export class PhotoMode {
   }
 
   open() {
+    this.game.chunks.cameraFades.clear();
     const { camera, postfx } = this.game;
     this.anchor.copy(camera.position);
     this.rotation = camera.quaternion.clone();
@@ -94,22 +97,38 @@ export class PhotoMode {
     this.game.postfx?.setPhoto(false);
   }
 
-  update(dt) {
+  update(dt, pad) {
+    if (pad && pad.pressed & (PAD.east | PAD.menu)) {
+      this.exit();
+      return;
+    }
+    if ((pad?.rx || pad?.ry) && !this.pointer) {
+      this.angles.y -= pad.rx * dt * 1.9;
+      const vertical = this.game.cameraLook.invertY ? -1 : 1;
+      this.angles.x = Math.min(1.45, Math.max(-1.45, this.angles.x - pad.ry * vertical * dt * 1.24));
+    }
+    if (!this.focus.disabled && pad?.navigation & (PAD.left | PAD.right)) {
+      if (pad.navigation & PAD.right) this.focus.stepUp();
+      else this.focus.stepDown();
+      this.focus.dispatchEvent(new Event('input'));
+    }
     const { camera } = this.game;
     const held = (a, b) => Number(this.keys.has(a) || this.keys.has(b));
     camera.quaternion.setFromEuler(this.angles);
-    this.step
-      .set(
-        held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft'),
-        0,
-        held('KeyS', 'ArrowDown') - held('KeyW', 'ArrowUp'),
-      )
-      .applyQuaternion(camera.quaternion);
-    this.step.y += Number(this.keys.has('KeyE')) - Number(this.keys.has('KeyQ'));
+    const x = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft');
+    const y = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown');
+    const height = Number(this.keys.has('KeyE')) - Number(this.keys.has('KeyQ'));
+    const keyboardMove = x || y;
+    const moveX = keyboardMove ? x : (pad?.x ?? 0);
+    const moveY = keyboardMove ? y : (pad?.y ?? 0);
+    const padHeight = pad?.lt > 0 ? -pad.lt : (pad?.rt ?? 0);
+    this.step.set(moveX, 0, -moveY).applyQuaternion(camera.quaternion);
+    this.step.y += height || padHeight;
     camera.position.addScaledVector(this.step.clampLength(0, 1), dt * 16);
     camera.position.sub(this.anchor).clampLength(0, 100).add(this.anchor);
     this.game.env.update(camera);
-    this.game.render();
+    if (pad?.pressed & PAD.south) this.save();
+    else this.game.render();
   }
 
   save() {
