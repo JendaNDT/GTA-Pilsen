@@ -1,5 +1,6 @@
 import { formatDay } from './clock.js';
 import { serializeMapLayers } from './map-layers.js';
+import { readMapStyle } from './map-aerial.js';
 
 export function safeSavePosition(world, focus) {
   const tube = world.tunnelAt(focus.x, focus.z, focus.y);
@@ -21,6 +22,7 @@ export function buildSave({
   cameraOcclusionEnabled,
   cameraLook,
   mapLayers,
+  mapStyle,
   explored,
   soundEnabled,
   spatialSound,
@@ -66,6 +68,7 @@ export function buildSave({
     ...(cameraViews && { cameraViews: { ...cameraViews } }),
     ...(cameraLook && { cameraLook: { ...cameraLook } }),
     ...(mapLayers && { mapLayers: serializeMapLayers(mapLayers) }),
+    ...(mapStyle && { mapStyle: readMapStyle(mapStyle) }),
     ...(explored && { explored }),
     soundEnabled,
     spatialSound,

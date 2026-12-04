@@ -783,6 +783,31 @@ body.touch #prompt {
 #bigmap-close:hover {
   background: #374c50;
 }
+#map-style[aria-pressed='true'] {
+  background: #1e4a57;
+  border-color: #7be3f5;
+  color: #e8fbff;
+}
+#map-aerial-hint {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 170px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #142027eb;
+  border: 1px solid #4e6975;
+  color: #dce9ee;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  z-index: 3;
+}
+#map-aerial-hint[hidden] {
+  display: none;
+}
 .map-zoom {
   display: flex;
   gap: 4px;
@@ -1214,6 +1239,15 @@ body.touch #prompt {
   }
   .map-tools button {
     min-height: 42px;
+  }
+  #map-aerial-hint {
+    left: 10px;
+    top: 34px;
+    transform: none;
+    max-width: calc(100% - 130px);
+    padding: 4px 9px;
+    font-size: 11px;
+    text-align: left;
   }
 }
 

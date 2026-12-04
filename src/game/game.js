@@ -205,6 +205,7 @@ export class Game {
         cameraOcclusionEnabled: this.cameraOcclusionEnabled,
         cameraLook: this.cameraLook,
         mapLayers: this.mapLayers,
+        mapStyle: this.mapStyle,
         explored: this.exploration?.snapshot(),
         soundEnabled: !this.audio.muted,
         spatialSound: this.audio.spatial,

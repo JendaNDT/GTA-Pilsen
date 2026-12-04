@@ -15,7 +15,9 @@ import { computeRoutePreview } from './map-route-preview.js';
 import { nearestUnfoundLandmark, pickSurpriseTarget } from './map-exploration.js';
 import { formatPursuitStatus } from './map-live.js';
 import { fastTravelState, gameFastTravelContext } from './map-fast-travel.js';
+import { MapAerialCache, aerialAllowed } from './map-aerial.js';
 import { effectsRandom } from './random.js';
+import { QUALITY } from '../config.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
 const el = (id) => document.getElementById(id);
@@ -175,6 +177,50 @@ export class AreaMap {
     if (surpriseBtn) surpriseBtn.onclick = () => this.selectSurprise();
     const travelBtn = el('map-travel');
     if (travelBtn) travelBtn.onclick = () => this._fastTravelSelected();
+    this.aerial = new MapAerialCache(this.game.world, this.game.chunks?.orthophoto ?? null, {
+      maxRequests: QUALITY.groundTex === 256 ? 2 : 4,
+      capacity: QUALITY.groundTex === 256 ? 12 : 24,
+      onUpdate: () => this.redraw(),
+    });
+    this.lastAerialState = { active: false, zoomedOut: false, drawn: 0 };
+    const styleBtn = el('map-style');
+    if (styleBtn) styleBtn.onclick = () => this.toggleMapStyle();
+  }
+
+  toggleMapStyle() {
+    if (!aerialAllowed()) {
+      this.game.hud.toast('Letecký podklad je vypnutý parametrem v adrese.');
+      return;
+    }
+    if (this.game.orthophotoEnabled === false) {
+      this.game.hud.toast('Letecké snímky jsou vypnuté v Nastavení.');
+      return;
+    }
+    if (!this.aerial?.available) {
+      this.game.hud.toast('Letecký podklad není dostupný.');
+      return;
+    }
+    this.game.mapStyle = this.game.mapStyle === 'aerial' ? 'vector' : 'aerial';
+    if (this.game.mapStyle !== 'aerial') this.aerial.sync([]);
+    this.game.save();
+    this._syncMapStyle(null);
+    this.redraw();
+  }
+
+  _syncMapStyle(aerialState) {
+    const aerialOn =
+      this.game.mapStyle === 'aerial' &&
+      this.game.orthophotoEnabled !== false &&
+      aerialAllowed() &&
+      Boolean(this.aerial?.available);
+    const styleBtn = el('map-style');
+    if (styleBtn) {
+      styleBtn.setAttribute('aria-pressed', String(aerialOn));
+      styleBtn.textContent = aerialOn ? 'Mapa' : 'Letecky';
+      styleBtn.title = aerialOn ? 'Přepnout na kreslenou mapu' : 'Přepnout na letecký pohled';
+    }
+    const hint = el('map-aerial-hint');
+    if (hint) hint.hidden = !(aerialOn && aerialState?.zoomedOut);
   }
 
   async _fastTravelSelected() {
@@ -274,6 +320,7 @@ export class AreaMap {
     this.clearPreview();
     this.search.clearResults();
     this._syncLayers();
+    this._syncMapStyle(null);
     el('map-mode').textContent = { foot: 'Pěšky', bike: 'Na kole', car: 'Autem', heli: 'Vrtulníkem', transit: 'MHD' }[
       mode
     ];
@@ -325,7 +372,15 @@ export class AreaMap {
           : jobs.roadStatus || jobs.walking.status || ''
         : '';
     el('map-key-cycling').hidden = mode !== 'bike';
-    drawAreaMap(this.canvas, this.game, this.view, this.selected, this.preview);
+    const aerialState = drawAreaMap(this.canvas, this.game, this.view, this.selected, this.preview);
+    this.lastAerialState = aerialState;
+    if (
+      (this.game.mapStyle !== 'aerial' || this.game.orthophotoEnabled === false || !aerialAllowed()) &&
+      this.aerial?.inflight?.size
+    ) {
+      this.aerial.sync([]);
+    }
+    this._syncMapStyle(aerialState);
     const arrow = el('map-phone-arrow'),
       status = el('map-phone-status');
     arrow.hidden = status.hidden = !this.phoneDirection;

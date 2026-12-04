@@ -94,6 +94,7 @@ test('uložení zachová vybavení, nastavení, rozpracovanou směnu a zakázku 
       buildSave({
         ...state,
         mapLayers: { landmarks: false, bikes: false, police: false },
+        mapStyle: 'aerial',
         explored: { cols: 6, rows: 4, bits: 'AQID' },
       }),
     ),
@@ -107,6 +108,7 @@ test('uložení zachová vybavení, nastavení, rozpracovanou směnu a zakázku 
     police: false,
     exploration: true,
   });
+  assert.equal(withLayers.mapStyle, 'aerial');
   assert.deepEqual(withLayers.explored, { cols: 6, rows: 4, bits: 'AQID' });
   const cabin = buildSave({ ...state, mode: 'transit', cabin: true, followsPrague: true, wanted: 0 });
   assert.deepEqual([cabin.x, cabin.z, cabin.car, cabin.pursuit, cabin.clockMode], [12.4, 3.7, null, null, 'prague']);
