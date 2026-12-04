@@ -171,6 +171,11 @@ Na E119 navazuje [plán vylepšení 2D mapy E120–E125](plan-2d-mapa.md) (ikony
 bohatá karta místa s náhledem trasy, objevování území a „Překvap mě“, živá MHD a policejní
 hlídky, rychlý přesun na objevená místa a letecký podklad z ortofota).
 
+Na E125 navazuje [plán doladění a oprav stávající hry E126–E131](plan-doladeni-hry.md) podle
+[auditu ze 4. 12. 2026](audit-2026-12-04.md) (opravy akutních regresí a přechodů, zelené noční
+testy a zácpy, fyzika a pocit z jízdy, přehledné Nastavení a mobilní HUD, výkon 60 FPS a
+rychlejší start, zvukové a vizuální dočištění a úklid kódu).
+
 ## 5. Odolnost a výkon
 
 | Oblast | Pracovní mez |
