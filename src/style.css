@@ -952,6 +952,29 @@ body.touch #prompt {
   font-weight: bold !important;
   white-space: nowrap;
 }
+#map-travel {
+  border: 1px solid #6be0bc;
+  border-radius: 5px;
+  padding: 9px 12px;
+  background: #1c473e;
+  color: #dffef4;
+  font-weight: bold !important;
+  white-space: nowrap;
+}
+#map-travel:hover {
+  background: #266053;
+}
+#map-travel:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+#map-travel-note:not([hidden]) {
+  display: block;
+  margin-top: 5px;
+  color: #f7c78a;
+  font-size: 12px;
+  font-weight: 600;
+}
 #bigmap-bar {
   display: flex;
   flex-wrap: wrap;

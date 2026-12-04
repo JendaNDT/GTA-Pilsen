@@ -1,4 +1,5 @@
 import { insideMap } from './map-view.js';
+import { findSafeFootSpot } from './map-fast-travel.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
 // Směr od středu herní oblasti. Pro šipku stačí směr, polohu telefonu mimo mapu neuchováváme.
@@ -32,24 +33,7 @@ export function arrowOnEdge(view, direction) {
 }
 
 export function phoneFootSpot(game, point, bounds) {
-  const w = game.world;
-  const usable = (x, z) => {
-    if (!insideMap(bounds, x, z)) return false;
-    const y = w.groundY(x, z, w.heightAt(x, z) + 1);
-    return game._platformClear({ x, y, z }, 0.9) && !w.onCarriageway(x, z, y, 0.5);
-  };
-  if (usable(point.x, point.z)) return point;
-  // Hledáme od nejbližšího okolí; ve vodě nebo za rozsáhlou překážkou rozšiřujeme okruh.
-  for (let radius = 2; radius <= 1200; radius += Math.max(2, radius * 0.15)) {
-    const count = Math.min(96, Math.ceil(Math.PI * radius));
-    for (let i = 0; i < count; i++) {
-      const angle = (2 * Math.PI * i) / count;
-      const x = point.x + radius * Math.cos(angle),
-        z = point.z + radius * Math.sin(angle);
-      if (usable(x, z)) return { x, z };
-    }
-  }
-  return null;
+  return findSafeFootSpot(game.world, point, bounds, (pt, radius) => game._platformClear(pt, radius));
 }
 
 export function initPhoneLocation(game, { button, status, active, play, openMap, showClock }) {

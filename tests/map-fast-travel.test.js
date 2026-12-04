@@ -1,0 +1,230 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  fastTravelState,
+  findSafeFootSpot,
+  performFastTravel,
+  resolveFastTravelSpot,
+} from '../src/game/map-fast-travel.js';
+import { ACTIVITY_SITES } from '../src/game/activity-sites.js';
+import { GARAGE } from '../src/game/garage.js';
+import { insideMap } from '../src/game/map-view.js';
+import { travelBounds } from '../src/world/travel-bounds.js';
+import { worldFixture } from './helpers/world-fixture.js';
+
+const LANDMARKS = [
+  { name: 'Radnice', x: 20, z: -45, found: true },
+  { name: 'Vodní hamr Dobřív', x: 20100, z: 3200, found: false },
+];
+
+test('fastTravelState povolí objevené památky, aktivity, garáž a zaparkované vlastní auto', () => {
+  const radnice = fastTravelState({ name: 'Radnice', x: 20, z: -45, landmark: true }, { landmarks: LANDMARKS });
+  assert.equal(radnice.supported, true);
+  assert.equal(radnice.allowed, true);
+  assert.equal(radnice.target.kind, 'landmark');
+  assert.equal(radnice.confirm, '');
+
+  const bowling = fastTravelState({ ...ACTIVITY_SITES[1], activity: true });
+  assert.equal(bowling.allowed, true);
+  assert.equal(bowling.target.kind, 'activity');
+  assert.equal(bowling.target.x, ACTIVITY_SITES[1].returnPoint.x);
+  assert.equal(bowling.target.direct, true);
+
+  const garage = fastTravelState({ ...GARAGE, garage: true });
+  assert.equal(garage.allowed, true);
+  assert.equal(garage.target.kind, 'garage');
+
+  const ownCar = { x: 140, z: 80, yaw: 1.1 };
+  const toCar = fastTravelState({ name: 'Moje auto', x: 140, z: 80, ownedCar: true }, { garage: { active: ownCar } });
+  assert.equal(toCar.allowed, true);
+  assert.equal(toCar.target.kind, 'ownedCar');
+
+  // Pokud hráč v autě už sedí, přesun k němu nedává smysl.
+  const insideCar = fastTravelState(
+    { name: 'Moje auto', x: 140, z: 80, ownedCar: true },
+    { mode: 'car', car: ownCar, garage: { active: ownCar } },
+  );
+  assert.equal(insideCar.allowed, false);
+  assert.equal(insideCar.locked, true);
+  assert.match(insideCar.reason, /sedíš/);
+});
+
+test('fastTravelState zablokuje neobjevenou památku, pátrání a nepodporované cíle a vyžádá potvrzení při zakázce', () => {
+  const hidden = fastTravelState(
+    { name: 'Vodní hamr Dobřív', x: 20100, z: 3200, landmark: true },
+    { landmarks: LANDMARKS },
+  );
+  assert.equal(hidden.supported, true);
+  assert.equal(hidden.allowed, false);
+  assert.equal(hidden.locked, true);
+  assert.match(hidden.reason, /nejdřív objev/);
+
+  const wanted = fastTravelState(
+    { name: 'Radnice', x: 20, z: -45, landmark: true },
+    { landmarks: LANDMARKS, wanted: 2 },
+  );
+  assert.equal(wanted.supported, true);
+  assert.equal(wanted.allowed, false);
+  assert.equal(wanted.locked, true);
+  assert.match(wanted.reason, /pátrání/);
+
+  const withJob = fastTravelState({ ...GARAGE, garage: true }, { hasActiveJob: true });
+  assert.equal(withJob.allowed, true);
+  assert.match(withJob.confirm, /ukončí/);
+
+  for (const unsupported of [
+    { name: 'Americká', x: 100, z: 100, street: true },
+    { name: 'Náměstí Republiky', x: 0, z: 0, stop: true },
+    { name: 'Tramvaj 4', x: 0, z: 0, transitVehicle: true },
+    { name: 'Kolo', x: 0, z: 0, bike: true },
+    { name: 'Heliport', x: 0, z: 0, heli: true },
+    { name: 'Služebna', x: 0, z: 0, police: true },
+    { name: 'Vybrané místo', x: 500, z: 500 },
+  ]) {
+    const res = fastTravelState(unsupported, { landmarks: LANDMARKS });
+    assert.equal(res.supported, false);
+    assert.equal(res.allowed, false);
+  }
+});
+
+test('findSafeFootSpot najde nejbližší volný bod mimo vozovku a respektuje minimální odstup u auta', () => {
+  const world = {
+    heightAt: () => 0,
+    groundY: () => 0,
+    onCarriageway: (x) => Math.abs(x) < 3,
+  };
+  const bounds = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
+  const spot = findSafeFootSpot(world, { x: 0, z: 0 }, bounds, () => true);
+  assert.ok(spot);
+  assert.ok(Math.abs(spot.x) >= 3);
+
+  const besideCar = findSafeFootSpot(world, { x: 20, z: 0 }, bounds, () => true, { minRadius: 2.5 });
+  assert.ok(besideCar);
+  assert.ok(Math.hypot(besideCar.x - 20, besideCar.z) >= 2.49);
+});
+
+test('všech 53 památek, všechny 3 aktivity i garáž mají schůdný pěší bod uvnitř herní oblasti', async () => {
+  const world = await worldFixture();
+  const bounds = travelBounds(world, 'foot');
+  const fakeGame = {
+    world,
+    _platformClear: (pt, radius = 0.65) =>
+      world.inBounds(pt.x, pt.z, 0) &&
+      world.buildingAt(pt.x, pt.z) < 0 &&
+      !world.blocked(pt.x, pt.z, radius) &&
+      !world.isWater(pt.x, pt.z),
+  };
+
+  assert.equal(world.meta.landmarks.length, 53);
+  for (const [x, z, name] of world.meta.landmarks) {
+    const spot = resolveFastTravelSpot(fakeGame, { kind: 'landmark', name, x, z, direct: false });
+    assert.ok(spot, `Chybí bezpečný bod pro památku ${name}`);
+    assert.ok(insideMap(bounds, spot.x, spot.z), `Bod mimo hranici pro památku ${name}`);
+    assert.equal(world.isWater(spot.x, spot.z), false, `Bod ve vodě pro památku ${name}`);
+  }
+
+  for (const site of ACTIVITY_SITES) {
+    const state = fastTravelState({ ...site, activity: true });
+    const spot = resolveFastTravelSpot(fakeGame, state.target);
+    assert.ok(spot, `Chybí bezpečný bod pro aktivitu ${site.name}`);
+    assert.ok(insideMap(bounds, spot.x, spot.z), `Bod mimo hranici pro aktivitu ${site.name}`);
+    assert.equal(world.isWater(spot.x, spot.z), false, `Bod ve vodě pro aktivitu ${site.name}`);
+  }
+
+  const garageSpot = resolveFastTravelSpot(fakeGame, fastTravelState({ ...GARAGE, garage: true }).target);
+  assert.ok(garageSpot, 'Chybí bezpečný bod pro garáž');
+  assert.ok(insideMap(bounds, garageSpot.x, garageSpot.z));
+  assert.equal(world.isWater(garageSpot.x, garageSpot.z), false);
+});
+
+test('performFastTravel připraví okolí při vzdáleném cíli, respektuje zamítnutí potvrzení a brání dvojímu spuštění', async () => {
+  const calls = [];
+  const makeGame = (extra = {}) => ({
+    wanted: 0,
+    mode: 'foot',
+    car: null,
+    focus: { x: 0, z: 0 },
+    player: {
+      x: 0,
+      z: 0,
+      yaw: 0,
+      place(x, z) {
+        this.x = x;
+        this.z = z;
+      },
+      setWalking: () => calls.push('walk'),
+    },
+    world: {
+      playMinX: -5000,
+      playMaxX: 25000,
+      playMinZ: -5000,
+      playMaxZ: 5000,
+      heightAt: () => 0,
+      groundY: () => 0,
+      isWater: () => false,
+      onCarriageway: () => false,
+    },
+    _platformClear: () => true,
+    _toFoot(x, z) {
+      this.player.place(x, z);
+      this.focus = this.player;
+      calls.push(['toFoot', x, z]);
+    },
+    jobs: {
+      landmarks: [{ name: 'Dobřív', x: 2000, z: 0, found: true }],
+      job: null,
+      interrupt: () => calls.push('job'),
+    },
+    shifts: { active: null, end: () => calls.push('shift') },
+    activities: { active: null },
+    ride: null,
+    garage: { active: null },
+    chunks: {
+      prepareStart: async () => {
+        calls.push('prepareStart');
+      },
+    },
+    colliders: { update: () => calls.push('colliders') },
+    exploration: { markCircle: () => calls.push('explored') },
+    toggleMap: (open) => calls.push(['map', open]),
+    save: () => {
+      calls.push('save');
+      return true;
+    },
+    hud: { toast: (msg) => calls.push(['toast', msg]) },
+    ...extra,
+  });
+
+  // Zamítnutí potvrzení při aktivní zakázce nesmí hráče přesunout.
+  const withJob = makeGame({
+    jobs: { landmarks: [{ name: 'Dobřív', x: 2000, z: 0, found: true }], job: { type: 'taxi' } },
+  });
+  const cancelled = await performFastTravel(
+    withJob,
+    { name: 'Dobřív', x: 2000, z: 0, landmark: true },
+    { confirmFn: () => false },
+  );
+  assert.equal(cancelled, false);
+  assert.equal(withJob.player.x, 0);
+  assert.equal(calls.length, 0);
+
+  // Vzdálený přesun nad 400 m připraví dlaždice, kolize, zavře mapu a uloží hru.
+  const game = makeGame();
+  const statuses = [];
+  const moved = await performFastTravel(
+    game,
+    { name: 'Dobřív', x: 2000, z: 0, landmark: true },
+    { onStatus: (msg) => statuses.push(msg) },
+  );
+  assert.equal(moved, true);
+  assert.equal(game.player.x, 2000);
+  assert.equal(game.fastTravelBusy, false);
+  assert.deepEqual(statuses, ['Připravuji okolí…']);
+  assert.ok(calls.includes('prepareStart'));
+  assert.ok(calls.includes('colliders'));
+  assert.ok(calls.includes('save'));
+  assert.deepEqual(
+    calls.find((c) => Array.isArray(c) && c[0] === 'map'),
+    ['map', false],
+  );
+});
