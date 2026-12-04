@@ -7,7 +7,7 @@
 
 ### Kroky
 - [x] Krok 1: Výběr viditelných bloků ortofota a paměťová mezipaměť (`src/game/map-aerial.js`, `tests/map-aerial.test.js`)
-- [ ] Krok 2: Vykreslení leteckého podkladu a posílení kontrastu (`src/game/map-drawing.js`)
+- [x] Krok 2: Vykreslení leteckého podkladu a posílení kontrastu (`src/game/map-drawing.js`)
 - [ ] Krok 3: Přepínač Mapa / Letecky, ukládání `mapStyle` a diagnostika (`save-data.js`, `save-snapshot.js`, `game-setup.js`, `game.js`, `area-map.js`, `index.html`, `src/style.css`)
 - [ ] Krok 4: Úklid paměti a zrušení požadavků při zavření a posunu mapy (`map-aerial.js`, `area-map.js`)
 - [ ] Krok 5: Testy v Node a WebGPU (včetně výpadku sítě a `?mapaOrtofoto=0`), snímky, měření, protokol `docs/E125.md` a README
@@ -16,4 +16,4 @@
 - Žádné.
 
 ### Poslední výsledky testů
-- Krok 1: 3/3 testů (`tests/map-aerial.test.js`), `npm run lint`, `npm run build` – vše prošlo.
+- Krok 2: 3/3 testů (`tests/map-aerial.test.js`), `npm run lint`, `npm run build` – vše prošlo.

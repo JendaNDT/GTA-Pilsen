@@ -1,6 +1,7 @@
 import { CHUNK, DRIVABLE_MAX, RC, RF } from '../config.js';
 import { insideMap } from './map-view.js';
 import { isLayerVisible } from './map-layers.js';
+import { aerialAllowed, visibleOrthophotoBlocks } from './map-aerial.js';
 import { TRANSIT_COLORS, collectPolicePatrols, collectTransitVehicles } from './map-live.js';
 import {
   ICON_COLORS,
@@ -96,7 +97,50 @@ function drawBaseLayer(g, world, hud, near, far, view, detailed) {
   g.drawImage(hud.big.cv, world.playMinX, world.playMinZ, w, h);
 }
 
-function drawRoadsLayer(g, world, mode, near, far, screenBounds, scale, detailed) {
+function drawAerialLayer(g, world, aerial, screenBounds, scale) {
+  if (!aerial?.available) return { active: false, zoomedOut: false, drawn: 0 };
+  const selection = visibleOrthophotoBlocks(screenBounds, world);
+  if (selection.zoomedOut) {
+    aerial.sync([]);
+    return { active: false, zoomedOut: true, drawn: 0 };
+  }
+  aerial.sync(selection.blocks.map((block) => block.key));
+  const pad = 0.5 / scale;
+  const smooth = g.imageSmoothingEnabled;
+  g.imageSmoothingEnabled = true;
+  let drawn = 0;
+  for (const block of selection.blocks) {
+    const bitmap = aerial.getBitmap(block.key);
+    if (!bitmap) continue;
+    g.drawImage(bitmap, block.x, block.z, block.size + pad, block.size + pad);
+    drawn++;
+  }
+  g.imageSmoothingEnabled = smooth;
+  if (drawn > 0) {
+    // Lehké ztmavení (~22 %) zachová kresbu leteckého snímku a zvýší čitelnost tras, ikon a popisků.
+    g.fillStyle = 'rgba(14, 24, 32, 0.22)';
+    g.fillRect(
+      screenBounds.minX,
+      screenBounds.minZ,
+      screenBounds.maxX - screenBounds.minX,
+      screenBounds.maxZ - screenBounds.minZ,
+    );
+  }
+  return { active: drawn > 0, zoomedOut: false, drawn };
+}
+
+function roadStrokeStyle(cls, pedestrian, publicRoad, foot, aerial) {
+  if (aerial) {
+    if (pedestrian) return foot && publicRoad ? 'rgba(151, 214, 196, 0.58)' : 'rgba(98, 128, 122, 0.36)';
+    if (!publicRoad) return 'rgba(116, 130, 144, 0.32)';
+    return cls <= RC.TERTIARY_LINK ? 'rgba(244, 222, 168, 0.56)' : 'rgba(190, 206, 220, 0.28)';
+  }
+  if (pedestrian) return foot && publicRoad ? '#97ccbc' : '#627672';
+  if (!publicRoad) return '#6b7683';
+  return cls <= RC.TERTIARY_LINK ? '#ead5a7' : '#a4afbb';
+}
+
+function drawRoadsLayer(g, world, mode, near, far, screenBounds, scale, detailed, aerial = false) {
   const streetLabels = new Map(),
     signs = [];
   if (scale <= 0.085) return { streetLabels, signs };
@@ -120,16 +164,10 @@ function drawRoadsLayer(g, world, mode, near, far, screenBounds, scale, detailed
       }
       if (detailed && (pedestrian || !foot || bridge)) {
         const publicRoad = !(world.r.flags[id] & RF.PRIVATE);
-        g.strokeStyle = pedestrian
-          ? foot && publicRoad
-            ? '#97ccbc'
-            : '#627672'
-          : publicRoad
-            ? cls <= RC.TERTIARY_LINK
-              ? '#ead5a7'
-              : '#a4afbb'
-            : '#6b7683';
-        g.lineWidth = pedestrian ? Math.max(1.4 / scale, 1.65) : Math.max(1.1 / scale, world.r.w[id] * 0.65);
+        if (aerial && !pedestrian && !bridge && cls > RC.RESIDENTIAL) continue;
+        g.strokeStyle = roadStrokeStyle(cls, pedestrian, publicRoad, foot, aerial);
+        const widthFactor = aerial ? 0.42 : 0.65;
+        g.lineWidth = pedestrian ? Math.max(1.4 / scale, 1.55) : Math.max(1.1 / scale, world.r.w[id] * widthFactor);
         g.setLineDash(pedestrian && !bridge ? [2.5 / scale, 2 / scale] : []);
         g.beginPath();
         g.moveTo(world.rpx[start], world.rpz[start]);
@@ -167,7 +205,7 @@ function drawRoadsLayer(g, world, mode, near, far, screenBounds, scale, detailed
   return { streetLabels, signs };
 }
 
-function makeLabelPlacer(g, view) {
+function makeLabelPlacer(g, view, aerial = false) {
   const occupied = [];
   const { width, height } = view;
   return (x, z, name, size, color, offset = -10) => {
@@ -186,8 +224,8 @@ function makeLabelPlacer(g, view) {
       return;
     }
     occupied.push(box);
-    g.strokeStyle = '#182229';
-    g.lineWidth = 3.2;
+    g.strokeStyle = aerial ? '#0b141b' : '#182229';
+    g.lineWidth = aerial ? 4.4 : 3.2;
     g.lineJoin = 'round';
     g.strokeText(name, u, baseline);
     g.fillStyle = color;
@@ -432,7 +470,21 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
   g.scale(scale, scale);
   g.translate(-near.x, -near.z);
   drawBaseLayer(g, world, hud, near, far, view, detailed);
-  const { streetLabels, signs } = drawRoadsLayer(g, world, game.mode, near, far, screenBounds, scale, detailed);
+  const wantAerial = game.mapStyle === 'aerial' && game.orthophotoEnabled !== false && aerialAllowed();
+  const aerialState = wantAerial
+    ? drawAerialLayer(g, world, game.areaMap?.aerial, screenBounds, scale)
+    : { active: false, zoomedOut: false, drawn: 0 };
+  const { streetLabels, signs } = drawRoadsLayer(
+    g,
+    world,
+    game.mode,
+    near,
+    far,
+    screenBounds,
+    scale,
+    detailed,
+    aerialState.active,
+  );
   if (isLayerVisible(game.mapLayers, 'exploration', game.mode)) drawExplorationVeil(g, game.exploration);
   drawTransitRouteHighlight(g, selected, scale);
   const route = shifts.active?.path ?? jobs.displayedRoad;
@@ -452,7 +504,7 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
   g.restore();
 
   drawBoundary(g, view);
-  const label = makeLabelPlacer(g, view);
+  const label = makeLabelPlacer(g, view, aerialState.active);
   drawSitesAndIcons(g, game, view, screenBounds, detailed, label, selected);
 
   for (const [x, z, name, type] of game.areaMap.places) {
@@ -482,4 +534,5 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
     const [u, v] = view.screen(selected.x, selected.z);
     drawSelectionRing(g, u, v);
   }
+  return aerialState;
 }
