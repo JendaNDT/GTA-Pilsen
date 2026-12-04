@@ -1,3 +1,15 @@
+# E123 · Živá MHD všech linek PMDP a policejní hlídky na 2D mapě
+
+2D mapa zobrazuje všechny aktivní tramvaje, trolejbusy a autobusy PMDP (`map-live.js`,
+`map-icons.js`, `map-drawing.js`) barevně odlišenými štítky s číslem linky a šipkou směru jízdy
+(při oddálení pod `scale < 0,14` kompaktní tečky bez překryvu). Kliknutí na spoj otevře jeho kartu
+s příští zastávkou, zvýrazní trasu linky a nabídne akci **Navigovat k příští zastávce**. Během
+policejního pronásledování (`wanted > 0`) mapa ukazuje výrazné modro-červené značky policejních
+hlídek se směrem jízdy a štítek pátrání v hlavičce. Ve špičce 8:00 (115 aktivních vozů MHD) je
+medián překreslení 2,7 ms (`scale 0,35`) a 4,0 ms (`scale 0,10`). Prošlo všech 708 testů
+JavaScriptu, lint, formát, metriky, sestavení i oba prohlížečové scénáře `area-map-e123.spec.js`
+ve WebGPU (počítač i telefon `390 × 780`). [Protokol s měřením a snímky](../E123.md)
+
 # E122 · Objevování území, postup po obcích a tlačítko „Překvap mě“
 
 2D mapa sleduje prozkoumané území po buňkách 256 × 256 m (`map-exploration.js`, 1 736 B v
