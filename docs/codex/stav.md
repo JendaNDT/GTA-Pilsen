@@ -5,11 +5,15 @@ Výchozí revize `7a9d78d` po E126. Místní vývoj probíhá v samostatné prac
 1. Pravidla pro MHD, chodce, semafory a převrácené vozy mají jednotkové zkoušky. Výchozí
    místní ranní špička zaznamenala stání 430 s na Miléniu a 130,5 s v okolí Smetanových
    sadů. Diagnostika odhalila převrácený pickup vedený jako jedoucí vůz a blokování směru
-   auty s evidovaným průjezdem křižovatkou. Běží opakované prohlížečové ověření.
+   auty s evidovaným průjezdem křižovatkou. Na MacBooku po opravě prošla přednost na Americké
+   a dvakrát deset minut špičky s nejdelším stáním 58,5 s na Miléniu a 118,5 s u Smetanových sadů.
 2. Průjezdy křížením, vzhled chodníků a nový otisk jsou místně ověřené.
-3. Pojistka chyb prošla jednotkově a v prohlížeči. Probíhá opakované ověřování zvuku.
-4. Probíhá kontrola kol, kamery, ovladače, taxi a vykreslovače.
-5. Úplná zkouška, závěrečné měření a protokol zbývají.
+3. Pojistka chyb prošla jednotkově i v prohlížeči. Prošly zkoušky světlometů, vysílaných
+   hlášení, prostorového zvuku a hlasitosti skupin.
+4. Prošly cílené zkoušky všech 152 stanovišť kol, kamery, ovladače, taxi a vykreslovače.
+   Ultra prošla změnou hustoty displeje při stejné velikosti okna.
+5. Rozšíření kontroly formátu a výpis rozpočtů ověřeny. Úplná sada běží na MacBooku.
+   Průběžné výsledky, zdroje, snímky a poznámky k měření jsou v [protokolu](../E127.md).
 
 Průběžné kontroly na MacBooku: 731 testů JavaScriptu a produkční sestavení prošly.
 Na Macu mají cílené běhy i variantu s nativním WebGPU, zatímco běh na GitHubu používá
