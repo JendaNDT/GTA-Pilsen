@@ -30,6 +30,11 @@ kartu místa s náhledem trasy, objevování území, živou MHD a hlídky polic
 na objevená místa a letecký podklad z ortofota. Pořadí, závislosti a zásady shrnuje
 [plán 2D mapy](../plan-2d-mapa.md).
 
+Etapy E126–E131 navazují na [audit hry ze 4. 12. 2026](../audit-2026-12-04.md). Zaměřují se
+výhradně na opravy chyb, zelené noční testy, lepší pocit z jízdy a chůze, přehlednější
+Nastavení a mobilní HUD, výkon 60 FPS a čistší zvuk i kód. Pořadí, závislosti a zásady
+shrnuje [plán doladění hry](../plan-doladeni-hry.md).
+
 ## Pořadí a volba modelu
 
 Model a úroveň uvažování vychází z popisu OpenAI: Astra je nejschopnější model pro náročnou
@@ -94,10 +99,16 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E123](E123.md) | 2D mapa: živá MHD všech linek PMDP a policejní hlídky při pronásledování · [protokol](../E123.md) | Astra, High | Astra, Medium |
 | [E124](E124.md) | 2D mapa: rychlý přesun na objevená místa, aktivity a garáž · [protokol](../E124.md) | Astra, High | Astra, High |
 | [E125](E125.md) | 2D mapa: letecký podklad z existujícího ortofota ČÚZK · [protokol](../E125.md) | Sol, High | Astra, Medium |
+| [E126](E126.md) | opravy přechodů, stavů, ovládání a akutních regresí (Slovanská, zvuk, pauza, dotyk, vrtulník) | Astra, High | Astra, High |
+| [E127](E127.md) | zelené noční testy, zácpy v provozu, mimoúrovňová křížení a pravidla MHD/přechodů | Astra, High | Astra, High |
+| [E128](E128.md) | fyzika Jolt, pocit z jízdy, elektrokolo, vrtulník, chodci a 120Hz interpolace | Astra, High | Astra, High |
+| [E129](E129.md) | přehledné Nastavení, herní potvrzovací dialogy, mobilní HUD a gamepad popisky | Sol, High | Astra, Medium |
+| [E130](E130.md) | výkon 60 FPS (Ultra a špička), prostorová mřížka provozu, GC pauzy a rychlejší start | Astra, High | Astra, High |
+| [E131](E131.md) | zvukové a vizuální dočištění, úklid starých větví a aktualizace dokumentace | Sol, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen
-data a může běžet souběžně s E107. E111 a E112 mohou přijít kdykoli po E106. E125 může přijít kdykoli po E120 (doporučeno po E124).
+data a může běžet souběžně s E107. E111 a E112 mohou přijít kdykoli po E106. E125 může přijít kdykoli po E120 (doporučeno po E124). E129 může přijít kdykoli po E126 (doporučeno po E128).
 
 ## Univerzální zpráva (doporučeno)
 
@@ -108,7 +119,8 @@ Tuhle zprávu vkládej do Codexu pořád dokola. Codex si sám zjistí, která e
 Pokračuj v implementaci plánu Grand Tour Pilsen.
 
 1. Přečti si AGENTS.md, docs/plan-presnost-a-vzhled.md a docs/codex/README.md.
-   U etap E84–E95 si přečti i docs/plan-refaktorizace-po-auditu.md.
+   U etap E84–E95 si přečti i docs/plan-refaktorizace-po-auditu.md, u etap E126–E131
+   i docs/plan-doladeni-hry.md a docs/audit-2026-12-04.md.
 
 2. Zjisti, kde jsme:
    - Když jsi na větvi etapa/Exx, pokračuj v této etapě. Hotové kroky zjisti z historie
