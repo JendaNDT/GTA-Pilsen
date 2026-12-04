@@ -125,6 +125,7 @@ function welcomePlayer(game) {
 function bindPauseMap(game, state, menu, navigation, play, hasPlayed, cancelLocation) {
   let mapFromPause = false;
   const openMap = () => {
+    if (!allowed(game, 'updateCity')) return;
     cancelLocation();
     mapFromPause = true;
     menu.classList.add('hidden');
@@ -144,14 +145,20 @@ function bindPauseMap(game, state, menu, navigation, play, hasPlayed, cancelLoca
     else if (!navigation.back() && hasPlayed()) play();
   });
   game.areaMap = new AreaMap(game, () => {
+    const resume = Boolean(game._resumeAfterMap);
+    game._resumeAfterMap = false;
     if (!mapFromPause) return;
     mapFromPause = false;
+    if (resume) {
+      play();
+      return;
+    }
     menu.classList.remove('hidden');
     navigation.show(true);
     $('btn-map').focus({ preventScroll: true });
   });
   $('minimap').addEventListener('click', () => {
-    if (state.running) game.toggleMap(true);
+    if (state.running && allowed(game, 'openMap')) game.toggleMap(true);
   });
   return openMap;
 }
@@ -181,12 +188,14 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     if (game.activities.playingTargets) game.activities.targets.hide();
     state.running = false;
     input.enabled = false;
+    input.resetTouch();
     game.paused = true;
     syncMouseLock();
     perfPanel?.close();
     menu.classList.remove('hidden');
     game.hud.show(false);
-    $('btn-photo').disabled = !allowed(game, 'updateCity');
+    const cityAllowed = allowed(game, 'updateCity');
+    for (const id of ['btn-photo', 'btn-map', 'btn-jobs', 'btn-here-now']) $(id).disabled = !cityAllowed;
     game.audio.suspend();
     game.save();
     input.pressed.clear();
@@ -235,6 +244,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     photoFromPlay = state.running;
     state.running = false;
     input.enabled = false;
+    input.resetTouch();
     game.paused = true;
     syncMouseLock();
     input.pressed.clear();
@@ -252,6 +262,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     button: $('btn-here-now'),
     status: $('here-status'),
     active: () => !guard.fatal && !firstPlay && game.paused && !menu.classList.contains('hidden') && !game.mapOpen,
+    canUse: () => allowed(game, 'updateCity'),
     play,
     openMap: () => openMap(),
     showClock,

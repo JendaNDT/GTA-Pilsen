@@ -43,6 +43,7 @@ import { Shifts } from './shift.js';
 import { HOUR_SECONDS, parseDay } from './clock.js';
 import { SAVE_KEY } from './save-data.js';
 import { performFastTravel } from './map-fast-travel.js';
+import { input } from './input.js';
 
 const _road = {};
 const START = { x: -42, z: 52 };
@@ -408,19 +409,86 @@ export class Game {
 
   _exitHeli() {
     const h = this.heli,
-      p = this.player;
-    if (!h.landed || h.speed > 2) {
+      p = this.player,
+      w = this.world;
+    const surface = w.surfaceAt ? w.surfaceAt(h.x, h.z, h.y + 3) : w.groundY(h.x, h.z, h.y + 3);
+    const lowAndSlow = h.speed <= 2 && Math.abs(h.vy || 0) <= 1.5 && h.y - surface <= 2.6;
+    if ((!h.landed && !lowAndSlow) || h.speed > 2) {
       this.hud.toast('Vystoupit jde až po přistání.');
       return;
     }
-    h.occupied = false;
     const lx = Math.cos(h.yaw),
       lz = -Math.sin(h.yaw);
+    const baseY = Math.max(surface, Math.min(h.y, surface + 1));
+    let x = h.x + lx * 2.2,
+      z = h.z + lz * 2.2;
+    let found = false;
+    for (const offset of [2.2, -2.2, 3.1, -3.1]) {
+      const cx = h.x + lx * offset,
+        cz = h.z + lz * offset;
+      if (!w.collideCircle(cx, cz, 0.4, baseY + 0.2, baseY + 1.7) && !w.isWater(cx, cz)) {
+        x = cx;
+        z = cz;
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      if (w.collideCircle(x, z, 0.4, baseY + 0.2, baseY + 1.7)) {
+        x = w.hit.x;
+        z = w.hit.z;
+      }
+      if (w.isWater(x, z) && w.buildingAt(h.x, h.z) < 0 && !w.isWater(h.x, h.z)) {
+        const spot = this._clearSpot(h.x, h.z, 0.5);
+        x = spot.x;
+        z = spot.z;
+      }
+    }
+    h.occupied = false;
     this.heli = null;
     this.mode = 'foot';
     this.focus = p;
-    p.leaveVehicle(h.x + lx * 2.2, h.z + lz * 2.2, h.y);
+    p.yaw = h.yaw;
+    if (w.isWater(x, z)) {
+      p.place(x, z, waterLevelAt(w, x, z, w.heightAt(x, z)));
+      p.setWalking(true);
+      p.mesh.visible = true;
+    } else p.leaveVehicle(x, z, baseY);
     this.audio.door(h);
+    this.save();
+  }
+
+  _recoverHeli() {
+    const h = this.heli,
+      w = this.world;
+    const surface = w.surfaceAt ? w.surfaceAt(h.x, h.z, h.y + 3) : w.groundY(h.x, h.z, h.y + 3);
+    const nearSurface = h.landed || (h.speed <= 2.5 && Math.abs(h.vy || 0) <= 2 && h.y - surface <= 3.5);
+    if (!nearSurface) {
+      this.hud.toast('Vyproštění vrtulníku funguje jen u země.');
+      return;
+    }
+    let nx = h.x,
+      nz = h.z;
+    const onRoof = w.buildingAt(h.x, h.z) >= 0;
+    if (!onRoof && (w.isWater(h.x, h.z) || w.blocked(h.x, h.z, 2.2, 0.2, 2.5))) {
+      const spot = this._heliSpot(h.x, h.z);
+      nx = spot.x;
+      nz = spot.z;
+    }
+    const ny = (w.surfaceAt ? w.surfaceAt(nx, nz, onRoof ? h.y + 3 : 1e9) : w.groundY(nx, nz)) + 0.05;
+    h.x = nx;
+    h.z = nz;
+    h.y = ny;
+    h.vx = h.vy = h.vz = h.speed = 0;
+    h.pitch = 0;
+    h.roll = 0;
+    h.landed = true;
+    if (h.physical) {
+      h.physical.dispose();
+      h.physical = null;
+    }
+    h.sync();
+    this.hud.toast('Vrtulník srovnán.');
   }
 
   startCabinRide(trip = PILOT_TRIP) {
@@ -585,7 +653,8 @@ export class Game {
     if (this.falls.active.has(this.player) || this.player.stun > 0) return;
     const f = this.focus,
       w = this.world;
-    if (this.mode === 'transit' || this.mode === 'heli') return;
+    if (this.mode === 'heli') return this._recoverHeli();
+    if (this.mode === 'transit') return;
     let r = w.nearestRoad(f.x, f.z, 400, RC.LIVING, 0, _road, f.y);
     if (!r) return;
     if (this.mode === 'car') {
@@ -749,8 +818,8 @@ export class Game {
           this.hud.toast('Policie tě ztratila.');
         }
       }
-      const speed = Math.hypot(f.vx || 0, f.vz || 0);
-      if (near < 9 && speed < 2.2 && (this.mode === 'foot' || this.mode === 'car')) this.bust += dt;
+      const speed = this.mode === 'transit' ? Math.abs(this.ride?.v || 0) : Math.hypot(f.vx || 0, f.vz || 0);
+      if (near < 9 && speed < 2.2 && this.mode !== 'heli') this.bust += dt;
       else this.bust = Math.max(0, this.bust - dt * 2);
       if (this.bust > 2.2) this._busted();
     } else this.bust = 0;
@@ -787,6 +856,7 @@ export class Game {
   toggleMap(force) {
     const el = document.getElementById('bigmap');
     this.mapOpen = force !== undefined ? force : !this.mapOpen;
+    if (this.mapOpen) input.resetTouch();
     this.audio.setMapPaused(this.mapOpen);
     el.classList.toggle('hidden', !this.mapOpen);
     if (this.mapOpen) this.areaMap.open();

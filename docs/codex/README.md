@@ -99,7 +99,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E123](E123.md) | 2D mapa: živá MHD všech linek PMDP a policejní hlídky při pronásledování · [protokol](../E123.md) | Astra, High | Astra, Medium |
 | [E124](E124.md) | 2D mapa: rychlý přesun na objevená místa, aktivity a garáž · [protokol](../E124.md) | Astra, High | Astra, High |
 | [E125](E125.md) | 2D mapa: letecký podklad z existujícího ortofota ČÚZK · [protokol](../E125.md) | Sol, High | Astra, Medium |
-| [E126](E126.md) | opravy přechodů, stavů, ovládání a akutních regresí (Slovanská, zvuk, pauza, dotyk, vrtulník) | Astra, High | Astra, High |
+| [E126](E126.md) | opravy přechodů, stavů, ovládání a akutních regresí (Slovanská, zvuk, pauza, dotyk, vrtulník) · [protokol](../E126.md) | Astra, High | Astra, High |
 | [E127](E127.md) | zelené noční testy, zácpy v provozu, mimoúrovňová křížení a pravidla MHD/přechodů | Astra, High | Astra, High |
 | [E128](E128.md) | fyzika Jolt, pocit z jízdy, elektrokolo, vrtulník, chodci a 120Hz interpolace | Astra, High | Astra, High |
 | [E129](E129.md) | přehledné Nastavení, herní potvrzovací dialogy, mobilní HUD a gamepad popisky | Sol, High | Astra, Medium |

@@ -56,6 +56,7 @@ export function buildSave({
   bikeShare,
   changes,
 }) {
+  const relocated = Boolean(safe && (safe.x !== f.x || safe.z !== f.z));
   return {
     v: 2,
     money,
@@ -91,10 +92,10 @@ export function buildSave({
         ? {
             model: f.typeId,
             color: f.color,
-            x: f.x,
-            z: f.z,
-            y: f.y,
-            yaw: f.yaw,
+            x: relocated ? safe.x : f.x,
+            z: relocated ? safe.z : f.z,
+            y: relocated && Number.isFinite(safe.y) ? safe.y : f.y,
+            yaw: relocated && Number.isFinite(safe.yaw) ? safe.yaw : f.yaw,
             health: f.health,
             dirt: f.dirt,
             owned,

@@ -805,8 +805,32 @@ body.touch #prompt {
   pointer-events: none;
   z-index: 3;
 }
-#map-aerial-hint[hidden] {
+#map-aerial-hint[hidden],
+#map-notice[hidden] {
   display: none;
+}
+#map-notice {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 170px);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #14242cf2;
+  border: 1px solid #6b96a4;
+  color: #eef8fb;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 5;
+}
+#map-notice.bad {
+  background: #3d1c1cf2;
+  border-color: #d27a7a;
+  color: #ffe5e5;
 }
 .map-zoom {
   display: flex;

@@ -34,7 +34,7 @@ export class Tunnel {
       ...p,
       dx,
       dz,
-      outside: { x, z, y: approach ? world.heightAt(x, z) + 0.05 : p.y },
+      outside: { x, z, y: approach ? world.heightAt(x, z) + 0.05 : p.y, yaw: Math.atan2(-dx, -dz) },
       width: this.halfWidth,
       slope: (inside.y - p.y) / length,
     };

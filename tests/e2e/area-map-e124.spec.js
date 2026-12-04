@@ -136,3 +136,45 @@ test('E124 – tlačítko Přenést se sem funguje na telefonu (390 × 780) u ak
     await ctx.close();
   }
 });
+
+test('E126 – rychlý přesun z pauzové mapy rovnou obnoví živou hru, ptá se u elektrokola a zobrazuje hlášky nad mapou', async ({
+  page,
+}) => {
+  await page.goto(gameUrl('/?debug&quality=low&view=350&adapt=0&date=2026-11-09&hour=10'));
+  await waitForGame(page);
+  await page.getByRole('button', { name: 'Hrát', exact: true }).click();
+
+  await page.evaluate(() => {
+    const g = __game;
+    for (const lm of g.jobs.landmarks) lm.found = true;
+    g.bikes.borrow(g.bikes.stations[0]);
+  });
+
+  // Otevřít pauzu přes Esc a z ní 2D mapu.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu')).toBeVisible();
+  await page.locator('#btn-map').click();
+  await expect(page.locator('#bigmap')).toBeVisible();
+
+  // Hláška „Nejbližší neobjevená“ při objevení všech památek musí být vidět nad 2D mapou.
+  await page.locator('#map-nearest-unfound').click();
+  await expect(page.locator('#map-notice')).toBeVisible();
+  await expect(page.locator('#map-notice')).toContainText('památek už máš objevených');
+
+  // Rychlý přesun při půjčeném elektrokole si vyžádá potvrzení a po schválení vrátí rovnou do živé hry.
+  await page.getByRole('searchbox').fill('Velka synagoga');
+  await page.locator('#bigmap-results button', { hasText: 'Velká synagoga' }).click();
+  await expect(page.locator('#map-travel')).toBeVisible();
+  let message = '';
+  page.once('dialog', async (dialog) => {
+    message = dialog.message();
+    await dialog.accept();
+  });
+  await page.locator('#map-travel').click();
+  expect(message).toMatch(/elektrokole/);
+  await expect(page.locator('#bigmap')).toBeHidden({ timeout: 30_000 });
+  await expect(page.locator('#menu')).toBeHidden();
+  await expect(page.locator('#toast')).toBeVisible();
+  await expect(page.locator('#toast')).toContainText('Velká synagoga');
+  expect(await page.evaluate(() => [__game.paused, __game.bikes.rental])).toEqual([false, null]);
+});

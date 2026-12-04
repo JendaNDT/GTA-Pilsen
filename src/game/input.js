@@ -4,6 +4,31 @@ import { cameraLookDelta, DEFAULT_CAMERA_LOOK } from './camera-look.js';
 import { cameraTapSequence } from './camera-taps.js';
 import { clearPadFocus } from './gamepad-ui.js';
 
+const touch = { x: 0, y: 0, gas: false, brake: false, hand: false, active: false };
+let resetTouchUi = null;
+
+export function createHoldTracker(onChange) {
+  const ids = new Set();
+  const sync = () => onChange(ids.size > 0);
+  return {
+    start(touches) {
+      for (const t of touches) ids.add(t.identifier);
+      sync();
+    },
+    end(touches) {
+      for (const t of touches) ids.delete(t.identifier);
+      sync();
+    },
+    reset() {
+      ids.clear();
+      sync();
+    },
+    get active() {
+      return ids.size > 0;
+    },
+  };
+}
+
 export const input = {
   moveX: 0, // -1 vlevo … 1 vpravo
   moveY: 0, // -1 vzad … 1 vpřed
@@ -18,6 +43,18 @@ export const input = {
   pressed: new Set(),
   enabled: false,
   usedTouch: false,
+  resetTouch() {
+    Object.assign(touch, { x: 0, y: 0, active: false, gas: false, brake: false, hand: false });
+    resetTouchUi?.();
+    this.moveX = 0;
+    this.moveY = 0;
+    this.runAmount = 0;
+    this.handbrake = false;
+    this.lift = 0;
+    this.lookDX = 0;
+    this.lookDY = 0;
+    this.zoom = 0;
+  },
 };
 
 const keys = new Set();
@@ -51,7 +88,6 @@ function refreshKeys() {
   kb.space = keys.has('Space');
 }
 const kb = { x: 0, y: 0, run: false, space: false };
-const touch = { x: 0, y: 0, gas: false, brake: false, hand: false, active: false };
 
 export function initInput(
   canvas,
@@ -243,30 +279,34 @@ function initTouch(canvas, canLook, look) {
   stick.addEventListener('touchend', endStick);
   stick.addEventListener('touchcancel', endStick);
 
+  const holdTrackers = [];
   const hold = (id, prop) => {
     const el = document.getElementById(id);
+    const tracker = createHoldTracker((active) => {
+      touch[prop] = active;
+      el.classList.toggle('on', active);
+    });
+    holdTrackers.push(tracker);
     const on = (e) => {
-      touch[prop] = true;
-      el.classList.add('on');
+      tracker.start(e.changedTouches);
       input.usedTouch = true;
       e.preventDefault();
     };
     const off = (e) => {
-      touch[prop] = false;
-      el.classList.remove('on');
+      tracker.end(e.changedTouches);
       e.preventDefault();
     };
     el.addEventListener('touchstart', on, { passive: false });
     el.addEventListener('touchend', off, { passive: false });
     el.addEventListener('touchcancel', off, { passive: false });
   };
-  window.addEventListener('blur', () => {
+  resetTouchUi = () => {
     stickId = null;
     cancelLook();
-    Object.assign(touch, { x: 0, y: 0, active: false, gas: false, brake: false, hand: false });
     knob.style.transform = '';
-    for (const button of [gas, brake, hand]) button.classList.remove('on');
-  });
+    for (const tracker of holdTrackers) tracker.reset();
+  };
+  window.addEventListener('blur', () => input.resetTouch());
   hold('tb-gas', 'gas');
   hold('tb-brake', 'brake');
   hold('tb-hand', 'hand');

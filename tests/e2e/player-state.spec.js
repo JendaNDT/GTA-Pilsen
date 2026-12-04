@@ -65,17 +65,19 @@ for (const [label, activity] of games) {
       await page.locator('#photo-exit').click();
     }
     await press('p');
-    if (activity === 'targets') {
-      await expect(page.locator('#menu')).toBeHidden();
-      expect(await page.evaluate(() => window.__game.activities.playingTargets)).toBe(true);
-      await press('Escape');
-      expect(await page.evaluate(() => window.__game.activities.playingTargets)).toBe(false);
-      await expect(page.locator('#menu')).toBeHidden();
-    } else {
-      await expect(page.locator('#menu')).toBeVisible();
-      await page.getByRole('button', { name: 'Zpět do hry', exact: true }).click();
-      await press('Escape');
-      await expect(page.locator('#menu')).toBeVisible();
+    await expect(page.locator('#menu')).toBeVisible();
+    if (indoor) {
+      await expect(page.locator('#btn-map')).toBeDisabled();
+      await expect(page.locator('#btn-jobs')).toBeDisabled();
+      await expect(page.locator('#btn-here-now')).toBeDisabled();
+      await expect(page.locator('#btn-photo')).toBeDisabled();
     }
+    await page.getByRole('button', { name: 'Zpět do hry', exact: true }).click();
+    if (activity === 'targets') {
+      await expect(page.locator('#targets')).toBeVisible();
+      expect(await page.evaluate(() => window.__game.activities.playingTargets)).toBe(true);
+    }
+    await press('Escape');
+    await expect(page.locator('#menu')).toBeVisible();
   });
 }

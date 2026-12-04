@@ -3,7 +3,7 @@
 // pěšina za travnatým pásem zůstane pěšinou a u vozovky je jen obrubník. Strana se štítkem
 // „bez chodníku“ chodník nemá. Čisté funkce bez vykreslovače, používá je hra, fyzika i Node.
 import { RC, RF } from '../config.js';
-import { CURB_WIDTH } from './sidewalks.js';
+import { CURB_WIDTH, MAX_TRAM_SIDEWALK_SHIFT, sidewalkTramRange } from './sidewalks.js';
 import { pathWidth } from './path-field.js';
 import { FOOTWAY_KIND, SIDEWALK_TAG } from './road-surfaces.js';
 
@@ -34,15 +34,46 @@ export function sidewalkSidesEnabled(world, param = null) {
   return param !== '0' && Boolean(world.roadSurfaceTable);
 }
 
+const TRAM_CELL = 64;
+const tramKey = (c, r) => (r + 32768) * 65536 + (c + 32768);
+
+function buildTramGrid(tracks) {
+  if (!tracks?.length) return null;
+  const grid = new Map();
+  const pad = MAX_TRAM_SIDEWALK_SHIFT + 4;
+  for (const track of tracks) {
+    const c0 = Math.floor((track.minX - pad) / TRAM_CELL),
+      c1 = Math.floor((track.maxX + pad) / TRAM_CELL);
+    const r0 = Math.floor((track.minZ - pad) / TRAM_CELL),
+      r1 = Math.floor((track.maxZ + pad) / TRAM_CELL);
+    for (let r = r0; r <= r1; r++)
+      for (let c = c0; c <= c1; c++) {
+        const key = tramKey(c, r);
+        let list = grid.get(key);
+        if (!list) grid.set(key, (list = []));
+        list.push(track);
+      }
+  }
+  return grid;
+}
+
+function tramShiftAt(grid, cx, cz, ox, oz, width) {
+  if (!grid) return 0;
+  const list = grid.get(tramKey(Math.floor(cx / TRAM_CELL), Math.floor(cz / TRAM_CELL)));
+  if (!list) return 0;
+  return sidewalkTramRange(list, cx, cz, ox, oz, width).start;
+}
+
 /**
  * Úseky pěšin podél ulic s chodníkem: pro každou dvojici (úsek pěšiny, úsek ulice) se spočítá
- * překryv podél ulice, strana a odstup od okraje vozovky. widths = dosavadní šířky chodníků.
- * Vrací Map klíčů road * 2 + strana (0 vlevo, 1 vpravo podle OSM) na seznam příspěvků
- * { seg, u0, u1, inner, outer, path, point, share }.
+ * překryv podél ulice, strana a odstup od okraje vozovky (u tramvajových ulic za tramvajovým pásem).
+ * widths = dosavadní šířky chodníků. Vrací Map klíčů road * 2 + strana (0 vlevo, 1 vpravo podle OSM)
+ * na seznam příspěvků { seg, u0, u1, inner, outer, path, point, share }.
  */
 export function sidewalkMatches(world, widths) {
   const R = world.r;
   const out = new Map();
+  const tramGrid = buildTramGrid(world.tramTracks);
   let maxHalf = 0;
   for (let i = 0; i < world.rCount; i++) if (widths[i]) maxHalf = Math.max(maxHalf, R.w[i] / 2);
   // Vlastní mřížka jen z úseků ulic s chodníkem (po 32 m): pěšin je mnohem víc než ulic.
@@ -129,6 +160,19 @@ export function sidewalkMatches(world, widths) {
               gb = Math.abs(cb) - hw;
             if (Math.min(ga, gb) < -GAP_TOLERANCE || Math.max(ga, gb) > MAX_GAP) continue;
             const gap = (ga + gb) / 2;
+            const sign = ca > 0 ? 1 : -1;
+            const ox = sign * uz,
+              oz = -sign * ux;
+            const mid = (lo + hi) / 2;
+            const rawShift = tramShiftAt(
+              tramGrid,
+              ax + ux * mid + ox * hw,
+              az + uz * mid + oz * hw,
+              ox,
+              oz,
+              widths[road],
+            );
+            const shift = rawShift > 0 && gap > rawShift - GAP_TOLERANCE ? rawShift : 0;
             const key = road * 2 + (ca > 0 ? 0 : 1);
             let list = out.get(key);
             if (!list) out.set(key, (list = []));
@@ -136,8 +180,8 @@ export function sidewalkMatches(world, widths) {
               seg,
               u0: lo,
               u1: hi,
-              inner: gap - half,
-              outer: gap + half,
+              inner: gap - half - shift,
+              outer: gap + half - shift,
               path: f,
               point: k,
               tagged: Boolean(world.roadTaggedWidth?.(f)),
@@ -203,19 +247,25 @@ export function classifySidewalkSides(world, road, widths, matches) {
     if (cover >= MIN_COVER) {
       let weight = 0,
         inner = 0,
-        outer = 0;
+        nearWeight = 0,
+        nearOuter = 0,
+        nearTagged = true;
       for (const item of list) {
         const w = item.u1 - item.u0;
         weight += w;
         inner += item.inner * w;
-        outer += item.outer * w;
+        if (item.inner <= ATTACH_GAP) {
+          nearWeight += w;
+          nearOuter += item.outer * w;
+          if (!item.tagged) nearTagged = false;
+        }
       }
       inner /= weight;
-      outer /= weight;
-      if (inner <= ATTACH_GAP) {
+      if (inner <= ATTACH_GAP || nearWeight >= weight * 0.5) {
+        const outer = nearWeight > 0 ? nearOuter / nearWeight : base;
         // Bez šířky v mapě je vnější okraj pěšiny jen odhad (výchozí šířka pěšiny): chodník se
         // pak nezúží pod dosavadní šířku, ohraničí ho zdi domů.
-        const reach = list.every((item) => item.tagged) ? outer : Math.max(outer, base);
+        const reach = nearWeight > 0 && nearTagged ? outer : Math.max(outer, base);
         const width = Math.min(ATTACHED_WIDTH[1], Math.max(ATTACHED_WIDTH[0], reach));
         return { kind: SIDE_KIND.attached, width, paths, cover };
       }

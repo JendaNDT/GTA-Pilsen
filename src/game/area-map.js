@@ -187,8 +187,28 @@ export class AreaMap {
     this.lastAerialState = { active: false, zoomedOut: false, drawn: 0 };
     this._aerialNotice = '';
     this._aerialNoticeTimer = 0;
+    this._noticeTimer = 0;
     const styleBtn = el('map-style');
     if (styleBtn) styleBtn.onclick = () => this.toggleMapStyle();
+  }
+
+  notify(message, tone = '') {
+    const node = el('map-notice');
+    if (!node) {
+      if (message) this.game.hud?.toast(message, tone);
+      return;
+    }
+    clearTimeout(this._noticeTimer);
+    node.textContent = message;
+    node.classList.toggle('bad', tone === 'bad');
+    node.hidden = !message;
+    if (message) {
+      this._noticeTimer = setTimeout(() => {
+        node.hidden = true;
+        node.textContent = '';
+        node.classList.remove('bad');
+      }, 3800);
+    }
   }
 
   _showAerialNotice(message) {
@@ -289,7 +309,7 @@ export class AreaMap {
   selectNearestUnfound() {
     const target = nearestUnfoundLandmark(this.game.jobs.landmarks, this.game.focus);
     if (!target) {
-      this.game.hud.toast('Všech ' + this.game.jobs.landmarks.length + ' památek už máš objevených!');
+      this.notify('Všech ' + this.game.jobs.landmarks.length + ' památek už máš objevených!');
       return;
     }
     this.search.clearResults();
@@ -305,7 +325,7 @@ export class AreaMap {
       random: effectsRandom,
     });
     if (!target) {
-      this.game.hud.toast('Celá oblast je prozkoumaná!');
+      this.notify('Celá oblast je prozkoumaná!');
       return;
     }
     this.lastSurprise = target.name;
@@ -353,6 +373,7 @@ export class AreaMap {
     }
     this._aerialNotice = '';
     clearTimeout(this._aerialNoticeTimer);
+    this.notify('');
     this.clearPreview();
     this.search.clearResults();
     this._syncLayers();
@@ -375,6 +396,7 @@ export class AreaMap {
     this.frame = 0;
     this._aerialNotice = '';
     clearTimeout(this._aerialNoticeTimer);
+    this.notify('');
     this.preview = null;
     this.pointers.clear();
     this.aerial?.clear();
