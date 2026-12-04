@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fastTravelState, findSafeFootSpot } from '../src/game/map-fast-travel.js';
+import { fastTravelState, findSafeFootSpot, resolveFastTravelSpot } from '../src/game/map-fast-travel.js';
 import { ACTIVITY_SITES } from '../src/game/activity-sites.js';
 import { GARAGE } from '../src/game/garage.js';
+import { insideMap } from '../src/game/map-view.js';
+import { travelBounds } from '../src/world/travel-bounds.js';
+import { worldFixture } from './helpers/world-fixture.js';
 
 const LANDMARKS = [
   { name: 'Radnice', x: 20, z: -45, found: true },
@@ -93,4 +96,38 @@ test('findSafeFootSpot najde nejbližší volný bod mimo vozovku a respektuje m
   const besideCar = findSafeFootSpot(world, { x: 20, z: 0 }, bounds, () => true, { minRadius: 2.5 });
   assert.ok(besideCar);
   assert.ok(Math.hypot(besideCar.x - 20, besideCar.z) >= 2.49);
+});
+
+test('všech 53 památek, všechny 3 aktivity i garáž mají schůdný pěší bod uvnitř herní oblasti', async () => {
+  const world = await worldFixture();
+  const bounds = travelBounds(world, 'foot');
+  const fakeGame = {
+    world,
+    _platformClear: (pt, radius = 0.65) =>
+      world.inBounds(pt.x, pt.z, 0) &&
+      world.buildingAt(pt.x, pt.z) < 0 &&
+      !world.blocked(pt.x, pt.z, radius) &&
+      !world.isWater(pt.x, pt.z),
+  };
+
+  assert.equal(world.meta.landmarks.length, 53);
+  for (const [x, z, name] of world.meta.landmarks) {
+    const spot = resolveFastTravelSpot(fakeGame, { kind: 'landmark', name, x, z, direct: false });
+    assert.ok(spot, `Chybí bezpečný bod pro památku ${name}`);
+    assert.ok(insideMap(bounds, spot.x, spot.z), `Bod mimo hranici pro památku ${name}`);
+    assert.equal(world.isWater(spot.x, spot.z), false, `Bod ve vodě pro památku ${name}`);
+  }
+
+  for (const site of ACTIVITY_SITES) {
+    const state = fastTravelState({ ...site, activity: true });
+    const spot = resolveFastTravelSpot(fakeGame, state.target);
+    assert.ok(spot, `Chybí bezpečný bod pro aktivitu ${site.name}`);
+    assert.ok(insideMap(bounds, spot.x, spot.z), `Bod mimo hranici pro aktivitu ${site.name}`);
+    assert.equal(world.isWater(spot.x, spot.z), false, `Bod ve vodě pro aktivitu ${site.name}`);
+  }
+
+  const garageSpot = resolveFastTravelSpot(fakeGame, fastTravelState({ ...GARAGE, garage: true }).target);
+  assert.ok(garageSpot, 'Chybí bezpečný bod pro garáž');
+  assert.ok(insideMap(bounds, garageSpot.x, garageSpot.z));
+  assert.equal(world.isWater(garageSpot.x, garageSpot.z), false);
 });

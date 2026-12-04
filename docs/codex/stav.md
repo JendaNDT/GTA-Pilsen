@@ -7,7 +7,7 @@
 
 ### Kroky
 - [x] Krok 1: Čistá pravidla rychlého přesunu (`src/game/map-fast-travel.js`, `tests/map-fast-travel.test.js`)
-- [ ] Krok 2: Společný výběr bezpečného pěšího bodu (`phone-location.js`, ověření všech 53 památek, 3 aktivit a garáže)
+- [x] Krok 2: Společný výběr bezpečného pěšího bodu (`phone-location.js`, ověření všech 53 památek, 3 aktivit a garáže)
 - [ ] Krok 3: Provedení přesunu, příprava okolí a uložení (`map-fast-travel.js`, `game.js`)
 - [ ] Krok 4: Rozhraní na počítači, telefonu a ovladači (`index.html`, `src/style.css`, `area-map.js`)
 - [ ] Krok 5: Testy v Node a WebGPU, snímky, protokol `docs/E124.md` a README
@@ -16,4 +16,4 @@
 - Žádné.
 
 ### Poslední výsledky testů
-- Krok 1: 3/3 testů (`tests/map-fast-travel.test.js`), `npm run lint` – vše prošlo.
+- Krok 2: 6/6 testů (`map-fast-travel`, `phone-location`, včetně všech 53 památek nad daty světa), `npm run lint`, `npm run build` – vše prošlo.
