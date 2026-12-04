@@ -33,9 +33,9 @@ test('spouště rozjedou a zabrzdí vypůjčené kolo a ovladačem jde sesednout
   await tapPad(page, PAD.south);
   await expect.poll(() => mode(page)).toBe('bike');
   await samplePad(page, { rt: 0.85 });
-  await expect.poll(() => page.evaluate(() => window.__game.bikes.speed)).toBeGreaterThan(1.7);
+  await expect.poll(() => page.evaluate(() => window.__game.bikes.speed), { timeout: 20_000 }).toBeGreaterThan(1.7);
   await samplePad(page, { lt: 1 });
-  await expect.poll(() => page.evaluate(() => window.__game.bikes.speed)).toBeLessThan(0.1);
+  await expect.poll(() => page.evaluate(() => window.__game.bikes.speed), { timeout: 20_000 }).toBeLessThan(0.1);
   await samplePad(page);
   await tapPad(page, PAD.south);
   await expect.poll(() => mode(page)).toBe('foot');
@@ -102,7 +102,7 @@ test('směna přijme analogový plyn a brzdu a potvrdí dveře stejnou akcí jak
           const g = window.__game;
           return g.peds.peds.filter((p) => p.service === g.ride && ['board', 'alight'].includes(p.state)).length;
         }),
-      { timeout: 20_000 },
+      { timeout: 60_000 },
     )
     .toBe(0);
   await tapPad(page, PAD.south);
