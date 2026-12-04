@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#101820" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101820'/%3E%3Cpath d='M30 8l4 0 3 22h8l2 26H17l2-26h8z' fill='%23f2b632'/%3E%3C/svg%3E" />
   <style>#file-launch{box-sizing:border-box;color:#f5f1e6;background:#101820;border:1px solid #52606c;border-radius:1rem;width:min(34rem,100% - 2rem);margin:10vh auto;padding:1.5rem;font:1rem/1.5 system-ui,sans-serif}#file-launch h1{margin-top:0}#file-launch a{color:#f2b632}</style>
-  <script type="module" crossorigin src="./assets/main-Bo77G7ih.js"></script>
+  <script type="module" crossorigin src="./assets/main-DmNbKRlV.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/transit-sound-D-htj3YQ.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-CY2C3V9Y.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-BOIVShjJ.css">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -152,34 +152,63 @@
 
   <div id="bigmap" class="hidden" role="dialog" aria-labelledby="map-heading">
     <div id="bigmap-controls">
-      <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span></div>
+      <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span><span id="map-progress"></span><span id="map-explored-progress"></span><span id="map-pursuit" role="status" hidden></span></div>
       <form id="bigmap-search" role="search">
         <input id="bigmap-query" type="search" aria-label="Vyhledat v mapě"
-          placeholder="Najít místo, zastávku nebo aktivitu" autocomplete="off" enterkeyhint="go">
-        <ul id="bigmap-results" aria-label="Výsledky hledání" aria-live="polite"></ul>
+          placeholder="Najít místo, ulici, zastávku nebo aktivitu" autocomplete="off" enterkeyhint="go">
       </form>
       <div id="bigmap-date"><time></time></div>
       <button id="bigmap-close">Zavřít mapu</button>
     </div>
+    <div id="bigmap-bar">
+      <div class="map-bar-group" role="group" aria-label="Rychlé kategorie">
+        <span class="map-bar-label">Najít:</span>
+        <div id="bigmap-categories" class="map-chips"></div>
+      </div>
+      <div class="map-bar-group" role="group" aria-label="Objevování">
+        <span class="map-bar-label">Objevuj:</span>
+        <div class="map-chips">
+          <button id="map-nearest-unfound" type="button" class="map-chip map-discover-chip">Nejbližší neobjevená</button>
+          <button id="map-surprise" type="button" class="map-chip map-discover-chip">Překvap mě</button>
+        </div>
+      </div>
+      <div class="map-bar-group" role="group" aria-label="Vrstvy mapy">
+        <span class="map-bar-label">Vrstvy:</span>
+        <div id="bigmap-layers" class="map-chips"></div>
+      </div>
+    </div>
     <div id="map-sheet">
       <canvas id="bigmap-canvas" tabindex="0" aria-label="Mapa herního území. Šipkami posuneš pohled, Enter vybere místo uprostřed."></canvas>
       <span id="map-pad-cursor" aria-hidden="true">+</span>
+      <ul id="bigmap-results" aria-label="Výsledky hledání" aria-live="polite"></ul>
       <span id="map-phone-arrow" hidden aria-hidden="true">➤</span>
       <div class="map-compass" aria-label="Sever nahoře">▴ S</div>
       <div class="map-tools">
         <div class="map-zoom"><button id="map-zoom-in" aria-label="Přiblížit">+</button><button id="map-zoom-out" aria-label="Oddálit">−</button></div>
-        <button id="map-cancel" hidden>Zrušit cíl</button><button id="map-home">Moje poloha</button><button id="map-overview">Celá oblast</button>
+        <button id="map-cancel" hidden>Zrušit cíl</button><button id="map-home">Moje poloha</button><button id="map-overview">Celá oblast</button><button id="map-style" type="button" aria-label="Přepnout podklad mapy" aria-pressed="false">Letecky</button>
       </div>
+      <div id="map-aerial-hint" role="status" hidden>Pro letecký pohled přibliž mapu</div>
       <div id="map-scale"></div>
       <div id="map-selection" hidden>
-        <div aria-live="polite"><strong id="map-name"></strong><small id="map-distance"></small><small id="map-access" hidden></small></div>
-        <button id="map-go">Navigovat sem</button>
-        <button id="btn-garage" hidden aria-controls="panel-garage" aria-expanded="false">Otevřít garáž</button>
+        <div class="map-card-body" aria-live="polite">
+          <div class="map-card-head"><strong id="map-name"></strong><span id="map-badge" hidden></span></div>
+          <small id="map-distance"></small>
+          <p id="map-detail" hidden></p>
+          <ul id="map-departures" hidden aria-label="Nejbližší odjezdy MHD"></ul>
+          <small id="map-access" hidden></small>
+          <small id="map-travel-note" hidden></small>
+        </div>
+        <div class="map-card-actions">
+          <button id="map-go">Navigovat sem</button>
+          <button id="map-travel" type="button" hidden>Přenést se sem</button>
+          <button id="btn-garage" hidden aria-controls="panel-garage" aria-expanded="false">Otevřít garáž</button>
+        </div>
       </div>
     </div>
     <div id="bigmap-legend"><span id="map-phone-status" role="status" hidden></span><span id="map-route-status" aria-live="polite"></span><span><i class="map-key-player">▲</i> Tvoje poloha</span>
-      <span><i class="map-key-route">━</i> Trasa</span><span><i class="map-key-walk">···</i> Pěšky</span><span id="map-key-cycling" hidden><i>━</i> Na kole</span>
-      <span><i class="map-key-activity">●</i> Aktivita</span><span><i class="map-key-bike">●</i> Sdílená kola</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
+      <span><i class="map-key-route">━</i> Trasa</span><span><i class="map-key-preview">┅</i> Náhled</span><span><i class="map-key-walk">···</i> Pěšky</span><span id="map-key-cycling" hidden><i>━</i> Na kole</span>
+      <span><i class="map-key-landmark">★</i> Památka</span><span><i class="map-key-activity">●</i> Aktivita</span><span><i class="map-key-vehicle">⌂</i> Garáž / Auto</span><span><i class="map-key-heli">H</i> Vrtulník</span>
+      <span><i class="map-key-bike">●</i> Kola</span><span><i class="map-key-tram">■</i> Tramvaj</span><span><i class="map-key-trolley">■</i> Trolejbus</span><span><i class="map-key-transit">■</i> Autobus / MHD</span><span id="map-key-patrol" hidden><i class="map-key-patrol">▲</i> Hlídka</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-fog">▓</i> Neprozkoumané</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
   </div>
 
   <div id="menu" data-screen="start">
