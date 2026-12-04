@@ -149,6 +149,8 @@ test('E125 – parametr ?mapaOrtofoto=0 ponechá kreslený podklad bez stahován
   await styleBtn.click();
   await expect(styleBtn).toHaveAttribute('aria-pressed', 'false');
   await expect(styleBtn).toHaveText('Letecky');
+  await expect(page.locator('#map-aerial-hint')).toBeVisible();
+  await expect(page.locator('#map-aerial-hint')).toContainText('vypnutý parametrem');
   const state = await page.evaluate(() => ({
     style: __game.mapStyle,
     active: __game.areaMap.lastAerialState.active,
