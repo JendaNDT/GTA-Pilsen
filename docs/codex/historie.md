@@ -1,3 +1,13 @@
+# E121 · Bohatá karta místa a náhled trasy na 2D mapě
+
+Hlavička 2D mapy ukazuje postup `Památky X / 53`. Po výběru místa karta (`map-card.js`) zobrazuje
+stav a zajímavost památek z `LANDMARK_INFO`, osobní rekordy miniher, až 3 nejbližší odjezdy MHD z
+jízdního řádu a stav vlastního auta či garáže. Přerušovaný náhled trasy (`map-route-preview.js`)
+spočítá délku a orientační čas cesty bez přepsání aktivního cíle (výběr i pro 25,5 km do Dobříva
+trvá 22,8 ms; medián překreslení mapy 1,7 ms). Prošly nové jednotkové testy, kontrola kódu,
+sestavení i prohlížečové zkoušky `area-map-e121.spec.js` (počítač i telefon `390 × 780`).
+[Protokol s měřením a snímky](../E121.md)
+
 # E120 · Ikony, filtry vrstev a chytré vyhledávání na 2D mapě
 
 2D mapa (`M`) má vlastní vektorové piktogramy (`map-icons.js`) pro památky, aktivity, garáž,
