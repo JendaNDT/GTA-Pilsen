@@ -1,3 +1,14 @@
+# E120 · Ikony, filtry vrstev a chytré vyhledávání na 2D mapě
+
+2D mapa (`M`) má vlastní vektorové piktogramy (`map-icons.js`) pro památky, aktivity, garáž,
+vlastní zaparkované auto, vrtulníky, služebny, sdílená kola a zastávky MHD. Přepínače vrstev
+(`map-layers.js`) se ukládají s bezpečnou výchozí hodnotou (sdílená kola podle režimu) a skryté
+vrstvy nezachytávají kliky (`map-targets.js`). Vyhledávání nově najde názvy ulic bez diakritiky
+včetně rozlišení obcí a lišta rychlých kategorií dovolí vybírat bez psaní na počítači, telefonu
+i herním ovladači. Prošlo 690 testů JavaScriptu, lint, formát, metriky, sestavení a prohlížečové
+zkoušky 2D mapy i gamepadu ve WebGPU; medián překreslení na středním přiblížení je 1,4 ms.
+[Protokol s měřením a snímky](../E120.md)
+
 # E119 · Plné rozlišení v Ultra
 
 Ruční Ultra využívá fyzické pixely herní plochy. Samostatná volba dynamického

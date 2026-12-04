@@ -167,15 +167,25 @@
       <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span></div>
       <form id="bigmap-search" role="search">
         <input id="bigmap-query" type="search" aria-label="Vyhledat v mapě"
-          placeholder="Najít místo, zastávku nebo aktivitu" autocomplete="off" enterkeyhint="go">
-        <ul id="bigmap-results" aria-label="Výsledky hledání" aria-live="polite"></ul>
+          placeholder="Najít místo, ulici, zastávku nebo aktivitu" autocomplete="off" enterkeyhint="go">
       </form>
       <div id="bigmap-date"><time></time></div>
       <button id="bigmap-close">Zavřít mapu</button>
     </div>
+    <div id="bigmap-bar">
+      <div class="map-bar-group" role="group" aria-label="Rychlé kategorie">
+        <span class="map-bar-label">Najít:</span>
+        <div id="bigmap-categories" class="map-chips"></div>
+      </div>
+      <div class="map-bar-group" role="group" aria-label="Vrstvy mapy">
+        <span class="map-bar-label">Vrstvy:</span>
+        <div id="bigmap-layers" class="map-chips"></div>
+      </div>
+    </div>
     <div id="map-sheet">
       <canvas id="bigmap-canvas" tabindex="0" aria-label="Mapa herního území. Šipkami posuneš pohled, Enter vybere místo uprostřed."></canvas>
       <span id="map-pad-cursor" aria-hidden="true">+</span>
+      <ul id="bigmap-results" aria-label="Výsledky hledání" aria-live="polite"></ul>
       <span id="map-phone-arrow" hidden aria-hidden="true">➤</span>
       <div class="map-compass" aria-label="Sever nahoře">▴ S</div>
       <div class="map-tools">
@@ -191,7 +201,8 @@
     </div>
     <div id="bigmap-legend"><span id="map-phone-status" role="status" hidden></span><span id="map-route-status" aria-live="polite"></span><span><i class="map-key-player">▲</i> Tvoje poloha</span>
       <span><i class="map-key-route">━</i> Trasa</span><span><i class="map-key-walk">···</i> Pěšky</span><span id="map-key-cycling" hidden><i>━</i> Na kole</span>
-      <span><i class="map-key-activity">●</i> Aktivita</span><span><i class="map-key-bike">●</i> Sdílená kola</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
+      <span><i class="map-key-landmark">★</i> Památka</span><span><i class="map-key-activity">●</i> Aktivita</span><span><i class="map-key-vehicle">⌂</i> Garáž / Auto</span><span><i class="map-key-heli">H</i> Vrtulník</span>
+      <span><i class="map-key-bike">●</i> Kola</span><span><i class="map-key-transit">■</i> MHD</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
   </div>
 
   <div id="menu" data-screen="start">

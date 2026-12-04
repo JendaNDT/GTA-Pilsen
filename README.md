@@ -16,6 +16,8 @@ vysvětlení. Záložní vykreslování WebGL 2 ani verze v enginu Godot už nej
 
 ## Co ve hře je
 
+- **Přehlednější 2D mapa s ikonami a vrstvami.** Na mapě (`M`) rozeznáš na první pohled památky, aktivity, garáž, vlastní zaparkované auto, vrtulníky, služebny, sdílená kola i zastávky MHD. Jednotlivé vrstvy můžeš zapínat a vypínat (volba se ukládá), bez psaní vybírat z rychlých kategorií a vyhledávat i názvy ulic bez diakritiky. [Ukázky a ověření (E120)](docs/E120.md)
+
 - **Skutečné polohy lamp veřejného osvětlení v Plzni.** Všech deset městských obvodů Plzně má přes 23 tisíc sloupů, 300 fasádních konzol, 14 podhledových světel pod mosty a 69 převěsných lamp na lanech mezi domy podle technické mapy města bez vymyšlených lamp. Mimo Plzeň hra používá mapované sloupy OpenStreetMap a doplňuje osvětlení jen v obcích. [Stožáry (E104)](docs/E104.md) · [Nástěnné a převěsné lampy (E105)](docs/E105.md)
 
 - **Hustší provoz na hlavních tazích.** Klatovskou, Domažlickou a další hlavní silnice ve špičce doplňují další auta. Jejich počet závisí na denní době, blízkosti tahu a nastavené kvalitě. [Porovnání dvou ulic](docs/E83.md)
@@ -164,7 +166,7 @@ Vydání 0.2.0 (23. 11. 2026, revize `99b1463`) obsahuje společnou fyziku vozid
 | L | přepnout v autě dálková světla |
 | O | fotorežim, uložit snímek lze i přes menu na telefonu |
 | J | vzít rychlý rozvoz jídla nebo zrušit rozpracovanou zakázku |
-| M | [mapa okolí hráče](docs/E27.md) (posun tažením, přiblížení kolečkem nebo dvěma prsty, výběr cíle přes **Navigovat sem**) |
+| M | [mapa okolí hráče](docs/E27.md) (posun tažením, přiblížení kolečkem nebo dvěma prsty, vrstvy, rychlé kategorie, hledání míst a ulic, výběr cíle přes **Navigovat sem**; [E120](docs/E120.md)) |
 | C | pěšky a v autě přepnout pohled za hráčem a shora, u ostatních vozidel změnit odstup |
 | V nebo dvojklik do hry | srovnat směr a náklon kamery pěšky nebo v autě |
 | H · R | klakson · vrátit na silnici |
