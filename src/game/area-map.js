@@ -13,6 +13,7 @@ import { pickMapTarget, siteLayer } from './map-targets.js';
 import { buildPlaceCard, formatMapDistance, landmarkProgress } from './map-card.js';
 import { computeRoutePreview } from './map-route-preview.js';
 import { nearestUnfoundLandmark, pickSurpriseTarget } from './map-exploration.js';
+import { formatPursuitStatus } from './map-live.js';
 import { effectsRandom } from './random.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
@@ -108,25 +109,32 @@ export class AreaMap {
       this.view.zoom(1 / 1.6);
       this.redraw();
     };
-    el('map-go').onclick = () => {
-      const place = this.selected;
-      if (!place || !insideMap(this.view.area, place.x, place.z)) return;
-      game.jobs.setWaypoint(
-        place.x,
-        place.z,
-        place.name,
-        place.stop || place.exact,
-        place.bike ? null : place.walk,
-        place.bike ? place.id : undefined,
-      );
-      game.toggleMap(false);
-    };
+    el('map-go').onclick = () => this._navigateSelected();
     el('bigmap-close').onclick = () => game.toggleMap(false);
     new ResizeObserver(() => {
       if (!game.mapOpen || !this.view) return;
       this.view.resize(this.canvas.clientWidth, this.canvas.clientHeight);
       this.redraw();
     }).observe(this.canvas);
+  }
+
+  _navigateSelected() {
+    const place = this.selected;
+    if (!place) return;
+    const target =
+      place.transitVehicle && place.nextStop
+        ? { x: place.nextStop.x, z: place.nextStop.z, name: place.nextStop.name, stop: true, exact: true }
+        : place;
+    if (!insideMap(this.view.area, target.x, target.z)) return;
+    this.game.jobs.setWaypoint(
+      target.x,
+      target.z,
+      target.name,
+      target.stop || target.exact,
+      target.bike ? null : target.walk,
+      target.bike ? target.id : undefined,
+    );
+    this.game.toggleMap(false);
   }
 
   _initToolbar() {
@@ -262,6 +270,14 @@ export class AreaMap {
       const pl = this.game.exploration.placeProgress(this.places);
       exploredEl.textContent = `Území ${exp.label} · Obce ${pl.visited} / ${pl.total}`;
     }
+    const pursuitText = formatPursuitStatus(this.game.wanted, this.game.pursuitOffence);
+    const pursuitEl = el('map-pursuit');
+    if (pursuitEl) {
+      pursuitEl.textContent = pursuitText;
+      pursuitEl.hidden = !pursuitText;
+    }
+    const patrolKey = el('map-key-patrol');
+    if (patrolKey) patrolKey.hidden = !pursuitText;
     const { jobs, mode } = this.game;
     el('map-route-status').textContent =
       jobs.waypoint || jobs.job?.type === 'pizza'
@@ -338,6 +354,7 @@ export class AreaMap {
     const access = el('map-access');
     access.textContent = card.access;
     access.hidden = !card.access;
+    el('map-go').textContent = card.goLabel || 'Navigovat sem';
   }
 
   select(place, center = false) {
@@ -352,6 +369,7 @@ export class AreaMap {
         helis: this.game.helis,
         ownedCar: this.game.garage?.active,
         timetable: this.game.transit.timetable,
+        transitVehicles: this.game.transit.vehicles,
       });
       if (nearest) place = nearest;
       else {
@@ -359,11 +377,18 @@ export class AreaMap {
         place.name = (road && world.roadNames[world.r.name[road.road]]) || 'Vybrané místo';
       }
     }
-    const approach = place.bike ? null : (place.walk ?? (!place.stop && world.meta.walkingApproaches?.[place.name]));
+    const approach =
+      place.bike || place.transitVehicle
+        ? null
+        : (place.walk ?? (!place.stop && world.meta.walkingApproaches?.[place.name]));
     if (approach) place = { ...place, x: approach.at(-2), z: approach.at(-1), walk: approach };
-    const allowed = insideMap(this.view.area, place.x, place.z);
+    const navTarget =
+      place.transitVehicle && place.nextStop
+        ? { x: place.nextStop.x, z: place.nextStop.z, name: place.nextStop.name, stop: true, exact: true }
+        : place;
+    const allowed = insideMap(this.view.area, navTarget.x, navTarget.z);
     this.selected = place;
-    this.preview = allowed ? computeRoutePreview(world, focus, place, this.game.mode) : null;
+    this.preview = allowed ? computeRoutePreview(world, focus, navTarget, this.game.mode) : null;
     if (center) this.view.home(place.x, place.z);
     el('map-selection').hidden = false;
     const card = buildPlaceCard(place, {

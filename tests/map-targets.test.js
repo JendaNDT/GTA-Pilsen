@@ -49,4 +49,23 @@ test('výběr na mapě najde vrtulník, vlastní auto, aktivitu i zastávku MHD 
   assert.equal(ownedCarPlace(ownedCar).ownedCar, true);
   assert.equal(ownedCarPlace(null), null);
   assert.equal(stopPlace(stops[0], 0).station, 0);
+
+  // Jedoucí spoj MHD jde vybrat kliknutím a při vypnuté vrstvě MHD se nezachytí.
+  const transitVehicles = [
+    {
+      visible: false,
+      x: 920,
+      z: 100,
+      s: 920,
+      stopIndex: 0,
+      route: { type: 'tram', ref: '4', pts: new Float32Array([0, 0, 1000, 0]) },
+      destination: 'Košutka',
+      event: { trip: { destination: 'Košutka', stops: [{ stop: 0 }] } },
+    },
+  ];
+  const pickedTram = pickMapTarget({ x: 923, z: 101 }, { ...base, transitVehicles });
+  assert.equal(pickedTram?.transitVehicle, true);
+  assert.equal(pickedTram?.title, 'Tramvaj 4 → Košutka');
+  assert.equal(pickedTram?.nextStop?.name, 'Náměstí Republiky');
+  assert.equal(pickMapTarget({ x: 923, z: 101 }, { ...base, layers: noTransit, transitVehicles }), null);
 });

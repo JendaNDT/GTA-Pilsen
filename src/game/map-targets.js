@@ -1,5 +1,6 @@
-// Výběr cílů na 2D mapě podle viditelných vrstev, včetně vrtulníků, vlastního auta a zastávek MHD.
+// Výběr cílů na 2D mapě podle viditelných vrstev, včetně vrtulníků, vlastního auta, vozů a zastávek MHD.
 import { isLayerVisible } from './map-layers.js';
+import { transitVehiclePlace, transitVehiclePose } from './map-live.js';
 
 export const HELI_SITES = [
   { x: 106, z: -1596, name: 'Heliport FN Lochotín', aliases: ['vrtulník', 'heliport', 'FN Lochotín', 'Lochotín'] },
@@ -45,7 +46,7 @@ export function siteLayer(site) {
   if (site.bike) return 'bikes';
   if (site.garage || site.heli || site.ownedCar) return 'vehicles';
   if (site.police) return 'police';
-  if (site.transit || site.stop) return 'transit';
+  if (site.transit || site.stop || site.transitVehicle) return 'transit';
   if (site.landmark) return 'landmarks';
   return null;
 }
@@ -65,7 +66,7 @@ function isRenderedAtScale(site, scale) {
 
 export function pickMapTarget(
   point,
-  { scale, mode, layers, sites = [], landmarks = [], helis = [], ownedCar, timetable },
+  { scale, mode, layers, sites = [], landmarks = [], helis = [], ownedCar, timetable, transitVehicles = [] },
 ) {
   const show = (id) => !id || isLayerVisible(layers, id, mode);
   let best = null,
@@ -91,10 +92,28 @@ export function pickMapTarget(
     if (own) consider(own, 15 / scale);
     for (const h of helis) consider(heliPlace(h), 15 / scale);
   }
-  if (show('transit') && scale >= 0.45 && timetable?.nearby) {
-    const stopRadius = 12 / scale;
-    for (const [index] of timetable.nearby(point.x, point.z, stopRadius)) {
-      consider(stopPlace(timetable.stops[index], index), stopRadius);
+  if (show('transit')) {
+    if (scale >= 0.45 && timetable?.nearby) {
+      const stopRadius = 12 / scale;
+      for (const [index] of timetable.nearby(point.x, point.z, stopRadius)) {
+        consider(stopPlace(timetable.stops[index], index), stopRadius);
+      }
+    }
+    const vehicleRadius = (scale < 0.14 ? 10 : 16) / scale;
+    const pose = { x: 0, z: 0, yaw: 0 };
+    let bestVehicle = null,
+      bestVehicleDist = Infinity;
+    for (const vehicle of transitVehicles) {
+      if (!vehicle?.route) continue;
+      transitVehiclePose(vehicle, pose);
+      const distance = Math.hypot(pose.x - point.x, pose.z - point.z);
+      if (distance < vehicleRadius && distance < bestVehicleDist) {
+        bestVehicleDist = distance;
+        bestVehicle = vehicle;
+      }
+    }
+    if (bestVehicle && bestVehicleDist <= bestDist + 2 / scale) {
+      best = transitVehiclePlace(bestVehicle, timetable?.stops);
     }
   }
   return best;

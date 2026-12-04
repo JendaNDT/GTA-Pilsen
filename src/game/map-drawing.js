@@ -1,6 +1,7 @@
 import { CHUNK, DRIVABLE_MAX, RC, RF } from '../config.js';
 import { insideMap } from './map-view.js';
 import { isLayerVisible } from './map-layers.js';
+import { TRANSIT_COLORS, collectPolicePatrols, collectTransitVehicles } from './map-live.js';
 import {
   ICON_COLORS,
   drawActivityIcon,
@@ -13,8 +14,10 @@ import {
   drawPedestrianSign,
   drawPlayerArrow,
   drawPoliceIcon,
+  drawPolicePatrolIcon,
   drawSelectionRing,
   drawTransitStopIcon,
+  drawTransitVehicleIcon,
 } from './map-icons.js';
 
 function eachChunk(world, near, far, draw) {
@@ -192,33 +195,52 @@ function makeLabelPlacer(g, view) {
   };
 }
 
-function drawTransitLayer(g, game, view, screenBounds, label) {
+function drawTransitLayer(g, game, view, screenBounds, label, selected) {
   const { scale } = view;
-  for (const v of game.transit.vehicles) {
-    if (!v.demoService) continue;
-    const p = v.visible ? v.meshes[0].position : v;
-    if (!insideMap(screenBounds, p.x, p.z)) continue;
-    const [u, y] = view.screen(p.x, p.z);
-    drawDot(g, u, y, 5, ICON_COLORS.transitVehicle);
-    label(p.x, p.z, v.demoService.marker, 12, '#ffe9b5', -11);
+  if (scale >= 0.45) {
+    const placedStops = [];
+    for (const [name, x, z] of game.transit.timetable.stops) {
+      if (!insideMap(screenBounds, x, z)) continue;
+      const [u, y] = view.screen(x, z);
+      if (placedStops.some(([px, py]) => Math.hypot(px - u, py - y) < 18)) continue;
+      placedStops.push([u, y]);
+      drawTransitStopIcon(g, u, y);
+      if (scale >= 0.9) label(x, z, name, 11, '#b8ecf7', -9);
+    }
   }
-  if (scale < 0.45) return;
+  const vehicles = collectTransitVehicles(game.transit.vehicles, screenBounds);
+  const compact = scale < 0.14;
+  const minGap = compact ? 7 : 18;
   const placed = [];
-  for (const [name, x, z] of game.transit.timetable.stops) {
-    if (!insideMap(screenBounds, x, z)) continue;
-    const [u, y] = view.screen(x, z);
-    if (placed.some(([px, py]) => Math.hypot(px - u, py - y) < 18)) continue;
+  let selectedItem = null;
+  for (const item of vehicles) {
+    const isSelected = Boolean(selected?.transitVehicle && selected.vehicle === item.vehicle);
+    if (isSelected) {
+      selectedItem = item;
+      continue;
+    }
+    const [u, y] = view.screen(item.x, item.z);
+    if (!item.demo && placed.some(([px, py]) => Math.hypot(px - u, py - y) < minGap)) continue;
     placed.push([u, y]);
-    drawTransitStopIcon(g, u, y);
-    if (scale >= 0.9) label(x, z, name, 11, '#b8ecf7', -9);
+    drawTransitVehicleIcon(g, u, y, { type: item.type, ref: item.ref, yaw: item.yaw, compact });
+  }
+  if (selectedItem) {
+    const [u, y] = view.screen(selectedItem.x, selectedItem.z);
+    drawTransitVehicleIcon(g, u, y, {
+      type: selectedItem.type,
+      ref: selectedItem.ref,
+      yaw: selectedItem.yaw,
+      compact,
+      selected: true,
+    });
   }
 }
 
-function drawSitesAndIcons(g, game, view, screenBounds, detailed, label) {
+function drawSitesAndIcons(g, game, view, screenBounds, detailed, label, selected) {
   const { scale } = view;
   const show = (id) => isLayerVisible(game.mapLayers, id, game.mode);
 
-  if (show('transit')) drawTransitLayer(g, game, view, screenBounds, label);
+  if (show('transit')) drawTransitLayer(g, game, view, screenBounds, label, selected);
 
   if (show('landmarks')) {
     for (const m of game.jobs.landmarks) {
@@ -338,6 +360,34 @@ function drawExplorationVeil(g, exploration) {
   g.imageSmoothingEnabled = smooth;
 }
 
+function drawTransitRouteHighlight(g, selected, scale) {
+  const pts = selected?.transitVehicle ? selected.routePts : null;
+  if (!pts || pts.length < 4) return;
+  const palette = TRANSIT_COLORS[selected.type] ?? TRANSIT_COLORS.bus;
+  g.save();
+  g.beginPath();
+  g.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.strokeStyle = '#132028cc';
+  g.lineWidth = 6 / scale;
+  g.stroke();
+  g.strokeStyle = palette.stroke;
+  g.globalAlpha = 0.72;
+  g.lineWidth = 3.2 / scale;
+  g.stroke();
+  g.restore();
+}
+
+function drawPolicePatrolsLayer(g, game, view, screenBounds) {
+  const patrols = collectPolicePatrols(game.vehicles?.cars, game.wanted, screenBounds);
+  for (const patrol of patrols) {
+    const [u, v] = view.screen(patrol.x, patrol.z);
+    drawPolicePatrolIcon(g, u, v, patrol.yaw);
+  }
+}
+
 function drawPreviewRoute(g, preview, scale) {
   const pts = preview?.found ? preview.points : null;
   if (!pts || pts.length < 4) return;
@@ -384,6 +434,7 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
   drawBaseLayer(g, world, hud, near, far, view, detailed);
   const { streetLabels, signs } = drawRoadsLayer(g, world, game.mode, near, far, screenBounds, scale, detailed);
   if (isLayerVisible(game.mapLayers, 'exploration', game.mode)) drawExplorationVeil(g, game.exploration);
+  drawTransitRouteHighlight(g, selected, scale);
   const route = shifts.active?.path ?? jobs.displayedRoad;
   if (route?.length >= 4) {
     g.beginPath();
@@ -402,7 +453,7 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
 
   drawBoundary(g, view);
   const label = makeLabelPlacer(g, view);
-  drawSitesAndIcons(g, game, view, screenBounds, detailed, label);
+  drawSitesAndIcons(g, game, view, screenBounds, detailed, label, selected);
 
   for (const [x, z, name, type] of game.areaMap.places) {
     if (!insideMap(screenBounds, x, z)) continue;
@@ -424,6 +475,7 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
     const [u, v] = view.screen(m.x, m.z);
     drawDot(g, u, v, 5, m.color);
   }
+  drawPolicePatrolsLayer(g, game, view, screenBounds);
   const [px, pz] = view.screen(focus.x, focus.z);
   drawPlayerArrow(g, px, pz, focus.yaw || 0);
   if (selected) {
