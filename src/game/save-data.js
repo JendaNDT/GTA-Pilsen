@@ -1,6 +1,7 @@
 import { SERIES_LENGTH } from './target-practice.js';
 import { readCameraViews } from './camera-view.js';
 import { readCameraLook } from './camera-look.js';
+import { readMapLayers } from './map-layers.js';
 import { validGolfRecord } from './minigolf-rules.js';
 import { validBowlingRecord } from './bowling-rules.js';
 
@@ -37,6 +38,7 @@ export function parseSave(raw) {
     ...(Object.hasOwn(s, 'cameraViews') && { cameraViews: readCameraViews(s.cameraViews) }),
     cameraOcclusionEnabled: s.cameraOcclusionEnabled !== false,
     ...(Object.hasOwn(s, 'cameraLook') && { cameraLook: readCameraLook(s.cameraLook) }),
+    ...(Object.hasOwn(s, 'mapLayers') && { mapLayers: readMapLayers(s.mapLayers) }),
     pursuit:
       Number.isInteger(pursuit?.stars) &&
       pursuit.stars >= 1 &&

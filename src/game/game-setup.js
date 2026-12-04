@@ -1,6 +1,7 @@
 import { onSquarePaving } from '../world/start-area.js';
 import { BEHIND_PITCH, readCameraViews } from './camera-view.js';
 import { readCameraLook } from './camera-look.js';
+import { readMapLayers } from './map-layers.js';
 import { attachContactEvents, attachDamageEvents } from './contact-events.js';
 import { wheelTrail } from '../fx/wheel-trails.js';
 import { NightLights } from '../world/night-lights.js';
@@ -175,6 +176,7 @@ export function initPlayerState(game) {
   game.cameraViews = readCameraViews();
   game.cameraOcclusionEnabled = true;
   game.cameraLook = readCameraLook();
+  game.mapLayers = readMapLayers();
   game.camInfo = {};
   game.camDist = 6;
   game.lookIdle = 9;
@@ -286,6 +288,7 @@ export function loadGame(game, start) {
     if (s.cameraViews) game.cameraViews = s.cameraViews;
     game.cameraOcclusionEnabled = s.cameraOcclusionEnabled;
     if (s.cameraLook) game.cameraLook = s.cameraLook;
+    if (s.mapLayers) game.mapLayers = s.mapLayers;
     game.heliAssist = s.heliAssist !== false;
     game.steering = s.steering === 'realistic' ? 'realistic' : 'arcade';
     game.garage.load(s.garage);

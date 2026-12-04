@@ -41,3 +41,16 @@ test('zprůhlednění má bezpečnou výchozí hodnotu a pamatuje si výslovné 
   }
   assert.equal(parseSave('{"v":2,"cameraOcclusionEnabled":false}').cameraOcclusionEnabled, false);
 });
+
+test('vrstvy 2D mapy se načtou bezpečně a starší uložení bez nich nezpůsobí chybu', () => {
+  assert.equal(Object.hasOwn(parseSave('{"v":1}'), 'mapLayers'), false);
+  const parsed = parseSave('{"v":2,"mapLayers":{"landmarks":false,"bikes":true,"transit":"bad"}}');
+  assert.deepEqual(parsed.mapLayers, {
+    landmarks: false,
+    activities: true,
+    transit: true,
+    bikes: true,
+    vehicles: true,
+    police: true,
+  });
+});
