@@ -2,6 +2,7 @@ import { onSquarePaving } from '../world/start-area.js';
 import { BEHIND_PITCH, readCameraViews } from './camera-view.js';
 import { readCameraLook } from './camera-look.js';
 import { readMapLayers } from './map-layers.js';
+import { MapExploration } from './map-exploration.js';
 import { HELI_SITES } from './map-targets.js';
 import { attachContactEvents, attachDamageEvents } from './contact-events.js';
 import { wheelTrail } from '../fx/wheel-trails.js';
@@ -176,6 +177,7 @@ export function initPlayerState(game) {
   game.cameraOcclusionEnabled = true;
   game.cameraLook = readCameraLook();
   game.mapLayers = readMapLayers();
+  game.exploration = new MapExploration(game.world);
   game.camInfo = {};
   game.camDist = 6;
   game.lookIdle = 9;
@@ -301,6 +303,11 @@ export function loadGame(game, start) {
   const p = game._clearSpot(x, z, 0.6);
   game.player.place(p.x, p.z);
   if (game.hasSave && !activityReturn) game._restoreCar(s.car);
+  game.exploration.load(s?.explored ?? null, {
+    focus: { x: game.focus.x, z: game.focus.z },
+    landmarks: game.jobs.landmarks,
+  });
+  game.exploration.markCircle(game.focus.x, game.focus.z, 260);
 }
 
 export function restoreCar(game, saved) {

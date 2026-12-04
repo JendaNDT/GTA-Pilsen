@@ -8,7 +8,7 @@
 ### Kroky
 - [x] Krok 1: Datový model mřížky prozkoumanosti a ukládání (`src/game/map-exploration.js`, `tests/map-exploration.test.js`)
 - [x] Krok 2: Výběr objevitelských cílů (`nearestUnfoundLandmark`, `pickSurpriseTarget`)
-- [ ] Krok 3: Průběžné zaznamenávání za běhu a ukládání (`map-layers.js`, `save-data.js`, `save-snapshot.js`, `game-setup.js`, `game.js`)
+- [x] Krok 3: Průběžné zaznamenávání za běhu a ukládání (`map-layers.js`, `save-data.js`, `save-snapshot.js`, `game-setup.js`, `game.js`)
 - [ ] Krok 4: Vykreslení vrstvy Prozkoumanost a tlačítka na 2D mapě (`map-drawing.js`, `area-map.js`, `index.html`, `src/style.css`)
 - [ ] Krok 5: Testy, měření, snímky, protokol `docs/E122.md` a README
 
@@ -16,4 +16,4 @@
 - Žádné (použita výchozí volba jemného ztmavení neprozkoumaných míst z `docs/plan-2d-mapa.md`).
 
 ### Poslední výsledky testů
-- Kroky 1–2: 4/4 testů (`map-exploration`), eslint, `npm run build` – vše prošlo.
+- Krok 3: 15/15 testů (`map-exploration`, `map-layers`, `save-data`, `save-snapshot`), `npm run lint`, `node tools/code_metrics.mjs` i `npm run build` – vše prošlo.
