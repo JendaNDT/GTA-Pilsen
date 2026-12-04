@@ -1,3 +1,19 @@
+# E126 · Opravy přechodů, stavů, ovládání a akutních regresí
+
+Po auditu ze 4. 12. 2026 byly odstraněny akutní funkční chyby a regrese napříč hrou. V `sidewalk-sides.js`
+se při rozhodování o chodnících započítává šířka tramvajového pásu ze `sidewalks.js`, takže se na Slovanské
+a dalších tramvajových ulicích znovu staví vyvýšený 3D chodník s dlažbou bez narušení redukce zdvojených
+chodníků z E110. Obnoven zápis `this.lastEffect` v `audio.js`, doplněna ochrana mezí zastávek v
+`Shifts.release()` a zatýkání na elektrokole a ve stojící MHD v `_updateWanted()`. Rychlý přesun z
+pauzové mapy rovnou obnoví živou 3D hru s viditelnou hláškou, hlášky 2D mapy se zobrazují nad `#bigmap`
+(`#map-notice`), přesun i *Hrát tady a teď* hlídají vypůjčené elektrokolo, pauza během bowlingu a terčů
+zakazuje neslučitelné obrazovky a `Esc`/`P` v terčích otevírají pauzu se zachováním série. Dotyková
+tlačítka sledují `touch.identifier` a uvolňují se přes `input.resetTouch()` při otevření pauzy, mapy,
+fotorežimu i miniher; auto v tunelu se ukládá i obnovuje bezpečně před portál a převrácený vrtulník u země
+lze srovnat (`R`) i bezpečně opustit (`F`). Prošlo všech 726 testů JavaScriptu, lint, formát, metriky,
+sestavení i WebGPU zkoušky (`image-quality` Slovanská, `sound-lab` E97/E98, `area-map-e124`,
+`player-state`, `target-practice`, `e126-controls-heli`). [Protokol se snímky](../E126.md)
+
 # E125 · Letecký podklad (ortofoto) na 2D mapě
 
 V 2D mapě lze tlačítkem **Letecky / Mapa** (`map-aerial.js`, `map-drawing.js`, `area-map.js`)
