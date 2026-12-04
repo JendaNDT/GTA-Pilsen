@@ -1,3 +1,16 @@
+# E124 · Rychlý přesun na objevená místa
+
+Z 2D mapy se dá tlačítkem **Přenést se sem** (`map-fast-travel.js`, `game.js`, `area-map.js`)
+bezpečně přenést na všechny už objevené památky, všechny tři areály aktivit, garáž i vlastní
+zaparkované auto. Neobjevené památky a policejní pátrání jsou zablokované s vysvětlením, při
+rozpracované činnosti si přesun vyžádá potvrzení. Sdílené hledání bezpečného pěšího bodu
+(`findSafeFootSpot` sdílené s `phone-location.js`) staví hráče mimo vodu i vozovku čelem k památce,
+při dálkovém přesunu (ověřeno přes 22,9 km do Dobříva) před návratem do hry připraví dlaždice i
+kolize, obnoví HUD, zachová herní čas a uloží polohu. Prošlo všech 713 testů JavaScriptu (včetně
+ověření všech 53 památek nad daty světa), lint, formát, metriky, sestavení i oba prohlížečové
+scénáře `area-map-e124.spec.js` ve WebGPU (počítač i telefon `390 × 780`).
+[Protokol s měřením a snímky](../E124.md)
+
 # E123 · Živá MHD všech linek PMDP a policejní hlídky na 2D mapě
 
 2D mapa zobrazuje všechny aktivní tramvaje, trolejbusy a autobusy PMDP (`map-live.js`,

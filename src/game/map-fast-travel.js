@@ -106,11 +106,25 @@ export function fastTravelState(
   return { supported: true, allowed: true, locked: false, reason: '', confirm, target: candidate };
 }
 
+function nearWater(world, x, z) {
+  if (!world.isWater) return false;
+  if (world.isWater(x, z)) return true;
+  for (const [dx, dz] of [
+    [1.4, 0],
+    [-1.4, 0],
+    [0, 1.4],
+    [0, -1.4],
+  ]) {
+    if (world.isWater(x + dx, z + dz)) return true;
+  }
+  return false;
+}
+
 export function findSafeFootSpot(world, point, bounds, isClear, { minRadius = 0, maxRadius = 1200 } = {}) {
   const usable = (x, z) => {
     if (!insideMap(bounds, x, z)) return false;
     const y = world.groundY(x, z, world.heightAt(x, z) + 1);
-    return isClear({ x, y, z }, 0.9) && !world.onCarriageway(x, z, y, 0.5);
+    return isClear({ x, y, z }, 0.9) && !nearWater(world, x, z) && !world.onCarriageway(x, z, y, 0.5);
   };
   if (minRadius <= 0 && usable(point.x, point.z)) return { x: point.x, z: point.z };
   const startRadius = Math.max(2, minRadius);
@@ -128,16 +142,29 @@ export function findSafeFootSpot(world, point, bounds, isClear, { minRadius = 0,
 
 export function resolveFastTravelSpot(game, target) {
   if (!target) return null;
-  const bounds = travelBounds(game.world, 'foot');
+  const world = game.world;
+  const bounds = travelBounds(world, 'foot');
   const isClear = (pt, r) => game._platformClear(pt, r);
   if (target.direct && insideMap(bounds, target.x, target.z)) {
-    const y = game.world.groundY(target.x, target.z, game.world.heightAt(target.x, target.z) + 1);
-    if (!game.world.isWater(target.x, target.z, y)) {
+    const y = world.groundY(target.x, target.z, world.heightAt(target.x, target.z) + 1);
+    if (!world.isWater(target.x, target.z, y)) {
       return { x: target.x, z: target.z, yaw: target.yaw };
     }
   }
+  if (target.kind === 'landmark') {
+    const approach = world.meta?.walkingApproaches?.[target.name];
+    const road = !approach && world.nearestRoad?.(target.x, target.z, 80);
+    const anchor = approach ? { x: approach.at(-2), z: approach.at(-1) } : road ? { x: road.x, z: road.z } : null;
+    const spot =
+      (anchor && findSafeFootSpot(world, anchor, bounds, isClear, { maxRadius: 40 })) ||
+      findSafeFootSpot(world, target, bounds, isClear);
+    if (!spot) return null;
+    const dx = target.x - spot.x,
+      dz = target.z - spot.z;
+    return { x: spot.x, z: spot.z, yaw: dx || dz ? Math.atan2(dx, dz) : target.yaw };
+  }
   const minRadius = target.kind === 'ownedCar' ? 2.5 : 0;
-  const spot = findSafeFootSpot(game.world, target, bounds, isClear, { minRadius });
+  const spot = findSafeFootSpot(world, target, bounds, isClear, { minRadius });
   return spot ? { x: spot.x, z: spot.z, yaw: target.yaw } : null;
 }
 
@@ -188,12 +215,22 @@ export async function performFastTravel(game, place, { onStatus, confirmFn } = {
       await game.chunks.prepareStart(game.focus, QUALITY.view);
     }
     game.colliders?.update(game.focus.x, game.focus.z);
-    game.player.place(game.player.x, game.player.z);
+    if (!game._platformClear({ x: game.player.x, y: game.player.y, z: game.player.z }, 0.9)) {
+      const refined = resolveFastTravelSpot(game, state.target);
+      if (refined) {
+        game.player.place(refined.x, refined.z);
+        if (Number.isFinite(refined.yaw)) game.player.yaw = game.camYaw = refined.yaw;
+      }
+    } else {
+      game.player.place(game.player.x, game.player.z);
+    }
     game.player.setWalking?.(true);
     game.exploration?.markCircle(game.focus.x, game.focus.z, 260);
+    game.placeTimer = 0;
     game._updateCamera?.(0);
     game.postfx?.resetHistory?.();
     game.env?.update?.(game.camera);
+    game.hud?.update?.(game, 0);
     game.toggleMap?.(false);
     const saved = game.save?.() ?? true;
     game.hud?.toast(saved ? `Přenesl ses k místu: ${state.target.name}.` : game.saveError);
