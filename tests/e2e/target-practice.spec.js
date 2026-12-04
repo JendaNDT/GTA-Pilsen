@@ -90,7 +90,16 @@ for (const touch of [false, true]) {
         expect((await cursor.boundingBox()).x).toBeLessThan(before.x);
         await page.keyboard.press('Space');
         await expect(page.locator('#target-attempts')).toHaveText('3');
+        // Esc otevře pauzu a po návratu do hry musí rozehraný trénink pokračovat se stejným skóre.
+        await page.evaluate(() => __freeze(false));
         await page.keyboard.press('Escape');
+        await expect(page.locator('#menu')).toBeVisible();
+        await page.getByRole('button', { name: 'Zpět do hry', exact: true }).click();
+        await expect(page.locator('#targets')).toBeVisible();
+        await expect(page.locator('#target-hits')).toHaveText('1');
+        await expect(page.locator('#target-attempts')).toHaveText('3');
+        await page.evaluate(() => __freeze(true));
+        await page.getByRole('button', { name: 'Zpět do města' }).click();
       }
       await expect(page.locator('#targets')).toBeHidden();
       expect(await page.evaluate(() => [__game.player.x, __game.player.z, __game.activities.active])).toEqual([

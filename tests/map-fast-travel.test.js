@@ -72,6 +72,11 @@ test('fastTravelState zablokuje neobjevenou památku, pátrání a nepodporovan�
   assert.equal(withJob.allowed, true);
   assert.match(withJob.confirm, /ukončí/);
 
+  const withBike = fastTravelState({ ...GARAGE, garage: true }, { hasActiveBike: true });
+  assert.equal(withBike.allowed, true);
+  assert.match(withBike.confirm, /ukončí/);
+  assert.match(withBike.confirm, /elektrokole/);
+
   for (const unsupported of [
     { name: 'Americká', x: 100, z: 100, street: true },
     { name: 'Náměstí Republiky', x: 0, z: 0, stop: true },
@@ -186,7 +191,11 @@ test('performFastTravel připraví okolí při vzdáleném cíli, respektuje zam
     },
     colliders: { update: () => calls.push('colliders') },
     exploration: { markCircle: () => calls.push('explored') },
-    toggleMap: (open) => calls.push(['map', open]),
+    render: () => calls.push('render'),
+    areaMap: { notify: (msg, tone) => calls.push(['mapNotice', msg, tone]) },
+    toggleMap: (open) => {
+      calls.push(['map', open, Boolean(gameRef._resumeAfterMap)]);
+    },
     save: () => {
       calls.push('save');
       return true;
@@ -194,11 +203,13 @@ test('performFastTravel připraví okolí při vzdáleném cíli, respektuje zam
     hud: { toast: (msg) => calls.push(['toast', msg]) },
     ...extra,
   });
+  let gameRef = null;
 
   // Zamítnutí potvrzení při aktivní zakázce nesmí hráče přesunout.
   const withJob = makeGame({
     jobs: { landmarks: [{ name: 'Dobřív', x: 2000, z: 0, found: true }], job: { type: 'taxi' } },
   });
+  gameRef = withJob;
   const cancelled = await performFastTravel(
     withJob,
     { name: 'Dobřív', x: 2000, z: 0, landmark: true },
@@ -208,8 +219,34 @@ test('performFastTravel připraví okolí při vzdáleném cíli, respektuje zam
   assert.equal(withJob.player.x, 0);
   assert.equal(calls.length, 0);
 
-  // Vzdálený přesun nad 400 m připraví dlaždice, kolize, zavře mapu a uloží hru.
+  // Zamítnutí potvrzení při vypůjčeném elektrokole nesmí hráče přesunout.
+  const withBike = makeGame({ bikes: { rental: { stand: { id: 'a' } } } });
+  gameRef = withBike;
+  let bikePrompt = '';
+  const bikeCancelled = await performFastTravel(
+    withBike,
+    { name: 'Dobřív', x: 2000, z: 0, landmark: true },
+    {
+      confirmFn: (msg) => {
+        bikePrompt = msg;
+        return false;
+      },
+    },
+  );
+  assert.equal(bikeCancelled, false);
+  assert.match(bikePrompt, /elektrokole/);
+  assert.equal(calls.length, 0);
+
+  // Nenalezený schůdný bod zobrazí hlášku nad 2D mapou.
+  const blocked = makeGame({ _platformClear: () => false });
+  gameRef = blocked;
+  const noSpot = await performFastTravel(blocked, { name: 'Dobřív', x: 2000, z: 0, landmark: true });
+  assert.equal(noSpot, false);
+  assert.deepEqual(calls.pop(), ['mapNotice', 'U tohoto místa se nepodařilo najít schůdné místo.', 'bad']);
+
+  // Vzdálený přesun nad 400 m připraví dlaždice, kolize, překreslí scénu, zavře mapu s návratem do hry a uloží hru.
   const game = makeGame();
+  gameRef = game;
   const statuses = [];
   const moved = await performFastTravel(
     game,
@@ -222,9 +259,10 @@ test('performFastTravel připraví okolí při vzdáleném cíli, respektuje zam
   assert.deepEqual(statuses, ['Připravuji okolí…']);
   assert.ok(calls.includes('prepareStart'));
   assert.ok(calls.includes('colliders'));
+  assert.ok(calls.includes('render'));
   assert.ok(calls.includes('save'));
   assert.deepEqual(
     calls.find((c) => Array.isArray(c) && c[0] === 'map'),
-    ['map', false],
+    ['map', false, true],
   );
 });

@@ -1,4 +1,6 @@
 // Všechny polohy v kole jsou relativní k hrací ploše. Zásah se porovnává v pixelech.
+import { input } from './input.js';
+
 export const SERIES_LENGTH = 10;
 const TARGET_SECONDS = 5;
 
@@ -79,13 +81,13 @@ export class TargetPractice {
     el('target-exit').addEventListener('click', leave);
     this.dialog.addEventListener('cancel', (e) => {
       e.preventDefault();
-      leave();
+      input.pressed.add('menu');
     });
     this.dialog.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.code === 'Escape') {
+      if (e.code === 'Escape' || e.code === 'KeyP') {
         e.preventDefault();
-        leave();
+        if (!e.repeat) input.pressed.add('menu');
         return;
       }
       if (e.target !== this.field) return;

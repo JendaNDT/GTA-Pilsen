@@ -60,6 +60,7 @@ export function fastTravelState(
     hasActiveShift = false,
     hasActiveRide = false,
     hasActiveActivity = false,
+    hasActiveBike = false,
   } = {},
 ) {
   if (!allowed || !place) {
@@ -100,8 +101,10 @@ export function fastTravelState(
     };
   }
   const confirm =
-    hasActiveShift || hasActiveJob || hasActiveRide || hasActiveActivity
-      ? 'Rychlý přesun ukončí současnou jízdu, zakázku nebo aktivitu. Pokračovat?'
+    hasActiveShift || hasActiveJob || hasActiveRide || hasActiveActivity || hasActiveBike
+      ? hasActiveBike && !hasActiveShift && !hasActiveJob && !hasActiveRide && !hasActiveActivity
+        ? 'Rychlý přesun ukončí současnou jízdu na elektrokole. Pokračovat?'
+        : 'Rychlý přesun ukončí současnou jízdu, zakázku nebo aktivitu. Pokračovat?'
       : '';
   return { supported: true, allowed: true, locked: false, reason: '', confirm, target: candidate };
 }
@@ -180,6 +183,7 @@ export function gameFastTravelContext(game, allowed = true) {
     hasActiveShift: Boolean(game.shifts?.active),
     hasActiveRide: Boolean(game.ride),
     hasActiveActivity: Boolean(game.activities?.active),
+    hasActiveBike: Boolean(game.bikes?.rental),
   };
 }
 
@@ -193,7 +197,8 @@ export async function performFastTravel(game, place, { onStatus, confirmFn } = {
   }
   const spot = resolveFastTravelSpot(game, state.target);
   if (!spot) {
-    game.hud?.toast('U tohoto místa se nepodařilo najít schůdné místo.', 'bad');
+    if (game.areaMap?.notify) game.areaMap.notify('U tohoto místa se nepodařilo najít schůdné místo.', 'bad');
+    else game.hud?.toast('U tohoto místa se nepodařilo najít schůdné místo.', 'bad');
     return false;
   }
   game.fastTravelBusy = true;
@@ -231,9 +236,11 @@ export async function performFastTravel(game, place, { onStatus, confirmFn } = {
     game.postfx?.resetHistory?.();
     game.env?.update?.(game.camera);
     game.hud?.update?.(game, 0);
+    game.render?.();
+    game._resumeAfterMap = true;
     game.toggleMap?.(false);
     const saved = game.save?.() ?? true;
-    game.hud?.toast(saved ? `Přenesl ses k místu: ${state.target.name}.` : game.saveError);
+    game.hud?.toast(saved ? `Přenesl ses k místu: ${state.target.name}.` : game.saveError, saved ? '' : 'bad', 4800);
     return true;
   } finally {
     game.fastTravelBusy = false;

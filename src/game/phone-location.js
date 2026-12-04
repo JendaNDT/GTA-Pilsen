@@ -36,11 +36,11 @@ export function phoneFootSpot(game, point, bounds) {
   return findSafeFootSpot(game.world, point, bounds, (pt, radius) => game._platformClear(pt, radius));
 }
 
-export function initPhoneLocation(game, { button, status, active, play, openMap, showClock }) {
+export function initPhoneLocation(game, { button, status, active, canUse = () => true, play, openMap, showClock }) {
   let request = 0;
   function cancel() {
     request++;
-    button.disabled = false;
+    button.disabled = !canUse();
     status.textContent = '';
   }
   function apply(coords) {
@@ -63,7 +63,11 @@ export function initPhoneLocation(game, { button, status, active, play, openMap,
       status.textContent = 'U této polohy se nepodařilo najít schůdné místo.';
       return;
     }
-    if (game.shifts.active || game.ride || (inside && (game.activities.active || game.jobs.job))) {
+    if (
+      game.shifts.active ||
+      game.ride ||
+      (inside && (game.activities.active || game.jobs.job || game.bikes?.rental))
+    ) {
       const message = inside
         ? 'Přesun ukončí současnou jízdu nebo aktivitu. Pokračovat?'
         : 'Změna času ukončí jízdu MHD. Zůstaneš na stejném místě. Pokračovat?';
@@ -98,7 +102,7 @@ export function initPhoneLocation(game, { button, status, active, play, openMap,
     }
   }
   button.addEventListener('click', () => {
-    if (button.disabled || !active()) return;
+    if (button.disabled || !active() || !canUse()) return;
     if (!navigator.geolocation || !window.isSecureContext) {
       status.textContent = 'Poloha není dostupná. Otevři hru přes HTTPS v prohlížeči s přístupem k poloze.';
       return;
@@ -106,10 +110,10 @@ export function initPhoneLocation(game, { button, status, active, play, openMap,
     const id = ++request;
     button.disabled = true;
     status.textContent = 'Zjišťuji polohu telefonu…';
-    const current = () => id === request && active();
+    const current = () => id === request && active() && canUse();
     const fail = (error) => {
       if (!current()) return;
-      button.disabled = false;
+      button.disabled = !canUse();
       status.textContent =
         error?.code === 1
           ? 'Přístup k poloze je zamítnutý. Povolení můžeš změnit v nastavení webu.'
@@ -121,7 +125,7 @@ export function initPhoneLocation(game, { button, status, active, play, openMap,
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           if (!current()) return;
-          button.disabled = false;
+          button.disabled = !canUse();
           apply(coords);
         },
         fail,
