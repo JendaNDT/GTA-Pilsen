@@ -172,3 +172,35 @@ test('chodníky podle mapy potřebují vrstvu povrchu cest a vypne je ?chodnikyM
   assert.equal(sidewalkSidesEnabled({ roadSurfaceTable: {} }, '0'), false);
   assert.equal(sidewalkSidesEnabled({ roadSurfaceTable: null }), false);
 });
+
+test('pěšina za tramvajovým pásem zůstane přilehlým chodníkem s šířkou za kolejemi', () => {
+  const world = makeWorld([{ ...north(3.6), tagged: 2 }]);
+  // Tramvajová kolej 1,2 m severně od okraje vozovky (z = 94,8) posune chodník o 2,55 m.
+  world.tramTracks = [
+    {
+      rail: { flags: 0, pts: [0, 94.8, 200, 94.8] },
+      minX: 0,
+      maxX: 200,
+      minZ: 94.8,
+      maxZ: 94.8,
+    },
+  ];
+  const [left] = classify(world);
+  assert.equal(left.kind, SIDE_KIND.attached);
+  assert.ok(left.width >= 2 && left.width <= 2.3, `šířka za kolejemi vyšla ${left.width}`);
+  const built = buildSidewalkSides(world, base(world));
+  assert.ok(built.sides[0] >= 2);
+  assert.deepEqual([...built.absorbed].sort(), [3, 4]);
+});
+
+test('většina přilehlé délky zachová chodník i při odskoku krátkého konce ulice', () => {
+  // 130 m přímo u obrubníku, 70 m dál za zálivem (průměr inner > 1 m, ale většina leží u obrubníku).
+  const world = makeWorld([north(1.2, 0, 130), north(4.0, 130, 200)]);
+  const [left] = classify(world);
+  assert.equal(left.kind, SIDE_KIND.attached);
+  assert.ok(left.width >= 2 && left.width <= 2.3);
+  const built = buildSidewalkSides(world, base(world));
+  assert.ok(built.sides[0] >= 2);
+  assert.equal(built.absorbed.has(3), true, 'přilehlá pěšina se pohltí');
+  assert.equal(built.absorbed.has(6), false, 'odsazený úsek zůstane samostatný');
+});
