@@ -51,12 +51,20 @@ export class MapAerialCache {
   constructor(
     world,
     sharedOrthophoto = null,
-    { maxRequests = 4, capacity = 24, onUpdate = null, fetchFile = null, decode = null } = {},
+    {
+      maxRequests = 4,
+      capacity = 24,
+      maxBlocks = DEFAULT_MAX_BLOCKS,
+      onUpdate = null,
+      fetchFile = null,
+      decode = null,
+    } = {},
   ) {
     this.world = world;
     this.shared = sharedOrthophoto;
     this.maxRequests = Math.max(1, maxRequests);
     this.capacity = Math.max(4, capacity);
+    this.maxBlocks = Math.max(4, maxBlocks);
     this.onUpdate = onUpdate;
     this.fetchFile = fetchFile ?? sharedOrthophoto?.fetchFile ?? ((url, options) => fetch(url, options));
     this.decode = decode ?? sharedOrthophoto?.decode ?? ((blob) => createImageBitmap(blob));
@@ -102,7 +110,7 @@ export class MapAerialCache {
         void Promise.resolve(this.shared.load?.()).finally(() => {
           this.loadingManifest = false;
           this.pump();
-          if (this.shared.blocks) this.onUpdate?.();
+          this.onUpdate?.();
         });
       }
       return;

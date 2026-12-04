@@ -177,34 +177,54 @@ export class AreaMap {
     if (surpriseBtn) surpriseBtn.onclick = () => this.selectSurprise();
     const travelBtn = el('map-travel');
     if (travelBtn) travelBtn.onclick = () => this._fastTravelSelected();
+    const low = QUALITY.groundTex === 256;
     this.aerial = new MapAerialCache(this.game.world, this.game.chunks?.orthophoto ?? null, {
-      maxRequests: QUALITY.groundTex === 256 ? 2 : 4,
-      capacity: QUALITY.groundTex === 256 ? 12 : 24,
+      maxRequests: low ? 2 : 4,
+      capacity: low ? 16 : 36,
+      maxBlocks: low ? 16 : 24,
       onUpdate: () => this.redraw(),
     });
     this.lastAerialState = { active: false, zoomedOut: false, drawn: 0 };
+    this._aerialNotice = '';
+    this._aerialNoticeTimer = 0;
     const styleBtn = el('map-style');
     if (styleBtn) styleBtn.onclick = () => this.toggleMapStyle();
   }
 
+  _showAerialNotice(message) {
+    this._aerialNotice = message;
+    clearTimeout(this._aerialNoticeTimer);
+    this._aerialNoticeTimer = setTimeout(() => {
+      this._aerialNotice = '';
+      this._syncMapStyle(this.lastAerialState);
+    }, 4500);
+    this._syncMapStyle(this.lastAerialState);
+  }
+
   toggleMapStyle() {
     if (!aerialAllowed()) {
-      this.game.hud.toast('Letecký podklad je vypnutý parametrem v adrese.');
+      this._showAerialNotice('Letecký podklad je vypnutý parametrem v adrese.');
       return;
     }
     if (this.game.orthophotoEnabled === false) {
-      this.game.hud.toast('Letecké snímky jsou vypnuté v Nastavení.');
+      this._showAerialNotice('Letecké snímky jsou vypnuté v Nastavení.');
       return;
+    }
+    // Pokud počáteční stažení katalogu selhalo (dočasný výpadek), dovolíme nový pokus.
+    if (this.aerial?.shared && this.aerial.shared.blocks === null && !this.aerial.shared.loading) {
+      this.aerial.shared.blocks = undefined;
     }
     if (!this.aerial?.available) {
-      this.game.hud.toast('Letecký podklad není dostupný.');
+      this._showAerialNotice('Letecký podklad není dostupný.');
       return;
     }
+    this._aerialNotice = '';
+    clearTimeout(this._aerialNoticeTimer);
     this.game.mapStyle = this.game.mapStyle === 'aerial' ? 'vector' : 'aerial';
     if (this.game.mapStyle !== 'aerial') this.aerial.sync([]);
     this.game.save();
-    this._syncMapStyle(null);
-    this.redraw();
+    if (this.game.mapOpen && this.view) this.render();
+    else this._syncMapStyle(null);
   }
 
   _syncMapStyle(aerialState) {
@@ -220,7 +240,15 @@ export class AreaMap {
       styleBtn.title = aerialOn ? 'Přepnout na kreslenou mapu' : 'Přepnout na letecký pohled';
     }
     const hint = el('map-aerial-hint');
-    if (hint) hint.hidden = !(aerialOn && aerialState?.zoomedOut);
+    if (!hint) return;
+    let text = '';
+    if (this._aerialNotice) text = this._aerialNotice;
+    else if (aerialOn && aerialState?.zoomedOut) text = 'Pro letecký pohled přibliž mapu';
+    else if (aerialOn && !aerialState?.active && (this.aerial?.inflight?.size || this.aerial?.loadingManifest)) {
+      text = 'Načítám letecký podklad…';
+    }
+    hint.textContent = text;
+    hint.hidden = !text;
   }
 
   async _fastTravelSelected() {
@@ -317,6 +345,14 @@ export class AreaMap {
       focus.x,
       focus.z,
     );
+    if (this.aerial) {
+      const low = QUALITY.groundTex === 256;
+      this.aerial.maxRequests = low ? 2 : 4;
+      this.aerial.capacity = low ? 16 : 36;
+      this.aerial.maxBlocks = low ? 16 : 24;
+    }
+    this._aerialNotice = '';
+    clearTimeout(this._aerialNoticeTimer);
     this.clearPreview();
     this.search.clearResults();
     this._syncLayers();
@@ -337,6 +373,8 @@ export class AreaMap {
   close() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+    this._aerialNotice = '';
+    clearTimeout(this._aerialNoticeTimer);
     this.preview = null;
     this.pointers.clear();
     this.aerial?.clear();

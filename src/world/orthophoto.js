@@ -84,6 +84,7 @@ export class Orthophoto {
     this.timedOut = new Set();
     this.wanted = new Set();
     this.loading = false;
+    this._loadPromise = null;
     this.revision = 0;
   }
 
@@ -91,22 +92,27 @@ export class Orthophoto {
     return this.pending.size + Number(this.loading);
   }
 
-  async load() {
-    if (this.blocks !== undefined || this.loading) return;
+  load() {
+    if (this.blocks !== undefined) return Promise.resolve();
+    if (this._loadPromise) return this._loadPromise;
     this.loading = true;
-    try {
-      const response = await this.fetchFile(`${this.base}index.json`, {
-        // Katalog se načítá souběžně s přípravou světa a shaderů na stejném vlákně.
-        signal: AbortSignal.timeout(60_000),
-        cache: 'no-cache',
-      });
-      this.blocks = response.ok ? orthophotoBlocks(await response.json(), this.grid) : null;
-    } catch (error) {
-      // Původní povrch zůstane k dispozici i bez katalogu; vypršený přenos jde zkusit znovu.
-      if (error?.name !== 'TimeoutError') this.blocks = null;
-    } finally {
-      this.loading = false;
-    }
+    this._loadPromise = (async () => {
+      try {
+        const response = await this.fetchFile(`${this.base}index.json`, {
+          // Katalog se načítá souběžně s přípravou světa a shaderů na stejném vlákně.
+          signal: AbortSignal.timeout(60_000),
+          cache: 'no-cache',
+        });
+        this.blocks = response.ok ? orthophotoBlocks(await response.json(), this.grid) : null;
+      } catch (error) {
+        // Původní povrch zůstane k dispozici i bez katalogu; vypršený přenos jde zkusit znovu.
+        if (error?.name !== 'TimeoutError') this.blocks = null;
+      } finally {
+        this.loading = false;
+        this._loadPromise = null;
+      }
+    })();
+    return this._loadPromise;
   }
 
   /**

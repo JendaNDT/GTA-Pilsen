@@ -146,3 +146,62 @@ test('posun mimo výřez a zavření mapy zruší rozběhlé požadavky a LRU uv
   assert.ok(aborted.some((u) => u.endsWith('1_0.webp')));
   assert.equal(closed.length, 5);
 });
+
+test('2D mapa počká na už rozběhlé Orthophoto.load() a po načtení katalogu hned stáhne viditelné bloky', async () => {
+  const { Orthophoto } = await import('../src/world/orthophoto.js');
+  let finishManifest;
+  const manifestPromise = new Promise((resolve) => {
+    finishManifest = resolve;
+  });
+  const sha = 'a'.repeat(64);
+  const ortho = new Orthophoto(
+    {
+      origin: [WORLD.minX, WORLD.minZ],
+      cols: WORLD.cols,
+      rows: WORLD.rows,
+      chunk: WORLD.chunk,
+      fingerprints: { terrain: 't1', land: 'l1' },
+    },
+    12,
+    {
+      base: './detail/orthophoto/',
+      fetchFile: async (url) => {
+        if (url.endsWith('index.json')) {
+          await manifestPromise;
+          return {
+            ok: true,
+            json: async () => ({
+              version: 1,
+              crs: 'EPSG:5514',
+              metersPerPixel: 2,
+              blockMeters: 1024,
+              origin: [WORLD.minX, WORLD.minZ],
+              sources: { terrain: 't1', land: 'l1' },
+              blocks: { '0_0': { file: '0_0.webp', sha256: sha, bytes: 100 } },
+            }),
+          };
+        }
+        return { ok: true, blob: async () => url };
+      },
+      decode: async (tag) => ({ width: 512, height: 512, tag, close() {} }),
+    },
+  );
+
+  // 3D svět už spustil načítání katalogu dřív, než hráč přepnul 2D mapu na letecký pohled.
+  const firstLoad = ortho.load();
+  assert.equal(ortho.loading, true);
+
+  let updates = 0;
+  const aerial = new MapAerialCache(WORLD, ortho, {
+    onUpdate: () => updates++,
+  });
+  aerial.sync(['0_0']);
+
+  // Po dokončení katalogu se musí 2D mezipaměť sama probudit a stáhnout blok 0_0.
+  finishManifest();
+  await firstLoad;
+  await new Promise((resolve) => setTimeout(resolve, 25));
+
+  assert.ok(aerial.getBitmap('0_0'));
+  assert.ok(updates >= 2);
+});

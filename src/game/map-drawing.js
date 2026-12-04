@@ -99,7 +99,7 @@ function drawBaseLayer(g, world, hud, near, far, view, detailed) {
 
 function drawAerialLayer(g, world, aerial, screenBounds, scale) {
   if (!aerial?.available) return { active: false, zoomedOut: false, drawn: 0 };
-  const selection = visibleOrthophotoBlocks(screenBounds, world);
+  const selection = visibleOrthophotoBlocks(screenBounds, world, aerial.maxBlocks);
   if (selection.zoomedOut) {
     aerial.sync([]);
     return { active: false, zoomedOut: true, drawn: 0 };
@@ -117,8 +117,8 @@ function drawAerialLayer(g, world, aerial, screenBounds, scale) {
   }
   g.imageSmoothingEnabled = smooth;
   if (drawn > 0) {
-    // Lehké ztmavení (~22 %) zachová kresbu leteckého snímku a zvýší čitelnost tras, ikon a popisků.
-    g.fillStyle = 'rgba(14, 24, 32, 0.22)';
+    // Lehké ztmavení (~16 %) zachová živost leteckého snímku a zvýší čitelnost tras, ikon a popisků.
+    g.fillStyle = 'rgba(14, 24, 32, 0.16)';
     g.fillRect(
       screenBounds.minX,
       screenBounds.minZ,
