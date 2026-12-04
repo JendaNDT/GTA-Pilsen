@@ -1,6 +1,7 @@
 // Vektorové piktogramy pro 2D mapu kreslené v obrazových bodech (ostrý obraz při každém měřítku).
 import { ACTIVITY_COLOR } from './activity-sites.js';
 import { BIKE_COLOR } from './bike-stations.js';
+import { TRANSIT_COLORS } from './map-live.js';
 
 export const ICON_COLORS = {
   landmarkFound: '#f2be5c',
@@ -297,4 +298,82 @@ export function drawSelectionRing(g, u, v) {
   g.arc(u, v, 12, 0, 2 * Math.PI);
   g.stroke();
   drawDot(g, u, v, 3, '#ffcf70');
+}
+
+export function drawTransitVehicleIcon(
+  g,
+  u,
+  v,
+  { type = 'bus', ref = '?', yaw = 0, compact = false, selected = false },
+) {
+  const palette = TRANSIT_COLORS[type] ?? TRANSIT_COLORS.bus;
+  if (compact) {
+    badgeCircle(g, u, v, selected ? 5.5 : 4, palette.dot, selected ? '#ffffff' : '#15242c', selected ? 1.8 : 1.3);
+    return;
+  }
+  const text = String(ref);
+  const w = text.length >= 3 ? 28 : text.length === 2 ? 22 : 18;
+  const h = 15;
+  g.save();
+  g.translate(u, v);
+  // Drobná šipka směru jízdy na okraji štítku ve směru pohybu spoje.
+  g.save();
+  g.rotate(Math.PI - yaw);
+  const tip = Math.max(w, h) * 0.5 + 4.5;
+  g.beginPath();
+  g.moveTo(0, -tip);
+  g.lineTo(3.8, -tip + 5.2);
+  g.lineTo(-3.8, -tip + 5.2);
+  g.closePath();
+  g.fillStyle = selected ? '#ffffff' : palette.stroke;
+  g.fill();
+  g.lineWidth = 1.1;
+  g.strokeStyle = '#132028';
+  g.stroke();
+  g.restore();
+
+  g.fillStyle = palette.fill;
+  g.strokeStyle = selected ? '#ffffff' : palette.stroke;
+  g.lineWidth = selected ? 2.1 : 1.5;
+  g.beginPath();
+  g.roundRect(-w / 2, -h / 2, w, h, 4);
+  g.fill();
+  g.stroke();
+
+  g.font = '700 10.5px system-ui';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = palette.text;
+  g.fillText(text, 0, 0.5);
+  g.restore();
+}
+
+export function drawPolicePatrolIcon(g, u, v, yaw = 0) {
+  g.save();
+  g.translate(u, v);
+  // Modro-červený policejní maják po obvodu kruhu.
+  g.beginPath();
+  g.arc(0, 0, 9.5, 0, Math.PI * 2);
+  g.fillStyle = '#121d2b';
+  g.fill();
+  g.lineWidth = 2.6;
+  g.beginPath();
+  g.arc(0, 0, 9.2, Math.PI / 2, (Math.PI * 3) / 2);
+  g.strokeStyle = '#4da8ff';
+  g.stroke();
+  g.beginPath();
+  g.arc(0, 0, 9.2, -Math.PI / 2, Math.PI / 2);
+  g.strokeStyle = '#ff5757';
+  g.stroke();
+  // Šipka směru jízdy hlídky.
+  g.rotate(Math.PI - yaw);
+  g.beginPath();
+  g.moveTo(0, -6.2);
+  g.lineTo(4.4, 4.6);
+  g.lineTo(0, 2.2);
+  g.lineTo(-4.4, 4.6);
+  g.closePath();
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.restore();
 }
