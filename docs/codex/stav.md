@@ -9,11 +9,11 @@
 - [x] Krok 1: Vrstvy a ukládání (`map-layers.js`, `save-data.js`, `save-snapshot.js`, `game-setup.js`, `game.js`)
 - [x] Krok 2: Piktogramy a vykreslování (`map-icons.js`, `map-drawing.js`)
 - [x] Krok 3: Výběr vrtulníků, vlastního auta a zastávek (`map-targets.js`, `area-map.js`, `game-setup.js`)
-- [ ] Krok 4: Hledání ulic a rychlé kategorie (`map-search.js`, `area-map.js`)
+- [x] Krok 4: Hledání ulic a rychlé kategorie (`map-search.js`, `area-map.js`)
 - [ ] Krok 5: Rozložení, styl, testy, měření, protokol `docs/E120.md` a README
 
 ### Otevřené otázky
 - Žádné (použita výchozí volba pro sdílená kola podle režimu z `docs/plan-2d-mapa.md`).
 
 ### Poslední výsledky testů
-- Krok 3: 5/5 testů (`map-targets`, `map-icons`, `map-layers`), eslint, `npm run build` – vše prošlo.
+- Krok 4: 8/8 testů (`map-search`, `map-targets`, `map-icons`, `map-layers`), eslint, `npm run build` – vše prošlo.
