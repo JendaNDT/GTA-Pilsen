@@ -605,6 +605,12 @@ body.touch #prompt {
   color: #bfd0cd;
   font-size: 13px;
 }
+#map-progress {
+  color: #f2be5c;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 #bigmap-search {
   flex: 1;
   min-width: 140px;
@@ -784,25 +790,141 @@ body.touch #prompt {
 #map-selection {
   position: absolute;
   display: flex;
-  align-items: center;
-  gap: 15px;
+  align-items: flex-start;
+  gap: 14px;
   left: 10px;
   bottom: 10px;
-  max-width: calc(100% - 125px);
-  padding: 10px 13px;
-  background: #19292ff5;
-  border: 1px solid #677975;
-  border-radius: 7px;
+  max-width: min(470px, calc(100% - 125px));
+  padding: 11px 14px;
+  background: #17272ef7;
+  border: 1px solid #677d7d;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border-radius: 8px;
+  z-index: 4;
 }
 #map-selection[hidden],
 #map-go[hidden],
-#btn-garage[hidden] {
+#btn-garage[hidden],
+#map-badge[hidden],
+#map-detail[hidden],
+#map-departures[hidden] {
   display: none;
+}
+.map-card-body {
+  min-width: 0;
+  flex: 1;
+}
+.map-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+#map-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #273c45;
+  color: #dbe8e8;
+}
+#map-badge[data-tone='ok'] {
+  background: #224436;
+  color: #9ff0be;
+}
+#map-badge[data-tone='accent'] {
+  background: #36254a;
+  color: #dec4ff;
+}
+#map-badge[data-tone='info'] {
+  background: #1c3a4c;
+  color: #a9e5ff;
+}
+#map-badge[data-tone='warn'] {
+  background: #4b2d22;
+  color: #ffbe8f;
+}
+#map-badge[data-tone='muted'] {
+  background: #2a3942;
+  color: #b7c8d1;
 }
 #map-name,
 #map-distance,
 #map-access:not([hidden]) {
   display: block;
+}
+#map-distance {
+  margin-top: 2px;
+}
+#map-detail {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #dde8e6;
+}
+#map-access {
+  margin-top: 4px;
+  color: #a9bdbd;
+  font-size: 12px;
+}
+#map-departures {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+#map-departures li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.map-dep-line {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 11px;
+  background: #314854;
+  color: #f3f7f4;
+}
+.map-dep-tram {
+  background: #614316;
+  color: #ffe09b;
+}
+.map-dep-trolleybus {
+  background: #1f4c34;
+  color: #a6f2be;
+}
+.map-dep-bus {
+  background: #1b3f5a;
+  color: #a9e1ff;
+}
+.map-dep-dest {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e4eeec;
+}
+.map-dep-time {
+  color: #bcd0ce;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.map-dep-time.is-boarding {
+  color: #8df0b8;
+}
+.map-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
 }
 #map-go,
 #btn-garage {
@@ -812,6 +934,7 @@ body.touch #prompt {
   background: #f2be67;
   color: #20251f;
   font-weight: bold !important;
+  white-space: nowrap;
 }
 #bigmap-bar {
   display: flex;
@@ -918,6 +1041,9 @@ body.touch #prompt {
 .map-key-limit {
   color: #f1c275;
 }
+.map-key-preview {
+  color: #7be3f5;
+}
 .map-key-landmark {
   color: #f2be5c;
 }
@@ -958,6 +1084,8 @@ body.touch #prompt {
   }
   .map-title {
     grid-area: title;
+    flex-wrap: wrap;
+    gap: 3px 8px;
   }
   #bigmap-search {
     grid-area: search;
@@ -998,9 +1126,20 @@ body.touch #prompt {
     gap: 2px 10px;
   }
   #map-selection {
+    flex-direction: column;
+    align-items: stretch;
     max-width: calc(100% - 20px);
+    max-height: 46%;
+    overflow-y: auto;
     bottom: 28px;
     gap: 8px;
+    padding: 9px 11px;
+  }
+  .map-card-actions {
+    flex-direction: row;
+  }
+  .map-card-actions button {
+    flex: 1;
   }
   .map-tools button {
     min-height: 42px;

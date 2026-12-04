@@ -295,7 +295,26 @@ function drawSitesAndIcons(g, game, view, screenBounds, detailed, label) {
   }
 }
 
-export function drawAreaMap(canvas, game, view, selected) {
+function drawPreviewRoute(g, preview, scale) {
+  const pts = preview?.found ? preview.points : null;
+  if (!pts || pts.length < 4) return;
+  g.save();
+  g.beginPath();
+  g.moveTo(pts[0], pts[1]);
+  for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  g.strokeStyle = '#15242ce0';
+  g.lineWidth = 5 / scale;
+  g.setLineDash([9 / scale, 6 / scale]);
+  g.stroke();
+  g.strokeStyle = '#7be3f5';
+  g.lineWidth = 2.8 / scale;
+  g.stroke();
+  g.restore();
+}
+
+export function drawAreaMap(canvas, game, view, selected, preview = null) {
   const { world, hud, jobs, shifts, focus } = game,
     { width, height, scale } = view;
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -333,6 +352,7 @@ export function drawAreaMap(canvas, game, view, selected) {
   }
   hud._drawWalk(g, jobs.displayedWalk, 1 / scale);
   hud._drawBike(g, jobs.displayedBike, 1 / scale);
+  drawPreviewRoute(g, preview, scale);
   hud._drawClosures(g, 1 / scale);
   g.restore();
 

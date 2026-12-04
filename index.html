@@ -164,7 +164,7 @@
 
   <div id="bigmap" class="hidden" role="dialog" aria-labelledby="map-heading">
     <div id="bigmap-controls">
-      <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span></div>
+      <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span><span id="map-progress"></span></div>
       <form id="bigmap-search" role="search">
         <input id="bigmap-query" type="search" aria-label="Vyhledat v mapě"
           placeholder="Najít místo, ulici, zastávku nebo aktivitu" autocomplete="off" enterkeyhint="go">
@@ -194,13 +194,21 @@
       </div>
       <div id="map-scale"></div>
       <div id="map-selection" hidden>
-        <div aria-live="polite"><strong id="map-name"></strong><small id="map-distance"></small><small id="map-access" hidden></small></div>
-        <button id="map-go">Navigovat sem</button>
-        <button id="btn-garage" hidden aria-controls="panel-garage" aria-expanded="false">Otevřít garáž</button>
+        <div class="map-card-body" aria-live="polite">
+          <div class="map-card-head"><strong id="map-name"></strong><span id="map-badge" hidden></span></div>
+          <small id="map-distance"></small>
+          <p id="map-detail" hidden></p>
+          <ul id="map-departures" hidden aria-label="Nejbližší odjezdy MHD"></ul>
+          <small id="map-access" hidden></small>
+        </div>
+        <div class="map-card-actions">
+          <button id="map-go">Navigovat sem</button>
+          <button id="btn-garage" hidden aria-controls="panel-garage" aria-expanded="false">Otevřít garáž</button>
+        </div>
       </div>
     </div>
     <div id="bigmap-legend"><span id="map-phone-status" role="status" hidden></span><span id="map-route-status" aria-live="polite"></span><span><i class="map-key-player">▲</i> Tvoje poloha</span>
-      <span><i class="map-key-route">━</i> Trasa</span><span><i class="map-key-walk">···</i> Pěšky</span><span id="map-key-cycling" hidden><i>━</i> Na kole</span>
+      <span><i class="map-key-route">━</i> Trasa</span><span><i class="map-key-preview">┅</i> Náhled</span><span><i class="map-key-walk">···</i> Pěšky</span><span id="map-key-cycling" hidden><i>━</i> Na kole</span>
       <span><i class="map-key-landmark">★</i> Památka</span><span><i class="map-key-activity">●</i> Aktivita</span><span><i class="map-key-vehicle">⌂</i> Garáž / Auto</span><span><i class="map-key-heli">H</i> Vrtulník</span>
       <span><i class="map-key-bike">●</i> Kola</span><span><i class="map-key-transit">■</i> MHD</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
   </div>
