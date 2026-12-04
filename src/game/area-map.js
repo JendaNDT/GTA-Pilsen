@@ -10,13 +10,11 @@ import { PAD } from './gamepad.js';
 import { markPadFocus, navigatePad, visibleControl } from './gamepad-ui.js';
 import { drawAreaMap } from './map-drawing.js';
 import { pickMapTarget, siteLayer } from './map-targets.js';
+import { buildPlaceCard, formatMapDistance, landmarkProgress } from './map-card.js';
+import { computeRoutePreview } from './map-route-preview.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
 const el = (id) => document.getElementById(id);
-const distanceText = (metres) =>
-  metres < 1000
-    ? Math.round(metres) + ' m'
-    : (metres / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) + ' km';
 
 const directions = [
   'na východ',
@@ -204,6 +202,7 @@ export class AreaMap {
 
   clearPreview() {
     this.selected = null;
+    this.preview = null;
     this.padSelection = null;
     el('map-selection').hidden = true;
   }
@@ -211,6 +210,7 @@ export class AreaMap {
   close() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+    this.preview = null;
     this.pointers.clear();
     el('bigmap-query').value = '';
     this.search.clearResults();
@@ -220,6 +220,8 @@ export class AreaMap {
   render() {
     el('map-cancel').hidden = !this.game.jobs.waypoint;
     this._syncLayers();
+    const progress = el('map-progress');
+    if (progress) progress.textContent = landmarkProgress(this.game.jobs.landmarks).text;
     const { jobs, mode } = this.game;
     el('map-route-status').textContent =
       jobs.waypoint || jobs.job?.type === 'pizza'
@@ -228,7 +230,7 @@ export class AreaMap {
           : jobs.roadStatus || jobs.walking.status || ''
         : '';
     el('map-key-cycling').hidden = mode !== 'bike';
-    drawAreaMap(this.canvas, this.game, this.view, this.selected);
+    drawAreaMap(this.canvas, this.game, this.view, this.selected, this.preview);
     const arrow = el('map-phone-arrow'),
       status = el('map-phone-status');
     arrow.hidden = status.hidden = !this.phoneDirection;
@@ -248,7 +250,7 @@ export class AreaMap {
     const magnitude = 10 ** Math.floor(Math.log10(length));
     const metres = ([5, 2, 1].find((n) => n * magnitude <= length) ?? 1) * magnitude;
     const bar = el('map-scale');
-    bar.textContent = distanceText(metres);
+    bar.textContent = formatMapDistance(metres);
     bar.style.width = metres * this.view.scale + 'px';
   }
 
@@ -258,6 +260,44 @@ export class AreaMap {
         this.frame = 0;
         if (this.game.mapOpen) this.render();
       });
+  }
+
+  _renderCard(card) {
+    el('map-name').textContent = card.title;
+    el('map-distance').textContent = card.summary;
+    const badge = el('map-badge');
+    if (badge) {
+      badge.textContent = card.badge;
+      badge.dataset.tone = card.badgeTone || '';
+      badge.hidden = !card.badge;
+    }
+    const detail = el('map-detail');
+    if (detail) {
+      detail.textContent = card.detail;
+      detail.hidden = !card.detail;
+    }
+    const departures = el('map-departures');
+    if (departures) {
+      departures.replaceChildren();
+      for (const row of card.rows) {
+        const li = document.createElement('li');
+        const line = document.createElement('span');
+        line.className = `map-dep-line map-dep-${row.type}`;
+        line.textContent = row.ref;
+        const dest = document.createElement('span');
+        dest.className = 'map-dep-dest';
+        dest.textContent = row.destination;
+        const time = document.createElement('span');
+        time.className = row.boarding ? 'map-dep-time is-boarding' : 'map-dep-time';
+        time.textContent = row.timeText;
+        li.append(line, dest, time);
+        departures.append(li);
+      }
+      departures.hidden = !card.rows.length;
+    }
+    const access = el('map-access');
+    access.textContent = card.access;
+    access.hidden = !card.access;
   }
 
   select(place, center = false) {
@@ -283,13 +323,22 @@ export class AreaMap {
     if (approach) place = { ...place, x: approach.at(-2), z: approach.at(-1), walk: approach };
     const allowed = insideMap(this.view.area, place.x, place.z);
     this.selected = place;
+    this.preview = allowed ? computeRoutePreview(world, focus, place, this.game.mode) : null;
     if (center) this.view.home(place.x, place.z);
     el('map-selection').hidden = false;
-    el('map-name').textContent = allowed ? (place.title ?? place.name) : 'Mimo herní oblast';
-    el('map-distance').textContent = distanceText(Math.hypot(place.x - focus.x, place.z - focus.z)) + ' od tebe';
-    const access = el('map-access');
-    access.textContent = allowed ? (place.bike ? this.game.bikes.access(place) : (place.access ?? '')) : '';
-    access.hidden = !access.textContent;
+    const card = buildPlaceCard(place, {
+      allowed,
+      focus,
+      landmarks: this.game.jobs.landmarks,
+      stats: this.game.stats,
+      garage: this.game.garage,
+      bikes: this.game.bikes,
+      timetable: this.game.transit.timetable,
+      clock: this.game.clock,
+      liveTransit: this.game.transit.active,
+      preview: this.preview,
+    });
+    this._renderCard(card);
     const atGarage = allowed && place.garage && this.game.garage.near;
     el('map-go').hidden = !allowed || atGarage;
     el('btn-garage').hidden = !atGarage;

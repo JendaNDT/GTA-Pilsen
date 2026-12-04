@@ -8,7 +8,7 @@
 ### Kroky
 - [x] Krok 1: Čistý popis místa (`src/game/map-card.js`, `tests/map-card.test.js`)
 - [x] Krok 2: Odhad a náhled trasy (`src/game/map-route-preview.js`, `tests/map-route-preview.test.js`)
-- [ ] Krok 3: Napojení karty, postupu památek a náhledu trasy do `area-map.js` a `map-drawing.js`
+- [x] Krok 3: Napojení karty, postupu památek a náhledu trasy do `area-map.js` a `map-drawing.js`
 - [ ] Krok 4: Rozložení a styl karty na počítači, telefonu a ovladači (`index.html`, `src/style.css`)
 - [ ] Krok 5: Testy, měření, snímky, protokol `docs/E121.md` a README
 
@@ -16,4 +16,4 @@
 - Žádné.
 
 ### Poslední výsledky testů
-- Krok 2: 8/8 testů (`map-route-preview`, `map-card`), eslint, `npm run build` – vše prošlo.
+- Krok 3: 10/10 testů (`map-card`, `map-route-preview`, `map-icons`, `map-targets`), eslint, `npm run build` – vše prošlo.
