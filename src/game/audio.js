@@ -433,6 +433,7 @@ export class GameAudio {
       speech.disconnect();
       input.disconnect();
     };
+    this.lastEffect = clip.name ?? kind;
     this.effects.add({
       source,
       kind,

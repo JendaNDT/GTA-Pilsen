@@ -749,8 +749,8 @@ export class Game {
           this.hud.toast('Policie tě ztratila.');
         }
       }
-      const speed = Math.hypot(f.vx || 0, f.vz || 0);
-      if (near < 9 && speed < 2.2 && (this.mode === 'foot' || this.mode === 'car')) this.bust += dt;
+      const speed = this.mode === 'transit' ? Math.abs(this.ride?.v || 0) : Math.hypot(f.vx || 0, f.vz || 0);
+      if (near < 9 && speed < 2.2 && this.mode !== 'heli') this.bust += dt;
       else this.bust = Math.max(0, this.bust - dt * 2);
       if (this.bust > 2.2) this._busted();
     } else this.bust = 0;

@@ -341,7 +341,8 @@ export class Shifts {
     v.trafficStop = null;
     // Vůz pokračuje v původním spoji, i když hráč končí svůj úsek dřív.
     v.wait = v.doorsOpen ? STOP_DWELL : 0;
-    if (!v.doorsOpen && v.s >= v.stops[v.stopIndex][0] - STOP_RANGE) v.stopIndex++;
+    const stop = v.stops?.[v.stopIndex];
+    if (!v.doorsOpen && stop && v.s >= stop[0] - STOP_RANGE) v.stopIndex++;
     if (g.ride === v) g._alight(true);
     g.hud.mission(null);
   }

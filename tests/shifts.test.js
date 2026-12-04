@@ -169,3 +169,26 @@ test('ve směně se u zhasnutého návěstidla zobrazí výpadek semaforu', () =
   shifts.show();
   assert.match(message, /Semafor mimo provoz · 14 m/);
 });
+
+test('release() nespadne, když směna končí za poslední zastávkou', () => {
+  let alighted = false,
+    missionCleared = false;
+  const v = { s: 420, v: 3, doorsOpen: false, stops: [[100], [300]], stopIndex: 2 };
+  const shifts = new Shifts({
+    ride: v,
+    _alight() {
+      alighted = true;
+    },
+    hud: {
+      mission(val) {
+        if (val === null) missionCleared = true;
+      },
+    },
+  });
+  shifts.active = { vehicle: v };
+  assert.doesNotThrow(() => shifts.release());
+  assert.equal(shifts.active, null);
+  assert.equal(v.stopIndex, 2);
+  assert.equal(alighted, true);
+  assert.equal(missionCleared, true);
+});
