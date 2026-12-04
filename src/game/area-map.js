@@ -339,6 +339,7 @@ export class AreaMap {
     this.frame = 0;
     this.preview = null;
     this.pointers.clear();
+    this.aerial?.clear();
     el('bigmap-query').value = '';
     this.search.clearResults();
     this.onClose?.();

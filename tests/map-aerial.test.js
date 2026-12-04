@@ -82,3 +82,67 @@ test('readMapStyle a aerialAllowed vracejí bezpečné výchozí hodnoty a respe
   assert.equal(aerialAllowed(new URLSearchParams('mapaOrtofoto=0')), false);
   assert.equal(aerialAllowed(new URLSearchParams('orthophoto=0')), false);
 });
+
+test('posun mimo výřez a zavření mapy zruší rozběhlé požadavky a LRU uvolní přebytečné bitmapy', async () => {
+  const aborted = [];
+  const closed = [];
+  const pending = new Map();
+  const shared = {
+    base: '/detail/orthophoto/',
+    blocks: new Map([
+      ['0_0', '0_0.webp'],
+      ['1_0', '1_0.webp'],
+      ['2_0', '2_0.webp'],
+      ['3_0', '3_0.webp'],
+      ['4_0', '4_0.webp'],
+      ['5_0', '5_0.webp'],
+    ]),
+    cache: new Map(),
+  };
+
+  const aerial = new MapAerialCache(WORLD, shared, {
+    maxRequests: 2,
+    capacity: 4,
+    fetchFile: (url, { signal }) =>
+      new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => {
+          aborted.push(url);
+          reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+        });
+        pending.set(url, () => resolve({ ok: true, blob: async () => url }));
+      }),
+    decode: async (tag) => ({ tag, close: () => closed.push(tag) }),
+  });
+
+  // Rozběhneme dva požadavky a pak posuneme mapu jinam: staré se musí zrušit.
+  aerial.sync(['0_0', '1_0']);
+  assert.equal(aerial.inflight.size, 2);
+  aerial.sync(['2_0', '3_0']);
+  assert.equal(aborted.length, 2);
+  assert.ok(aborted.some((u) => u.endsWith('0_0.webp')));
+  assert.ok(aborted.some((u) => u.endsWith('1_0.webp')));
+
+  // Dokončíme 4 bloky, pak požádáme o 5. blok (přetečení LRU kapacity 4).
+  for (const key of ['2_0', '3_0']) pending.get(`/detail/orthophoto/${key}.webp`)();
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  aerial.sync(['4_0', '5_0']);
+  for (const key of ['4_0', '5_0']) pending.get(`/detail/orthophoto/${key}.webp`)();
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  assert.equal(aerial.cache.size, 4);
+
+  // Přidáme ještě 0_0: celková kapacita je 4, jeden mimo výřez musí být uvolněn přes close().
+  aerial.sync(['0_0']);
+  pending.get('/detail/orthophoto/0_0.webp')();
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  assert.equal(aerial.cache.size, 4);
+  assert.equal(closed.length, 1);
+
+  // Zavření mapy zruší i případný nový rozběhlý požadavek a uvolní zbývající 4 bitmapy.
+  aerial.sync(['1_0']);
+  assert.equal(aerial.inflight.size, 1);
+  aerial.clear();
+  assert.equal(aerial.inflight.size, 0);
+  assert.equal(aerial.cache.size, 0);
+  assert.ok(aborted.some((u) => u.endsWith('1_0.webp')));
+  assert.equal(closed.length, 5);
+});
