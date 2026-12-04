@@ -1,4 +1,5 @@
 import { formatDay } from './clock.js';
+import { serializeMapLayers } from './map-layers.js';
 
 export function safeSavePosition(world, focus) {
   const tube = world.tunnelAt(focus.x, focus.z, focus.y);
@@ -19,6 +20,7 @@ export function buildSave({
   cameraViews,
   cameraOcclusionEnabled,
   cameraLook,
+  mapLayers,
   soundEnabled,
   spatialSound,
   soundVolumes,
@@ -62,6 +64,7 @@ export function buildSave({
     cameraOcclusionEnabled,
     ...(cameraViews && { cameraViews: { ...cameraViews } }),
     ...(cameraLook && { cameraLook: { ...cameraLook } }),
+    ...(mapLayers && { mapLayers: serializeMapLayers(mapLayers) }),
     soundEnabled,
     spatialSound,
     soundVolumes,

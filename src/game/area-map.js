@@ -3,11 +3,13 @@ import { GARAGE } from './garage.js';
 import { CABIN_SERVICES } from './tram-cabin.js';
 import { ACTIVITY_SITES } from './activity-sites.js';
 import { POLICE_STATIONS } from './police-stations.js';
-import { initMapSearch } from './map-search.js';
+import { MAP_CATEGORIES, initMapSearch } from './map-search.js';
+import { MAP_LAYERS, isLayerVisible, toggleMapLayer } from './map-layers.js';
 import { MapView, insideMap } from './map-view.js';
 import { PAD } from './gamepad.js';
 import { markPadFocus, navigatePad, visibleControl } from './gamepad-ui.js';
 import { drawAreaMap } from './map-drawing.js';
+import { pickMapTarget, siteLayer } from './map-targets.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
 const el = (id) => document.getElementById(id);
@@ -34,6 +36,8 @@ export class AreaMap {
     this.canvas = el('bigmap-canvas');
     this.pointers = new Map();
     this.frame = 0;
+    this.layerButtons = new Map();
+    this.categoryButtons = new Map();
     const { world } = game;
     const priority = { city: 0, town: 1, village: 2, suburb: 3 };
     this.places = world.meta.places
@@ -50,6 +54,7 @@ export class AreaMap {
           x: stop[1],
           z: stop[2],
           exact: true,
+          transit: true,
           aliases: [...service.aliases, service.trip],
           access: service.access,
         });
@@ -63,13 +68,20 @@ export class AreaMap {
     this.sites.push(...game.bikes.mapSites());
     this.sites.push(...POLICE_STATIONS.map((station) => ({ ...station, exact: true, police: true })));
     this.sites.push(...ACTIVITY_SITES.map((site) => ({ ...site, exact: true, activity: true })));
-    initMapSearch(
+    this.search = initMapSearch(
       world,
       (place) => this.select(place, true),
       game.transit.timetable.stops,
       this.sites,
       () => game.focus,
+      {
+        helis: () => game.helis,
+        ownedCar: () => game.garage?.active ?? null,
+        landmarks: () => game.jobs.landmarks,
+        onCategoryChange: (active) => this._syncCategories(active),
+      },
     );
+    this._initToolbar();
     this.bindGestures();
     el('map-cancel').onclick = () => {
       game.jobs.waypoint = null;
@@ -117,6 +129,61 @@ export class AreaMap {
     }).observe(this.canvas);
   }
 
+  _initToolbar() {
+    const layersBar = el('bigmap-layers');
+    if (layersBar) {
+      layersBar.replaceChildren();
+      for (const layer of MAP_LAYERS) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'map-chip';
+        button.dataset.layer = layer.id;
+        button.textContent = layer.label;
+        button.addEventListener('click', () => this.toggleLayer(layer.id));
+        layersBar.append(button);
+        this.layerButtons.set(layer.id, button);
+      }
+    }
+    const categoriesBar = el('bigmap-categories');
+    if (categoriesBar) {
+      categoriesBar.replaceChildren();
+      for (const category of MAP_CATEGORIES) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'map-chip map-category-chip';
+        button.dataset.category = category.id;
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = category.label;
+        button.addEventListener('click', () => this.search.openCategory(category.id));
+        categoriesBar.append(button);
+        this.categoryButtons.set(category.id, button);
+      }
+    }
+  }
+
+  _syncLayers() {
+    for (const [id, button] of this.layerButtons) {
+      const visible = isLayerVisible(this.game.mapLayers, id, this.game.mode);
+      button.setAttribute('aria-pressed', String(visible));
+    }
+  }
+
+  _syncCategories(active) {
+    for (const [id, button] of this.categoryButtons) {
+      button.setAttribute('aria-pressed', String(id === active));
+    }
+  }
+
+  toggleLayer(id) {
+    this.game.mapLayers = toggleMapLayer(this.game.mapLayers, id, this.game.mode);
+    if (this.selected && siteLayer(this.selected) === id && !isLayerVisible(this.game.mapLayers, id, this.game.mode)) {
+      this.clearPreview();
+    }
+    this.game.save();
+    this._syncLayers();
+    this.redraw();
+  }
+
   open() {
     const { world, mode, focus } = this.game;
     this.view = new MapView(
@@ -127,6 +194,8 @@ export class AreaMap {
       focus.z,
     );
     this.clearPreview();
+    this.search.clearResults();
+    this._syncLayers();
     el('map-mode').textContent = { foot: 'Pěšky', bike: 'Na kole', car: 'Autem', heli: 'Vrtulníkem', transit: 'MHD' }[
       mode
     ];
@@ -144,12 +213,13 @@ export class AreaMap {
     this.frame = 0;
     this.pointers.clear();
     el('bigmap-query').value = '';
-    el('bigmap-results').replaceChildren();
+    this.search.clearResults();
     this.onClose?.();
   }
 
   render() {
     el('map-cancel').hidden = !this.game.jobs.waypoint;
+    this._syncLayers();
     const { jobs, mode } = this.game;
     el('map-route-status').textContent =
       jobs.waypoint || jobs.job?.type === 'pizza'
@@ -193,17 +263,16 @@ export class AreaMap {
   select(place, center = false) {
     const { world, focus } = this.game;
     if (insideMap(this.view.area, place.x, place.z) && !place.name) {
-      const range = Math.min(28, 14 / this.view.scale);
-      let closest = Infinity,
-        nearest = null;
-      for (const site of [...this.sites, ...this.game.jobs.landmarks]) {
-        const distance = Math.hypot(site.x - place.x, site.z - place.z);
-        const hitRadius = site.activity || site.bike ? 12 / this.view.scale : range;
-        if (distance < hitRadius && distance < closest) {
-          closest = distance;
-          nearest = site;
-        }
-      }
+      const nearest = pickMapTarget(place, {
+        scale: this.view.scale,
+        mode: this.game.mode,
+        layers: this.game.mapLayers,
+        sites: this.sites,
+        landmarks: this.game.jobs.landmarks,
+        helis: this.game.helis,
+        ownedCar: this.game.garage?.active,
+        timetable: this.game.transit.timetable,
+      });
       if (nearest) place = nearest;
       else {
         const road = world.nearestRoad(place.x, place.z, 18);
@@ -233,6 +302,11 @@ export class AreaMap {
   }
 
   updatePad(pad, dt) {
+    if (pad.pressed & PAD.east && this.search.hasResults()) {
+      this.search.clearResults();
+      this.focusPad();
+      return;
+    }
     if (pad.pressed & (PAD.east | PAD.view | PAD.menu)) {
       this.game.toggleMap(false);
       return;
@@ -303,6 +377,7 @@ export class AreaMap {
     );
     canvas.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
+      if (this.search.hasResults()) this.search.clearResults();
       canvas.setPointerCapture(event.pointerId);
       const position = local(event);
       if (!points.size) {

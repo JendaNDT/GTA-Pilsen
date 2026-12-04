@@ -88,7 +88,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E117](E117.md) | výhled přes budovy a mosty | Astra, High | Astra, High |
 | [E118](E118.md) | herní ovladač | Astra, High | Astra, High |
 | [E119](E119.md) | plné rozlišení v Ultra a samostatná volba adaptace · [protokol](../E119.md) | Sol, High | Sol, High |
-| [E120](E120.md) | 2D mapa: ikony, filtry vrstev, hledání ulic a rychlé kategorie | Sol, High | Astra, Medium |
+| [E120](E120.md) | 2D mapa: ikony, filtry vrstev, hledání ulic a rychlé kategorie · [protokol](../E120.md) | Sol, High | Astra, Medium |
 | [E121](E121.md) | 2D mapa: bohatá karta místa (rekordy, odjezdy MHD, zajímavosti) a náhled trasy | Sol, High | Astra, Medium |
 | [E122](E122.md) | 2D mapa: objevování území, postup po obcích a tlačítko „Překvap mě“ | Sol, High | Astra, Medium |
 | [E123](E123.md) | 2D mapa: živá MHD všech linek PMDP a policejní hlídky při pronásledování | Astra, High | Astra, Medium |

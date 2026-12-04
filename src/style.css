@@ -610,7 +610,7 @@ body.touch #prompt {
   min-width: 140px;
   max-width: 450px;
   position: relative;
-  z-index: 2;
+  z-index: 5;
 }
 #bigmap-query {
   box-sizing: border-box;
@@ -631,13 +631,17 @@ body.touch #prompt {
 #bigmap-results {
   position: absolute;
   margin: 0;
-  inset: calc(100% + 4px) 0 auto;
-  background: #233239;
+  top: 8px;
+  left: 8px;
+  width: min(380px, calc(100% - 16px));
+  z-index: 6;
+  background: #1d2b32f5;
   border: 1px solid #5e7475;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   padding: 4px;
   border-radius: 7px;
   list-style: none;
-  max-height: 35dvh;
+  max-height: 45dvh;
   overflow-y: auto;
 }
 #bigmap-results:empty {
@@ -809,10 +813,94 @@ body.touch #prompt {
   color: #20251f;
   font-weight: bold !important;
 }
+#bigmap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+.map-bar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.map-bar-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #9cb0b3;
+  white-space: nowrap;
+}
+.map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.map-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid #455a61;
+  background: #1d2b33;
+  color: #c2d1d1;
+  font-size: 12px !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.map-chip:hover {
+  background: #2c404a;
+  color: #f3f7f4;
+}
+.map-chip[data-layer]::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+.map-chip[data-layer='landmarks']::before {
+  background: #f2be5c;
+}
+.map-chip[data-layer='activities']::before {
+  background: #caa8fa;
+}
+.map-chip[data-layer='transit']::before {
+  background: #79d4e8;
+}
+.map-chip[data-layer='bikes']::before {
+  background: #91e57d;
+}
+.map-chip[data-layer='vehicles']::before {
+  background: #6be0bc;
+}
+.map-chip[data-layer='police']::before {
+  background: #8ccaff;
+}
+.map-chip[data-layer][aria-pressed='true'] {
+  background: #263d47;
+  border-color: #6c8f96;
+  color: #f2f6f3;
+}
+.map-chip[data-layer][aria-pressed='false'] {
+  opacity: 0.56;
+  background: #17232a;
+}
+.map-category-chip[aria-pressed='true'] {
+  background: #f2be67;
+  border-color: #f2be67;
+  color: #1c2420;
+  font-weight: 700 !important;
+}
 #bigmap-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 15px;
+  gap: 3px 14px;
   align-items: center;
   font-size: 12px;
   color: #cfdbd9;
@@ -821,7 +909,7 @@ body.touch #prompt {
   white-space: nowrap;
 }
 #bigmap-legend i {
-  font: bold 15px system-ui;
+  font: bold 14px system-ui;
 }
 .map-key-player {
   color: white;
@@ -829,6 +917,18 @@ body.touch #prompt {
 .map-key-route,
 .map-key-limit {
   color: #f1c275;
+}
+.map-key-landmark {
+  color: #f2be5c;
+}
+.map-key-vehicle {
+  color: #6be0bc;
+}
+.map-key-heli {
+  color: #7fd0ff;
+}
+.map-key-transit {
+  color: #79d4e8;
 }
 .map-key-bike {
   color: #91e57d;
@@ -848,7 +948,7 @@ body.touch #prompt {
 @media (max-width: 680px) {
   #bigmap {
     padding: 7px;
-    gap: 6px;
+    gap: 5px;
   }
   #bigmap-controls {
     display: grid;
@@ -873,6 +973,29 @@ body.touch #prompt {
     grid-area: close;
     justify-self: end;
     font-size: 13px !important;
+  }
+  #bigmap-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .map-bar-group {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .map-bar-group::-webkit-scrollbar {
+    display: none;
+  }
+  .map-chips {
+    flex-wrap: nowrap;
+  }
+  .map-chip {
+    min-height: 30px;
+    flex: 0 0 auto;
+  }
+  #bigmap-legend {
+    font-size: 11px;
+    gap: 2px 10px;
   }
   #map-selection {
     max-width: calc(100% - 20px);

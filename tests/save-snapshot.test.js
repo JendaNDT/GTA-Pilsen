@@ -89,6 +89,17 @@ test('uložení zachová vybavení, nastavení, rozpracovanou směnu a zakázku 
     bikeShare: state.bikeShare,
   };
   assert.deepEqual(parseSave(JSON.stringify(buildSave(state))), expected);
+  const withLayers = parseSave(
+    JSON.stringify(buildSave({ ...state, mapLayers: { landmarks: false, bikes: false, police: false } })),
+  );
+  assert.deepEqual(withLayers.mapLayers, {
+    landmarks: false,
+    activities: true,
+    transit: true,
+    bikes: false,
+    vehicles: true,
+    police: false,
+  });
   const cabin = buildSave({ ...state, mode: 'transit', cabin: true, followsPrague: true, wanted: 0 });
   assert.deepEqual([cabin.x, cabin.z, cabin.car, cabin.pursuit, cabin.clockMode], [12.4, 3.7, null, null, 'prague']);
 });
