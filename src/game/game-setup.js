@@ -2,6 +2,7 @@ import { onSquarePaving } from '../world/start-area.js';
 import { BEHIND_PITCH, readCameraViews } from './camera-view.js';
 import { readCameraLook } from './camera-look.js';
 import { readMapLayers } from './map-layers.js';
+import { HELI_SITES } from './map-targets.js';
 import { attachContactEvents, attachDamageEvents } from './contact-events.js';
 import { wheelTrail } from '../fx/wheel-trails.js';
 import { NightLights } from '../world/night-lights.js';
@@ -139,14 +140,12 @@ export function initPopulation(game, data, physics) {
   game.fullscreenEnabled = true;
   game.player = new Player(game.scene, game.world, physics, game.colliders);
   // vrtulníky: heliporty z mapy (FN Lochotín, pivovar, Bory) a jeden na náměstí Republiky
-  game.helis = [
-    [106, -1596],
-    [984, -396],
-    [-266, 1314],
-    [48, 52],
-  ].map(([x, z], i) => {
-    const p = game._heliSpot(x, z);
-    return new Heli(game.scene, game.world, p.x, p.z, i * 1.3);
+  game.helis = HELI_SITES.map((site, i) => {
+    const p = game._heliSpot(site.x, site.z);
+    const heli = new Heli(game.scene, game.world, p.x, p.z, i * 1.3);
+    heli.name = site.name;
+    heli.aliases = site.aliases;
+    return heli;
   });
 }
 

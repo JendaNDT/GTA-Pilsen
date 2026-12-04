@@ -8,6 +8,7 @@ import { MapView, insideMap } from './map-view.js';
 import { PAD } from './gamepad.js';
 import { markPadFocus, navigatePad, visibleControl } from './gamepad-ui.js';
 import { drawAreaMap } from './map-drawing.js';
+import { pickMapTarget } from './map-targets.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
 const el = (id) => document.getElementById(id);
@@ -50,6 +51,7 @@ export class AreaMap {
           x: stop[1],
           z: stop[2],
           exact: true,
+          transit: true,
           aliases: [...service.aliases, service.trip],
           access: service.access,
         });
@@ -193,17 +195,16 @@ export class AreaMap {
   select(place, center = false) {
     const { world, focus } = this.game;
     if (insideMap(this.view.area, place.x, place.z) && !place.name) {
-      const range = Math.min(28, 14 / this.view.scale);
-      let closest = Infinity,
-        nearest = null;
-      for (const site of [...this.sites, ...this.game.jobs.landmarks]) {
-        const distance = Math.hypot(site.x - place.x, site.z - place.z);
-        const hitRadius = site.activity || site.bike ? 12 / this.view.scale : range;
-        if (distance < hitRadius && distance < closest) {
-          closest = distance;
-          nearest = site;
-        }
-      }
+      const nearest = pickMapTarget(place, {
+        scale: this.view.scale,
+        mode: this.game.mode,
+        layers: this.game.mapLayers,
+        sites: this.sites,
+        landmarks: this.game.jobs.landmarks,
+        helis: this.game.helis,
+        ownedCar: this.game.garage?.active,
+        timetable: this.game.transit.timetable,
+      });
       if (nearest) place = nearest;
       else {
         const road = world.nearestRoad(place.x, place.z, 18);
