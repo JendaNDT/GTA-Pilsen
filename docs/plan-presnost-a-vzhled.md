@@ -167,6 +167,10 @@ na GitHubu. Do `main` se všechny čtyři etapy převezmou společně po úspěc
 Ultra ve výchozím stavu využije rozlišení celé herní plochy. Dynamické rozlišení zůstane
 součástí automatické předvolby a u ručních předvoleb bude samostatnou volbou.
 
+Na E119 navazuje [plán vylepšení 2D mapy E120–E125](plan-2d-mapa.md) (ikony a filtry vrstev,
+bohatá karta místa s náhledem trasy, objevování území a „Překvap mě“, živá MHD a policejní
+hlídky, rychlý přesun na objevená místa a letecký podklad z ortofota).
+
 ## 5. Odolnost a výkon
 
 | Oblast | Pracovní mez |

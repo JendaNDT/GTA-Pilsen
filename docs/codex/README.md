@@ -25,6 +25,11 @@ Etapy E115–E118 rozšiřují kameru a ovládání. Pořadí a závislosti jsou
 navazuje na místně ověřenou předchozí etapu. Společný pull request a kontroly `rychle`
 a `prohlizec` patří až na konec E118.
 
+Etapy E120–E125 vylepšují přehledovou 2D mapu (`M`): piktogramy a filtry vrstev, bohatou
+kartu místa s náhledem trasy, objevování území, živou MHD a hlídky policie, rychlý přesun
+na objevená místa a letecký podklad z ortofota. Pořadí, závislosti a zásady shrnuje
+[plán 2D mapy](../plan-2d-mapa.md).
+
 ## Pořadí a volba modelu
 
 Model a úroveň uvažování vychází z popisu OpenAI: Astra je nejschopnější model pro náročnou
@@ -83,10 +88,16 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E117](E117.md) | výhled přes budovy a mosty | Astra, High | Astra, High |
 | [E118](E118.md) | herní ovladač | Astra, High | Astra, High |
 | [E119](E119.md) | plné rozlišení v Ultra a samostatná volba adaptace · [protokol](../E119.md) | Sol, High | Sol, High |
+| [E120](E120.md) | 2D mapa: ikony, filtry vrstev, hledání ulic a rychlé kategorie | Sol, High | Astra, Medium |
+| [E121](E121.md) | 2D mapa: bohatá karta místa (rekordy, odjezdy MHD, zajímavosti) a náhled trasy | Sol, High | Astra, Medium |
+| [E122](E122.md) | 2D mapa: objevování území, postup po obcích a tlačítko „Překvap mě“ | Sol, High | Astra, Medium |
+| [E123](E123.md) | 2D mapa: živá MHD všech linek PMDP a policejní hlídky při pronásledování | Astra, High | Astra, Medium |
+| [E124](E124.md) | 2D mapa: rychlý přesun na objevená místa, aktivity a garáž | Astra, High | Astra, High |
+| [E125](E125.md) | 2D mapa: letecký podklad z existujícího ortofota ČÚZK | Sol, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen
-data a může běžet souběžně s E107. E111 a E112 mohou přijít kdykoli po E106.
+data a může běžet souběžně s E107. E111 a E112 mohou přijít kdykoli po E106. E125 může přijít kdykoli po E120 (doporučeno po E124).
 
 ## Univerzální zpráva (doporučeno)
 
