@@ -177,6 +177,7 @@ export function initPlayerState(game) {
   game.cameraOcclusionEnabled = true;
   game.cameraLook = readCameraLook();
   game.mapLayers = readMapLayers();
+  game.mapStyle = 'vector';
   game.exploration = new MapExploration(game.world);
   game.camInfo = {};
   game.camDist = 6;
@@ -290,6 +291,7 @@ export function loadGame(game, start) {
     game.cameraOcclusionEnabled = s.cameraOcclusionEnabled;
     if (s.cameraLook) game.cameraLook = s.cameraLook;
     if (s.mapLayers) game.mapLayers = s.mapLayers;
+    if (s.mapStyle) game.mapStyle = s.mapStyle;
     game.heliAssist = s.heliAssist !== false;
     game.steering = s.steering === 'realistic' ? 'realistic' : 'arcade';
     game.garage.load(s.garage);

@@ -3,6 +3,7 @@ import { readCameraViews } from './camera-view.js';
 import { readCameraLook } from './camera-look.js';
 import { readMapLayers } from './map-layers.js';
 import { readExplored } from './map-exploration.js';
+import { readMapStyle } from './map-aerial.js';
 import { validGolfRecord } from './minigolf-rules.js';
 import { validBowlingRecord } from './bowling-rules.js';
 
@@ -40,6 +41,7 @@ export function parseSave(raw) {
     cameraOcclusionEnabled: s.cameraOcclusionEnabled !== false,
     ...(Object.hasOwn(s, 'cameraLook') && { cameraLook: readCameraLook(s.cameraLook) }),
     ...(Object.hasOwn(s, 'mapLayers') && { mapLayers: readMapLayers(s.mapLayers) }),
+    ...(Object.hasOwn(s, 'mapStyle') && { mapStyle: readMapStyle(s.mapStyle) }),
     ...(Object.hasOwn(s, 'explored') && { explored: readExplored(s.explored) }),
     pursuit:
       Number.isInteger(pursuit?.stars) &&

@@ -1,3 +1,16 @@
+# E125 · Letecký podklad (ortofoto) na 2D mapě
+
+V 2D mapě lze tlačítkem **Letecky / Mapa** (`map-aerial.js`, `map-drawing.js`, `area-map.js`)
+přepínat mezi kreslenou mapou a skutečným leteckým pohledem ze stávajících 635 bloků ortofota ČÚZK
+v `public/detail/orthophoto/` (ukládá se jako `mapStyle` v `plzen-naplno-v1`). Mezipaměť přednostně
+sdílí již načtené 3D bloky bez jejich uvolňování, vzdálenější bloky stahuje s limitem požadavků
+a LRU uvolňováním přes `bitmap.close()`, při posunu a zavření mapy ruší rozběhnuté požadavky a při
+oddálení na celou oblast zobrazí nápovědu bez hromadného stahování. Jemné ztmavení (22 %), jemnější
+vedlejší ulice a tmavé obrysy popisků drží výbornou čitelnost při stejném mediánu překreslení 7,1 ms
+jako kreslená mapa. Prošlo všech 718 testů JavaScriptu, lint, formát, metriky, sestavení i všechny 3
+prohlížečové scénáře `area-map-e125.spec.js` ve WebGPU (počítač, telefon `390 × 780`, výpadek sítě i
+`?mapaOrtofoto=0`). [Protokol s měřením a snímky](../E125.md)
+
 # E124 · Rychlý přesun na objevená místa
 
 Z 2D mapy se dá tlačítkem **Přenést se sem** (`map-fast-travel.js`, `game.js`, `area-map.js`)

@@ -67,3 +67,9 @@ test('prozkoumanost území se načte bezpečně a poškozená data se vyhodnot�
   assert.equal(parseSave('{"v":2,"explored":{"cols":-1,"rows":10,"bits":"AA=="}}').explored, null);
   assert.equal(parseSave('{"v":2,"explored":"bad"}').explored, null);
 });
+
+test('styl 2D mapy má bezpečnou výchozí hodnotu a starší uložení bez něj funguje', () => {
+  assert.equal(Object.hasOwn(parseSave('{"v":1}'), 'mapStyle'), false);
+  assert.equal(parseSave('{"v":2,"mapStyle":"aerial"}').mapStyle, 'aerial');
+  assert.equal(parseSave('{"v":2,"mapStyle":"jiny"}').mapStyle, 'vector');
+});

@@ -93,7 +93,7 @@ zadání. Když Sol v některé etapě opakovaně selže, přepni ji na Astru.
 | [E122](E122.md) | 2D mapa: objevování území, postup po obcích a tlačítko „Překvap mě“ · [protokol](../E122.md) | Sol, High | Astra, Medium |
 | [E123](E123.md) | 2D mapa: živá MHD všech linek PMDP a policejní hlídky při pronásledování · [protokol](../E123.md) | Astra, High | Astra, Medium |
 | [E124](E124.md) | 2D mapa: rychlý přesun na objevená místa, aktivity a garáž · [protokol](../E124.md) | Astra, High | Astra, High |
-| [E125](E125.md) | 2D mapa: letecký podklad z existujícího ortofota ČÚZK | Sol, High | Astra, Medium |
+| [E125](E125.md) | 2D mapa: letecký podklad z existujícího ortofota ČÚZK · [protokol](../E125.md) | Sol, High | Astra, Medium |
 
 E16 může přijít kdykoli po E13. Ostatní etapy jdou v uvedeném pořadí. E88 může přijít kdykoli
 po E84, E92 až po E89 a E90. Před E87 a E89–E93 nesmí běžet jiná větev s velkými zásahy do `src/`. E108 mění jen
