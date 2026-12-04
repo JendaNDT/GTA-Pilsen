@@ -617,6 +617,16 @@ body.touch #prompt {
   font-weight: 600;
   white-space: nowrap;
 }
+#map-pursuit {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #ff6b6b;
+  background: linear-gradient(90deg, #1b3452, #5a1f28);
+  color: #ffecec;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 #bigmap-search {
   flex: 1;
   min-width: 140px;
@@ -1074,6 +1084,15 @@ body.touch #prompt {
 }
 .map-key-transit {
   color: #79d4e8;
+}
+.map-key-tram {
+  color: #f2be5c;
+}
+.map-key-trolley {
+  color: #79e3a2;
+}
+.map-key-patrol {
+  color: #ff6b6b;
 }
 .map-key-bike {
   color: #91e57d;

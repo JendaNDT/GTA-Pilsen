@@ -13,6 +13,7 @@ import { pickMapTarget, siteLayer } from './map-targets.js';
 import { buildPlaceCard, formatMapDistance, landmarkProgress } from './map-card.js';
 import { computeRoutePreview } from './map-route-preview.js';
 import { nearestUnfoundLandmark, pickSurpriseTarget } from './map-exploration.js';
+import { formatPursuitStatus } from './map-live.js';
 import { effectsRandom } from './random.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
@@ -269,6 +270,14 @@ export class AreaMap {
       const pl = this.game.exploration.placeProgress(this.places);
       exploredEl.textContent = `Území ${exp.label} · Obce ${pl.visited} / ${pl.total}`;
     }
+    const pursuitText = formatPursuitStatus(this.game.wanted, this.game.pursuitOffence);
+    const pursuitEl = el('map-pursuit');
+    if (pursuitEl) {
+      pursuitEl.textContent = pursuitText;
+      pursuitEl.hidden = !pursuitText;
+    }
+    const patrolKey = el('map-key-patrol');
+    if (patrolKey) patrolKey.hidden = !pursuitText;
     const { jobs, mode } = this.game;
     el('map-route-status').textContent =
       jobs.waypoint || jobs.job?.type === 'pizza'
