@@ -12,6 +12,8 @@ import { drawAreaMap } from './map-drawing.js';
 import { pickMapTarget, siteLayer } from './map-targets.js';
 import { buildPlaceCard, formatMapDistance, landmarkProgress } from './map-card.js';
 import { computeRoutePreview } from './map-route-preview.js';
+import { nearestUnfoundLandmark, pickSurpriseTarget } from './map-exploration.js';
+import { effectsRandom } from './random.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
 const el = (id) => document.getElementById(id);
@@ -157,6 +159,38 @@ export class AreaMap {
         this.categoryButtons.set(category.id, button);
       }
     }
+    this.lastSurprise = null;
+    const nearestBtn = el('map-nearest-unfound');
+    if (nearestBtn) nearestBtn.onclick = () => this.selectNearestUnfound();
+    const surpriseBtn = el('map-surprise');
+    if (surpriseBtn) surpriseBtn.onclick = () => this.selectSurprise();
+  }
+
+  selectNearestUnfound() {
+    const target = nearestUnfoundLandmark(this.game.jobs.landmarks, this.game.focus);
+    if (!target) {
+      this.game.hud.toast('Všech ' + this.game.jobs.landmarks.length + ' památek už máš objevených!');
+      return;
+    }
+    this.search.clearResults();
+    this.select(target, true);
+  }
+
+  selectSurprise() {
+    const target = pickSurpriseTarget({
+      landmarks: this.game.jobs.landmarks,
+      places: this.places,
+      exploration: this.game.exploration,
+      lastName: this.lastSurprise,
+      random: effectsRandom,
+    });
+    if (!target) {
+      this.game.hud.toast('Celá oblast je prozkoumaná!');
+      return;
+    }
+    this.lastSurprise = target.name;
+    this.search.clearResults();
+    this.select(target, true);
   }
 
   _syncLayers() {
@@ -222,6 +256,12 @@ export class AreaMap {
     this._syncLayers();
     const progress = el('map-progress');
     if (progress) progress.textContent = landmarkProgress(this.game.jobs.landmarks).text;
+    const exploredEl = el('map-explored-progress');
+    if (exploredEl && this.game.exploration) {
+      const exp = this.game.exploration.stats();
+      const pl = this.game.exploration.placeProgress(this.places);
+      exploredEl.textContent = `Území ${exp.label} · Obce ${pl.visited} / ${pl.total}`;
+    }
     const { jobs, mode } = this.game;
     el('map-route-status').textContent =
       jobs.waypoint || jobs.job?.type === 'pizza'

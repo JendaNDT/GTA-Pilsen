@@ -164,7 +164,7 @@
 
   <div id="bigmap" class="hidden" role="dialog" aria-labelledby="map-heading">
     <div id="bigmap-controls">
-      <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span><span id="map-progress"></span></div>
+      <div class="map-title"><h2 id="map-heading">Mapa oblasti</h2><span id="map-mode"></span><span id="map-progress"></span><span id="map-explored-progress"></span></div>
       <form id="bigmap-search" role="search">
         <input id="bigmap-query" type="search" aria-label="Vyhledat v mapě"
           placeholder="Najít místo, ulici, zastávku nebo aktivitu" autocomplete="off" enterkeyhint="go">
@@ -176,6 +176,13 @@
       <div class="map-bar-group" role="group" aria-label="Rychlé kategorie">
         <span class="map-bar-label">Najít:</span>
         <div id="bigmap-categories" class="map-chips"></div>
+      </div>
+      <div class="map-bar-group" role="group" aria-label="Objevování">
+        <span class="map-bar-label">Objevuj:</span>
+        <div class="map-chips">
+          <button id="map-nearest-unfound" type="button" class="map-chip map-discover-chip">Nejbližší neobjevená</button>
+          <button id="map-surprise" type="button" class="map-chip map-discover-chip">Překvap mě</button>
+        </div>
       </div>
       <div class="map-bar-group" role="group" aria-label="Vrstvy mapy">
         <span class="map-bar-label">Vrstvy:</span>
@@ -210,7 +217,7 @@
     <div id="bigmap-legend"><span id="map-phone-status" role="status" hidden></span><span id="map-route-status" aria-live="polite"></span><span><i class="map-key-player">▲</i> Tvoje poloha</span>
       <span><i class="map-key-route">━</i> Trasa</span><span><i class="map-key-preview">┅</i> Náhled</span><span><i class="map-key-walk">···</i> Pěšky</span><span id="map-key-cycling" hidden><i>━</i> Na kole</span>
       <span><i class="map-key-landmark">★</i> Památka</span><span><i class="map-key-activity">●</i> Aktivita</span><span><i class="map-key-vehicle">⌂</i> Garáž / Auto</span><span><i class="map-key-heli">H</i> Vrtulník</span>
-      <span><i class="map-key-bike">●</i> Kola</span><span><i class="map-key-transit">■</i> MHD</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
+      <span><i class="map-key-bike">●</i> Kola</span><span><i class="map-key-transit">■</i> MHD</span><span><i class="map-key-closure">╱</i> Uzavírka</span><span><i class="map-key-fog">▓</i> Neprozkoumané</span><span><i class="map-key-limit">▧</i> Mimo oblast</span></div>
   </div>
 
   <div id="menu" data-screen="start">
