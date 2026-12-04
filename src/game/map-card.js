@@ -2,6 +2,7 @@
 import { LANDMARK_INFO } from './landmarks.js';
 import { CAR_PRICE } from './garage.js';
 import { SERIES_LENGTH } from './target-practice.js';
+import { TRANSIT_LABELS } from './map-live.js';
 
 export function formatMapDistance(metres) {
   if (!Number.isFinite(metres)) return '';
@@ -97,6 +98,30 @@ function stopCard(place, { timetable, clock, liveTransit }) {
   };
 }
 
+function transitVehicleCard(place) {
+  const kind = TRANSIT_LABELS[place.type] ?? 'Spoj MHD';
+  const badge = `${kind} · linka ${place.ref ?? '?'}`;
+  const next = place.nextStop;
+  let detail = place.destination ? `Směr ${place.destination}.` : 'Aktivní spoj v provozu PMDP.';
+  let goLabel = 'Navigovat sem';
+  if (next) {
+    if (next.leavingRoute) {
+      detail = `Konečná zastávka: ${next.name} (vůz už končí jízdu).`;
+      goLabel = 'Navigovat ke konečné';
+    } else if (next.boarding) {
+      detail = `Právě stojí na zastávce ${next.name}.`;
+      goLabel = 'Navigovat k příští zastávce';
+    } else if (next.atTerminus) {
+      detail = `Příští a konečná zastávka: ${next.name}.`;
+      goLabel = 'Navigovat k příští zastávce';
+    } else {
+      detail = `Příští zastávka: ${next.name}.`;
+      goLabel = 'Navigovat k příští zastávce';
+    }
+  }
+  return { badge, badgeTone: 'info', detail, goLabel };
+}
+
 function garageCard(garage) {
   const snapshot = garage?.snapshot?.() ?? garage?.owned ?? null;
   if (!snapshot) {
@@ -147,18 +172,23 @@ export function buildPlaceCard(
     preview,
   } = {},
 ) {
-  const airDistance = Math.hypot(place.x - focus.x, place.z - focus.z);
+  const navPoint = place.transitVehicle && place.nextStop ? place.nextStop : place;
+  const airDistance = Math.hypot(navPoint.x - focus.x, navPoint.z - focus.z);
   const title = allowed ? (place.title ?? place.name) : 'Mimo herní oblast';
   const summary = allowed ? routeSummary(airDistance, preview) : `${formatMapDistance(airDistance)} od tebe`;
-  if (!allowed) return { title, badge: '', badgeTone: '', summary, detail: '', rows: [], access: '' };
+  if (!allowed)
+    return { title, badge: '', badgeTone: '', summary, detail: '', rows: [], access: '', goLabel: 'Navigovat sem' };
 
   let badge = '',
     badgeTone = '',
     detail = '',
-    rows = [];
+    rows = [],
+    goLabel = 'Navigovat sem';
   const access = place.bike ? (bikes?.access?.(place) ?? '') : (place.access ?? '');
 
-  if (place.activity) {
+  if (place.transitVehicle) {
+    ({ badge, badgeTone, detail, goLabel } = transitVehicleCard(place));
+  } else if (place.activity) {
     ({ badge, badgeTone, detail } = activityCard(place, stats));
   } else if (place.stop) {
     ({ badge, badgeTone, detail, rows } = stopCard(place, { timetable, clock, liveTransit }));
@@ -194,5 +224,5 @@ export function buildPlaceCard(
     }
   }
 
-  return { title, badge, badgeTone, summary, detail, rows, access };
+  return { title, badge, badgeTone, summary, detail, rows, access, goLabel };
 }

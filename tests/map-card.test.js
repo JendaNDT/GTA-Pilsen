@@ -97,3 +97,38 @@ test('karta garáže, vlastního auta a náhledu trasy ukáže stav a odhad čas
   assert.equal(ownCar.badge, 'Moje auto · 82 %');
   assert.equal(ownCar.summary, 'Pěšky 210 m · asi 3 min');
 });
+
+test('karta jedoucího spoje MHD ukáže linku, příští zastávku a popisek tlačítka navigace', () => {
+  const running = buildPlaceCard(
+    {
+      x: 120,
+      z: 40,
+      name: 'Tramvaj 4',
+      title: 'Tramvaj 4 → Košutka',
+      transitVehicle: true,
+      type: 'tram',
+      ref: '4',
+      destination: 'Košutka',
+      nextStop: { name: 'Náměstí Republiky', x: 180, z: 40, boarding: false, atTerminus: false, leavingRoute: false },
+    },
+    { focus: { x: 0, z: 40 }, preview: { found: true, mode: 'foot', distance: 180, seconds: 130 } },
+  );
+  assert.equal(running.badge, 'Tramvaj · linka 4');
+  assert.equal(running.detail, 'Příští zastávka: Náměstí Republiky.');
+  assert.equal(running.goLabel, 'Navigovat k příští zastávce');
+  assert.equal(running.summary, 'Pěšky 180 m · asi 2 min');
+
+  const ending = buildPlaceCard({
+    x: 500,
+    z: 40,
+    name: 'Autobus 30',
+    title: 'Autobus 30 → Bory',
+    transitVehicle: true,
+    type: 'bus',
+    ref: '30',
+    destination: 'Bory',
+    nextStop: { name: 'Bory', x: 490, z: 40, boarding: false, atTerminus: true, leavingRoute: true },
+  });
+  assert.match(ending.detail, /Konečná zastávka: Bory/);
+  assert.equal(ending.goLabel, 'Navigovat ke konečné');
+});
