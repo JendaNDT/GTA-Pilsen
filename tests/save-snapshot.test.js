@@ -131,4 +131,30 @@ test('uvnitř tunelu se ukládá bližší portál, mimo tunel poloha hráče', 
     ),
     close,
   );
+  const tunnelSave = buildSave({
+    money: 500,
+    day: parseDay('2026-11-09'),
+    hour: 10,
+    clockVisible: true,
+    followsPrague: false,
+    freeLook: false,
+    mode: 'car',
+    focus: { typeId: 'hatch', color: 1, x: 0.2, z: 9, y: 4, yaw: 0.4, health: 90, dirt: 0 },
+    owned: false,
+    wanted: 0,
+    pursuitOffence: null,
+    stats: {},
+    safe: { x: 100, z: 200, y: 12.5, yaw: 1.57 },
+    cabin: false,
+    landmarks: [],
+    garage: null,
+    job: null,
+    shift: null,
+    activity: null,
+    bikeShare: null,
+  });
+  assert.deepEqual(
+    { x: tunnelSave.car.x, z: tunnelSave.car.z, y: tunnelSave.car.y, yaw: tunnelSave.car.yaw },
+    { x: 100, z: 200, y: 12.5, yaw: 1.57 },
+  );
 });

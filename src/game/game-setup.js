@@ -41,6 +41,7 @@ import { CAR_TYPES } from '../entities/models.js';
 import { restorePanels } from '../entities/damage.js';
 import { dirtLevel } from '../entities/car-appearance.js';
 import { readSave } from './save-data.js';
+import { safeSavePosition } from './save-snapshot.js';
 import { clamp } from '../util/math.js';
 
 const _road = {};
@@ -326,8 +327,14 @@ export function restoreCar(game, saved) {
     return;
   const owned = saved.owned === true ? game.garage.owned : null;
   if (saved.owned === true && owned?.model !== saved.model) return;
+  const safe = safeSavePosition(w, saved);
+  const relocated = safe !== saved;
+  const x = relocated ? safe.x : saved.x;
+  const z = relocated ? safe.z : saved.z;
+  const y = relocated ? (Number.isFinite(safe.y) ? safe.y : w.groundY(x, z)) : saved.y;
+  const yaw = relocated && Number.isFinite(safe.yaw) ? safe.yaw : saved.yaw;
   const car = new Car(saved.model, Number.isInteger(saved.color) ? saved.color : 0xc8922e);
-  car.place(saved.x, saved.z, saved.yaw, saved.y);
+  car.place(x, z, yaw, y);
   car.dirt = dirtLevel(owned?.dirt ?? saved.dirt);
   car.health = owned?.health ?? (Number.isFinite(saved.health) ? clamp(saved.health, 0, 100) : 100);
   if (owned) {

@@ -188,6 +188,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     if (game.activities.playingTargets) game.activities.targets.hide();
     state.running = false;
     input.enabled = false;
+    input.resetTouch();
     game.paused = true;
     syncMouseLock();
     perfPanel?.close();
@@ -243,6 +244,7 @@ function bindPlayControls(game, state, rendering, syncMouseLock, initialCamera) 
     photoFromPlay = state.running;
     state.running = false;
     input.enabled = false;
+    input.resetTouch();
     game.paused = true;
     syncMouseLock();
     input.pressed.clear();

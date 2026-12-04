@@ -1,4 +1,5 @@
 import { allowed, blockingMessage } from './player-state.js';
+import { input } from './input.js';
 import { makeBeacon } from '../entities/models.js';
 import { ACTIVITY_COLOR, ACTIVITY_SITES, atActivityPoint } from './activity-sites.js';
 import { Minigolf } from './minigolf.js';
@@ -91,11 +92,14 @@ export class Activities {
       this.active = null;
       g.hud.toast(g.saveError, 'bad');
     } else if (this.playingTargets) {
+      input.resetTouch();
       this.targets ??= new TargetPractice(g, () => this.end('cancelled'));
       this.targets.start();
     } else if (this.playingGolf) {
+      input.resetTouch();
       this.golf.start();
     } else if (this.playingBowling) {
+      input.resetTouch();
       this.bowling.start();
     }
   }
