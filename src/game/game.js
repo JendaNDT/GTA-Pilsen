@@ -42,6 +42,7 @@ import { Garage } from './garage.js';
 import { Shifts } from './shift.js';
 import { HOUR_SECONDS, parseDay } from './clock.js';
 import { SAVE_KEY } from './save-data.js';
+import { performFastTravel } from './map-fast-travel.js';
 
 const _road = {};
 const START = { x: -42, z: 52 };
@@ -792,6 +793,10 @@ export class Game {
       this.areaMap.close();
       if (el.contains(document.activeElement)) document.activeElement.blur();
     }
+  }
+
+  async fastTravel(place, options) {
+    return performFastTravel(this, place, options);
   }
 
   render() {

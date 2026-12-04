@@ -1,4 +1,5 @@
 // Pravidla rychlého přesunu z 2D mapy a výběr bezpečného pěšího bodu přistání.
+import { QUALITY } from '../config.js';
 import { ACTIVITY_SITES } from './activity-sites.js';
 import { GARAGE } from './garage.js';
 import { insideMap } from './map-view.js';
@@ -138,4 +139,66 @@ export function resolveFastTravelSpot(game, target) {
   const minRadius = target.kind === 'ownedCar' ? 2.5 : 0;
   const spot = findSafeFootSpot(game.world, target, bounds, isClear, { minRadius });
   return spot ? { x: spot.x, z: spot.z, yaw: target.yaw } : null;
+}
+
+export function gameFastTravelContext(game, allowed = true) {
+  return {
+    allowed,
+    wanted: game.wanted,
+    mode: game.mode,
+    car: game.car,
+    landmarks: game.jobs?.landmarks ?? [],
+    garage: game.garage,
+    hasActiveJob: Boolean(game.jobs?.job),
+    hasActiveShift: Boolean(game.shifts?.active),
+    hasActiveRide: Boolean(game.ride),
+    hasActiveActivity: Boolean(game.activities?.active),
+  };
+}
+
+export async function performFastTravel(game, place, { onStatus, confirmFn } = {}) {
+  if (game.fastTravelBusy) return false;
+  const state = fastTravelState(place, gameFastTravelContext(game, true));
+  if (!state.allowed || !state.target) return false;
+  if (state.confirm) {
+    const ask = confirmFn ?? ((message) => (typeof window !== 'undefined' ? window.confirm(message) : true));
+    if (!ask(state.confirm)) return false;
+  }
+  const spot = resolveFastTravelSpot(game, state.target);
+  if (!spot) {
+    game.hud?.toast('U tohoto místa se nepodařilo najít schůdné místo.', 'bad');
+    return false;
+  }
+  game.fastTravelBusy = true;
+  try {
+    const dist = Math.hypot(spot.x - game.focus.x, spot.z - game.focus.z);
+    if (game.shifts?.active) game.shifts.end('interrupted', 'Rychlý přesun', false);
+    if (game.jobs?.job) game.jobs.interrupt('Rychlý přesun', false);
+    game._toFoot(spot.x, spot.z);
+    if (Number.isFinite(spot.yaw)) game.player.yaw = game.camYaw = spot.yaw;
+    const wp = game.jobs?.waypoint;
+    if (wp && Math.hypot(wp.x - spot.x, wp.z - spot.z) < 45) {
+      game.jobs.waypoint = null;
+      game.jobs.walking?.clear();
+      game.jobs.cycling?.clear();
+      if (!game.jobs.job) game.jobs.route = null;
+    }
+    if (dist > 400 && game.chunks?.prepareStart) {
+      onStatus?.('Připravuji okolí…');
+      await game.chunks.prepareStart(game.focus, QUALITY.view);
+    }
+    game.colliders?.update(game.focus.x, game.focus.z);
+    game.player.place(game.player.x, game.player.z);
+    game.player.setWalking?.(true);
+    game.exploration?.markCircle(game.focus.x, game.focus.z, 260);
+    game._updateCamera?.(0);
+    game.postfx?.resetHistory?.();
+    game.env?.update?.(game.camera);
+    game.toggleMap?.(false);
+    const saved = game.save?.() ?? true;
+    game.hud?.toast(saved ? `Přenesl ses k místu: ${state.target.name}.` : game.saveError);
+    return true;
+  } finally {
+    game.fastTravelBusy = false;
+  }
 }
