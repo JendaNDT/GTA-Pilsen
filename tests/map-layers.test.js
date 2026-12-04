@@ -10,8 +10,8 @@ import {
 
 test('výchozí vrstvy zapínají vše a sdílená kola řídí podle režimu hráče', () => {
   const layers = readMapLayers();
-  assert.equal(MAP_LAYERS.length, 6);
-  for (const id of ['landmarks', 'activities', 'transit', 'vehicles', 'police']) {
+  assert.equal(MAP_LAYERS.length, 7);
+  for (const id of ['landmarks', 'activities', 'transit', 'vehicles', 'police', 'exploration']) {
     assert.equal(isLayerVisible(layers, id, 'foot'), true);
     assert.equal(isLayerVisible(layers, id, 'car'), true);
   }
@@ -33,6 +33,8 @@ test('ruční přepnutí kol uloží konkrétní volbu nezávislou na režimu', 
   assert.equal(isLayerVisible(hiddenOnFoot, 'bikes', 'foot'), false);
   const toggledLandmarks = toggleMapLayer(base, 'landmarks', 'foot');
   assert.equal(isLayerVisible(toggledLandmarks, 'landmarks', 'foot'), false);
+  const hiddenExploration = toggleMapLayer(base, 'exploration', 'foot');
+  assert.equal(isLayerVisible(hiddenExploration, 'exploration', 'foot'), false);
 });
 
 test('čtení vrstev odolá poškozeným nebo starším datům a zahodí cizí klíče', () => {
@@ -45,9 +47,16 @@ test('čtení vrstev odolá poškozeným nebo starším datům a zahodí cizí k
       bikes: null,
       vehicles: true,
       police: true,
+      exploration: true,
     });
   }
-  const saved = serializeMapLayers({ landmarks: false, bikes: false, police: false, unknown: false });
+  const saved = serializeMapLayers({
+    landmarks: false,
+    bikes: false,
+    police: false,
+    exploration: false,
+    unknown: false,
+  });
   assert.deepEqual(saved, {
     landmarks: false,
     activities: true,
@@ -55,5 +64,6 @@ test('čtení vrstev odolá poškozeným nebo starším datům a zahodí cizí k
     bikes: false,
     vehicles: true,
     police: false,
+    exploration: false,
   });
 });

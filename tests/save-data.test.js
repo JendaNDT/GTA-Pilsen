@@ -52,5 +52,18 @@ test('vrstvy 2D mapy se načtou bezpečně a starší uložení bez nich nezpůs
     bikes: true,
     vehicles: true,
     police: true,
+    exploration: true,
   });
+});
+
+test('prozkoumanost území se načte bezpečně a poškozená data se vyhodnotí jako null', () => {
+  assert.equal(Object.hasOwn(parseSave('{"v":1}'), 'explored'), false);
+  assert.deepEqual(parseSave('{"v":2,"explored":{"cols":4,"rows":2,"bits":"AA=="}}').explored, {
+    cols: 4,
+    rows: 2,
+    bits: 'AA==',
+  });
+  assert.equal(parseSave('{"v":2,"explored":{"cols":130,"rows":77,"bits":"AA=="}}').explored, null);
+  assert.equal(parseSave('{"v":2,"explored":{"cols":-1,"rows":10,"bits":"AA=="}}').explored, null);
+  assert.equal(parseSave('{"v":2,"explored":"bad"}').explored, null);
 });

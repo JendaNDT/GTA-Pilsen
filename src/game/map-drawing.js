@@ -295,6 +295,49 @@ function drawSitesAndIcons(g, game, view, screenBounds, detailed, label) {
   }
 }
 
+function drawExplorationVeil(g, exploration) {
+  if (!exploration || typeof document === 'undefined') return;
+  let veil = exploration._veilCanvas;
+  if (!veil) {
+    veil = document.createElement('canvas');
+    veil.width = exploration.cols;
+    veil.height = exploration.rows;
+    exploration._veilCanvas = veil;
+    exploration._veilRevision = -1;
+  }
+  if (exploration._veilRevision !== exploration.revision) {
+    const ctx = veil.getContext('2d');
+    const img = exploration._veilImage ?? (exploration._veilImage = ctx.createImageData(veil.width, veil.height));
+    const data = img.data;
+    const { cols, rows } = exploration;
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const offset = (row * cols + col) * 4;
+        if (exploration.isExplored(col, row)) {
+          data[offset + 3] = 0;
+        } else {
+          data[offset] = 10;
+          data[offset + 1] = 18;
+          data[offset + 2] = 26;
+          data[offset + 3] = 122;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    exploration._veilRevision = exploration.revision;
+  }
+  const smooth = g.imageSmoothingEnabled;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(
+    veil,
+    exploration.minX,
+    exploration.minZ,
+    exploration.cols * exploration.cellSize,
+    exploration.rows * exploration.cellSize,
+  );
+  g.imageSmoothingEnabled = smooth;
+}
+
 function drawPreviewRoute(g, preview, scale) {
   const pts = preview?.found ? preview.points : null;
   if (!pts || pts.length < 4) return;
@@ -340,6 +383,7 @@ export function drawAreaMap(canvas, game, view, selected, preview = null) {
   g.translate(-near.x, -near.z);
   drawBaseLayer(g, world, hud, near, far, view, detailed);
   const { streetLabels, signs } = drawRoadsLayer(g, world, game.mode, near, far, screenBounds, scale, detailed);
+  if (isLayerVisible(game.mapLayers, 'exploration', game.mode)) drawExplorationVeil(g, game.exploration);
   const route = shifts.active?.path ?? jobs.displayedRoad;
   if (route?.length >= 4) {
     g.beginPath();

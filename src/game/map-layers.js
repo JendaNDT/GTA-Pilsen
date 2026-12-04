@@ -7,6 +7,7 @@ export const MAP_LAYERS = [
   { id: 'bikes', label: 'Kola' },
   { id: 'vehicles', label: 'Vozidla a garáž' },
   { id: 'police', label: 'Služebny' },
+  { id: 'exploration', label: 'Prozkoumanost' },
 ];
 
 const LAYER_IDS = new Set(MAP_LAYERS.map((layer) => layer.id));
@@ -24,6 +25,7 @@ export function readMapLayers(raw) {
     bikes: typeof source.bikes === 'boolean' ? source.bikes : null,
     vehicles: source.vehicles !== false,
     police: source.police !== false,
+    exploration: source.exploration !== false,
   };
 }
 

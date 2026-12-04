@@ -1,3 +1,14 @@
+# E122 · Objevování území, postup po obcích a tlačítko „Překvap mě“
+
+2D mapa sleduje prozkoumané území po buňkách 256 × 256 m (`map-exploration.js`, 1 736 B v
+`localStorage`, zpětná migrace starších uložení z `found` + polohy hráče), zobrazuje přepínatelnou
+vrstvu **Prozkoumanost** s jemným závojem (režie 0,4 ms, medián překreslení 1,8 ms) a v hlavičce
+postup `Území X % · Obce Y / 113`. Nová tlačítka **Nejbližší neobjevená** a **Překvap mě**
+vycentrují mapu na další cíl bez opakování stejného místa dvakrát za sebou. Zároveň opraveno
+vodorovné dotykové posouvání lišty čipů `#bigmap-bar` na telefonu (`390 × 780`). Prošlo všech 703
+testů JavaScriptu, lint, formát, metriky, sestavení i prohlížečové zkoušky `area-map-e122.spec.js`,
+`area-map-e121.spec.js` a `otisk-simulace.spec.js` ve WebGPU. [Protokol s měřením a snímky](../E122.md)
+
 # E121 · Bohatá karta místa a náhled trasy na 2D mapě
 
 Hlavička 2D mapy ukazuje postup `Památky X / 53`. Po výběru místa karta (`map-card.js`) zobrazuje

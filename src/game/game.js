@@ -204,6 +204,7 @@ export class Game {
         cameraOcclusionEnabled: this.cameraOcclusionEnabled,
         cameraLook: this.cameraLook,
         mapLayers: this.mapLayers,
+        explored: this.exploration?.snapshot(),
         soundEnabled: !this.audio.muted,
         spatialSound: this.audio.spatial,
         soundVolumes: { ...this.audio.volumes },
@@ -272,6 +273,7 @@ export class Game {
     if (!this.saveEnabled) return false;
     try {
       localStorage.removeItem(SAVE_KEY);
+      this.exploration?.reset();
       this.saveEnabled = false;
       return true;
     } catch {
@@ -776,6 +778,7 @@ export class Game {
   }
 
   _updateHud(dt) {
+    this.exploration?.record(this.focus.x, this.focus.z, this.mode);
     return this.hud.update(this, dt);
   }
 

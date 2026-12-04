@@ -611,6 +611,12 @@ body.touch #prompt {
   font-weight: 600;
   white-space: nowrap;
 }
+#map-explored-progress {
+  color: #9fd9e8;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 #bigmap-search {
   flex: 1;
   min-width: 140px;
@@ -1005,6 +1011,9 @@ body.touch #prompt {
 .map-chip[data-layer='police']::before {
   background: #8ccaff;
 }
+.map-chip[data-layer='exploration']::before {
+  background: #8cc9d9;
+}
 .map-chip[data-layer][aria-pressed='true'] {
   background: #263d47;
   border-color: #6c8f96;
@@ -1013,6 +1022,16 @@ body.touch #prompt {
 .map-chip[data-layer][aria-pressed='false'] {
   opacity: 0.56;
   background: #17232a;
+}
+.map-discover-chip {
+  background: #273732;
+  border-color: #638b7d;
+  color: #e6f4ee;
+}
+.map-discover-chip:hover {
+  background: #334a43;
+  border-color: #88baa8;
+  color: #ffffff;
 }
 .map-category-chip[aria-pressed='true'] {
   background: #f2be67;
@@ -1068,6 +1087,9 @@ body.touch #prompt {
 .map-key-activity {
   color: #caa8fa;
 }
+.map-key-fog {
+  color: #5a707e;
+}
 .map-key-closure {
   color: #ff7268;
 }
@@ -1106,9 +1128,14 @@ body.touch #prompt {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   .map-bar-group {
+    max-width: 100%;
     overflow-x: auto;
+    touch-action: pan-x;
     scrollbar-width: none;
   }
   .map-bar-group::-webkit-scrollbar {
@@ -1116,6 +1143,7 @@ body.touch #prompt {
   }
   .map-chips {
     flex-wrap: nowrap;
+    flex: 0 0 auto;
   }
   .map-chip {
     min-height: 30px;
@@ -1131,6 +1159,7 @@ body.touch #prompt {
     max-width: calc(100% - 20px);
     max-height: 46%;
     overflow-y: auto;
+    touch-action: pan-y;
     bottom: 28px;
     gap: 8px;
     padding: 9px 11px;
