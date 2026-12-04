@@ -110,7 +110,8 @@ test('E15 – proudění náhonu mění odlesk a lampy osvětlují povrch', asyn
 });
 
 test('E15 – světlomety auta zůstávají v noci jasné', async ({ page, baseURL }) => {
-  await openMaterialGame(page, baseURL);
+  // Svítící a zhasnutou čočku porovnáváme při stejné expozici.
+  await openMaterialGame(page, new URL('?exposure=0', baseURL));
   await page.getByRole('button', { name: 'Hrát', exact: true }).click();
   const bulbs = await page.evaluate((date) => {
     window.__freeze(true);
