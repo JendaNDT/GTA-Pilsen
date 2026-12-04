@@ -14,6 +14,7 @@ import { buildPlaceCard, formatMapDistance, landmarkProgress } from './map-card.
 import { computeRoutePreview } from './map-route-preview.js';
 import { nearestUnfoundLandmark, pickSurpriseTarget } from './map-exploration.js';
 import { formatPursuitStatus } from './map-live.js';
+import { fastTravelState, gameFastTravelContext } from './map-fast-travel.js';
 import { effectsRandom } from './random.js';
 import { travelBounds } from '../world/travel-bounds.js';
 
@@ -172,6 +173,43 @@ export class AreaMap {
     if (nearestBtn) nearestBtn.onclick = () => this.selectNearestUnfound();
     const surpriseBtn = el('map-surprise');
     if (surpriseBtn) surpriseBtn.onclick = () => this.selectSurprise();
+    const travelBtn = el('map-travel');
+    if (travelBtn) travelBtn.onclick = () => this._fastTravelSelected();
+  }
+
+  async _fastTravelSelected() {
+    const btn = el('map-travel');
+    if (!this.selected || !btn || btn.disabled) return;
+    btn.disabled = true;
+    const original = btn.textContent;
+    try {
+      await this.game.fastTravel(this.selected, {
+        onStatus: (message) => {
+          btn.textContent = message;
+        },
+      });
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original || 'Přenést se sem';
+    }
+  }
+
+  _syncFastTravel(place, allowed) {
+    const travelBtn = el('map-travel');
+    const travelNote = el('map-travel-note');
+    const atGarage = Boolean(allowed && place?.garage && this.game.garage.near);
+    const state = fastTravelState(place, gameFastTravelContext(this.game, allowed));
+    if (travelBtn) {
+      if (!this.game.fastTravelBusy) {
+        travelBtn.textContent = 'Přenést se sem';
+        travelBtn.disabled = false;
+      }
+      travelBtn.hidden = !state.allowed || atGarage;
+    }
+    if (travelNote) {
+      travelNote.textContent = state.locked ? state.reason : '';
+      travelNote.hidden = !state.locked || atGarage;
+    }
   }
 
   selectNearestUnfound() {
@@ -278,6 +316,7 @@ export class AreaMap {
     }
     const patrolKey = el('map-key-patrol');
     if (patrolKey) patrolKey.hidden = !pursuitText;
+    if (this.selected) this._syncFastTravel(this.selected, insideMap(this.view.area, this.selected.x, this.selected.z));
     const { jobs, mode } = this.game;
     el('map-route-status').textContent =
       jobs.waypoint || jobs.job?.type === 'pizza'
@@ -407,6 +446,7 @@ export class AreaMap {
     const atGarage = allowed && place.garage && this.game.garage.near;
     el('map-go').hidden = !allowed || atGarage;
     el('btn-garage').hidden = !atGarage;
+    this._syncFastTravel(place, allowed);
     this.redraw();
   }
 
