@@ -877,12 +877,13 @@ export class Traffic {
       if (distance > Math.max(34, 18 * gapTime)) return false;
       if (car.edge !== undefined && other.edge === car.edge) return false;
       const speed = Math.hypot(other.vx || 0, other.vz || 0);
-      // Auto z jiné vedlejší cesty, které už čeká, účastní se pořadí příjezdu.
+      // Pořadí příjezdu platí pro stejnou křižovatku. Vůz může čekat u předchozího vjezdu za námi.
       const wait = other.trafficStop;
       if (
         speed < 0.25 &&
         wait &&
         wait.rule.kind !== 'signal' &&
+        w.eTo[wait.rule.edge] === junction &&
         Math.hypot(wait.rule.x - other.x, wait.rule.z - other.z) < 5
       ) {
         const mine = car.trafficStop;

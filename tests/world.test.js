@@ -619,3 +619,17 @@ test('linkový vůz dá přednost druhému spoji a počká, když na výjezdu ne
   Object.assign(otherBus, { x: 4, y: 0 });
   assert.equal(limit(otherBus), 1);
 });
+
+test('trolejbus nepouští dříve čekající auto u předchozí křižovatky', () => {
+  const control = { kind: 'yield', edge: 2, x: 83.12, z: 454.72 };
+  const taxiRule = { kind: 'yield', edge: 0, x: 85.89, z: 474.11 };
+  const traffic = Object.assign(Object.create(Traffic.prototype), {
+    world: { eTo: [0, 1, 1], nodeX: [87, 73.3], nodeZ: [458.9, 452.1] },
+  });
+  const trolley = { x: 88.28, y: 0, z: 457.63, route: {}, trafficStop: { ready: 20 } };
+  const taxi = { x: 85.37, y: 0, z: 476.32, edge: 0, trafficStop: { rule: taxiRule, ready: 10 } };
+
+  assert.equal(traffic.conflict(trolley, control, [taxi], []), false);
+  taxi.trafficStop.rule = { ...taxiRule, edge: 1 };
+  assert.equal(traffic.conflict(trolley, control, [taxi], []), true);
+});
