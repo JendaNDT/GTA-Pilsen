@@ -12,8 +12,10 @@ Výchozí revize `7a9d78d` po E126. Místní vývoj probíhá v samostatné prac
    hlášení, prostorového zvuku a hlasitosti skupin.
 4. Prošly cílené zkoušky všech 152 stanovišť kol, kamery, ovladače, taxi a vykreslovače.
    Ultra prošla změnou hustoty displeje při stejné velikosti okna.
-5. Rozšíření kontroly formátu a výpis rozpočtů ověřeny. Úplná sada běží na MacBooku.
-   Průběžné výsledky, zdroje, snímky a poznámky k měření jsou v [protokolu](../E127.md).
+5. Rozšíření kontroly formátu a výpis rozpočtů jsou ověřené. Na MacBooku prošlo v úplném
+   běhu 440 ze 445 scénářů a pět zbývajících v samostatném závěrečném ověření po opravách.
+   Rychlé kontroly revize `6dd24a9` na GitHubu prošly. [Úplná sada na Linuxu](https://github.com/JendaNDT/Grand-Tour-Pilsen/actions/runs/47453950525) běží ve čtyřech částech.
+   Výsledky, zdroje, snímky a měření jsou v [protokolu](../E127.md).
 
 Průběžné kontroly na MacBooku: 731 testů JavaScriptu a produkční sestavení prošly.
 Na Macu mají cílené běhy i variantu s nativním WebGPU, zatímco běh na GitHubu používá
