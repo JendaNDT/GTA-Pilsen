@@ -64,7 +64,15 @@ test('A nastoupí otevřenými dveřmi, páčka otočí pohled v kabině a A op�
   await installPad(page);
   await transitBoot(page, 'quality=low&adapt=0&date=2026-11-09&hour=10.1&seed=1729');
   expect((await approach(page, '685462', 'Náměstí Republiky')).boardable).toBe(true);
-  await page.evaluate(() => window.__freeze(false));
+  await page.bringToFront();
+  await samplePad(page);
+  await page.evaluate(() => {
+    const { player, transit } = window.__game;
+    const tram = transit.boardable(player.x, player.z, player.y);
+    // Ovladač zkoušíme během pobytu v zastávce, který může návazně skončit až po výstupu.
+    tram.wait = Math.max(tram.wait, 20);
+    window.__freeze(false);
+  });
   await tapPad(page, PAD.south);
   await expect.poll(() => mode(page)).toBe('transit');
   const yaw = await page.evaluate(() => window.__game.cabin.yaw);
@@ -145,7 +153,15 @@ test('ovladač hodí v bowlingu, otevře kulečník a vrátí se přes bowling d
   await expect(page.locator('#bowling-panel')).toBeVisible();
   await tapPad(page, PAD.south);
   await expect.poll(() => page.evaluate(() => window.__game.activities.bowling.phase)).not.toBe('aim');
-  await expect(page.locator('#bowl-pool')).toBeEnabled({ timeout: 20_000 });
+  await page.evaluate(() => {
+    const game = window.__game,
+      { bowling } = game.activities;
+    // Bodování dopočítá skutečný hod bez kreslení každého snímku.
+    window.__freeze(true);
+    for (let frame = 0; frame < 600 && bowling.phase !== 'aim'; frame++) game.update(1 / 60);
+    window.__freeze(false);
+  });
+  await expect(page.locator('#bowl-pool')).toBeEnabled();
   await page.locator('#bowl-pool').focus();
   await tapPad(page, PAD.south);
   await expect(page.locator('#bowl-modes')).toBeVisible();
